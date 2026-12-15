@@ -6,7 +6,8 @@ namespace ledo_gdi {
 template<class T> class GdiOwner {
     T value_{};
 public:
-    explicit GdiOwner(T h=nullptr)noexcept:value_(h){}
+    GdiOwner() noexcept = default;
+    explicit GdiOwner(T h)noexcept:value_(h){}
     ~GdiOwner(){reset();}
     GdiOwner(const GdiOwner&)=delete;GdiOwner& operator=(const GdiOwner&)=delete;
     GdiOwner(GdiOwner&& o)noexcept:value_(o.release()){}

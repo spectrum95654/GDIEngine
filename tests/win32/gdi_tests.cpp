@@ -1,7 +1,19 @@
 #include "LedoGDIUI.hpp"
+#include "LedoGDIResources.hpp"
 #include <cassert>
+#include <type_traits>
 using namespace ledo_gdi;
+namespace {
+struct StudioLikeState { GdiOwner<HFONT> font; };
+struct StudioLikePage { StudioLikeState state{}; };
+static_assert(std::is_nothrow_default_constructible_v<GdiOwner<HFONT>>);
+static_assert(!std::is_convertible_v<HFONT, GdiOwner<HFONT>>);
+}
 int main(){
+    StudioLikePage page{};assert(!page.state.font);
+    page.state.font.reset(create_font(96,14,L"Segoe UI"));assert(page.state.font);
+    GdiOwner<HFONT> moved=std::move(page.state.font);assert(moved&&!page.state.font);
+    moved.reset();assert(!moved);
     HDC dc=CreateCompatibleDC(nullptr);assert(dc);
     BITMAPINFO bi{};bi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);bi.bmiHeader.biWidth=400;
     bi.bmiHeader.biHeight=-300;bi.bmiHeader.biPlanes=1;bi.bmiHeader.biBitCount=32;bi.bmiHeader.biCompression=BI_RGB;

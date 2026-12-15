@@ -74,7 +74,9 @@ LRESULT CALLBACK anchor_proc(HWND h,UINT m,WPARAM w,LPARAM l){auto* s=state(h);i
     case WM_CHAR:if(w>=32&&w<=0xffff&&w!=VK_SPACE){wchar_t text[]={static_cast<wchar_t>(w),0};user_selection(*s,find_text(*s,s->selected,text,false));return 0;}break;
     case CB_GETCOUNT:return count(*s);case CB_GETCURSEL:return s->selected;case CB_SETCURSEL:if(i!=-1&&!valid(*s,i))return CB_ERR;s->selected=i;if(s->popup&&i>=0){auto* p=popup(s->popup);if(p)highlight(s->popup,*p,i,true);}redraw(*s);return i;
     case CB_GETITEMDATA:return valid(*s,i)?s->items[i].data:CB_ERR;case CB_SETITEMDATA:if(!valid(*s,i))return CB_ERR;s->items[i].data=l;return 0;
-    case CB_GETLBTEXTLEN:return valid(*s,i)?static_cast<LRESULT>(s->items[i].text.size()):CB_ERR;case CB_GETLBTEXT:if(!valid(*s,i)||!l)return CB_ERR;std::wcscpy(reinterpret_cast<wchar_t*>(l),s->items[i].text.c_str());return static_cast<LRESULT>(s->items[i].text.size());
+    case CB_GETLBTEXTLEN:return valid(*s,i)?static_cast<LRESULT>(s->items[i].text.size()):CB_ERR;case CB_GETLBTEXT:{if(!valid(*s,i)||!l)return CB_ERR;
+        // As with the native ComboBox, the caller supplies CB_GETLBTEXTLEN + 1 wchar_t.
+        const auto& text=s->items[i].text;std::wmemcpy(reinterpret_cast<wchar_t*>(l),text.c_str(),text.size()+1);return static_cast<LRESULT>(text.size());}
     case CB_FINDSTRING:case CB_FINDSTRINGEXACT:return find_text(*s,i,reinterpret_cast<const wchar_t*>(l),m==CB_FINDSTRINGEXACT);
     case CB_SELECTSTRING:i=find_text(*s,i,reinterpret_cast<const wchar_t*>(l),false);if(i!=CB_ERR){s->selected=i;redraw(*s);}return i;
     case CB_ADDSTRING:case CB_INSERTSTRING:{if(!l||count(*s)>=65535)return CB_ERR; if(s->popup)return CB_ERR;try{Item item{reinterpret_cast<const wchar_t*>(l),0};if(s->sorted){i=static_cast<int>(std::lower_bound(s->items.begin(),s->items.end(),item,[](const Item& a,const Item& b){return lstrcmpiW(a.text.c_str(),b.text.c_str())<0;})-s->items.begin());}else if(m==CB_ADDSTRING||i==-1)i=count(*s);if(i<0||i>count(*s))return CB_ERR;s->items.insert(s->items.begin()+i,std::move(item));if(s->selected>=i)++s->selected;redraw(*s);return i;}catch(...){return CB_ERRSPACE;}}

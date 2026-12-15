@@ -1,4 +1,4 @@
-# LedoGDIEngine v0.8.0 — motor gráfico nativo
+# LedoGDIEngine v0.8.1 — motor gráfico nativo
 
 **By Abel Elias Ledo Amachi** · C++17 · Windows x64 (MSVC) · Win32/GDI + GlyphCanvas · biblioteca estática.
 
@@ -61,7 +61,7 @@ cmake --build build-portable
 ctest --test-dir build-portable --output-on-failure
 ```
 
-La validación y el cambio de identidad de esta versión se detallan en docs/IDENTIDAD_v0.8.0.md. La suite no compila código Win32. MSVC, pruebas visuales, consumo de RAM/CPU y fugas reales en Windows siguen pendientes.
+La validación y el cambio de identidad de esta versión se detallan en docs/IDENTIDAD_v0.8.0.md. La suite portable no compila código Win32. La biblioteca estática v0.8.0 compiló con MSVC x64 Release; Studio falló. Véase docs/CORRECCIONES_v0.8.1.md para la corrección y las validaciones pendientes.
 
 ## Documentación
 
