@@ -1,0 +1,21 @@
+#include "LedoGDIPopup.hpp"
+#include <cassert>
+using namespace ledo_gdi;
+namespace {
+constexpr UINT drive=WM_APP+1;
+BOOL CALLBACK find_menu(HWND h,LPARAM l){if(is_action_popup(h)){*reinterpret_cast<HWND*>(l)=h;return FALSE;}return TRUE;}
+LRESULT CALLBACK parent_proc(HWND h,UINT m,WPARAM w,LPARAM l){if(m==drive){HWND menu=nullptr;EnumThreadWindows(GetCurrentThreadId(),find_menu,reinterpret_cast<LPARAM>(&menu));assert(menu);auto key=[&](WPARAM k){SendMessageW(menu,WM_KEYDOWN,k,0);};if(w==4){PostMessageW(h,drive,5,0);key(VK_RIGHT);}else if(w==5){auto active=GetFocus();assert(is_action_popup(active));SendMessageW(active,WM_KEYDOWN,VK_RETURN,0);}else if(w==6){key(VK_SPACE);key(VK_DOWN);key(VK_SPACE);key(VK_ESCAPE);}else if(w==1){key(VK_RIGHT);key(VK_DOWN);key(VK_RETURN);}else if(w==2){key(VK_RIGHT);key(VK_LEFT);key(VK_DOWN);key(VK_RETURN);}else key(VK_ESCAPE);return 0;}return DefWindowProcW(h,m,w,l);}
+}
+int main(){
+ WNDCLASSW wc{};wc.lpfnWndProc=parent_proc;wc.hInstance=GetModuleHandleW(nullptr);wc.lpszClassName=L"LedoGDI.PopupTest";assert(RegisterClassW(&wc));
+ auto p=CreateWindowW(wc.lpszClassName,L"test",WS_OVERLAPPEDWINDOW,50,50,400,300,nullptr,nullptr,wc.hInstance,nullptr);assert(p);auto anchor=CreateWindowW(L"BUTTON",L"test",WS_CHILD|WS_VISIBLE,10,10,100,30,p,nullptr,wc.hInstance,nullptr);assert(anchor);ShowWindow(p,SW_SHOWNOACTIVATE);
+ const PopupItem children[]={{0,nullptr},{9,L"Disabled",false},{42,L"Leaf"}};const PopupItem root[]={{0,L"Branch",true,false,nullptr,children,3},{13,L"Other"}};
+ PostMessageW(p,drive,1,0);assert(popup_menu(anchor,root,2)==42);
+ PostMessageW(p,drive,2,0);assert(popup_menu(anchor,root,2)==13);
+ PostMessageW(p,drive,3,0);assert(popup_menu(anchor,root,2)==0);
+ PostMessageW(p,drive,4,0);assert(popup_cascade(anchor,root,2)==42);
+ const wchar_t* choices[]={L"A",L"B",L"C"};auto multi=create_multi_dropdown(p,5,choices,3);assert(multi);place(multi,10,60,150,28);assert(multi_dropdown_count(multi)==0);assert(multi_dropdown_set(multi,2,true));assert(multi_dropdown_get(multi,2));PostMessageW(p,drive,6,0);SendMessageW(multi,WM_KEYDOWN,VK_DOWN,0);assert(multi_dropdown_count(multi)==3);assert(!multi_dropdown_set(multi,3,true));
+ PopupItem cycle{0,L"Cycle"};cycle.children=&cycle;cycle.child_count=1;assert(popup_menu(anchor,&cycle,1)==0);
+ PopupItem invalid{0,L"Invalid",true,false,nullptr,nullptr,1};assert(popup_menu(anchor,&invalid,1)==0);
+ DestroyWindow(p);UnregisterClassW(wc.lpszClassName,wc.hInstance);
+}

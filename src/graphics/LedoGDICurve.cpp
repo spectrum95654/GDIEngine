@@ -1,0 +1,50 @@
+#include "LedoGDICurve.hpp"
+#include <cwchar>
+namespace ledo_gdi {
+CurvePlot thermal_plot(RECT r,unsigned dpi)noexcept{return {r.left+scale(48,dpi),r.top+scale(55,dpi),r.right-scale(20,dpi),r.bottom-scale(22,dpi)};}
+void draw_thermal_curves(HDC dc,RECT rc,unsigned dpi,HFONT font,const Theme& theme,const ThermalCurve& cpu,const ThermalCurve& gpu,bool gpu_selected,unsigned mask,const std::array<CurveMarker,3>& markers)noexcept{
+ if(!dc||!RectVisible(dc,&rc))return;DcState state(dc);if(!state)return;IntersectClipRect(dc,rc.left,rc.top,rc.right,rc.bottom);fill(dc,rc,theme.background);auto p=thermal_plot(rc,dpi);if(!p.valid())return;auto px=[dpi](int n){return scale(n,dpi);};if(font)SelectObject(dc,font);SetBkMode(dc,TRANSPARENT);SetTextColor(dc,theme.muted);SelectObject(dc,GetStockObject(DC_PEN));SetDCPenColor(dc,theme.border);wchar_t text[96]{};
+ for(unsigned v=0;v<=100;v+=25){int yy=p.y(v);MoveToEx(dc,p.left,yy,nullptr);LineTo(dc,p.right,yy);swprintf_s(text,96,L"%u%%",v);TextOutW(dc,rc.left+px(5),yy-px(8),text,lstrlenW(text));}
+ for(unsigned t=30;t<=100;t+=10){int xx=p.x(t);MoveToEx(dc,xx,p.bottom,nullptr);LineTo(dc,xx,p.top);swprintf_s(text,96,L"%u°",t);TextOutW(dc,xx-px(10),p.bottom+px(5),text,lstrlenW(text));}
+ auto curve=[&](const ThermalCurve& c,COLORREF col,bool selected){if(!c.valid())return;GdiOwner<HPEN> pen(CreatePen(PS_SOLID,std::max(1,px(selected?3:1)),col));DcState guard(dc);if(!guard||!pen)return;SelectObject(dc,pen.get());MoveToEx(dc,p.x(c.points[0].t),p.y(c.points[0].v),nullptr);for(std::size_t i=1;i<c.count;++i)LineTo(dc,p.x(c.points[i].t),p.y(c.points[i].v));if(selected){SelectObject(dc,GetStockObject(DC_BRUSH));SetDCBrushColor(dc,col);for(std::size_t i=0;i<c.count;++i){auto point=c.points[i];int x=p.x(point.t),y=p.y(point.v);Ellipse(dc,x-px(4),y-px(4),x+px(4),y+px(4));}}};
+ const COLORREF orange=(mask&1)?RGB(190,91,37):RGB(194,168,151),blue=(mask&2)?RGB(42,117,189):RGB(159,181,202);curve(gpu_selected?cpu:gpu,gpu_selected?orange:blue,false);curve(gpu_selected?gpu:cpu,gpu_selected?blue:orange,true);
+ for(std::size_t i=0;i<markers.size();++i){const auto& m=markers[i];if(!m.label)continue;int lane=rc.top+px(static_cast<int>(i)*18);SetTextColor(dc,m.color);if(!m.temperature){swprintf_s(text,96,L"%.70ls: —",m.label);TextOutW(dc,rc.left+px(5),lane,text,lstrlenW(text));continue;}int xx=p.x(m.temperature);GdiOwner<HPEN> dash(CreatePen(PS_DOT,1,m.color));{DcState guard(dc);if(guard&&dash){SelectObject(dc,dash.get());MoveToEx(dc,xx,lane+px(15),nullptr);LineTo(dc,xx,p.bottom);}}swprintf_s(text,96,L"%.70ls %u°C",m.label,m.temperature);int left=std::clamp(xx-px(65),static_cast<int>(rc.left),std::max(static_cast<int>(rc.left),static_cast<int>(rc.right)-px(130)));RECT r{left,lane,left+px(130),lane+px(17)};DrawTextW(dc,text,-1,&r,DT_CENTER|DT_SINGLELINE|DT_NOPREFIX);if(m.accepted<=100||m.preview<=100){int y=p.y(m.accepted<=100?m.accepted:m.preview);DcState guard(dc);if(!guard)continue;SelectObject(dc,GetStockObject(DC_PEN));SelectObject(dc,GetStockObject(DC_BRUSH));SetDCPenColor(dc,m.color);SetDCBrushColor(dc,m.accepted<=100?m.color:theme.background);Ellipse(dc,xx-px(5),y-px(5),xx+px(5),y+px(5));if(m.accepted<=100){swprintf_s(text,96,L"%u %%",m.accepted);TextOutW(dc,xx+px(54)>rc.right?xx-px(48):xx+px(9),y-px(8),text,lstrlenW(text));}}}
+}
+}
+
+#include "LedoGDITheme.hpp"
+#include <commctrl.h>
+#include <windowsx.h>
+#include <new>
+namespace ledo_gdi {
+namespace {
+constexpr UINT_PTR curve_id=0x6A5;
+struct Editor {ThermalCurve first,second,before;bool gpu=false,changed=false;unsigned mask=3;int drag=-1,selected=-1;HFONT font=nullptr;};
+LRESULT CALLBACK curve_proc(HWND,UINT,WPARAM,LPARAM,UINT_PTR,DWORD_PTR);
+Editor* editor(HWND h){DWORD_PTR p=0;return h&&GetWindowThreadProcessId(h,nullptr)==GetCurrentThreadId()&&GetWindowSubclass(h,curve_proc,curve_id,&p)?reinterpret_cast<Editor*>(p):nullptr;}
+ThermalCurve& active(Editor& s){return s.gpu?s.second:s.first;}
+unsigned edpi(HWND h){auto d=GetDpiForWindow(h);return d?d:96;}
+CurvePlot plot(HWND h){RECT r{};GetClientRect(h,&r);return thermal_plot(r,edpi(h));}
+void notify(HWND h){SendMessageW(GetParent(h),WM_COMMAND,MAKEWPARAM(GetDlgCtrlID(h),LEDO_GDI_CURVE_CHANGED),reinterpret_cast<LPARAM>(h));}
+void paint_editor(HWND h,HDC dc,Editor& s){if(!dc)return;RECT r{};GetClientRect(h,&r);auto t=effective_window_theme(inherited_dark(h).value_or(false));draw_thermal_curves(dc,r,edpi(h),s.font,t,s.first,s.second,s.gpu,s.mask,{});if(GetFocus()==h&&s.selected>=0&&static_cast<std::size_t>(s.selected)<active(s).count){auto p=plot(h);auto point=active(s).points[s.selected];if(p.valid()){int n=scale(7,edpi(h)),x=p.x(point.t),y=p.y(point.v);RECT f{x-n,y-n,x+n,y+n};DrawFocusRect(dc,&f);}}}
+void move_drag(HWND h,Editor& s,int x,int y){auto p=plot(h);if(s.drag<0||!p.valid())return;auto& c=active(s);auto old=c.points[s.drag];if(c.move(s.drag,p.temp(x),p.value(y))&&(old.t!=c.points[s.drag].t||old.v!=c.points[s.drag].v)){s.changed=true;InvalidateRect(h,nullptr,FALSE);}}
+void cancel_drag(HWND h,Editor& s){if(s.drag>=0){active(s)=s.before;s.drag=-1;s.changed=false;InvalidateRect(h,nullptr,FALSE);}if(GetCapture()==h)ReleaseCapture();}
+LRESULT CALLBACK curve_proc(HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR data){auto& s=*reinterpret_cast<Editor*>(data);switch(m){
+ case WM_NCDESTROY:RemoveWindowSubclass(h,curve_proc,id);delete &s;return DefSubclassProc(h,m,w,l);
+ case WM_ERASEBKGND:return 1;case WM_PAINT:{PaintScope p(h);paint_editor(h,p.dc(),s);return 0;}case WM_PRINTCLIENT:paint_editor(h,reinterpret_cast<HDC>(w),s);return 0;
+ case WM_GETFONT:return reinterpret_cast<LRESULT>(s.font);case WM_SETFONT:s.font=reinterpret_cast<HFONT>(w);InvalidateRect(h,nullptr,FALSE);return 0;
+ case WM_GETDLGCODE:return DLGC_WANTARROWS|DLGC_WANTCHARS;
+ case WM_LBUTTONDOWN:if(IsWindowEnabled(h)){SetFocus(h);if(editor(h)!=&s)return 0;auto p=plot(h);int hit=p.hit(active(s),GET_X_LPARAM(l),GET_Y_LPARAM(l),scale(12,edpi(h)));s.selected=hit;if(hit>=0){SetCapture(h);if(GetCapture()==h){s.before=active(s);s.drag=hit;s.changed=false;}}InvalidateRect(h,nullptr,FALSE);}return 0;
+ case WM_MOUSEMOVE:if(s.drag>=0&&GetCapture()==h)move_drag(h,s,GET_X_LPARAM(l),GET_Y_LPARAM(l));return 0;
+ case WM_LBUTTONUP:if(s.drag>=0&&GetCapture()==h){move_drag(h,s,GET_X_LPARAM(l),GET_Y_LPARAM(l));bool changed=s.changed;s.drag=-1;s.changed=false;ReleaseCapture();if(changed&&editor(h)==&s)notify(h);}return 0;
+ case WM_CAPTURECHANGED:if(s.drag>=0){active(s)=s.before;s.drag=-1;s.changed=false;InvalidateRect(h,nullptr,FALSE);}return 0;
+ case WM_CANCELMODE:cancel_drag(h,s);return 0;
+ case WM_LBUTTONDBLCLK:case WM_RBUTTONUP:if(IsWindowEnabled(h)&&s.drag<0){auto p=plot(h);int x=GET_X_LPARAM(l),y=GET_Y_LPARAM(l);if(!p.valid()||x<p.left||x>p.right||y<p.top||y>p.bottom)return 0;int hit=p.hit(active(s),x,y,scale(12,edpi(h)));bool changed=m==WM_LBUTTONDBLCLK?hit<0&&active(s).add(p.temp(x),p.value(y)):hit>=0&&active(s).remove(hit);if(changed){s.selected=-1;InvalidateRect(h,nullptr,FALSE);notify(h);}}return 0;
+ case WM_KEYDOWN:if(w==VK_ESCAPE&&s.drag>=0){cancel_drag(h,s);return 0;}if(IsWindowEnabled(h)&&s.drag<0){auto& c=active(s);if(w==VK_LEFT||w==VK_RIGHT){s.selected=std::clamp(s.selected+(w==VK_RIGHT?1:-1),0,static_cast<int>(c.count)-1);InvalidateRect(h,nullptr,FALSE);return 0;}if(s.selected>=0){auto i=static_cast<std::size_t>(s.selected);auto point=c.points[i];bool changed=false;if(w==VK_UP||w==VK_DOWN){c.move(i,point.t,w==VK_UP?std::min(100u,point.v+1):point.v?point.v-1:0);changed=point.v!=c.points[i].v;}else if(w==VK_DELETE){changed=c.remove(i);if(changed)s.selected=-1;}if(changed){InvalidateRect(h,nullptr,FALSE);notify(h);return 0;}}}break;
+ case WM_ENABLE:if(!w){cancel_drag(h,s);if(editor(h)!=&s)return 0;}[[fallthrough]];case WM_SIZE:case WM_DPICHANGED_AFTERPARENT:case WM_SETFOCUS:case WM_KILLFOCUS:case WM_SETTINGCHANGE:case WM_SYSCOLORCHANGE:case WM_THEMECHANGED:InvalidateRect(h,nullptr,FALSE);break;default:if(m==ledo_gdi_theme_changed())InvalidateRect(h,nullptr,FALSE);break;}
+ return DefSubclassProc(h,m,w,l);}
+}
+HWND create_curve_editor(HWND parent,int id,const ThermalCurve& first,const ThermalCurve& second) noexcept {if(!parent||id<1||id>65535||GetDlgItem(parent,id)||GetWindowThreadProcessId(parent,nullptr)!=GetCurrentThreadId()||!first.valid()||!second.valid())return nullptr;auto s=new(std::nothrow) Editor;if(!s)return nullptr;s->first=first;s->second=second;auto h=CreateWindowExW(0,L"STATIC",L"Curvas",WS_CHILD|WS_VISIBLE|WS_TABSTOP|SS_NOTIFY,0,0,1,1,parent,reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),GetModuleHandleW(nullptr),nullptr);if(!h||!SetWindowSubclass(h,curve_proc,curve_id,reinterpret_cast<DWORD_PTR>(s))){if(h)DestroyWindow(h);delete s;return nullptr;}s->font=reinterpret_cast<HFONT>(SendMessageW(parent,WM_GETFONT,0,0));if(!s->font)s->font=static_cast<HFONT>(GetStockObject(DEFAULT_GUI_FONT));return h;}
+bool set_curve_editor(HWND h,const ThermalCurve& a,const ThermalCurve& b,bool second,unsigned mask) noexcept {auto s=editor(h);if(!s||!a.valid()||!b.valid())return false;cancel_drag(h,*s);if(editor(h)!=s)return false;s->first=a;s->second=b;s->gpu=second;s->mask=mask&3;s->selected=-1;InvalidateRect(h,nullptr,FALSE);return true;}
+bool get_curve_editor(HWND h,ThermalCurve& a,ThermalCurve& b) noexcept {auto s=editor(h);if(!s)return false;a=s->first;b=s->second;return true;}
+}

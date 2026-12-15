@@ -1,0 +1,44 @@
+#pragma once
+#include "LedoGDILayout.hpp"
+#include <array>
+namespace ledo_gdi {
+enum class ProgressShape { Bar, Ring };
+enum class ProgressMode { Determinate, Indeterminate };
+enum class ProgressStatus { Normal, Success, Error, Paused };
+struct ProgressOptions {
+    ProgressShape shape=ProgressShape::Bar;
+    ProgressMode mode=ProgressMode::Determinate;
+    ProgressStatus status=ProgressStatus::Normal;
+    bool percentage=false;
+};
+struct ProgressModel {
+    int low=0, high=100, value=0, step=10;
+    ProgressOptions options{};
+    constexpr bool set_range(int a,int b) noexcept {
+        if(a>=b)return false;
+        low=a;high=b;value=std::clamp(value,low,high);return true;
+    }
+    constexpr int set_value(int v) noexcept {int old=value;value=std::clamp(v,low,high);return old;}
+    constexpr int advance(int v) noexcept {
+        int old=value;value=static_cast<int>(std::clamp<std::int64_t>(static_cast<std::int64_t>(value)+v,low,high));return old;
+    }
+    constexpr int percent() const noexcept {return slider_offset(value,low,high,100);}
+    constexpr bool animates(bool visible,bool enabled) const noexcept {
+        return visible&&enabled&&options.mode==ProgressMode::Indeterminate&&options.status==ProgressStatus::Normal;
+    }
+};
+constexpr std::array<wchar_t,5> progress_percent_text(int n) noexcept {
+    n=std::clamp(n,0,100);std::array<wchar_t,5> label{};int i=0;
+    if(n==100)label[i++]=L'1';
+    if(n>=10)label[i++]=static_cast<wchar_t>(L'0'+n/10%10);
+    label[i++]=static_cast<wchar_t>(L'0'+n%10);label[i]=L'%';return label;
+}
+struct ProgressSpan {int start,end;};
+// Phase in thousandths of one cycle. The segment travels fully offscreen at both ends.
+constexpr ProgressSpan progress_span(int width,unsigned phase) noexcept {
+    if(width<=0)return {0,0};
+    const auto length=std::max(1,width/3);
+    const auto left=static_cast<std::int64_t>(phase%1000)*(static_cast<std::int64_t>(width)+length)/1000-length;
+    return {static_cast<int>(std::clamp<std::int64_t>(left,0,width)),static_cast<int>(std::clamp<std::int64_t>(left+length,0,width))};
+}
+}

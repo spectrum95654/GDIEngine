@@ -1,0 +1,15 @@
+#include "LedoGDIProgressModel.hpp"
+#include <cassert>
+#include <climits>
+#include <cwchar>
+using namespace ledo_gdi;
+int main(){
+ ProgressModel m;assert(m.percent()==0);assert(m.set_range(-10,10));assert(m.percent()==50);
+ assert(m.set_value(30)==0&&m.value==10&&m.percent()==100);assert(m.advance(INT_MAX)==10&&m.value==10);
+ assert(m.advance(INT_MIN)==10&&m.value==-10&&m.percent()==0);assert(!m.set_range(4,4)&&m.low==-10&&m.high==10);
+ assert(m.set_range(INT_MIN,INT_MAX));m.set_value(0);assert(m.percent()==50);m.set_value(INT_MIN);assert(m.percent()==0);m.set_value(INT_MAX);assert(m.percent()==100);
+ assert(!m.animates(true,true));m.options.mode=ProgressMode::Indeterminate;assert(m.animates(true,true)&&!m.animates(false,true)&&!m.animates(true,false));
+ for(auto status:{ProgressStatus::Success,ProgressStatus::Error,ProgressStatus::Paused}){m.options.status=status;assert(!m.animates(true,true));}
+ for(int w:{0,1,2,9,100,4096,INT_MAX})for(unsigned p=0;p<1000;++p){auto s=progress_span(w,p);assert(s.start>=0&&s.end>=s.start&&s.end<=w);if(!p)assert(s.end==0);}
+ for(int i=0;i<=100;++i){auto s=progress_percent_text(i);wchar_t expected[5]{};std::swprintf(expected,5,L"%d%%",i);assert(std::wcscmp(s.data(),expected)==0);}
+}

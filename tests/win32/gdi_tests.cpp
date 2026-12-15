@@ -1,0 +1,54 @@
+#include "LedoGDIUI.hpp"
+#include <cassert>
+using namespace ledo_gdi;
+int main(){
+    HDC dc=CreateCompatibleDC(nullptr);assert(dc);
+    BITMAPINFO bi{};bi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);bi.bmiHeader.biWidth=400;
+    bi.bmiHeader.biHeight=-300;bi.bmiHeader.biPlanes=1;bi.bmiHeader.biBitCount=32;bi.bmiHeader.biCompression=BI_RGB;
+    void* bits=nullptr;HBITMAP bm=CreateDIBSection(dc,&bi,DIB_RGB_COLORS,&bits,nullptr,0);assert(bm&&bits);
+    HGDIOBJ old=SelectObject(dc,bm);assert(old&&old!=HGDI_ERROR);
+    HFONT f=create_font(96,14,L"Segoe UI");assert(f);
+    Theme theme;DrawContext c(dc,96,theme);
+    auto draw_frame=[&]{
+        c.background({0,0,400,300});c.panel({2,2,398,298});
+        c.button({20,20,180,54},L"System",f,Glyph::System,{true,false,false,true});
+        c.button({190,20,350,54},L"Memory",f,Glyph::Memory,{false,false,true,false});
+        c.toggle({20,70,66,92},true);c.slider({20,110,200,140},50,0,100);c.progress({20,160,200,172},50,0,100);
+        GdiFlush();
+    };
+    draw_frame();const DWORD before=GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS);
+    const auto saved_font=GetCurrentObject(dc,OBJ_FONT);const auto saved_pen=GetCurrentObject(dc,OBJ_PEN);
+    for(int i=0;i<200;++i)draw_frame();
+    assert(GetCurrentObject(dc,OBJ_FONT)==saved_font);assert(GetCurrentObject(dc,OBJ_PEN)==saved_pen);
+    assert(GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS)==before);
+    assert(GetPixel(dc,40,166)==theme.accent);assert(GetPixel(dc,180,166)==theme.border);
+    // Verify pixel equality between uncached and cached draws, including a recolor.
+    const DWORD baseline=GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS);
+    {
+        IconWorkspace cache;
+        draw(dc,40,40,20,Glyph::System,RGB(0,80,150),RGB(255,255,255),&cache);
+        draw(dc,80,40,20,Glyph::System,RGB(20,180,90),RGB(240,240,240),&cache);
+        draw(dc,120,40,20,Glyph::System,RGB(20,180,90),RGB(240,240,240));
+        GdiFlush();
+        for(int y=30;y<50;++y)for(int x=-10;x<10;++x)assert(GetPixel(dc,80+x,y)==GetPixel(dc,120+x,y));
+        assert(cache.stats().hits==1&&cache.stats().misses==1);
+        for(int i=0;i<200;++i)draw(dc,80,40,20,Glyph::System,RGB(20,180,90),RGB(240,240,240),&cache);
+        assert(cache.stats().hits==201);
+        // Oversize icons bypass the bounded cache.
+        draw(dc,200,60,48,Glyph::System,theme.accent,theme.background,&cache);
+        assert(cache.stats().hits==201&&cache.stats().misses==1);
+        cache.release_scratch();
+        assert(GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS)==baseline);
+        draw(dc,80,40,20,Glyph::System,theme.accent,theme.background,&cache);
+        assert(cache.stats().hits==202);
+        cache.clear();assert(cache.stats().hits==0);
+    }
+    assert(GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS)==baseline);
+    // RectVisible must honor the current clip region.
+    {DcState guard(dc);assert(guard);IntersectClipRect(dc,0,0,20,20);
+     IconWorkspace cache;
+     DrawContext with_cache(dc,96,theme,&cache);
+     with_cache.button({100,100,200,130},L"Invisible",f,Glyph::Memory,{});
+     assert(cache.stats().misses==0);}
+    SelectObject(dc,old);DeleteObject(f);DeleteObject(bm);DeleteDC(dc);
+}

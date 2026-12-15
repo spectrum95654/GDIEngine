@@ -1,0 +1,22 @@
+#pragma once
+#include <algorithm>
+#include <cstdint>
+namespace ledo_gdi {
+// Saturating integer arithmetic, including INT_MIN and INT_MAX.
+constexpr int stepped_value(int value,int minimum,int maximum,int step,int direction) noexcept {
+    if(minimum>maximum||step<=0||direction==0)return value;
+    const auto base=std::clamp(value,minimum,maximum);
+    const auto next=static_cast<std::int64_t>(base)+(direction>0?static_cast<std::int64_t>(step):-static_cast<std::int64_t>(step));
+    return static_cast<int>(std::clamp(next,static_cast<std::int64_t>(minimum),static_cast<std::int64_t>(maximum)));
+}
+// Return -1 if no selectable item; from -1, Up starts at the last row.
+template<class Valid> constexpr int menu_step(int count,int from,int direction,Valid valid) noexcept {
+    if(count<=0||!direction)return -1;
+    int i=from>=0&&from<count?from:(direction>0?count-1:0);
+    for(int n=0;n<count;++n){i=direction>0?(i==count-1?0:i+1):(i==0?count-1:i-1);if(valid(i))return i;}
+    return -1;
+}
+constexpr int menu_visible_row(int index,int first,int rows) noexcept {
+    return index>=first&&index-first<rows?index-first:-1;
+}
+}
