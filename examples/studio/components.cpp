@@ -43,7 +43,7 @@ int color_index(HWND h){return std::clamp(chosen(h,zone),0,5);}
 void draw_cpu(HDC dc,RECT r,COLORREF ink,COLORREF paper){draw_predator(dc,(r.left+r.right)/2,(r.top+r.bottom)/2,static_cast<int>(std::min(r.right-r.left,r.bottom-r.top)),PredatorGlyph::PowerCpu,ink,paper);}
 void draw_gpu(HDC dc,RECT r,COLORREF ink,COLORREF paper){draw_predator(dc,(r.left+r.right)/2,(r.top+r.bottom)/2,static_cast<int>(std::min(r.right-r.left,r.bottom-r.top)),PredatorGlyph::PowerGpu,ink,paper);}
 void capacity_content(HDC dc,RECT r,COLORREF ink,COLORREF paper,const void* context) noexcept {Theme t;t.background=paper;t.surface=paper;t.text=ink;paint_capacity(dc,r,*static_cast<const unsigned*>(context),t,nullptr,L"Capacidad",L"80 %",80,0,100,70,90,false);}
-void spark_content(HDC dc,RECT r,COLORREF ink,COLORREF paper,const void* context) noexcept {Theme t;t.background=paper;t.text=ink;const int values[]={20,40,25,60,35,75,55,70};ChartSeriesView data{values,nullptr,8,ink};sparkline(dc,r,*static_cast<const unsigned*>(context),t,data,0,100);}
+void spark_content(HDC dc,RECT r,COLORREF ink,COLORREF /*paper*/,const void* context) noexcept {const int values[]={20,40,25,60,35,75,55,70};ChartSeriesView data{values,nullptr,8,ink};sparkline(dc,r,*static_cast<const unsigned*>(context),data,0,100);}
 template<Kind K> bool create(HWND h,State& s){
  if constexpr(K==Kind::Cards){for(int i=0;i<5;++i)if(!button(h,first+i,profiles[i],true)||!button(h,second+i,modules[i],true))return false;
  const wchar_t* modes[]={L"Automático",L"Máximo",L"Manual",L"Térmico"};
