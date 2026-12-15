@@ -79,18 +79,19 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cmake --build controls-only --config Release
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+  studio-portable:
+    needs: windows
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build standalone Studio (static runtime)
+        shell: pwsh
+        run: ./tools/build-studio-portable.ps1
       - uses: actions/upload-artifact@v4
         with:
-          name: LedoGDIEngine-development-x64
-          path: |
-            build/Release/LedoGDIEngine.lib
-            build/Release/LedoGDIStudio.exe
-            benchmark.csv
-            selective-size.csv
-            module-smoke-size.csv
-            full-smoke/Release/*.map
-            selective/Release/*.map
-            window-only/Release/*.map
+          name: LedoGDIStudio-portable-x64
+          path: dist/LedoGDIStudio.exe
+          if-no-files-found: error
   portable:
     runs-on: ubuntu-latest
     steps:
