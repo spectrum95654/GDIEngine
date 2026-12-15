@@ -41,6 +41,8 @@ namespace ledo_gdi {
 // One HWND per control, no timer. Notifications: WM_COMMAND with the control ID
 // and LEDO_GDI_RANGE_CHANGED / LEDO_GDI_SEGMENT_CHANGED. Programmatic setters are silent.
 inline constexpr unsigned LEDO_GDI_RANGE_CHANGED=0x7101,LEDO_GDI_SEGMENT_CHANGED=0x7102;
+// Identifies an attached GDI painter for range, segment, split or toolbar.
+bool is_gdi_extra_control(HWND control) noexcept;
 HWND create_range_slider(HWND parent,int id,const RangeValues& values) noexcept;
 bool get_range_slider(HWND control,RangeValues& values) noexcept;
 bool set_range_slider(HWND control,const RangeValues& values) noexcept;

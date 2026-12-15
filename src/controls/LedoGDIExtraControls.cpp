@@ -54,6 +54,7 @@ LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR ref)
  default:if(m==ledo_gdi_theme_changed())InvalidateRect(h,nullptr,FALSE);break;}return DefSubclassProc(h,m,w,l);}
 HWND make(HWND p,int id,std::unique_ptr<Extra> s,const wchar_t* text) noexcept {if(!p||id<=0||id>65535||GetDlgItem(p,id)||GetWindowThreadProcessId(p,nullptr)!=GetCurrentThreadId())return nullptr;auto h=CreateWindowW(L"BUTTON",text,WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_PUSHBUTTON,0,0,1,1,p,reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),GetModuleHandleW(nullptr),nullptr);if(!h)return nullptr;if(!SetWindowSubclass(h,proc,extra_id,reinterpret_cast<DWORD_PTR>(s.get()))){DestroyWindow(h);return nullptr;}s.release();return h;}
 }
+bool is_gdi_extra_control(HWND h) noexcept {return get(h)!=nullptr;}
 HWND create_range_slider(HWND p,int id,const RangeValues& v) noexcept {if(!v.valid())return nullptr;auto s=std::unique_ptr<Extra>(new(std::nothrow) Extra{Kind::Range});if(!s)return nullptr;s->range=v;return make(p,id,std::move(s),L"Rango: espacio cambia el límite activo");}
 bool get_range_slider(HWND h,RangeValues& v) noexcept {auto s=get(h);if(!s||s->kind!=Kind::Range)return false;v=s->range;return true;}
 bool set_range_slider(HWND h,const RangeValues& v) noexcept {auto s=get(h);if(!s||s->kind!=Kind::Range||!v.valid())return false;s->range=v;InvalidateRect(h,nullptr,FALSE);return true;}

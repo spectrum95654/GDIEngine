@@ -17,6 +17,8 @@ void set_numeric_input(HWND edit,int value) noexcept;
 // Creates a sibling BUTTON HWND owned by the edit attachment. IDs must be distinct.
 // Repeat timer exists only while held; use edit Up/Down for keyboard. UDM_* is not supported.
 HWND attach_numeric_stepper(HWND edit,int spin_id,int minimum,int maximum,int step=1) noexcept;
+// True only for a live GDI-painted numeric/decimal stepper.
+bool is_gdi_stepper(HWND control) noexcept;
 // Fixed-point decimal API; ranges and step are in scaled integer units.
 bool read_decimal_input(HWND edit,unsigned digits,int minimum,int maximum,int& units) noexcept;
 bool set_decimal_input(HWND edit,unsigned digits,int units) noexcept;

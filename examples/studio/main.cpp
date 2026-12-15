@@ -2,6 +2,7 @@
 #include "LedoGDIWidgets.hpp"
 #include "LedoGDIScrollBar.hpp"
 #include "LedoGDIControls.hpp"
+#include "LedoGDIInput.hpp"
 #include "LedoGDIDialog.hpp"
 #include <shellapi.h>
 #include <filesystem>
@@ -33,7 +34,7 @@ bool select(HWND h,State& s,int index){if(index<0||index>=count)return false;int
 LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){LRESULT result=0;if(window_frame_message(h,m,w,l,result))return result;auto s=reinterpret_cast<State*>(GetWindowLongPtrW(h,GWLP_USERDATA));if(m==WM_NCCREATE){s=static_cast<State*>(reinterpret_cast<CREATESTRUCTW*>(l)->lpCreateParams);SetWindowLongPtrW(h,GWLP_USERDATA,reinterpret_cast<LONG_PTR>(s));}if(!s)return DefWindowProcW(h,m,w,l);
  if(s->taskbar_message&&m==s->taskbar_message&&s->page){SendMessageW(s->page->hwnd,m,w,l);return 0;}
  if(m==ledo_gdi_theme_changed()&&m){s->header.set_dark(w!=0);apply_window_frame(h,w!=0);for(auto a:s->nav)if(a)InvalidateRect(a,nullptr,FALSE);InvalidateRect(h,nullptr,FALSE);return 0;}
- switch(m){case WM_CREATE:{HeaderButton buttons[]={{theme_id,L"Cambiar tema",HeaderCommand::Action,theme_icon,h},{0,L"Minimizar",HeaderCommand::Minimize},{0,L"Maximizar / restaurar",HeaderCommand::MaximizeRestore},{0,L"Cerrar",HeaderCommand::Close}};if(!s->header.create(h,{L"LedoGDIStudio v0.8.5 x64",L"By Abel Elias Ledo Amachi",LoadIconW(GetModuleHandleW(nullptr),MAKEINTRESOURCEW(101)),false,buttons,4}))return -1;
+ switch(m){case WM_CREATE:{HeaderButton buttons[]={{theme_id,L"Cambiar tema",HeaderCommand::Action,theme_icon,h},{0,L"Minimizar",HeaderCommand::Minimize},{0,L"Maximizar / restaurar",HeaderCommand::MaximizeRestore},{0,L"Cerrar",HeaderCommand::Close}};if(!s->header.create(h,{L"LedoGDIStudio v0.8.6 x64",L"By Abel Elias Ledo Amachi",LoadIconW(GetModuleHandleW(nullptr),MAKEINTRESOURCEW(101)),false,buttons,4}))return -1;
  const wchar_t* labels[count]{};for(int i=0;i<count;++i){labels[i]=sections[i].label;s->nav[i]=CreateWindowW(L"BUTTON",labels[i],WS_CHILD|WS_TABSTOP|BS_OWNERDRAW,0,0,1,1,h,reinterpret_cast<HMENU>(static_cast<INT_PTR>(nav_id+i)),GetModuleHandleW(nullptr),nullptr);if(!s->nav[i])return -1;set_ledo_gdi_tooltip(s->nav[i],labels[i]);}s->compact=create_dropdown(h,compact_id,labels,count,0);s->viewport=CreateWindowExW(WS_EX_CONTROLPARENT,L"STATIC",L"",WS_CHILD|WS_VISIBLE|WS_CLIPCHILDREN|WS_CLIPSIBLINGS,0,0,1,1,h,nullptr,GetModuleHandleW(nullptr),nullptr);if(!s->compact||!s->viewport||!s->v.create(h,3,Axis::Vertical)||!s->h.create(h,4,Axis::Horizontal))return -1;s->taskbar_message=RegisterWindowMessageW(L"TaskbarCreated");set_window_theme(h,false);apply_window_frame(h,false);fonts(h,*s);return select(h,*s,0)?0:-1;}
  case WM_SIZE:layout(h,*s);s->header.invalidate_button(2);return 0;
  case WM_DPICHANGED:{auto r=reinterpret_cast<RECT*>(l);SetWindowPos(h,nullptr,r->left,r->top,r->right-r->left,r->bottom-r->top,SWP_NOZORDER|SWP_NOACTIVATE);fonts(h,*s);layout(h,*s);return 0;}
@@ -49,6 +50,43 @@ LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){LRESULT result=0;if(windo
  }return DefWindowProcW(h,m,w,l);}
 }
 namespace {
-BOOL CALLBACK audit_studio_button(HWND h,LPARAM value){wchar_t cls[32]{};GetClassNameW(h,cls,32);if(lstrcmpiW(cls,L"BUTTON")==0){auto style=GetWindowLongPtrW(h,GWL_STYLE)&BS_TYPEMASK;if(style==BS_PUSHBUTTON||style==BS_DEFPUSHBUTTON){*reinterpret_cast<bool*>(value)=false;return FALSE;}}return TRUE;}
+// Emit diagnostics to the inherited CTest pipe without allocating a console.
+void smoke_log(const wchar_t* message) noexcept {
+ OutputDebugStringW(message);
+ char bytes[2048]{};const int n=WideCharToMultiByte(CP_UTF8,0,message,-1,bytes,static_cast<int>(sizeof(bytes)),nullptr,nullptr);
+ auto out=GetStdHandle(STD_ERROR_HANDLE);DWORD written=0;
+ if(n>1&&out&&out!=INVALID_HANDLE_VALUE)WriteFile(out,bytes,static_cast<DWORD>(n-1),&written,nullptr);
 }
-int WINAPI wWinMain(HINSTANCE inst,HINSTANCE,PWSTR,int show){int argc=0;auto argv=CommandLineToArgvW(GetCommandLineW(),&argc);if(!argv)return 1;bool smoke=argc==2&&wcscmp(argv[1],L"--smoke")==0;if(argc==3&&wcscmp(argv[1],L"--benchmark")==0){std::filesystem::path path(argv[2]);LocalFree(argv);std::ofstream out(path);if(!out)return 4;int code=studio::benchmark(out);out.flush();return out?code:4;}LocalFree(argv);SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);INITCOMMONCONTROLSEX cc{sizeof(cc),ICC_WIN95_CLASSES|ICC_BAR_CLASSES|ICC_LISTVIEW_CLASSES|ICC_TAB_CLASSES};InitCommonControlsEx(&cc);State s;s.smoke=smoke;WNDCLASSW wc{};wc.lpfnWndProc=proc;wc.hInstance=inst;wc.hIcon=LoadIconW(inst,MAKEINTRESOURCEW(101));wc.hCursor=LoadCursorW(nullptr,IDC_ARROW);wc.lpszClassName=L"LedoGDI.Studio";if(!RegisterClassW(&wc))return 1;auto h=CreateWindowW(wc.lpszClassName,L"LedoGDIStudio v0.8.5 x64 — By Abel Elias Ledo Amachi",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,CW_USEDEFAULT,CW_USEDEFAULT,1100,800,nullptr,nullptr,inst,&s);if(!h)return 2;if(smoke){bool ok=true;for(int i=0;i<count;++i){ok=select(h,s,i)&&ok;if(s.page){EnumChildWindows(s.page->hwnd,audit_studio_button,reinterpret_cast<LPARAM>(&ok));RedrawWindow(s.page->hwnd,nullptr,nullptr,RDW_INVALIDATE|RDW_ALLCHILDREN|RDW_UPDATENOW);set_window_theme(h,true);RedrawWindow(s.page->hwnd,nullptr,nullptr,RDW_INVALIDATE|RDW_ALLCHILDREN|RDW_UPDATENOW);set_window_theme(h,false);}}auto f=studio::frame(h);ok=bool(f)&&ok;if(f)EnumChildWindows(f->hwnd,audit_studio_button,reinterpret_cast<LPARAM>(&ok));f.reset();DestroyWindow(h);return ok?0:5;}ShowWindow(h,show);MSG msg{};BOOL result;while((result=GetMessageW(&msg,nullptr,0,0))>0){auto target=msg.hwnd?GetAncestor(msg.hwnd,GA_ROOT):h;if(!target||!IsDialogMessageW(target,&msg)){TranslateMessage(&msg);DispatchMessageW(&msg);}}return result<0?3:static_cast<int>(msg.wParam);}
+struct SmokeAudit {const wchar_t* section;const wchar_t* phase;bool ok=true;};
+BOOL CALLBACK audit_studio_button(HWND h,LPARAM value){
+ auto& audit=*reinterpret_cast<SmokeAudit*>(value);wchar_t cls[32]{};GetClassNameW(h,cls,32);
+ if(lstrcmpiW(cls,L"BUTTON")!=0)return TRUE;
+ const auto style=GetWindowLongPtrW(h,GWL_STYLE)&BS_TYPEMASK;
+ if(style!=BS_PUSHBUTTON&&style!=BS_DEFPUSHBUTTON)return TRUE;
+ // Native HWND is only the host: verify the actual installed GDI subclass.
+ if(is_gdi_extra_control(h)||is_gdi_stepper(h))return TRUE;
+ wchar_t label[128]{},message[512]{};GetWindowTextW(h,label,128);
+ swprintf_s(message,512,L"[Studio smoke] %ls / %ls: unstyled BUTTON id=%d type=%ld text=%ls\n",audit.section,audit.phase,GetDlgCtrlID(h),static_cast<long>(style),label);
+ smoke_log(message);audit.ok=false;return TRUE;
+}
+bool audit_tree(HWND h,const wchar_t* section,const wchar_t* phase){
+ SmokeAudit audit{section,phase};EnumChildWindows(h,audit_studio_button,reinterpret_cast<LPARAM>(&audit));return audit.ok;
+}
+bool run_smoke(HWND h,State& s){
+ bool ok=true;
+ for(int i=0;i<count;++i){
+  if(!select(h,s,i)){wchar_t message[256]{};swprintf_s(message,256,L"[Studio smoke] creation failed: %ls\n",sections[i].label);smoke_log(message);ok=false;continue;}
+  ok=audit_tree(h,sections[i].label,L"light")&&ok;
+  RedrawWindow(s.page->hwnd,nullptr,nullptr,RDW_INVALIDATE|RDW_ALLCHILDREN|RDW_UPDATENOW);
+  set_window_theme(h,true);
+  RedrawWindow(s.page->hwnd,nullptr,nullptr,RDW_INVALIDATE|RDW_ALLCHILDREN|RDW_UPDATENOW);
+  ok=audit_tree(h,sections[i].label,L"dark")&&ok;
+  set_window_theme(h,false);
+ }
+ auto f=studio::frame(h);
+ if(f)ok=audit_tree(f->hwnd,L"Header demo",L"light")&&ok;
+ else{smoke_log(L"[Studio smoke] creation failed: Header demo\n");ok=false;}
+ f.reset();smoke_log(ok?L"[Studio smoke] all pages passed\n":L"[Studio smoke] failed\n");return ok;
+}
+}
+int WINAPI wWinMain(HINSTANCE inst,HINSTANCE,PWSTR,int show){int argc=0;auto argv=CommandLineToArgvW(GetCommandLineW(),&argc);if(!argv)return 1;bool smoke=argc==2&&wcscmp(argv[1],L"--smoke")==0;if(argc==3&&wcscmp(argv[1],L"--benchmark")==0){std::filesystem::path path(argv[2]);LocalFree(argv);std::ofstream out(path);if(!out)return 4;int code=studio::benchmark(out);out.flush();return out?code:4;}LocalFree(argv);SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);INITCOMMONCONTROLSEX cc{sizeof(cc),ICC_WIN95_CLASSES|ICC_BAR_CLASSES|ICC_LISTVIEW_CLASSES|ICC_TAB_CLASSES};InitCommonControlsEx(&cc);State s;s.smoke=smoke;WNDCLASSW wc{};wc.lpfnWndProc=proc;wc.hInstance=inst;wc.hIcon=LoadIconW(inst,MAKEINTRESOURCEW(101));wc.hCursor=LoadCursorW(nullptr,IDC_ARROW);wc.lpszClassName=L"LedoGDI.Studio";if(!RegisterClassW(&wc))return 1;auto h=CreateWindowW(wc.lpszClassName,L"LedoGDIStudio v0.8.6 x64 — By Abel Elias Ledo Amachi",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,CW_USEDEFAULT,CW_USEDEFAULT,1100,800,nullptr,nullptr,inst,&s);if(!h)return 2;if(smoke){const bool ok=run_smoke(h,s);DestroyWindow(h);return ok?0:5;}ShowWindow(h,show);MSG msg{};BOOL result;while((result=GetMessageW(&msg,nullptr,0,0))>0){auto target=msg.hwnd?GetAncestor(msg.hwnd,GA_ROOT):h;if(!target||!IsDialogMessageW(target,&msg)){TranslateMessage(&msg);DispatchMessageW(&msg);}}return result<0?3:static_cast<int>(msg.wParam);}

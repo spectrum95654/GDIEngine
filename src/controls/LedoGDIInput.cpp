@@ -73,6 +73,11 @@ void set_numeric_input(HWND h,int v) noexcept {wchar_t text[32]{};swprintf(text,
 bool read_decimal_input(HWND h,unsigned digits,int lo,int hi,int& units) noexcept {if(!h||lo>hi||GetWindowTextLengthW(h)>31)return false;wchar_t text[32]{};int v=0;if(!GetWindowTextW(h,text,32)||!parse_fixed(text,digits,v)||v<lo||v>hi)return false;units=v;return true;}
 bool set_decimal_input(HWND h,unsigned digits,int units) noexcept {wchar_t text[32]{};return h&&format_fixed(units,digits,text)&&SetWindowTextW(h,text)!=FALSE;}
 bool set_input_icon(HWND h,InputIconPainter painter) noexcept {if(!style_input(h))return false;DWORD_PTR ref=0;if(!GetWindowSubclass(h,edit_proc,input_id,&ref))return false;reinterpret_cast<Input*>(ref)->icon=painter;return SetWindowPos(h,nullptr,0,0,0,0,SWP_NOMOVE|SWP_NOSIZE|SWP_NOZORDER|SWP_NOACTIVATE|SWP_FRAMECHANGED)!=FALSE;}
+bool is_gdi_stepper(HWND h) noexcept {
+ DWORD_PTR ref=0;
+ if(!h||GetWindowThreadProcessId(h,nullptr)!=GetCurrentThreadId()||!GetWindowSubclass(h,spin_proc,spin_subclass_id,&ref)||!ref)return false;
+ return reinterpret_cast<Input*>(ref)->spin==h;
+}
 HWND attach_numeric_stepper(HWND edit,int spin_id,int minimum,int maximum,int step) noexcept {return attach_decimal_stepper(edit,spin_id,0,minimum,maximum,step);}
 HWND attach_decimal_stepper(HWND edit,int spin_id,unsigned digits,int minimum,int maximum,int step) noexcept {
  if(!numeric_scale(digits)||!edit||spin_id<=0||spin_id>65535||minimum>maximum||step<=0||!style_input(edit))return nullptr;
