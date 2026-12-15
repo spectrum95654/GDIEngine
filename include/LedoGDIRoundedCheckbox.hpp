@@ -1,7 +1,8 @@
 #pragma once
 #include <windows.h>
 #include <commctrl.h>
-#include "LedoGDISmoothControls.hpp"
+#include "detail/LedoGDISelectionPaint.hpp"
+#include "LedoGDITheme.hpp"
 #include "detail/LedoGDISystemTheme.hpp"
 
 // Preserve the native BS_AUTOCHECKBOX control and its state, keyboard,
@@ -12,24 +13,13 @@ inline void paint(HWND h,HDC dc) noexcept {
     RECT r{};if(!dc||!GetClientRect(h,&r))return;
     const int saved=SaveDC(dc);if(!saved)return;
     const bool enabled=IsWindowEnabled(h)!=FALSE;
-    const bool checked=SendMessageW(h,BM_GETCHECK,0,0)==BST_CHECKED;
+    const auto checked=SendMessageW(h,BM_GETCHECK,0,0);
     const auto state=SendMessageW(h,BM_GETSTATE,0,0);
-    const bool contrast=detail::high_contrast_enabled();
-    const auto bg=GetSysColor(COLOR_WINDOW),fg=GetSysColor(enabled?COLOR_WINDOWTEXT:COLOR_GRAYTEXT);
-    const COLORREF accent=contrast?GetSysColor(COLOR_HIGHLIGHT):RGB(0,120,215);
-    const COLORREF border=contrast?fg:enabled?RGB(130,130,130):RGB(190,190,190);
-    SelectObject(dc,GetStockObject(DC_BRUSH));SelectObject(dc,GetStockObject(DC_PEN));
-    SetDCBrushColor(dc,bg);FillRect(dc,&r,static_cast<HBRUSH>(GetStockObject(DC_BRUSH)));
+    const auto theme=effective_window_theme(inherited_dark(h).value_or(false));
+    const auto bg=theme.background,fg=enabled?theme.text:theme.muted;
+    fill(dc,r,bg);
     const int size=scale(h,16),x=r.left+scale(h,1),y=(r.top+r.bottom-size)/2;
-    SetDCBrushColor(dc,checked?(enabled?accent:GetSysColor(COLOR_GRAYTEXT)):bg);
-    SetDCPenColor(dc,checked&&enabled?accent:border);
-    if(!smooth_controls::checkbox(dc,x,y,size,checked,bg,checked?(enabled?accent:GetSysColor(COLOR_GRAYTEXT)):bg,checked&&enabled?accent:border,contrast?GetSysColor(COLOR_HIGHLIGHTTEXT):RGB(255,255,255))){
-    RoundRect(dc,x,y,x+size,y+size,scale(h,6),scale(h,6));
-    if(checked){
-        auto pen=CreatePen(PS_SOLID,scale(h,2),contrast?GetSysColor(COLOR_HIGHLIGHTTEXT):RGB(255,255,255));
-        if(pen){auto old=SelectObject(dc,pen);MoveToEx(dc,x+scale(h,4),y+scale(h,8),nullptr);LineTo(dc,x+scale(h,7),y+scale(h,11));LineTo(dc,x+scale(h,12),y+scale(h,5));SelectObject(dc,old);DeleteObject(pen);}
-    }
-    }
+    detail::paint_selection_box(dc,x,y,size,checked==BST_CHECKED?1:checked==BST_INDETERMINATE?2:0,theme,bg,enabled);
     RECT label=r;label.left=x+size+scale(h,7);
     wchar_t text[512]{};GetWindowTextW(h,text,512);
     if(auto font=SendMessageW(h,WM_GETFONT,0,0))SelectObject(dc,reinterpret_cast<HFONT>(font));
@@ -47,6 +37,7 @@ inline LRESULT CALLBACK subclass(HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,DWO
     if(m==WM_ERASEBKGND)return 1;
     if(m==WM_PAINT){PAINTSTRUCT ps{};auto dc=BeginPaint(h,&ps);paint(h,dc);EndPaint(h,&ps);return 0;}
     if(m==WM_PRINTCLIENT){paint(h,reinterpret_cast<HDC>(w));return 0;}
+    if(m==ledo_gdi_theme_changed()){InvalidateRect(h,nullptr,FALSE);return 0;}
     const auto result=DefSubclassProc(h,m,w,l);
     switch(m){case BM_SETCHECK:case BM_SETSTATE:case WM_ENABLE:case WM_SETTEXT:case WM_SETFONT:
     case WM_SETFOCUS:case WM_KILLFOCUS:case WM_UPDATEUISTATE:case WM_SYSCOLORCHANGE:case WM_THEMECHANGED:

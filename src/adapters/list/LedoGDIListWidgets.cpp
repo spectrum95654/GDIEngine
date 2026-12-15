@@ -1,4 +1,5 @@
 #include "LedoGDIList.hpp"
+#include "detail/LedoGDISelectionPaint.hpp"
 #include "LedoGDIScrollBar.hpp"
 #include <cwchar>
 namespace ledo_gdi {
@@ -25,7 +26,7 @@ void paint_list_row(HDC dc,RECT r,unsigned dpi,HFONT font,const Theme& theme,con
 }
 void paint_list_header(HDC dc,RECT r,unsigned dpi,HFONT font,const Theme& theme,SelectionMark mark,const wchar_t* title,const wchar_t* size,const wchar_t* status){
  if(!dc||!RectVisible(dc,&r))return;DcState guard(dc);if(!guard)return;IntersectClipRect(dc,r.left,r.top,r.right,r.bottom);DrawContext c(dc,dpi,theme);auto col=columns(r,dpi);auto px=[dpi](int n){return scale(n,dpi);};fill(dc,r,theme.background);
- draw_list_glyph(dc,mark==SelectionMark::All?ListGlyph::Check:mark==SelectionMark::Partial?ListGlyph::Partial:ListGlyph::Square,{r.left+px(8),r.top+px(3),r.left+px(22),r.bottom-px(3)},theme.text,theme.background);
+ const int n=px(16);detail::paint_selection_box(dc,r.left+px(8),(r.top+r.bottom-n)/2,n,mark==SelectionMark::All?1:mark==SelectionMark::Partial?2:0,theme,theme.background);
  c.text({r.left+px(30),r.top,col.title,r.bottom},safe(title),font,theme.text);c.text({col.title,r.top,col.size,r.bottom},safe(size),font,theme.text);c.text({col.size,r.top,r.right,r.bottom},safe(status),font,theme.text);
 }
 void paint_list_counter(HDC dc,RECT r,unsigned dpi,HFONT font,const Theme& theme,const wchar_t* label,const wchar_t* count,ButtonState state){

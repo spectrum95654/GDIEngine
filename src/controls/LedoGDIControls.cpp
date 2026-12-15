@@ -23,7 +23,7 @@ void paint_toggle(HWND w,HDC dc,const ToggleStyle& style){
     if(GetFocus()==w&&!(SendMessageW(w,WM_QUERYUISTATE,0,0)&UISF_HIDEFOCUS)){InflateRect(&r,-1,-1);DrawFocusRect(dc,&r);}
 }
 LRESULT CALLBACK toggle_proc(HWND w,UINT msg,WPARAM wp,LPARAM lp,UINT_PTR id,DWORD_PTR ref){
-    const auto* style=reinterpret_cast<const ToggleStyle*>(ref);
+    auto theme=effective_window_theme(inherited_dark(w).value_or(false));const ToggleStyle fallback{&theme,nullptr};const auto* style=ref?reinterpret_cast<const ToggleStyle*>(ref):&fallback;
     switch(msg){
     case WM_NCDESTROY:RemoveWindowSubclass(w,toggle_proc,id);return DefSubclassProc(w,msg,wp,lp);
     case WM_PAINT:{PaintScope paint(w);paint_toggle(w,paint.dc(),*style);return 0;}
@@ -33,12 +33,12 @@ LRESULT CALLBACK toggle_proc(HWND w,UINT msg,WPARAM wp,LPARAM lp,UINT_PTR id,DWO
     }
     auto result=DefSubclassProc(w,msg,wp,lp);
     switch(msg){case BM_SETCHECK:case BM_SETSTATE:case BM_CLICK:case WM_LBUTTONUP:case WM_KEYUP:case WM_ENABLE:case WM_SETFOCUS:case WM_KILLFOCUS:case WM_UPDATEUISTATE:case WM_SETTEXT:case WM_SETFONT:case WM_SIZE:case WM_THEMECHANGED:
-        if(IsWindow(w))InvalidateRect(w,nullptr,FALSE);break;default:break;}
+        if(IsWindow(w))InvalidateRect(w,nullptr,FALSE);break;default:if(msg==ledo_gdi_theme_changed()&&IsWindow(w))InvalidateRect(w,nullptr,FALSE);break;}
     return result;
 }
 }
 HWND create_toggle(HWND parent,int id,const wchar_t* label,bool checked){
-    auto w=child(parent,id,L"BUTTON",label,BS_AUTOCHECKBOX);if(w)set_toggle(w,checked);return w;
+    auto w=child(parent,id,L"BUTTON",label,BS_AUTOCHECKBOX);if(w){if(!SetWindowSubclass(w,toggle_proc,toggle_subclass_id,0)){DestroyWindow(w);return nullptr;}set_toggle(w,checked);}return w;
 }
 HWND create_slider(HWND parent,int id,int low,int high,int value){
     if(high<=low)return nullptr;INITCOMMONCONTROLSEX init{sizeof(init),ICC_BAR_CLASSES};if(!InitCommonControlsEx(&init))return nullptr;

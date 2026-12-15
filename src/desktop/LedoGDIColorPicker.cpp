@@ -17,7 +17,7 @@ namespace {
 using namespace color_model;
 constexpr int width=320,height=180,hue_width=360;
 struct State {
- HWND dialog{};
+ HWND dialog{},owner{};bool modeless=false,show_header=true;ColorPickerDock dock=ColorPickerDock::Floating;ColorPickerAccepted accepted=nullptr;void* context=nullptr;ColorPickerPanel* panel=nullptr;
  WindowHeader header;Theme theme=window_theme(false);GdiOwner<HBRUSH> background,edit_background;GdiOwner<HFONT> action_font;
  LedColor color{};
  Hsv value{};
@@ -139,10 +139,15 @@ void apply_theme(State& s,bool dark) noexcept {
 }
 bool add_header(State& s) noexcept {
  auto h=s.dialog;const bool dark=inherited_dark(h).value_or(false);auto dpi=GetDpiForWindow(h);if(!dpi)dpi=96;
- const int extra=scale(header_height,dpi);RECT window{};GetWindowRect(h,&window);
+ const int extra=s.show_header?scale(header_height,dpi):0;RECT window{},client{};GetWindowRect(h,&window);GetClientRect(h,&client);
+ // The custom header is the only caption. Preserve original client dimensions.
+ SetWindowLongPtrW(h,GWL_STYLE,GetWindowLongPtrW(h,GWL_STYLE)&~static_cast<LONG_PTR>(WS_CAPTION|WS_SYSMENU));
+ RECT outer=client;AdjustWindowRectEx(&outer,static_cast<DWORD>(GetWindowLongPtrW(h,GWL_STYLE)),FALSE,static_cast<DWORD>(GetWindowLongPtrW(h,GWL_EXSTYLE)));
+ SetWindowPos(h,nullptr,window.left,window.top,outer.right-outer.left,outer.bottom-outer.top,SWP_NOZORDER|SWP_NOACTIVATE|SWP_FRAMECHANGED);
+ GetWindowRect(h,&window);
  for(HWND child=GetWindow(h,GW_CHILD);child;child=GetWindow(child,GW_HWNDNEXT)){RECT r{};GetWindowRect(child,&r);POINT pt{r.left,r.top};ScreenToClient(h,&pt);SetWindowPos(child,nullptr,pt.x,pt.y+extra,0,0,SWP_NOSIZE|SWP_NOZORDER|SWP_NOACTIVATE);}
  SetWindowPos(h,nullptr,window.left,window.top-extra/2,window.right-window.left,window.bottom-window.top+extra,SWP_NOZORDER|SWP_NOACTIVATE);
- HeaderButton close{0,L"Cerrar",HeaderCommand::Close};if(!s.header.create(h,{L"Elegir color",L"HSV / RGB / HEX",nullptr,dark,&close,1}))return false;
+ HeaderButton close{0,L"Cerrar",HeaderCommand::Close};if(s.show_header&&!s.header.create(h,{L"Elegir color",L"HSV / RGB / HEX",nullptr,dark,&close,1}))return false;
  RECT r{};GetClientRect(h,&r);s.header.place(r.right,dpi);
  // Resource footer retains the original right/bottom anchors, but uses common metrics.
  s.action_font.reset(create_font(dpi,action_font_size,L"Segoe UI"));
@@ -154,14 +159,29 @@ bool add_header(State& s) noexcept {
  place(ok,pos.x-aw,pos.y-bh,aw,bh);place(cancel,pos.x-aw-gap-cw,pos.y-bh,cw,bh);
  apply_theme(s,dark);return true;
 }
+void dock_panel(State& s) noexcept {
+ if(!s.dialog||!s.owner||s.dock==ColorPickerDock::Floating)return;
+ RECT owner{},panel{};GetWindowRect(s.owner,&owner);GetWindowRect(s.dialog,&panel);MONITORINFO monitor{sizeof(monitor)};if(!GetMonitorInfoW(MonitorFromWindow(s.owner,MONITOR_DEFAULTTONEAREST),&monitor))return;
+ const LONG width=panel.right-panel.left,height=panel.bottom-panel.top;LONG x=s.dock==ColorPickerDock::Left?owner.left-width:owner.right;
+ if(x<monitor.rcWork.left&&owner.right+width<=monitor.rcWork.right)x=owner.right;
+ if(x+width>monitor.rcWork.right&&owner.left-width>=monitor.rcWork.left)x=owner.left-width;
+ x=std::clamp(x,monitor.rcWork.left,std::max(monitor.rcWork.left,monitor.rcWork.right-width));auto y=std::clamp(owner.top,monitor.rcWork.top,std::max(monitor.rcWork.top,monitor.rcWork.bottom-height));
+ SetWindowPos(s.dialog,nullptr,x,y,0,0,SWP_NOSIZE|SWP_NOZORDER|SWP_NOACTIVATE);
+}
+LRESULT CALLBACK owner_proc(HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR data){auto& s=*reinterpret_cast<State*>(data);
+ if(m==WM_WINDOWPOSCHANGED||m==WM_DPICHANGED)dock_panel(s);
+ if(m==WM_NCDESTROY){RemoveWindowSubclass(h,owner_proc,id);s.owner=nullptr;if(s.dialog)DestroyWindow(s.dialog);}
+ return DefSubclassProc(h,m,w,l);
+}
+void finish(State& s,int result){auto h=s.dialog;if(!s.modeless){EndDialog(h,result);return;}auto cb=s.accepted;auto ctx=s.context;auto color=s.color;auto panel=s.panel;bool accepted=result==IDOK&&s.valid&&s.initialized;DestroyWindow(h);if(panel)panel->close();if(accepted&&cb)cb(ctx,color);}
 INT_PTR CALLBACK dialog_proc(HWND h,UINT msg,WPARAM w,LPARAM l) {
  if(msg==WM_INITDIALOG){
   auto& s=*reinterpret_cast<State*>(l);s.dialog=h;SetWindowLongPtrW(h,DWLP_USER,l);s.updating=true;
-  if(!add_header(s)){EndDialog(h,IDCANCEL);return TRUE;}
-  for(int id:{LEDO_GDI_IDC_PICK_HEX,LEDO_GDI_IDC_PICK_RED,LEDO_GDI_IDC_PICK_GREEN,LEDO_GDI_IDC_PICK_BLUE})if(!style_input(GetDlgItem(h,id))){EndDialog(h,IDCANCEL);return TRUE;}
+  if(!add_header(s)){finish(s,IDCANCEL);return TRUE;}
+  for(int id:{LEDO_GDI_IDC_PICK_HEX,LEDO_GDI_IDC_PICK_RED,LEDO_GDI_IDC_PICK_GREEN,LEDO_GDI_IDC_PICK_BLUE})if(!style_input(GetDlgItem(h,id))){finish(s,IDCANCEL);return TRUE;}
   SendDlgItemMessageW(h,LEDO_GDI_IDC_PICK_HEX,EM_SETLIMITTEXT,7,0);
   for(int i=0;i<3;++i)SendDlgItemMessageW(h,LEDO_GDI_IDC_PICK_RED+i,EM_SETLIMITTEXT,3,0);
-  for(int id:{LEDO_GDI_IDC_PICK_SPECTRUM,LEDO_GDI_IDC_PICK_HUE})if(!SetWindowSubclass(GetDlgItem(h,id),picker_control,static_cast<UINT_PTR>(id),reinterpret_cast<DWORD_PTR>(&s))){s.valid=false;EndDialog(h,IDCANCEL);return TRUE;}
+  for(int id:{LEDO_GDI_IDC_PICK_SPECTRUM,LEDO_GDI_IDC_PICK_HUE})if(!SetWindowSubclass(GetDlgItem(h,id),picker_control,static_cast<UINT_PTR>(id),reinterpret_cast<DWORD_PTR>(&s))){s.valid=false;finish(s,IDCANCEL);return TRUE;}
   for(int i=0;i<hue_width;++i)s.strip[static_cast<size_t>(i)]=pixel(rgb({static_cast<double>(i),1,1}));
   s.value=hsv(s.color);sync(s);s.initialized=true;SendMessageW(h,DM_SETDEFID,IDOK,0);
   return TRUE;
@@ -174,13 +194,13 @@ INT_PTR CALLBACK dialog_proc(HWND h,UINT msg,WPARAM w,LPARAM l) {
  case WM_CTLCOLORSTATIC:case WM_CTLCOLOREDIT:{auto dc=reinterpret_cast<HDC>(w);SetTextColor(dc,s->theme.text);SetBkColor(dc,msg==WM_CTLCOLOREDIT?s->theme.surface:s->theme.background);SetBkMode(dc,msg==WM_CTLCOLOREDIT?OPAQUE:TRANSPARENT);return reinterpret_cast<INT_PTR>(msg==WM_CTLCOLOREDIT?s->edit_background.get():s->background.get());}
  case WM_DRAWITEM:if(l){draw(*s,*reinterpret_cast<const DRAWITEMSTRUCT*>(l));return TRUE;}break;
  case WM_COMMAND:{const int id=LOWORD(w),code=HIWORD(w);
-  if(id==IDOK){if(s->valid)EndDialog(h,IDOK);return TRUE;}
-  if(id==IDCANCEL){EndDialog(h,IDCANCEL);return TRUE;}
+  if(id==IDOK){if(s->valid)finish(*s,IDOK);return TRUE;}
+  if(id==IDCANCEL){finish(*s,IDCANCEL);return TRUE;}
   if(code==EN_CHANGE&&id>=LEDO_GDI_IDC_PICK_HEX&&id<=LEDO_GDI_IDC_PICK_BLUE){changed(*s,id);return TRUE;}
   if(code==BN_CLICKED&&id>=LEDO_GDI_IDC_PICK_PALETTE&&id<LEDO_GDI_IDC_PICK_PALETTE+static_cast<int>(palette.size())){set_color(*s,unpack(palette[static_cast<size_t>(id-LEDO_GDI_IDC_PICK_PALETTE)]));return TRUE;}
   break;}
- case WM_NCDESTROY:SetWindowLongPtrW(h,DWLP_USER,0);return FALSE;
- case WM_CLOSE:EndDialog(h,IDCANCEL);return TRUE;
+ case WM_NCDESTROY:if(s->owner)RemoveWindowSubclass(s->owner,owner_proc,reinterpret_cast<UINT_PTR>(s));s->dialog=nullptr;SetWindowLongPtrW(h,DWLP_USER,0);return FALSE;
+ case WM_CLOSE:finish(*s,IDCANCEL);return TRUE;
  }
  return FALSE;
 }
@@ -190,4 +210,15 @@ std::optional<color_model::LedColor> choose_color(HWND owner,color_model::LedCol
  const auto result=DialogBoxParamW(resource_module?resource_module:GetModuleHandleW(nullptr),MAKEINTRESOURCEW(LEDO_GDI_IDD_COLOR_PICKER),owner,dialog_proc,reinterpret_cast<LPARAM>(s.get()));
  return result==IDOK&&s->valid&&s->initialized?std::optional<color_model::LedColor>{s->color}:std::nullopt;
 }
+bool ColorPickerPanel::open(HWND owner,color_model::LedColor initial,ColorPickerAccepted accepted,void* context,ColorPickerDock dock,bool header,HINSTANCE resource_module){
+ close();if(!owner||GetWindowThreadProcessId(owner,nullptr)!=GetCurrentThreadId())return false;
+ auto s=std::make_unique<State>();s->color=initial;s->owner=GetAncestor(owner,GA_ROOT);s->modeless=true;s->show_header=header;s->dock=dock;s->accepted=accepted;s->context=context;
+ auto h=CreateDialogParamW(resource_module?resource_module:GetModuleHandleW(nullptr),MAKEINTRESOURCEW(LEDO_GDI_IDD_COLOR_PICKER),s->owner,dialog_proc,reinterpret_cast<LPARAM>(s.get()));
+ if(!h||!s->dialog||!s->initialized){if(s->dialog)DestroyWindow(s->dialog);return false;}
+ if(!SetWindowSubclass(s->owner,owner_proc,reinterpret_cast<UINT_PTR>(s.get()),reinterpret_cast<DWORD_PTR>(s.get()))){DestroyWindow(h);return false;}
+ dock_panel(*s);s->panel=this;state_=s.release();ShowWindow(h,SW_SHOWNORMAL);return true;
+}
+void ColorPickerPanel::close() noexcept {auto s=static_cast<State*>(state_);state_=nullptr;if(s){if(s->dialog)DestroyWindow(s->dialog);delete s;}}
+HWND ColorPickerPanel::hwnd() const noexcept {auto s=static_cast<State*>(state_);return s?s->dialog:nullptr;}
+void ColorPickerPanel::reposition() noexcept {if(auto s=static_cast<State*>(state_))dock_panel(*s);}
 }

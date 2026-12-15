@@ -4,7 +4,8 @@
 #include "LedoGDIInteractionModel.hpp"
 #include "LedoGDIScrollBar.hpp"
 #include "LedoGDIResources.hpp"
-#include "LedoGDIActionGeometry.hpp"
+#include "detail/LedoGDIPopupFrame.hpp"
+#include "detail/LedoGDISelectionPaint.hpp"
 #include <windowsx.h>
 #include <commctrl.h>
 #include <string>
@@ -45,16 +46,17 @@ void arrow(HDC dc,int x,int y,int size,COLORREF ink,bool left){DcState state(dc)
 LRESULT CALLBACK menu_proc(HWND h,UINT m,WPARAM w,LPARAM l){auto s=reinterpret_cast<Menu*>(GetWindowLongPtrW(h,GWLP_USERDATA));if(m==WM_NCCREATE){s=static_cast<Menu*>(reinterpret_cast<CREATESTRUCTW*>(l)->lpCreateParams);SetWindowLongPtrW(h,GWLP_USERDATA,reinterpret_cast<LONG_PTR>(s));return TRUE;}if(!s)return DefWindowProcW(h,m,w,l);
  if(m==ledo_gdi_theme_changed()&&m){s->theme=effective_window_theme(w!=0);auto t=s->theme;t.background=t.surface;s->scroll.set_theme(t);InvalidateRect(h,nullptr,FALSE);return 0;}
  switch(m){case WM_ERASEBKGND:return 1;
- case WM_PAINT:{PaintScope p(h);auto dc=p.dc();if(!dc)return 0;RECT r{};GetClientRect(h,&r);fill(dc,r,s->theme.border);InflateRect(&r,-1,-1);fill(dc,r,s->theme.surface);DrawContext c(dc,s->dpi,s->theme);
+ case WM_PAINT:{PaintScope p(h);auto dc=p.dc();if(!dc)return 0;RECT r{};GetClientRect(h,&r);fill(dc,r,s->theme.surface);DrawContext c(dc,s->dpi,s->theme);
   for(int j=0;j<s->rows&&s->level().first+j<count(*s);++j){int i=s->level().first+j;auto b=row_rect(h,*s,j);if(!RectVisible(dc,&b))continue;auto a=item(*s,i);bool is_back=s->depth&&i==0;
    if(!a.id&&!branch(a)&&!is_back){int y=(b.top+b.bottom)/2;fill(dc,{b.left+scale(8,s->dpi),y,b.right-scale(8,s->dpi),y+1},s->theme.border);continue;}
-   auto colors=control_colors(s->theme,{!a.enabled,i==s->level().hot,false,false,false});auto paper=colors.paper,ink=colors.ink;if(i==s->level().hot)rounded(dc,b,scale(8,s->dpi),paper,paper);
+   auto colors=control_colors(s->theme,{!a.enabled,i==s->level().hot,false,false,false});auto paper=colors.paper,ink=colors.ink;if(i==s->level().hot)rounded(dc,b,scale(2*standard_visual_metrics.button_radius,s->dpi),paper,paper);
    int n=scale(16,s->dpi),x=b.left+scale(14,s->dpi),y=(b.top+b.bottom)/2;
    if(is_back)arrow(dc,x,y,scale(4,s->dpi),ink,true);
-   if(s->checklist&&!a.checked){RECT box{x-n/2,y-n/2,x+n/2,y+n/2};rounded(dc,box,scale(3,s->dpi),paper,s->theme.border);}if(a.checked){GlyphCanvas icon(dc,x,y,n,ink,paper);action_geometry::action_glyph<action_geometry::ActionIcon::Check>(icon);}
+   if(s->checklist)detail::paint_selection_box(dc,x-n/2,y-n/2,n,a.checked?1:0,s->theme,paper,a.enabled);
+   else if(a.checked)detail::paint_check(dc,x,y,n,a.enabled?s->theme.accent:ink,paper);
    if(a.icon){int ix=x+scale(22,s->dpi);try{a.icon(dc,{ix-n/2,y-n/2,ix+n/2,y+n/2},ink,paper);}catch(...){}}
    if(branch(a)){arrow(dc,b.right-scale(12,s->dpi),y,scale(4,s->dpi),ink,false);b.right-=scale(22,s->dpi);}b.left+=scale(a.icon?48:28,s->dpi);b.right-=scale(5,s->dpi);c.text(b,a.text,s->font.get(),ink);
-  }return 0;}
+  }detail::paint_popup_outline(dc,r,s->dpi,s->theme);return 0;}
  case WM_MOUSEMOVE:case WM_LBUTTONUP:{RECT r{};GetClientRect(h,&r);int x=GET_X_LPARAM(l),y=GET_Y_LPARAM(l);if(x>0&&x<r.right-1-(s->scroll.visible()?scale(14,s->dpi):0)&&y>0&&y<r.bottom-1){int i=s->level().first+(y-1)/s->row;if(valid(*s,i)){if(m==WM_LBUTTONUP)activate(h,*s,i);else select(h,*s,i);}}return 0;}
  case WM_MOUSEWHEEL:if(s->scroll.hwnd())s->scroll.wheel(GET_WHEEL_DELTA_WPARAM(w));return 0;
  case WM_NOTIFY:{auto n=reinterpret_cast<ScrollNotification*>(l);if(n&&n->hdr.hwndFrom==s->scroll.hwnd()&&n->hdr.code==LEDO_GDI_SCROLL_CHANGED){s->level().first=n->position;InvalidateRect(h,nullptr,FALSE);return 0;}break;}
@@ -69,7 +71,7 @@ static unsigned popup_impl(HWND anchor,const PopupItem* items,int n,bool align,c
  Menu s{dpi_for(anchor),effective_window_theme(inherited_dark(anchor).value_or(false))};s.levels[0]={items,n};s.cascade=cascade;s.cascade_depth=depth;s.checklist=checklist;s.font.reset(create_font(s.dpi,12,L"Segoe UI"));s.row=std::max(1,scale(28,s.dpi));int width=scale(140,s.dpi),max_rows=0,budget=max_items;bool ok=false;auto dc=GetDC(anchor);if(dc){{DcState guard(dc);if(s.font)SelectObject(dc,s.font.get());ok=inspect(items,n,0,budget,max_rows,width,dc,s.dpi);}ReleaseDC(anchor,dc);}else ok=inspect(items,n,0,budget,max_rows,width,nullptr,s.dpi);if(!ok)return 0;
  auto e=lateral?dropdown_extent(n,s.row,mi.rcWork.bottom-mi.rcWork.top,0,16):dropdown_extent(cascade?n:max_rows,s.row,mi.rcWork.bottom-a.bottom,a.top-mi.rcWork.top,16);if(!e.rows)return 0;s.rows=e.rows;width=std::min<int>(width,mi.rcWork.right-mi.rcWork.left);int x=std::clamp<int>(align?a.right-width:a.left,mi.rcWork.left,mi.rcWork.right-width),y=e.above?a.top-e.height:a.bottom;if(lateral){x=lateral->right+width<=mi.rcWork.right?lateral->right:lateral->left-width;x=std::clamp<int>(x,mi.rcWork.left,mi.rcWork.right-width);y=std::clamp<int>(lateral->top,mi.rcWork.top,mi.rcWork.bottom-e.height);}
  auto owner=GetAncestor(anchor,GA_ROOT);auto old_focus=GetFocus();auto h=CreateWindowExW(WS_EX_TOOLWINDOW,menu_class,L"Menu",WS_POPUP|WS_CLIPCHILDREN,x,y,width,e.height,owner,nullptr,GetModuleHandleW(nullptr),&s);if(!h)return 0;if(cascade)cascade->windows[depth]=h;
- if(auto region=CreateRoundRectRgn(0,0,width+1,e.height+1,scale(16,s.dpi),scale(16,s.dpi)))if(!SetWindowRgn(h,region,FALSE))DeleteObject(region);
+ detail::shape_popup(h,width,e.height,s.dpi);
  if((cascade?n:max_rows)>s.rows){auto t=s.theme;t.background=t.surface;if(!s.scroll.create(h,1,Axis::Vertical,t,false,false)){DestroyWindow(h);if(cascade)cascade->windows[depth]=nullptr;return 0;}s.scroll.place(width-1-scale(14,s.dpi),1,e.height-2,s.dpi);s.scroll.set_range(n,s.rows,1);}
  step(h,s,1);ShowWindow(h,SW_SHOW);SetFocus(h);MSG msg{};while(!s.done&&(!cascade||!cascade->cancel)&&IsWindow(h)&&IsWindow(anchor)){int rc=GetMessageW(&msg,nullptr,0,0);if(rc<=0){if(rc==0)PostQuitMessage(static_cast<int>(msg.wParam));if(cascade)cascade->cancel=true;break;}if((msg.message==WM_LBUTTONDOWN||msg.message==WM_RBUTTONDOWN||msg.message==WM_NCLBUTTONDOWN||msg.message==WM_NCRBUTTONDOWN)&&msg.hwnd!=h&&!IsChild(h,msg.hwnd)){s.done=true;if(cascade){bool family=false;for(auto window:cascade->windows)if(window&&(msg.hwnd==window||IsChild(window,msg.hwnd)))family=true;if(!family)cascade->cancel=true;}break;}TranslateMessage(&msg);DispatchMessageW(&msg);}
  s.opening=true;if(IsWindow(h))DestroyWindow(h);if(cascade)cascade->windows[depth]=nullptr;if(GetActiveWindow()==owner){auto target=IsWindow(old_focus)&&IsWindowEnabled(old_focus)?old_focus:anchor;if(IsWindow(target)&&IsWindowEnabled(target))SetFocus(target);}return s.result;

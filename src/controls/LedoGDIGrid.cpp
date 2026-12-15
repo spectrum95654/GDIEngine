@@ -1,3 +1,4 @@
+#include "detail/LedoGDISelectionPaint.hpp"
 #include "LedoGDIGrid.hpp"
 #include "LedoGDIAdvancedModel.hpp"
 #include "LedoGDINumericModel.hpp"
@@ -45,7 +46,7 @@ void paint(HWND h,HDC dc,Grid& s){if(!dc)return;DcState guard(dc);if(!guard)retu
  fill(dc,{0,g.header-1,g.width,g.header},t.border);
  for(int row=first;row<end;++row){const int top=g.header+(row-first)*g.row;RECT rr{0,top,g.width,std::min(g.header+g.body,top+g.row)};if(!RectVisible(dc,&rr))continue;bool active=s.multiple?s.selection.contains(row):row==s.selected;fill(dc,rr,active?t.selected:t.background);x=-off;
   for(int col=0;col<s.n;++col){int right=x+s.widths[col];RECT cell{x,top,right,rr.bottom};if(RectVisible(dc,&cell)){DcState clip(dc);if(!clip){x=right;continue;}IntersectClipRect(dc,cell.left,cell.top,cell.right,cell.bottom);wchar_t buffer[512]{};s.text(s.context,row,col,buffer,512);buffer[511]=0;RECT label{x+pad,top,right-pad,rr.bottom};
-   if(col==0){if(s.multiple){int n=scale(12,d),cy=(top+rr.bottom)/2;RECT check{label.left,cy-n/2,label.left+n,cy-n/2+n};rounded(dc,check,scale(3,d),active?t.accent:t.surface,active?t.accent:t.border);if(active){DcState pen(dc);if(pen){SelectObject(dc,GetStockObject(DC_PEN));SetDCPenColor(dc,RGB(255,255,255));POINT pts[]={{check.left+2,cy},{check.left+n/3,cy+n/4},{check.right-2,cy-n/4}};Polyline(dc,pts,3);}}label.left+=scale(20,d);}
+   if(col==0){if(s.multiple){int n=scale(16,d),cy=(top+rr.bottom)/2;detail::paint_selection_box(dc,label.left,cy-n/2,n,active?1:0,t,active?t.selected:t.background);label.left+=scale(20,d);}
    if(s.tree_info){auto node=s.tree_info(s.context,row);label.left+=scale(14,d)*std::clamp(node.depth,0,64);if(node.branch){RECT b=label;b.right=b.left+scale(14,d);c.text(b,node.expanded?L"−":L"+",f,active?ink:t.text,DT_CENTER|DT_SINGLELINE|DT_VCENTER); }label.left+=scale(16,d);}}
    c.text(label,buffer,f,active?ink:t.text);}x=right;}
   fill(dc,{0,rr.bottom-1,g.width,rr.bottom},t.border);if(row==s.selected&&GetFocus()==h)DrawFocusRect(dc,&rr);

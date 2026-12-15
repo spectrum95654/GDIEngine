@@ -1,3 +1,4 @@
+#include "LedoGDICheckGeometry.hpp"
 #include "LedoGDIList.hpp"
 #include <cwchar>
 #include "LedoGDISelection.hpp"
@@ -134,7 +135,7 @@ case ListGlyph::Circle: ellipse(3,3,21,21);break;
 #endif
 
 #if LEDO_GDI_LIST_CircleCheck
-case ListGlyph::CircleCheck: c.filled_circle(12,12,10);c.white_path({p(6,12),p(10,16),p(18,8)});break;
+case ListGlyph::CircleCheck: c.filled_circle(12,12,10);c.white_path({p(check_geometry::ax,check_geometry::ay),p(check_geometry::bx,check_geometry::by),p(check_geometry::cx,check_geometry::cy)});break;
 #endif
 
 #if LEDO_GDI_LIST_Partial
@@ -150,11 +151,11 @@ case ListGlyph::Info: ellipse(3,3,21,21);line({p(12,11),p(12,17)});line({p(12,7)
 #endif
 
 #if LEDO_GDI_LIST_Check
-case ListGlyph::Check: rect(3,3,21,21);if(icon==ListGlyph::Check)line({p(6,12),p(10,16),p(18,8)});break;
+case ListGlyph::Check: rect(3,3,21,21);if(icon==ListGlyph::Check)line({p(check_geometry::ax,check_geometry::ay),p(check_geometry::bx,check_geometry::by),p(check_geometry::cx,check_geometry::cy)});break;
 #endif
 
 #if LEDO_GDI_LIST_Square
-case ListGlyph::Square: rect(3,3,21,21);if(icon==ListGlyph::Check)line({p(6,12),p(10,16),p(18,8)});break;
+case ListGlyph::Square: rect(3,3,21,21);if(icon==ListGlyph::Check)line({p(check_geometry::ax,check_geometry::ay),p(check_geometry::bx,check_geometry::by),p(check_geometry::cx,check_geometry::cy)});break;
 #endif
  }
 }

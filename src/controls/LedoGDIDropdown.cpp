@@ -4,6 +4,8 @@
 #include "LedoGDIScrollBar.hpp"
 #include "LedoGDIResources.hpp"
 #include "detail/LedoGDISystemTheme.hpp"
+#include "detail/LedoGDIPopupFrame.hpp"
+#include "detail/LedoGDISelectionPaint.hpp"
 #include <windowsx.h>
 #include <vector>
 #include <string>
@@ -32,7 +34,17 @@ Theme scroll_palette(const State& s) noexcept {auto t=palette(s);t.background=t.
 void notify(HWND h,UINT code) noexcept {if(IsWindow(h))SendMessageW(GetParent(h),WM_COMMAND,MAKEWPARAM(GetDlgCtrlID(h),code),reinterpret_cast<LPARAM>(h));}
 void label(HDC dc,RECT r,const State& s,int i,COLORREF ink) noexcept {if(!valid(s,i)||r.right<=r.left)return;DcState guard(dc);if(!guard)return;SelectObject(dc,s.font?s.font:GetStockObject(DEFAULT_GUI_FONT));SetBkMode(dc,TRANSPARENT);SetTextColor(dc,ink);DrawTextW(dc,s.items[i].text.c_str(),-1,&r,DT_LEFT|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX|DT_END_ELLIPSIS);}
 void paint_anchor(HWND h,HDC dc,const State& s) noexcept {RECT r{};GetClientRect(h,&r);if(!dc||r.right<=0||r.bottom<=0)return;auto t=palette(s);bool en=IsWindowEnabled(h)!=FALSE;auto ink=en?t.text:t.muted;fill(dc,r,t.background);rounded(dc,r,px(h,22),en?t.surface:t.disabled,en&&(GetFocus()==h||s.popup)?t.accent:t.border);RECT tr=r;tr.left+=px(h,10);tr.right-=px(h,24);label(dc,tr,s,s.selected,ink);if(r.right<px(h,24))return;DcState guard(dc);if(!guard)return;SelectObject(dc,GetStockObject(DC_PEN));SetDCPenColor(dc,ink);int x=r.right-px(h,14),y=r.bottom/2;MoveToEx(dc,x-px(h,4),y-px(h,2),nullptr);LineTo(dc,x,y+px(h,2));LineTo(dc,x+px(h,5),y-px(h,3));}
-void paint_popup(HWND h,HDC dc,const Popup& p) noexcept {RECT r{};GetClientRect(h,&r);auto& s=*p.owner;auto t=palette(s);fill(dc,r,t.border);InflateRect(&r,-1,-1);fill(dc,r,t.surface);if(p.scroll.visible())r.right-=scale(14,p.dpi);for(int j=0;j<p.rows;++j){int i=p.first+j;if(!valid(s,i))break;RECT row{r.left,r.top+j*p.row,r.right,r.top+(j+1)*p.row};if(!RectVisible(dc,&row))continue;if(i==p.highlight)fill(dc,row,t.selected);row.left+=scale(9,p.dpi);row.right-=scale(4,p.dpi);label(dc,row,s,i,i==p.highlight&&t.selected_text!=CLR_INVALID?t.selected_text:t.text);}}
+void paint_popup(HWND h,HDC dc,const Popup& p) noexcept {
+ RECT r{};GetClientRect(h,&r);if(!dc)return;auto& s=*p.owner;auto t=palette(s);
+ auto frame=r;fill(dc,r,t.surface);InflateRect(&r,-1,-1);if(p.scroll.visible())r.right-=scale(14,p.dpi);
+ for(int j=0;j<p.rows;++j){int i=p.first+j;if(!valid(s,i))break;RECT row{r.left+2,r.top+j*p.row,r.right-2,r.top+(j+1)*p.row};if(!RectVisible(dc,&row))continue;
+  auto paper=i==p.highlight?t.selected:t.surface;auto ink=i==p.highlight&&t.selected_text!=CLR_INVALID?t.selected_text:t.text;
+  if(i==p.highlight)rounded(dc,row,scale(2*standard_visual_metrics.button_radius,p.dpi),paper,paper);
+  if(i==s.selected)detail::paint_check(dc,row.left+scale(12,p.dpi),(row.top+row.bottom)/2,scale(16,p.dpi),t.selected_text!=CLR_INVALID?ink:t.accent,paper);
+  row.left+=scale(28,p.dpi);row.right-=scale(4,p.dpi);label(dc,row,s,i,ink);
+ }
+ detail::paint_popup_outline(dc,frame,p.dpi,t);
+}
 void redraw(State& s) noexcept {InvalidateRect(s.hwnd,nullptr,FALSE);if(s.popup)InvalidateRect(s.popup,nullptr,FALSE);}
 void close_popup(State& s,bool commit=false,bool restore=false,int index=-1) noexcept {HWND a=s.hwnd,p=s.popup;if(!p)return;const int old=s.selected;if(commit&&valid(s,index))s.selected=index;bool changed=old!=s.selected;s.popup=nullptr;DestroyWindow(p);if(!IsWindow(a))return;InvalidateRect(a,nullptr,FALSE);if(restore&&IsWindowEnabled(a))SetFocus(a);if(!IsWindow(a))return; if(changed)notify(a,CBN_SELCHANGE);if(IsWindow(a))notify(a,commit?CBN_SELENDOK:CBN_SELENDCANCEL);if(IsWindow(a))notify(a,CBN_CLOSEUP);}
 void highlight(HWND h,Popup& p,int i,bool reveal) noexcept {if(!valid(*p.owner,i))return;int old=p.highlight;p.highlight=i;int first=p.first;if(reveal)p.first=p.scroll.set_position(dropdown_reveal(p.first,i,count(*p.owner),p.rows));if(first!=p.first)InvalidateRect(h,nullptr,FALSE);else if(old!=i){RECT r{};GetClientRect(h,&r);if(p.scroll.visible())r.right-=scale(14,p.dpi);for(int n:{old,i})if(n>=p.first&&n-p.first<p.rows){RECT a{1,1+(n-p.first)*p.row,r.right-1,1+(n-p.first+1)*p.row};InvalidateRect(h,&a,FALSE);}}}
@@ -41,6 +53,7 @@ void open_popup(State& s) noexcept {if(s.popup||!IsWindowEnabled(s.hwnd)||!count
     if(!register_class(popup_class,popup_proc))return;
     // The window owns its popup data from WM_NCCREATE to WM_NCDESTROY.
     auto p=CreateWindowExW(WS_EX_TOOLWINDOW,popup_class,L"Options",WS_POPUP|WS_CLIPCHILDREN,x,y,width,extent.height,GetAncestor(a,GA_ROOT),nullptr,GetModuleHandleW(nullptr),&s);if(!p)return;
+    detail::shape_popup(p,width,extent.height,d);
     auto* q=popup(p);q->rows=extent.rows;q->row=row;q->dpi=d;q->highlight=valid(s,s.selected)?s.selected:0;
     if(count(s)>q->rows){if(!q->scroll.create(p,scroll_id,Axis::Vertical,scroll_palette(s),false,false)){DestroyWindow(p);return;}q->scroll.place(width-1-scale(14,d),1,extent.height-2,d);q->scroll.set_range(count(s),q->rows,1);q->first=q->scroll.set_position(dropdown_reveal(0,q->highlight,count(s),q->rows));}
     s.popup=p;notify(a,CBN_DROPDOWN);if(!IsWindow(a)||!IsWindow(p)||state(a)->popup!=p)return;ShowWindow(p,SW_SHOW);SetFocus(p);InvalidateRect(a,nullptr,FALSE);

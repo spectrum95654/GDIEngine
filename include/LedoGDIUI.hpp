@@ -1,6 +1,7 @@
 #pragma once
 #include "LedoGDIEngine.hpp"
 #include "LedoGDILayout.hpp"
+#include "LedoGDIVisualMetrics.hpp"
 #include "LedoGDIProgressModel.hpp"
 #include "LedoGDIExtraModel.hpp"
 namespace ledo_gdi {
@@ -14,7 +15,7 @@ constexpr Theme dark_theme() noexcept {return {RGB(27,29,32),RGB(37,40,44),RGB(6
 // Shared semantic palette. selected_text is set by the high-contrast theme.
 struct ControlVisual {bool disabled=false,hot=false,pressed=false,focused=false,selected=false;};
 struct ControlColors {COLORREF paper,border,ink;};
-inline constexpr int control_radius=8,control_padding=10;
+inline constexpr int control_radius=standard_visual_metrics.button_radius,control_padding=10;
 constexpr COLORREF mix_color(COLORREF a,COLORREF b,unsigned weight) noexcept {
  weight=std::min(weight,100u);auto mix=[weight](unsigned x,unsigned y){return (x*(100-weight)+y*weight+50)/100;};
  return RGB(mix(GetRValue(a),GetRValue(b)),mix(GetGValue(a),GetGValue(b)),mix(GetBValue(a),GetBValue(b)));

@@ -1,6 +1,8 @@
 #pragma once
 #include <windows.h>
+#include "LedoGDICheckGeometry.hpp"
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <memory>
 #include <new>
@@ -22,21 +24,27 @@ inline bool segment(double x,double y,double ax,double ay,double bx,double by,do
 }
 template<class Paint> inline bool raster(HDC dc,int x,int y,int w,int h,Paint paint) noexcept {
  if(!dc||w<=0||h<=0||w>256||h>256)return false;
- auto pixels=std::unique_ptr<std::uint32_t[]>(new(std::nothrow) std::uint32_t[static_cast<size_t>(w)*h]);if(!pixels)return false;
+ std::array<std::uint32_t,1024> small;std::unique_ptr<std::uint32_t[]> large;const auto count=static_cast<size_t>(w)*h;
+ auto* pixels=small.data();if(count>small.size()){large.reset(new(std::nothrow) std::uint32_t[count]);if(!large)return false;pixels=large.get();}
  constexpr int samples=4,total=samples*samples;
  for(int j=0;j<h;++j)for(int i=0;i<w;++i){unsigned r=0,g=0,b=0;
   for(int sy=0;sy<samples;++sy)for(int sx=0;sx<samples;++sx){const auto c=paint(i+(sx+0.5)/samples,j+(sy+0.5)/samples);r+=GetRValue(c);g+=GetGValue(c);b+=GetBValue(c);}
   pixels[static_cast<size_t>(j)*w+i]=((r+total/2)/total<<16)|((g+total/2)/total<<8)|((b+total/2)/total);
  }
  BITMAPINFO bi{};bi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);bi.bmiHeader.biWidth=w;bi.bmiHeader.biHeight=-h;bi.bmiHeader.biPlanes=1;bi.bmiHeader.biBitCount=32;bi.bmiHeader.biCompression=BI_RGB;
- return StretchDIBits(dc,x,y,w,h,0,0,w,h,pixels.get(),&bi,DIB_RGB_COLORS,SRCCOPY)>0;
+ return StretchDIBits(dc,x,y,w,h,0,0,w,h,pixels,&bi,DIB_RGB_COLORS,SRCCOPY)>0;
 }
-inline bool checkbox(HDC dc,int x,int y,int size,bool checked,COLORREF bg,COLORREF face,COLORREF border,COLORREF mark) noexcept {
+inline bool checkbox_state(HDC dc,int x,int y,int size,int state,COLORREF bg,COLORREF face,COLORREF border,COLORREF mark) noexcept {
  return raster(dc,x,y,size,size,[=](double a,double b){const double u=a*16/size,v=b*16/size;
   if(!rounded(u,v,16,16,4))return bg;
-  if(checked&&(segment(u,v,4,8,7,11,1.0)||segment(u,v,7,11,12,5,1.0)))return mark;
+  constexpr auto q=[](int n){return 2.0+n*0.5;};using namespace check_geometry;
+  if(state==1&&(segment(u,v,q(ax),q(ay),q(bx),q(by),1.0)||segment(u,v,q(bx),q(by),q(cx),q(cy),1.0)))return mark;
+  if(state==2&&segment(u,v,4,8,12,8,1.0))return mark;
   return rounded(u-1,v-1,14,14,3)?face:border;
  });
+}
+inline bool checkbox(HDC dc,int x,int y,int size,bool checked,COLORREF bg,COLORREF face,COLORREF border,COLORREF mark) noexcept {
+ return checkbox_state(dc,x,y,size,checked?1:0,bg,face,border,mark);
 }
 // Common antialiased switch, uses the same coverage rasterizer as the checkbox.
 inline bool toggle(HDC dc,RECT rc,bool on,COLORREF bg,COLORREF track,COLORREF knob) noexcept {

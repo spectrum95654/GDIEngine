@@ -1,10 +1,13 @@
 #include "LedoGDIPopup.hpp"
 #include <cassert>
+#include "LedoGDIResources.hpp"
 using namespace ledo_gdi;
+static void assert_rounded(HWND h){RECT r{};assert(GetClientRect(h,&r));GdiOwner<HRGN> region(CreateRectRgn(0,0,0,0));assert(region&&GetWindowRgn(h,region.get())!=ERROR);assert(!PtInRegion(region.get(),0,0));assert(!PtInRegion(region.get(),r.right-1,0));assert(!PtInRegion(region.get(),0,r.bottom-1));assert(!PtInRegion(region.get(),r.right-1,r.bottom-1));assert(PtInRegion(region.get(),r.right/2,r.bottom/2));}
+
 namespace {
 constexpr UINT drive=WM_APP+1;
 BOOL CALLBACK find_menu(HWND h,LPARAM l){if(is_action_popup(h)){*reinterpret_cast<HWND*>(l)=h;return FALSE;}return TRUE;}
-LRESULT CALLBACK parent_proc(HWND h,UINT m,WPARAM w,LPARAM l){if(m==drive){HWND menu=nullptr;EnumThreadWindows(GetCurrentThreadId(),find_menu,reinterpret_cast<LPARAM>(&menu));assert(menu);auto key=[&](WPARAM k){SendMessageW(menu,WM_KEYDOWN,k,0);};if(w==4){PostMessageW(h,drive,5,0);key(VK_RIGHT);}else if(w==5){auto active=GetFocus();assert(is_action_popup(active));SendMessageW(active,WM_KEYDOWN,VK_RETURN,0);}else if(w==6){key(VK_SPACE);key(VK_DOWN);key(VK_SPACE);key(VK_ESCAPE);}else if(w==1){key(VK_RIGHT);key(VK_DOWN);key(VK_RETURN);}else if(w==2){key(VK_RIGHT);key(VK_LEFT);key(VK_DOWN);key(VK_RETURN);}else key(VK_ESCAPE);return 0;}return DefWindowProcW(h,m,w,l);}
+LRESULT CALLBACK parent_proc(HWND h,UINT m,WPARAM w,LPARAM l){if(m==drive){HWND menu=nullptr;EnumThreadWindows(GetCurrentThreadId(),find_menu,reinterpret_cast<LPARAM>(&menu));assert(menu);assert_rounded(menu);auto key=[&](WPARAM k){SendMessageW(menu,WM_KEYDOWN,k,0);};if(w==4){PostMessageW(h,drive,5,0);key(VK_RIGHT);}else if(w==5){auto active=GetFocus();assert(is_action_popup(active));assert_rounded(active);SendMessageW(active,WM_KEYDOWN,VK_RETURN,0);}else if(w==6){key(VK_SPACE);key(VK_DOWN);key(VK_SPACE);key(VK_ESCAPE);}else if(w==1){key(VK_RIGHT);key(VK_DOWN);key(VK_RETURN);}else if(w==2){key(VK_RIGHT);key(VK_LEFT);key(VK_DOWN);key(VK_RETURN);}else key(VK_ESCAPE);return 0;}return DefWindowProcW(h,m,w,l);}
 }
 int main(){
  WNDCLASSW wc{};wc.lpfnWndProc=parent_proc;wc.hInstance=GetModuleHandleW(nullptr);wc.lpszClassName=L"LedoGDI.PopupTest";assert(RegisterClassW(&wc));

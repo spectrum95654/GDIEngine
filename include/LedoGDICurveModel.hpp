@@ -8,6 +8,7 @@ struct CurvePoint {unsigned t=0,v=0;};
 struct ThermalCurve {
  std::array<CurvePoint,71> points{{{30,0},{100,100}}};std::size_t count=2;
  bool valid()const noexcept {if(count<2||count>points.size()||points[0].t!=30||points[count-1].t!=100)return false;for(std::size_t i=0;i<count;++i)if(points[i].v>100||(i&&(points[i].t<=points[i-1].t||points[i].v<points[i-1].v)))return false;return true;}
+ unsigned interpolate(unsigned t) const noexcept {if(!valid())return 0;t=std::clamp(t,30u,100u);for(std::size_t i=1;i<count;++i)if(t<=points[i].t){auto a=points[i-1],b=points[i];return a.v+((b.v-a.v)*(t-a.t)+(b.t-a.t)/2)/(b.t-a.t);}return points[count-1].v;}
  bool move(std::size_t i,unsigned t,unsigned v)noexcept{if(!valid()||i>=count)return false;points[i].t=i==0?30:i+1==count?100:std::clamp(t,points[i-1].t+1,points[i+1].t-1);points[i].v=std::clamp(v,i?points[i-1].v:0u,i+1<count?points[i+1].v:100u);return true;}
  bool add(unsigned t,unsigned v)noexcept{if(!valid()||t<=30||t>=100||count>=points.size())return false;std::size_t i=1;while(points[i].t<t)++i;if(points[i].t==t)return false;v=std::clamp(v,points[i-1].v,points[i].v);for(std::size_t j=count;j>i;--j)points[j]=points[j-1];points[i]={t,v};++count;return true;}
  bool remove(std::size_t i)noexcept{if(!valid()||i==0||i>=count-1)return false;for(auto j=i;j+1<count;++j)points[j]=points[j+1];--count;return true;}

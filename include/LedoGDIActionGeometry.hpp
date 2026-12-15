@@ -1,11 +1,12 @@
 #pragma once
+#include "LedoGDICheckGeometry.hpp"
 // Shared Predator action paths, original 24-unit grid; Refresh from core; Trash new.
 namespace ledo_gdi::action_geometry {
 enum class ActionIcon : unsigned { Save=1, Reset, Check, Battery, Stop, Cancel, Export, Import, Repeat, Gear, Info, Refresh, Trash };
 template<ActionIcon icon,class DrawContext> inline void action_glyph(DrawContext& c){
  if constexpr(icon==ActionIcon::Save){c.path({{4,3},{17,3},{21,7},{21,21},{3,21},{3,3},{4,3}});c.path({{7,3},{7,10},{16,10},{16,3}});c.rounded(7,14,17,21,1);}
  else if constexpr(icon==ActionIcon::Reset){c.curve(4,10,{{6,3},{17,2},{20,9},{25,18},{12,25},{5,18}});c.path({{3,4},{3,11},{10,11}});}
- else if constexpr(icon==ActionIcon::Check){c.path({{4,12},{10,18},{21,6}});}
+ else if constexpr(icon==ActionIcon::Check){c.path({{check_geometry::ax,check_geometry::ay},{check_geometry::bx,check_geometry::by},{check_geometry::cx,check_geometry::cy}});}
  else if constexpr(icon==ActionIcon::Battery){c.rounded(2,6,20,18,2);c.path({{20,10},{23,10},{23,14},{20,14}});c.path({{11,8},{8,13},{13,13},{10,16}});}
  else if constexpr(icon==ActionIcon::Stop){c.rounded(5,5,19,19,2);}
  else if constexpr(icon==ActionIcon::Cancel){c.line(5,5,19,19);c.line(5,19,19,5);}

@@ -14,4 +14,8 @@ inline constexpr unsigned LEDO_GDI_CURVE_CHANGED=0x0701;
 HWND create_curve_editor(HWND parent,int id,const ThermalCurve& first,const ThermalCurve& second) noexcept;
 bool set_curve_editor(HWND,const ThermalCurve&,const ThermalCurve&,bool second_selected,unsigned enabled_mask=3) noexcept;
 bool get_curve_editor(HWND,ThermalCurve&,ThermalCurve&) noexcept;
+// Copies three labels (up to 70 characters each). Null label hides a marker.
+bool set_curve_editor_markers(HWND,const std::array<CurveMarker,3>&) noexcept;
+// Read-only mode retains full telemetry and curve rendering.
+bool set_curve_editor_editable(HWND,bool) noexcept;
 }

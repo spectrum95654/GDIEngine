@@ -20,5 +20,8 @@ int main(){
   d.itemState=0;SetWindowTextW(button,L"Cancelar");paint_action_button(d,theme,font.get(),Action::Cancel);assert(GetPixel(dib.dc(),x,y)!=normal);
   SetWindowTextW(button,L"Aceptar");
  }
+ // The parent needs no draw handler to use the common factory.
+ auto plain=create_action_button(h,100,L"Prueba");auto custom=create_action_button(h,101,L"Buscar",{Action::Accept,ActionRole::Secondary,true,true,Glyph::Search});assert(plain&&custom);assert((GetWindowLongPtrW(plain,GWL_STYLE)&BS_TYPEMASK)==BS_OWNERDRAW);assert(!create_action_button(h,100,L"Duplicado"));
+ d.CtlType=ODT_BUTTON;d.hwndItem=plain;d.CtlID=100;d.itemState=0;assert(SendMessageW(h,WM_DRAWITEM,100,reinterpret_cast<LPARAM>(&d))==TRUE);d.hwndItem=custom;d.CtlID=101;assert(SendMessageW(h,WM_DRAWITEM,101,reinterpret_cast<LPARAM>(&d))==TRUE);DestroyWindow(plain);DestroyWindow(custom);
  DestroyWindow(h);
 }

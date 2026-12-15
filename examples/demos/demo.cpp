@@ -2,6 +2,7 @@
 #include "LedoGDIControls.hpp"
 #include "LedoGDIChart.hpp"
 #include "LedoGDITheme.hpp"
+#include "LedoGDIPredator.hpp"
 #include <array>
 #include <cwchar>
 using namespace ledo_gdi;
@@ -33,7 +34,7 @@ public:
         if(LOWORD(p)==menu_id&&HIWORD(p)==BN_CLICKED){auto i=popup_dropdown(menu_,ranges,8,selected_);if(i)change_range(i-1);return 0;}break;
     case WM_HSCROLL:if(reinterpret_cast<HWND>(l)==slider_){InvalidateRect(w,&value_,FALSE);return 0;}break;
     case WM_NOTIFY:{auto n=reinterpret_cast<NMHDR*>(l);if(n&&n->hwndFrom==slider_&&n->code==NM_CUSTOMDRAW)return paint_slider(*reinterpret_cast<NMCUSTOMDRAW*>(l),theme_);break;}
-    case WM_DRAWITEM:{auto d=reinterpret_cast<DRAWITEMSTRUCT*>(l);if(d&&d->CtlID==menu_id){DrawContext c(d->hDC,dpi_,theme_,&icons_);c.button(d->rcItem,L"Intervalo (menú)",font_.get(),Glyph::Report,{false,(d->itemState&ODS_SELECTED)!=0,(d->itemState&ODS_DISABLED)!=0,(d->itemState&ODS_FOCUS)!=0});return TRUE;}break;}
+    case WM_DRAWITEM:{auto d=reinterpret_cast<DRAWITEMSTRUCT*>(l);if(d&&d->CtlID==menu_id){DrawContext c(d->hDC,dpi_,theme_,&icons_);c.button(d->rcItem,L"Intervalo (menú)",font_.get(),Glyph::Count,{false,(d->itemState&ODS_SELECTED)!=0,(d->itemState&ODS_DISABLED)!=0,(d->itemState&ODS_FOCUS)!=0});auto r=d->rcItem;int n=scale(18,dpi_);draw_predator(d->hDC,r.left+scale(16,dpi_),(r.top+r.bottom)/2,n,PredatorGlyph::ExtraClock,theme_.text,theme_.surface);return TRUE;}break;}
     case WM_ERASEBKGND:return 1;case WM_PAINT:paint();return 0;case WM_DESTROY:return 0;
     }return DefWindowProcW(w,m,p,l);}
 };

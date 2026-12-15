@@ -9,7 +9,7 @@ void time_text(wchar_t (&s)[32],unsigned seconds,unsigned range){if(!seconds)wcs
 }
 void temperature_chart(HDC dc,RECT rc,unsigned dpi,HFONT font,const Theme& theme,const TemperatureHistory& data,std::uint64_t now)noexcept{
     if(!dc||!RectVisible(dc,&rc))return;DcState saved(dc);if(!saved)return;
-    IntersectClipRect(dc,rc.left,rc.top,rc.right,rc.bottom);fill(dc,rc,theme.background);
+    IntersectClipRect(dc,rc.left,rc.top,rc.right,rc.bottom);fill(dc,rc,theme.surface);
     auto px=[dpi](int n){return scale(n,dpi);};int left=rc.left+px(40),right=rc.right-px(24),top=rc.top+px(35),bottom=rc.bottom-px(25);if(right<=left||bottom<=top)return;
     const auto seconds=std::clamp(data.range,1u,3600u);const std::uint32_t span=seconds*1000u;const auto start=now>span?now-span:0;
     unsigned low=20,high=100;for(const auto& s:data.channels)for(auto i=s.first_at_or_after(start);i<s.size();++i){auto p=s.at(i);if(p.tick>now)break;if(p.value){low=std::min(low,p.value/10*10);high=std::max(high,(p.value+9)/10*10);}}
