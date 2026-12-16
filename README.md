@@ -1,4 +1,4 @@
-# GDIEngine v0.8.27 — motor gráfico nativo
+# GDIEngine v0.8.28 — motor gráfico nativo
 
 **By Abel Elias Ledo Amachi** · C++17 · Windows x64 (MSVC) · Win32/GDI + GlyphCanvas · biblioteca estática.
 
@@ -133,3 +133,9 @@ La variante de zonas RGB completamente coloreadas reutiliza `paint_button_surfac
 - Geometría común de filas: 28 px lógicos, margen exterior de 3 px, padding de 10 px, iconos de 16 px, separación de 8 px y carril de flecha de 18 px. Segoe UI normal de 13 px. Se reservan columnas de check, icono y flecha únicamente cuando el nivel las requiere.
 - El resaltado usa el marco suavizado existente, y las zonas interactivas coinciden con las filas pintadas. El submenú alinea su primera fila con la fila activa del padre; conserva apertura a la izquierda y ajuste a los límites del monitor.
 - Pruebas portables de geometría a 96–288 DPI y prueba Win32 de anclaje. Se conserva la altura de fila de los separadores, el modelo de navegación, la API y el sistema de temas.
+
+## v0.8.28 — espacio superior de Studio
+
+- Se conserva el encabezado común de 32 px lógicos sin línea separadora. La navegación lateral empieza 4 px debajo del encabezado, en lugar de 8; la navegación compacta reduce su margen de 5 a 3 px y su bloque de 43 a 39 px.
+- Las páginas de Studio aprovechan 4 px lógicos del margen vacío superior (2 px en Scrollbars). La ventana de contenido sigue debajo del encabezado; se conserva la geometría interna de cada página y se descuenta el margen de los rangos de desplazamiento. No se modifica la biblioteca gráfica ni las dimensiones de controles o gráficas.
+- La prueba de arranque de Studio comprueba el tamaño de página y su posición dentro del viewport al redimensionar. Validación visual y MSVC pendientes en Windows.
