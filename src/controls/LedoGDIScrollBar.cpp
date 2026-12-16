@@ -18,7 +18,7 @@ void paint_scrollbar(HDC dc,RECT r,const Theme& theme,Axis axis,unsigned dpi,Scr
     auto paint=[&](Box b,COLORREF c){if(b.width>0&&b.height>0)rounded(dc,as_rect(b,r),std::min(b.width,b.height),c,c);};
     paint(g.track,mix(theme.background,theme.muted,16));
     paint(g.thumb,mix(theme.muted,theme.text,dragging?55:hot?30:0));
-    if(focused){RECT f=as_rect(g.thumb,r);DrawFocusRect(dc,&f);}
+    if(focused&&g.thumb.width>0&&g.thumb.height>0){auto f=as_rect(g.thumb,r);paint_focus_frame(dc,f,dpi,std::min(g.thumb.width,g.thumb.height)/2,theme,mix(theme.muted,theme.text,dragging?55:hot?30:0),theme.accent,true);}
 }
 int ScrollBar::length()const noexcept {RECT r{};if(hwnd_)GetClientRect(hwnd_,&r);return axis_==Axis::Vertical?r.bottom:r.right;}
 int ScrollBar::minimum()const noexcept {return std::min(std::max(1,length()-1),std::max(1,scale(24,dpi_)));}
@@ -68,7 +68,7 @@ LRESULT CALLBACK ScrollBar::proc(HWND h,UINT msg,WPARAM w,LPARAM l){
     switch(msg){
     case WM_NCDESTROY:self->hwnd_=nullptr;self->hot_=self->dragging_=false;SetWindowLongPtrW(h,GWLP_USERDATA,0);break;
     case WM_ERASEBKGND:return 1;
-    case WM_PAINT:{PaintScope p(h);RECT r{};GetClientRect(h,&r);paint_scrollbar(p.dc(),r,self->theme_,self->axis_,self->dpi_,self->model_.thumb(self->length(),self->minimum()),self->hot_,self->dragging_,GetFocus()==h);return 0;}
+    case WM_PAINT:{PaintScope p(h);RECT r{};GetClientRect(h,&r);paint_scrollbar(p.dc(),r,self->theme_,self->axis_,self->dpi_,self->model_.thumb(self->length(),self->minimum()),self->hot_,self->dragging_,keyboard_focus_visible(h));return 0;}
     case WM_MOUSEMOVE:{
         if(!self->hot_){self->hot_=true;TRACKMOUSEEVENT t{sizeof(t),TME_LEAVE,h,0};TrackMouseEvent(&t);InvalidateRect(h,nullptr,FALSE);}
         if(self->dragging_)self->changed(self->model_.drag(point()-self->grab_,self->length(),self->minimum()));return 0;}

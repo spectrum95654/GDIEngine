@@ -45,23 +45,24 @@ inline bool rounded_frame(HDC dc,RECT r,int radius,COLORREF bg,COLORREF face,COL
  auto paint=[=](double x,double y){if(!rounded(x,y,w,h,n))return bg;return rounded(x-stroke,y-stroke,w-2*stroke,h-2*stroke,std::max(0,n-stroke))?face:edge;};
  bool ok=true;for(int j=0;j<2;++j)for(int i=0;i<2;++i){int x=i?w-n:0,y=j?h-n:0;RECT corner{r.left+x,r.top+y,r.left+x+n,r.top+y+n};if(!RectVisible(dc,&corner))continue;ok=raster(dc,corner.left,corner.top,n,n,[&](double a,double b){return paint(a+x,b+y);})&&ok;}return ok;
 }
-inline bool checkbox_state(HDC dc,int x,int y,int size,int state,COLORREF bg,COLORREF face,COLORREF border,COLORREF mark,bool circular=false) noexcept {
+inline bool checkbox_state(HDC dc,int x,int y,int size,int state,COLORREF bg,COLORREF face,COLORREF border,COLORREF mark,bool circular=false,int stroke=1) noexcept {
  return raster(dc,x,y,size,size,[=](double a,double b){const double u=a*16/size,v=b*16/size;
   if(!rounded(u,v,16,16,circular?8:4))return bg;
   constexpr auto q=[](int n){return 2.0+n*0.5;};using namespace check_geometry;
   if(state==1&&(segment(u,v,q(ax),q(ay),q(bx),q(by),0.8)||segment(u,v,q(bx),q(by),q(cx),q(cy),0.8)))return mark;
   if(state==2&&segment(u,v,4,8,12,8,1.0))return mark;
-  return rounded(u-1,v-1,14,14,circular?7:3)?face:border;
+  return rounded(u-stroke,v-stroke,16-2*stroke,16-2*stroke,(circular?8:4)-stroke)?face:border;
  });
 }
 inline bool checkbox(HDC dc,int x,int y,int size,bool checked,COLORREF bg,COLORREF face,COLORREF border,COLORREF mark) noexcept {
  return checkbox_state(dc,x,y,size,checked?1:0,bg,face,border,mark);
 }
 // Common antialiased switch, uses the same coverage rasterizer as the checkbox.
-inline bool toggle(HDC dc,RECT rc,bool on,COLORREF bg,COLORREF track,COLORREF knob) noexcept {
+inline bool toggle(HDC dc,RECT rc,bool on,COLORREF bg,COLORREF track,COLORREF knob,COLORREF focus=CLR_INVALID,int stroke=1) noexcept {
  const int w=rc.right-rc.left,h=rc.bottom-rc.top;if(w<h||h<4)return false;
  return raster(dc,rc.left,rc.top,w,h,[=](double x,double y){
   if(!rounded(x,y,w,h,h*.5))return bg;
+  if(focus!=CLR_INVALID&&!rounded(x-stroke,y-stroke,w-2*stroke,h-2*stroke,h*.5-stroke))return focus;
   const double dx=x-(on?w-h*.5:h*.5),dy=y-h*.5,rad=h*.35;
   return dx*dx+dy*dy<=rad*rad?knob:track;
  });

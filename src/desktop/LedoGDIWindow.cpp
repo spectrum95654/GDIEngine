@@ -28,7 +28,7 @@ int frame_hit_code(HWND h,POINT p) noexcept{
 void WindowHeader::fonts(unsigned dpi) noexcept{
  dpi=std::clamp(dpi?dpi:96u,48u,768u);
  if(dpi==dpi_&&title_font_&&credits_font_)return;
- dpi_=dpi;title_font_.reset(create_font(dpi_,13,L"Segoe UI",FW_SEMIBOLD));
+ dpi_=dpi;title_font_.reset(create_font(dpi_,13,L"Segoe UI",FW_NORMAL));
  credits_font_.reset(create_font(dpi_,11,L"Segoe UI"));scratch_.reset();
 }
 bool WindowHeader::create(HWND parent,const HeaderConfig& c) noexcept{
@@ -111,8 +111,7 @@ void WindowHeader::paint_button(const DRAWITEMSTRUCT& d) noexcept{
  ActionLayout layout;layout.icon_size=header_action_icon_size;layout.padding=b.show_text?4:1;layout.vertical_padding=1;layout.gap=header_gap;layout.radius=header_button_radius;
  auto t=effective_window_theme(dark_);ControlColors colors{paper,border,ink};
  if(t.selected_text!=CLR_INVALID)colors=control_colors(t,{disabled,hot,down,false,false});else t.background=p.bg;
- paint_button_surface(d.hDC,r,dpi_,t,credits_font_.get(),b.show_text?b.label:nullptr,layout,colors,colors.ink,false,has_icon?paint_icon:nullptr,&context);
- if((d.itemState&ODS_FOCUS)&&!(d.itemState&ODS_NOFOCUSRECT)){RECT f=r;InflateRect(&f,-scale(4,dpi_),-scale(4,dpi_));if(f.right>f.left&&f.bottom>f.top){DcState fg(d.hDC);if(fg){SelectObject(d.hDC,GetStockObject(NULL_BRUSH));SelectObject(d.hDC,GetStockObject(DC_PEN));SetDCPenColor(d.hDC,p.focus);RoundRect(d.hDC,f.left,f.top,f.right,f.bottom,6,6);}}}
+ paint_button_surface(d.hDC,r,dpi_,t,credits_font_.get(),b.show_text?b.label:nullptr,layout,colors,colors.ink,keyboard_focus_visible(d),has_icon?paint_icon:nullptr,&context);
 }
 void WindowHeader::activate(std::size_t i) noexcept{
  if(i>=count_||!buttons_[i].enabled)return;const auto b=buttons_[i];auto parent=parent_;

@@ -93,10 +93,11 @@ void paint_action_button(const DRAWITEMSTRUCT& d,const Theme& t,HFONT font,Actio
  const auto icon_ink=presentation.icon_color!=CLR_INVALID&&state!=ActionState::Disabled?presentation.icon_color:default_icon_ink;
  wchar_t text[256]{};if(presentation.show_text)GetWindowTextW(d.hwndItem,text,256);
  const bool available=presentation.loading||(presentation.show_icon&&(presentation.painter||(presentation.custom_glyph==Glyph::Count?action_available(action):basic_glyph_available(presentation.custom_glyph))));
- const bool focused=(d.itemState&ODS_FOCUS)&&!(d.itemState&ODS_NOFOCUSRECT);
+ const bool focused=keyboard_focus_visible(d);
  const auto colors=t.selected_text!=CLR_INVALID?control_colors(t,{state==ActionState::Disabled,state==ActionState::Hover,state==ActionState::Pressed,focused,false}):ControlColors{paper,native(p.border),ink};
  PresentationPaint context{&presentation,dpi};
- paint_button_surface(d.hDC,r,dpi,t,font,text,presentation.layout,colors,t.selected_text!=CLR_INVALID?colors.ink:icon_ink,focused,available?presentation_icon:nullptr,&context);
+ auto host=t;host.background=control_background(d.hwndItem,t.background);
+ paint_button_surface(d.hDC,r,dpi,host,font,text,presentation.layout,colors,t.selected_text!=CLR_INVALID?colors.ink:icon_ink,focused,available?presentation_icon:nullptr,&context);
 }
 void paint_action_button(const DRAWITEMSTRUCT& d,const Theme& t,HFONT font,Action a) noexcept {paint_action_button(d,t,font,ActionPresentation{a,action_spec(a).role,true,true});}
 namespace {

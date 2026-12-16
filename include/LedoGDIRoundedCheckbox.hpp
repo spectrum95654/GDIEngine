@@ -14,22 +14,18 @@ inline void paint(HWND h,HDC dc) noexcept {
     const int saved=SaveDC(dc);if(!saved)return;
     const bool enabled=IsWindowEnabled(h)!=FALSE;
     const auto checked=SendMessageW(h,BM_GETCHECK,0,0);
-    const auto state=SendMessageW(h,BM_GETSTATE,0,0);
-    const auto theme=effective_window_theme(inherited_dark(h).value_or(false));
+    
+    const auto theme=control_theme_for_window(h);
     const auto bg=theme.background,fg=enabled?theme.text:theme.muted;
     fill(dc,r,bg);
     const int size=scale(h,16),x=r.left+scale(h,1),y=(r.top+r.bottom-size)/2;
-    detail::paint_selection_box(dc,x,y,size,checked==BST_CHECKED?1:checked==BST_INDETERMINATE?2:0,theme,bg,enabled);
+    detail::paint_selection_box(dc,x,y,size,checked==BST_CHECKED?1:checked==BST_INDETERMINATE?2:0,theme,bg,enabled,false,keyboard_focus_visible(h));
     RECT label=r;label.left=x+size+scale(h,7);
     wchar_t text[512]{};GetWindowTextW(h,text,512);
     if(auto font=SendMessageW(h,WM_GETFONT,0,0))SelectObject(dc,reinterpret_cast<HFONT>(font));
     SetBkMode(dc,TRANSPARENT);SetTextColor(dc,fg);
     const auto ui=SendMessageW(h,WM_QUERYUISTATE,0,0);
     DrawTextW(dc,text,-1,&label,DT_LEFT|DT_SINGLELINE|DT_VCENTER|DT_END_ELLIPSIS|((ui&UISF_HIDEACCEL)?DT_HIDEPREFIX:0));
-    if((state&BST_FOCUS)&&!(ui&UISF_HIDEFOCUS)){
-        RECT focus=label;DrawTextW(dc,text,-1,&focus,DT_SINGLELINE|DT_CALCRECT|DT_NOPREFIX);
-        focus.top=y;focus.bottom=y+size;if(focus.right>r.right)focus.right=r.right;DrawFocusRect(dc,&focus);
-    }
     RestoreDC(dc,saved);
 }
 inline LRESULT CALLBACK subclass(HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR){

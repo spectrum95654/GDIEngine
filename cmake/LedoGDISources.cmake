@@ -2,6 +2,7 @@
 set(LEDO_GDI_CORE_SOURCES
   src/core/LedoGDIEngine.cpp
   src/core/LedoGDIUI.cpp
+  src/core/LedoGDIColorPalette.cpp
   src/core/LedoGDITheme.cpp
 )
 set(LEDO_GDI_SOURCE_controls src/controls/LedoGDIControls.cpp src/controls/LedoGDIExtraControls.cpp)

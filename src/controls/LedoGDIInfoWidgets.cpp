@@ -19,7 +19,7 @@ void paint_active_card(HDC dc,RECT r,unsigned dpi,const Theme& t,HFONT font,HFON
  auto l=active_card_layout(r.right-r.left,r.bottom-r.top,dpi);
  DrawContext c(dc,dpi,t);c.background(r);
  const auto colors=control_colors(t,{false,false,false,false,data.available});
- rounded(dc,r,scale(9,dpi),colors.paper,colors.border);
+ paint_rounded_frame(dc,r,scale(9,dpi)/2,t.background,colors.paper,colors.border);
  if(!data.available){c.text(r,L"—",font,t.muted,DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX);return;}
  const auto ink=colors.ink,accent=t.selected_text!=CLR_INVALID?ink:t.accent,muted=t.selected_text!=CLR_INVALID?ink:t.muted;
  auto rect=[&](Box b){return RECT{r.left+b.x,r.top+b.y,r.left+b.x+b.width,r.top+b.y+b.height};};
@@ -39,7 +39,7 @@ void paint_card(HDC dc,RECT r,unsigned dpi,const Theme& t,HFONT font,HFONT value
  if(!dc||!valid(r)||!RectVisible(dc,&r))return;
  DcState guard(dc);if(!guard)return;IntersectClipRect(dc,r.left,r.top,r.right,r.bottom);
  DrawContext c(dc,dpi,t);c.background(r);auto colors=control_colors(t,data.state);
- rounded(dc,r,scale(std::clamp(data.radius,0,32),dpi),colors.paper,colors.border);
+ paint_focus_frame(dc,r,dpi,scale(std::clamp(data.radius,0,32),dpi)/2,t,colors.paper,colors.border,data.state.focused&&!data.state.disabled);
  RECT b=r;
  if(data.content&&data.content_height>0){int height=std::min<int>((r.bottom-r.top)/2,scale(std::min(data.content_height,8192),dpi));RECT content{r.left+scale(6,dpi),r.bottom-height-scale(3,dpi),r.right-scale(6,dpi),r.bottom-scale(3,dpi)};if(valid(content))data.content(dc,content,colors.ink,colors.paper,data.context);b.bottom=content.top;}
  if(data.original_tile){auto px=[&](int n){return scale(n,dpi);};int size=std::min({px(40),static_cast<int>(r.right-r.left),static_cast<int>(r.bottom-r.top)});int x=(r.left+r.right)/2,y=r.top+px(23);if(size>0){RECT icon_bounds{x-size/2,y-size/2,x-size/2+size,y-size/2+size};auto ink=data.state.disabled||t.selected_text!=CLR_INVALID?colors.ink:data.state.selected?t.accent:colors.ink;if(data.contextual_icon)data.contextual_icon(dc,icon_bounds,ink,colors.paper,data.context);else if(data.icon)try{data.icon(dc,icon_bounds,ink,colors.paper);}catch(...){}}RECT label=r;label.top+=px(45);c.text(label,data.title,font,colors.ink,DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS|DT_NOPREFIX);return;}
@@ -47,7 +47,7 @@ void paint_card(HDC dc,RECT r,unsigned dpi,const Theme& t,HFONT font,HFONT value
  if(data.expandable){int n=std::min<int>(scale(16,dpi),b.bottom-b.top);int x=b.right-n/2,y=b.top+n/2;GlyphCanvas g(dc,x,y,n,colors.ink,colors.paper);if(data.expanded)g.path({{5,15},{12,8},{19,15}});else g.path({{5,9},{12,16},{19,9}});b.right-=n;}
  if(data.icon||data.contextual_icon){int n=std::min({scale(std::clamp(data.icon_size,1,256),dpi),static_cast<int>(b.right-b.left),static_cast<int>(b.bottom-b.top)});if(data.vertical)n=std::min<int>(n,(b.bottom-b.top)*2/3);if(n>0){RECT a=data.vertical?RECT{(b.left+b.right-n)/2,b.top,(b.left+b.right+n)/2,b.top+n}:RECT{b.left,(b.top+b.bottom-n)/2,b.left+n,(b.top+b.bottom+n)/2};COLORREF ink=data.state.disabled?colors.ink:(t.selected_text!=CLR_INVALID?colors.ink:data.icon_color!=CLR_INVALID?data.icon_color:data.state.selected?t.accent:colors.ink);if(data.contextual_icon)data.contextual_icon(dc,a,ink,colors.paper,data.context);else try{data.icon(dc,a,ink,colors.paper);}catch(...){}if(data.vertical)b.top+=n+scale(2,dpi);else b.left+=n+scale(6,dpi);}}
  if(valid(b)){const int rows=1+(data.value?1:0)+(data.description?1:0);int y=b.top,i=0;auto line=[&](const wchar_t* text,HFONT f,COLORREF ink){int end=b.top+MulDiv(b.bottom-b.top,++i,rows);c.text({b.left,y,b.right,end},text,f,ink,(data.vertical?DT_CENTER:DT_LEFT)|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX|DT_END_ELLIPSIS);y=end;};line(data.title,font,colors.ink);if(data.value)line(data.value,value_font?value_font:font,colors.ink);if(data.description)line(data.description,font,t.selected_text!=CLR_INVALID?colors.ink:t.muted);}
- if(data.state.focused){InflateRect(&r,-scale(3,dpi),-scale(3,dpi));if(valid(r))DrawFocusRect(dc,&r);}
+
 }
 int layout_card_content(HWND panel,RECT bounds,unsigned dpi,int header_height,bool expanded) noexcept {
  if(!panel||!IsWindow(panel)||header_height<0||!valid(bounds))return 0;

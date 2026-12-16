@@ -4,7 +4,7 @@
 #include <commctrl.h>
 namespace ledo_gdi {
 constexpr Theme dropdown_light_theme() noexcept {
-    return {RGB(255,255,255),RGB(255,255,255),RGB(218,218,218),RGB(35,35,35),RGB(170,170,170),RGB(0,120,215),RGB(225,239,252),RGB(255,255,255)};
+    return {RGB(245,245,245),RGB(255,255,255),RGB(218,218,218),RGB(35,35,35),RGB(170,170,170),RGB(0,120,215),RGB(225,239,252),RGB(255,255,255)};
 }
 inline constexpr wchar_t dropdown_class_name[]=L"LedoGDIEngine.Dropdown";
 // For consumers that previously created a ComboBox directly, use this factory.

@@ -35,9 +35,9 @@ Theme scroll_palette(const State& s) noexcept {auto t=palette(s);t.background=t.
 void notify(HWND h,UINT code) noexcept {if(IsWindow(h))SendMessageW(GetParent(h),WM_COMMAND,MAKEWPARAM(GetDlgCtrlID(h),code),reinterpret_cast<LPARAM>(h));}
 void label(HDC dc,RECT r,const State& s,int i,COLORREF ink) noexcept {if(!valid(s,i)||r.right<=r.left)return;DcState guard(dc);if(!guard)return;SelectObject(dc,s.font?s.font:GetStockObject(DEFAULT_GUI_FONT));SetBkMode(dc,TRANSPARENT);SetTextColor(dc,ink);DrawTextW(dc,s.items[i].text.c_str(),-1,&r,DT_LEFT|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX|DT_END_ELLIPSIS);}
 void paint_anchor(HWND h,HDC dc,const State& s) noexcept {
- RECT r{};GetClientRect(h,&r);if(!dc||r.right<=0||r.bottom<=0)return;auto t=palette(s);bool en=IsWindowEnabled(h)!=FALSE;
+ RECT r{};GetClientRect(h,&r);if(!dc||r.right<=0||r.bottom<=0)return;auto t=palette(s);if(auto mode=inherited_dark(h))t.background=effective_window_theme(*mode).background;t.background=control_background(h,t.background);bool en=IsWindowEnabled(h)!=FALSE;
  const bool active=en&&(GetFocus()==h||s.popup);auto colors=control_colors(t,{!en,en&&s.hot,false,active,en&&s.popup});
- const int radius=px(h,standard_visual_metrics.button_radius);if(!smooth_controls::rounded_frame(dc,r,radius,t.background,colors.paper,colors.border)){fill(dc,r,t.background);rounded(dc,r,2*radius,colors.paper,colors.border);}
+ const int radius=px(h,standard_visual_metrics.button_radius);paint_focus_frame(dc,r,window_dpi(h),radius,t,colors.paper,colors.border,keyboard_focus_visible(h));
  const int area=px(h,28);RECT tr=r;tr.left+=px(h,10);tr.right-=area;label(dc,tr,s,s.selected,colors.ink);
  if(r.right<area)return;const int n=std::min({px(h,16),static_cast<int>(r.bottom),area});if(n<2)return;
  const int x=r.right-area/2,y=(r.top+r.bottom)/2;GlyphCanvas g(dc,x,y,n,colors.ink,colors.paper);if(s.popup)g.path({{6,15},{12,9},{18,15}});else g.path({{6,9},{12,15},{18,9}});
@@ -88,6 +88,7 @@ LRESULT CALLBACK anchor_proc(HWND h,UINT m,WPARAM w,LPARAM l){auto* s=state(h);i
     case WM_ENABLE:case WM_SHOWWINDOW:if(!w)s->hot=false;if(!w&&s->popup)close_popup(*s);if(IsWindow(h))InvalidateRect(h,nullptr,FALSE);return 0;
     case WM_CANCELMODE:if(s->popup)close_popup(*s);return 0;
     case WM_SIZE:case WM_MOVE:case WM_DPICHANGED_AFTERPARENT:if(s->popup)close_popup(*s);if(IsWindow(h))InvalidateRect(h,nullptr,FALSE);return 0;
+    case WM_UPDATEUISTATE:{auto result=DefWindowProcW(h,m,w,l);if(IsWindow(h))InvalidateRect(h,nullptr,FALSE);return result;}
     case WM_SETFOCUS:case WM_KILLFOCUS:case WM_SETTINGCHANGE:case WM_THEMECHANGED:case WM_SYSCOLORCHANGE:redraw(*s);return 0;
     case WM_GETDLGCODE:if(l){auto* msg=reinterpret_cast<const MSG*>(l);if(msg->message==WM_KEYDOWN&&(msg->wParam==VK_F4||msg->wParam==VK_SPACE||msg->wParam==VK_HOME||msg->wParam==VK_END||msg->wParam==VK_PRIOR||msg->wParam==VK_NEXT))return DLGC_WANTMESSAGE;}return DLGC_WANTARROWS|DLGC_WANTCHARS;
     case WM_MOUSEMOVE:if(!s->hot&&IsWindowEnabled(h)){s->hot=true;TRACKMOUSEEVENT e{sizeof(e),TME_LEAVE,h,0};TrackMouseEvent(&e);InvalidateRect(h,nullptr,FALSE);}return 0;

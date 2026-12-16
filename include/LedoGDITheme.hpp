@@ -13,5 +13,11 @@ constexpr Theme window_theme(bool dark) noexcept {
 }
 Theme effective_window_theme(bool dark) noexcept;
 inline Theme theme_for_window(HWND h) noexcept {return effective_window_theme(inherited_dark(h).value_or(false));}
+// Solid background of a container, independent from child control faces.
+// Pass CLR_INVALID to remove the override. UI thread only. Nested containers
+// inherit the nearest explicit background. Host must paint this same color.
+bool set_container_background(HWND container,COLORREF color) noexcept;
+COLORREF control_background(HWND control,COLORREF fallback) noexcept;
+inline Theme control_theme_for_window(HWND h) noexcept {auto t=theme_for_window(h);t.background=control_background(h,t.background);return t;}
 // Host paints its own application content in response to ledo_gdi_theme_changed().
 }

@@ -1,8 +1,8 @@
 #include <windows.h>
 101 ICON "LedoGDIStudio.ico"
 1 VERSIONINFO
- FILEVERSION 0,8,19,0
- PRODUCTVERSION 0,8,19,0
+ FILEVERSION 0,8,21,0
+ PRODUCTVERSION 0,8,21,0
  FILEFLAGSMASK 0x3fL
  FILEOS VOS_NT_WINDOWS32
  FILETYPE VFT_APP
@@ -13,11 +13,11 @@ BEGIN
   BEGIN
    VALUE "CompanyName", "Abel Elias Ledo Amachi\0"
    VALUE "FileDescription", "LedoGDIStudio\0"
-   VALUE "FileVersion", "0.8.19\0"
+   VALUE "FileVersion", "0.8.21\0"
    VALUE "InternalName", "LedoGDIStudio\0"
    VALUE "OriginalFilename", "LedoGDIStudio.exe\0"
    VALUE "ProductName", "LedoGDIEngine\0"
-   VALUE "ProductVersion", "0.8.19\0"
+   VALUE "ProductVersion", "0.8.21\0"
   END
  END
  BLOCK "VarFileInfo"

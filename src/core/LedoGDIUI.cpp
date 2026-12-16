@@ -20,7 +20,29 @@ void place(HWND control,int x,int y,int width,int height) noexcept {
     MoveWindow(control,x,y,width,height,TRUE);
 }
 void DrawContext::background(RECT r) const {if(visible(dc_,r))fill(dc_,r,theme_.background);}
-void DrawContext::panel(RECT r,int radius) const {if(visible(dc_,r))rounded(dc_,r,px(radius),theme_.surface,theme_.border);}
+void paint_rounded_frame(HDC dc,RECT r,int radius,COLORREF background,COLORREF face,COLORREF edge,int stroke) noexcept {
+ if(!dc||!visible(dc,r))return;
+ radius=std::clamp(radius,0,static_cast<int>(std::min(r.right-r.left,r.bottom-r.top)/2));
+ if(!smooth_controls::rounded_frame(dc,r,radius,background,face,edge,stroke)){
+  fill(dc,r,background);rounded(dc,r,2*radius,edge,edge);InflateRect(&r,-stroke,-stroke);if(valid(r))rounded(dc,r,2*std::max(0,radius-stroke),face,face);
+ }
+}
+void update_focus_input(const MSG& msg) noexcept {
+ if(!msg.hwnd)return;bool hide=false;
+ switch(msg.message){case WM_LBUTTONDOWN:case WM_RBUTTONDOWN:case WM_MBUTTONDOWN:case WM_NCLBUTTONDOWN:hide=true;break;
+ case WM_KEYDOWN:case WM_SYSKEYDOWN:if(msg.wParam!=VK_TAB&&msg.wParam!=VK_LEFT&&msg.wParam!=VK_RIGHT&&msg.wParam!=VK_UP&&msg.wParam!=VK_DOWN&&msg.wParam!=VK_SPACE&&msg.wParam!=VK_RETURN&&msg.wParam!=VK_HOME&&msg.wParam!=VK_END)return;break;default:return;}
+ auto root=GetAncestor(msg.hwnd,GA_ROOT);if(!root||GetWindowThreadProcessId(root,nullptr)!=GetCurrentThreadId())return;
+ const bool hidden=(SendMessageW(root,WM_QUERYUISTATE,0,0)&UISF_HIDEFOCUS)!=0;if(hidden==hide)return;
+ SendMessageW(root,WM_CHANGEUISTATE,MAKEWPARAM(hide?UIS_SET:UIS_CLEAR,UISF_HIDEFOCUS),0);
+ if(auto h=GetFocus())if(h==root||IsChild(root,h))RedrawWindow(h,nullptr,nullptr,RDW_INVALIDATE|RDW_FRAME);
+}
+void paint_focus_frame(HDC dc,RECT r,unsigned dpi,int radius,const Theme& t,COLORREF face,COLORREF edge,bool focused) noexcept {
+ const int one=std::max(1,scale(1,dpi));
+ if(focused&&t.focus_style==FocusStyle::Outer){paint_rounded_frame(dc,r,radius,t.background,t.background,t.accent,one);const int inset=std::max(2,scale(3,dpi));InflateRect(&r,-inset,-inset);paint_rounded_frame(dc,r,std::max(0,radius-inset),t.background,face,edge,one);return;}
+ paint_rounded_frame(dc,r,radius,t.background,face,focused?t.accent:edge,focused?std::max(2,scale(2,dpi)):one);
+}
+void paint_focus_outline(HDC dc,RECT r,unsigned dpi,COLORREF ink) noexcept {if(!dc||!valid(r))return;const int n=std::min({std::max(1,scale(2,dpi)),static_cast<int>((r.right-r.left)/2),static_cast<int>((r.bottom-r.top)/2)});if(n<1)return;fill(dc,{r.left,r.top,r.right,r.top+n},ink);fill(dc,{r.left,r.bottom-n,r.right,r.bottom},ink);fill(dc,{r.left,r.top+n,r.left+n,r.bottom-n},ink);fill(dc,{r.right-n,r.top+n,r.right,r.bottom-n},ink);}
+void DrawContext::panel(RECT r,int radius) const {if(visible(dc_,r))paint_rounded_frame(dc_,r,px(radius)/2,theme_.background,theme_.surface,theme_.border);}
 void DrawContext::text(RECT r,const wchar_t* label,HFONT font,COLORREF color,UINT flags) const {
     if(!visible(dc_,r)||!label)return;
     DcState guard(dc_);if(!guard)return;
@@ -30,13 +52,13 @@ void DrawContext::text(RECT r,const wchar_t* label,HFONT font,COLORREF color,UIN
 void paint_button_surface(HDC dc,RECT r,unsigned dpi,const Theme& t,HFONT font,const wchar_t* label,const ActionLayout& layout,ControlColors colors,COLORREF icon_ink,bool focused,ButtonIconPainter painter,const void* context) noexcept {
  if(!dc||!visible(dc,r))return;DcState guard(dc);if(!guard)return;
  IntersectClipRect(dc,r.left,r.top,r.right,r.bottom);if(font)SelectObject(dc,font);
- if(!smooth_controls::rounded_frame(dc,r,scale(std::clamp(layout.radius,0,128),dpi),t.background,colors.paper,colors.border)){fill(dc,r,t.background);rounded(dc,r,scale(2*std::clamp(layout.radius,0,128),dpi),colors.paper,colors.border);}
+ paint_focus_frame(dc,r,dpi,scale(std::clamp(layout.radius,0,128),dpi),t,colors.paper,colors.border,focused);
  SIZE extent{};TEXTMETRICW tm{};GetTextMetricsW(dc,&tm);if(label&&*label)GetTextExtentPoint32W(dc,label,lstrlenW(label),&extent);
  const auto content=action_content({int(r.left),int(r.top),int(r.right-r.left),int(r.bottom-r.top)},int(extent.cx),int(tm.tmHeight),dpi,layout,painter!=nullptr,label&&*label);
  auto rect=[](Box b)->RECT{return {b.x,b.y,b.x+b.width,b.y+b.height};};
  if(painter&&content.icon.width)painter(dc,rect(content.icon),icon_ink,colors.paper,context);
  if(content.label.width)DrawContext(dc,dpi,t).text(rect(content.label),label,font,colors.ink);
- if(focused){InflateRect(&r,-scale(4,dpi),-scale(4,dpi));if(valid(r))DrawFocusRect(dc,&r);}
+
 }
 namespace {struct BasicButtonIcon {Glyph glyph;IconWorkspace* workspace;};
 void basic_button_icon(HDC dc,RECT r,COLORREF ink,COLORREF paper,const void* ctx) noexcept {const auto& a=*static_cast<const BasicButtonIcon*>(ctx);draw(dc,(r.left+r.right)/2,(r.top+r.bottom)/2,r.right-r.left,a.glyph,ink,paper,a.workspace);}}

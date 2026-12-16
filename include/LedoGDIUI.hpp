@@ -6,10 +6,12 @@
 #include "LedoGDIExtraModel.hpp"
 #include "LedoGDIActionModel.hpp"
 namespace ledo_gdi {
+enum class FocusStyle { Reinforced, Outer };
 struct Theme {
     COLORREF background=RGB(255,255,255), surface=RGB(248,249,250), border=RGB(220,225,230),
         text=RGB(35,35,35), muted=RGB(100,108,118), accent=RGB(0,113,197),
         selected=RGB(232,242,251), disabled=RGB(247,247,247), selected_text=CLR_INVALID;
+    FocusStyle focus_style=FocusStyle::Reinforced;
 };
 constexpr Theme light_theme() noexcept {return {}; }
 constexpr Theme dark_theme() noexcept {return {RGB(27,29,32),RGB(37,40,44),RGB(64,70,77),RGB(241,242,244),RGB(169,177,185),RGB(81,168,237),RGB(38,67,91),RGB(32,34,37)};}
@@ -49,6 +51,15 @@ inline void invalidate_transition(HWND previous,HWND current) noexcept {
     if(previous)InvalidateRect(previous,nullptr,FALSE);
     if(current)InvalidateRect(current,nullptr,FALSE);
 }
+// Paint the exterior, edge and face together; background is the actual host color.
+// Radius is in physical pixels (not diameter).
+void paint_rounded_frame(HDC,RECT,int radius,COLORREF background,COLORREF face,COLORREF edge,int stroke=1) noexcept;
+inline bool keyboard_focus_visible(HWND h) noexcept {return h&&IsWindowEnabled(h)&&GetFocus()==h&&!(SendMessageW(h,WM_QUERYUISTATE,0,0)&UISF_HIDEFOCUS);}
+inline bool keyboard_focus_visible(const DRAWITEMSTRUCT& d) noexcept {return !(d.itemState&(ODS_DISABLED|ODS_NOFOCUSRECT))&&(d.itemState&ODS_FOCUS)&&(!d.hwndItem||!(SendMessageW(d.hwndItem,WM_QUERYUISTATE,0,0)&UISF_HIDEFOCUS));}
+// Call before IsDialogMessage/DispatchMessage for mouse/keyboard input modality.
+void update_focus_input(const MSG&) noexcept;
+void paint_focus_frame(HDC,RECT,unsigned,int radius,const Theme&,COLORREF face,COLORREF edge,bool focused) noexcept;
+void paint_focus_outline(HDC,RECT,unsigned,COLORREF) noexcept;
 using ButtonIconPainter=void(*)(HDC,RECT,COLORREF,COLORREF,const void*) noexcept;
 void paint_button_surface(HDC,RECT,unsigned,const Theme&,HFONT,const wchar_t*,const ActionLayout&,ControlColors,COLORREF,bool,ButtonIconPainter,const void*) noexcept;
 // Borrowed HDC, font and label. All drawing is synchronous; caller owns input and state.

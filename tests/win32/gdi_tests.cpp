@@ -62,6 +62,18 @@ int main(){
      DrawContext with_cache(dc,96,theme,&cache);
      with_cache.button({100,100,200,130},L"Invisible",f,Glyph::Memory,{});
      assert(cache.stats().misses==0);}
+    // Corners must match the declared solid host color, not the control face.
+    for(unsigned dpi:{96u,120u,144u,192u})for(bool dark:{false,true}){
+        auto bg=dark?RGB(29,35,43):RGB(242,245,248);
+        auto face=dark?RGB(48,52,57):RGB(255,255,255);
+        auto edge=dark?RGB(80,85,90):RGB(190,195,200);
+        RECT r{10,10,10+scale(120,dpi),10+scale(32,dpi)};
+        paint_rounded_frame(dc,r,scale(8,dpi),bg,face,edge);GdiFlush();
+        assert(GetPixel(dc,r.left,r.top)==bg&&GetPixel(dc,r.right-1,r.top)==bg);
+        assert(GetPixel(dc,r.left,r.bottom-1)==bg&&GetPixel(dc,r.right-1,r.bottom-1)==bg);
+        assert(GetPixel(dc,(r.left+r.right)/2,(r.top+r.bottom)/2)==face);
+        assert(GetPixel(dc,(r.left+r.right)/2,r.top)==edge);
+    }
     auto host=CreateWindowW(L"STATIC",L"frame test",WS_POPUP,0,0,80,60,nullptr,nullptr,GetModuleHandleW(nullptr),nullptr);assert(host);
     fill(dc,{0,0,80,60},RGB(1,2,3));
     {DcState guard(dc);assert(guard);IntersectClipRect(dc,10,10,40,40);

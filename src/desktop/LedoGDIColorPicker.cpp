@@ -1,5 +1,6 @@
 #include "LedoGDIInput.hpp"
 #include "LedoGDIColorPicker.hpp"
+#include "LedoGDIColorPalette.hpp"
 #include "LedoGDITheme.hpp"
 #include "LedoGDIAction.hpp"
 #include "LedoGDIWindow.hpp"
@@ -43,6 +44,7 @@ void sync(State& s,int source=0) noexcept {
  for(int i=0;i<3;++i)if(source!=LEDO_GDI_IDC_PICK_RED+i)SetDlgItemInt(s.dialog,LEDO_GDI_IDC_PICK_RED+i,values[i],FALSE);
  s.updating=false;
  validation(s,true);
+ set_palette_color(GetDlgItem(s.dialog,LEDO_GDI_IDC_PICK_PALETTE),native(s.color));
  for(int id:{LEDO_GDI_IDC_PICK_SPECTRUM,LEDO_GDI_IDC_PICK_HUE,LEDO_GDI_IDC_PICK_PREVIEW})invalidate(s,id);
 }
 void set_color(State& s,LedColor c,int source=0) noexcept {
@@ -63,7 +65,7 @@ void changed(State& s,int id) noexcept {
  auto r=component(field(s.dialog,LEDO_GDI_IDC_PICK_RED,b));auto g=component(field(s.dialog,LEDO_GDI_IDC_PICK_GREEN,b));auto bl=component(field(s.dialog,LEDO_GDI_IDC_PICK_BLUE,b));
  if(r&&g&&bl){s.color={static_cast<unsigned char>(*r),static_cast<unsigned char>(*g),static_cast<unsigned char>(*bl)};s.value=hsv(s.color,s.value.h);
   // Preserve all RGB edits (including caret); update only HEX and preview.
-  s.updating=true;swprintf_s(b,L"%02X%02X%02X",*r,*g,*bl);SetDlgItemTextW(s.dialog,LEDO_GDI_IDC_PICK_HEX,b);s.updating=false;validation(s,true);
+  s.updating=true;swprintf_s(b,L"%02X%02X%02X",*r,*g,*bl);SetDlgItemTextW(s.dialog,LEDO_GDI_IDC_PICK_HEX,b);s.updating=false;validation(s,true);set_palette_color(GetDlgItem(s.dialog,LEDO_GDI_IDC_PICK_PALETTE),native(s.color));
   for(int i:{LEDO_GDI_IDC_PICK_SPECTRUM,LEDO_GDI_IDC_PICK_HUE,LEDO_GDI_IDC_PICK_PREVIEW})invalidate(s,i);
  }else validation(s,false);
 }
@@ -103,8 +105,8 @@ void draw(State& s,const DRAWITEMSTRUCT& d) noexcept {
  }else if(d.CtlID==LEDO_GDI_IDC_PICK_HUE){dib(d.hDC,r,hue_width,1,s.strip.data());
   const int x=static_cast<int>(r.left)+static_cast<int>(std::lround(s.value.h/359.999*(w-1)));marker(d.hDC,x,static_cast<int>(r.top),4,true,r);
  }else if(d.CtlID==LEDO_GDI_IDC_PICK_PREVIEW)swatch(d.hDC,r,s.color,s.theme);
- else if(d.CtlID>=LEDO_GDI_IDC_PICK_PALETTE&&d.CtlID<LEDO_GDI_IDC_PICK_PALETTE+palette.size())swatch(d.hDC,r,unpack(palette[d.CtlID-LEDO_GDI_IDC_PICK_PALETTE]),s.theme);
- if(GetFocus()==d.hwndItem||(d.itemState&ODS_FOCUS)){InflateRect(&r,-2,-2);DrawFocusRect(d.hDC,&r);}
+
+ if(keyboard_focus_visible(d.hwndItem))paint_focus_outline(d.hDC,r,window_dpi(d.hwndItem),s.theme.accent);
  RestoreDC(d.hDC,saved);
 }
 void pointer(State& s,HWND h,int x,int y,bool strip) noexcept {
@@ -178,6 +180,8 @@ INT_PTR CALLBACK dialog_proc(HWND h,UINT msg,WPARAM w,LPARAM l) {
  if(msg==WM_INITDIALOG){
   auto& s=*reinterpret_cast<State*>(l);s.dialog=h;SetWindowLongPtrW(h,DWLP_USER,l);s.updating=true;
   if(!add_header(s)){finish(s,IDCANCEL);return TRUE;}
+  {auto placeholder=GetDlgItem(h,LEDO_GDI_IDC_PICK_PALETTE);RECT r{};if(!placeholder||!GetWindowRect(placeholder,&r)){finish(s,IDCANCEL);return TRUE;}MapWindowPoints(nullptr,h,reinterpret_cast<POINT*>(&r),2);auto prev=GetWindow(placeholder,GW_HWNDPREV);std::array<COLORREF,palette.size()> colors{};for(size_t i=0;i<colors.size();++i)colors[i]=native(unpack(palette[i]));DestroyWindow(placeholder);auto p=create_color_palette(h,LEDO_GDI_IDC_PICK_PALETTE,colors.data(),static_cast<int>(colors.size()));if(!p){finish(s,IDCANCEL);return TRUE;}SetWindowPos(p,prev?prev:HWND_TOP,r.left,r.top,r.right-r.left,std::max<int>(r.bottom-r.top,scale(52,window_dpi(h))),SWP_NOACTIVATE);}
+
   for(int id:{LEDO_GDI_IDC_PICK_HEX,LEDO_GDI_IDC_PICK_RED,LEDO_GDI_IDC_PICK_GREEN,LEDO_GDI_IDC_PICK_BLUE})if(!style_input(GetDlgItem(h,id))){finish(s,IDCANCEL);return TRUE;}
   SendDlgItemMessageW(h,LEDO_GDI_IDC_PICK_HEX,EM_SETLIMITTEXT,7,0);
   for(int i=0;i<3;++i)SendDlgItemMessageW(h,LEDO_GDI_IDC_PICK_RED+i,EM_SETLIMITTEXT,3,0);
@@ -197,7 +201,7 @@ INT_PTR CALLBACK dialog_proc(HWND h,UINT msg,WPARAM w,LPARAM l) {
   if(id==IDOK){if(s->valid)finish(*s,IDOK);return TRUE;}
   if(id==IDCANCEL){finish(*s,IDCANCEL);return TRUE;}
   if(code==EN_CHANGE&&id>=LEDO_GDI_IDC_PICK_HEX&&id<=LEDO_GDI_IDC_PICK_BLUE){changed(*s,id);return TRUE;}
-  if(code==BN_CLICKED&&id>=LEDO_GDI_IDC_PICK_PALETTE&&id<LEDO_GDI_IDC_PICK_PALETTE+static_cast<int>(palette.size())){set_color(*s,unpack(palette[static_cast<size_t>(id-LEDO_GDI_IDC_PICK_PALETTE)]));return TRUE;}
+  if(code==BN_CLICKED&&id==LEDO_GDI_IDC_PICK_PALETTE){auto c=palette_color(GetDlgItem(h,id));if(c!=CLR_INVALID)set_color(*s,{GetRValue(c),GetGValue(c),GetBValue(c)});return TRUE;}
   break;}
  case WM_NCDESTROY:if(s->owner)RemoveWindowSubclass(s->owner,owner_proc,reinterpret_cast<UINT_PTR>(s));s->dialog=nullptr;SetWindowLongPtrW(h,DWLP_USER,0);return FALSE;
  case WM_CLOSE:finish(*s,IDCANCEL);return TRUE;

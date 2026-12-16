@@ -18,7 +18,18 @@ int main(){
  auto a=make(WS_OVERLAPPEDWINDOW,nullptr),b=make(WS_OVERLAPPEDWINDOW,nullptr),owned=make(WS_POPUP,a),child=make(WS_CHILD,owned);assert(a&&b&&owned&&child);
  assert(!inherited_dark(a)&&!inherited_dark(owned));assert(set_window_theme(a,true));assert(updates==3);assert(inherited_dark(a)==true&&inherited_dark(child)==true&&!inherited_dark(b));
  assert(set_window_theme(owned,true)&&updates==3);auto late=make(WS_POPUP,owned);assert(late&&inherited_dark(late)==true);assert(set_window_theme(child,false));assert(updates==7&&inherited_dark(late)==false&&!inherited_dark(b));
- assert(set_window_theme(b,true)&&updates==8&&inherited_dark(a)==false);assert(show_dialog(nullptr,{})==DialogResult::Failed);
+ assert(set_window_theme(b,true)&&updates==8&&inherited_dark(a)==false);
+ // Nearest explicit solid host color wins; popup owners are not client parents.
+ const auto fallback=RGB(245,245,245),outer=RGB(210,220,230),inner=RGB(40,50,60);
+ auto nested=make(WS_CHILD,child);assert(nested);
+ assert(control_background(nested,fallback)==fallback);
+ assert(set_container_background(owned,outer));assert(control_background(nested,fallback)==outer);
+ assert(set_container_background(child,inner));assert(control_background(nested,fallback)==inner);
+ assert(set_container_background(child,RGB(0,0,0)));assert(control_background(nested,fallback)==RGB(0,0,0));
+ assert(set_container_background(child,CLR_INVALID));assert(control_background(nested,fallback)==outer);
+ assert(set_container_background(a,inner));assert(control_background(owned,fallback)==fallback);
+ assert(set_container_background(owned,CLR_INVALID));assert(control_background(nested,fallback)==fallback);
+ DestroyWindow(nested);assert(show_dialog(nullptr,{})==DialogResult::Failed);
  // Test-only CBT hook supplies an answer when the native modal dialog activates.
  ShowWindow(b,SW_SHOW);auto hook=SetWindowsHookExW(WH_CBT,auto_answer,nullptr,GetCurrentThreadId());assert(hook);
  DialogConfig cfg{L"Confirmación",L"Test",L"¿Continuar?",DialogKind::Confirmation};
