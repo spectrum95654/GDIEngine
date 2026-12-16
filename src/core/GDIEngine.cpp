@@ -2,6 +2,7 @@
 #include "GDISelection.hpp"
 #include "GDIActionGeometry.hpp"
 #include "detail/GDITechnicalGeometry.hpp"
+#include "detail/GDICoverageComposition.hpp"
 namespace gdi_engine {
 void fill(HDC dc, RECT r, COLORREF color) {
     auto old=SetDCBrushColor(dc,color);
@@ -143,7 +144,7 @@ void geometry(GlyphCanvas& c,Glyph glyph) {
 void blit_mask(HDC dc,int cx,int cy,int size,const std::uint8_t* coverage,COLORREF ink,COLORREF paper,std::uint32_t* pixels,detail::CoveragePalette& colors){
     const auto rgb=[](COLORREF c){return (std::uint32_t(GetRValue(c))<<16)|(std::uint32_t(GetGValue(c))<<8)|GetBValue(c);};
     const auto& palette=colors.get(rgb(ink),rgb(paper));
-    for(int i=0;i<size*size;++i)pixels[i]=palette[coverage[i]];
+    detail::compose_coverage(coverage,pixels,static_cast<std::size_t>(size)*size,palette);
     BITMAPINFO bi{};bi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);bi.bmiHeader.biWidth=size;bi.bmiHeader.biHeight=-size;bi.bmiHeader.biPlanes=1;bi.bmiHeader.biBitCount=32;bi.bmiHeader.biCompression=BI_RGB;
     StretchDIBits(dc,cx-size/2,cy-size/2,size,size,0,0,size,size,pixels,&bi,DIB_RGB_COLORS,SRCCOPY);
 }

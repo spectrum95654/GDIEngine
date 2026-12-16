@@ -1,5 +1,6 @@
 // Development-only comparison. Production GDIEngine has no WIC dependency.
 #include "GDIEngine.hpp"
+#include "detail/GDICoverageComposition.hpp"
 #include <ocidl.h>
 #include <wincodec.h>
 #include <wrl/client.h>
@@ -66,6 +67,53 @@ Pixels capture(DibSurface& target,int px) { GdiFlush(); return Pixels(target.bit
 void same_pixels(const Pixels& a,const Pixels& b) {
     require(a.size()==b.size(),"Pixel size mismatch");
     for(std::size_t i=0;i<a.size();++i) require((a[i]&0xffffffu)==(b[i]&0xffffffu),"RGB mismatch between GlyphCanvas and PNG");
+}
+// Isolate scalar and SSE2 composition on actual GlyphCanvas masks. No allocation,
+// mask generation, palette generation, or cache lookup is timed in these rows.
+// The indirect calls also prevent dead-store elimination in composition-only tests.
+using ComposeFn=void(*)(const std::uint8_t*,std::uint32_t*,std::size_t,const detail::CoverageColors&) noexcept;
+void compare_composition(Report& report,DibSurface& target,unsigned dpi,int logical,int px,bool quick) {
+    const auto count=static_cast<std::size_t>(px)*px;
+    std::array<Bytes,glyphs.size()> masks;
+    for(std::size_t j=0;j<glyphs.size();++j){
+        glyph_draw(target,px,j,{RGB(255,255,255),RGB(0,0,0)});
+        auto image=capture(target,px);auto& mask=masks[j];mask.resize(count);
+        for(std::size_t i=0;i<count;++i){
+            const auto gray=image[i]&255u;const auto w=(gray*16+127)/255;
+            require((image[i]&0xffffffu)==gray*0x010101u&&gray==(255*w+8)/16,"Invalid 4x4 coverage");
+            mask[i]=static_cast<BYTE>(w);
+        }
+    }
+    detail::CoveragePalette colors;
+    auto rgb=[](COLORREF c){return (std::uint32_t(GetRValue(c))<<16)|(std::uint32_t(GetGValue(c))<<8)|GetBValue(c);};
+    Pixels scalar(count),simd(count);
+    for(auto style:styles){
+        const auto& palette=colors.get(rgb(style.ink),rgb(style.paper));
+        for(std::size_t j=0;j<glyphs.size();++j){
+            detail::compose_coverage_scalar(masks[j].data(),scalar.data(),count,palette);
+            detail::compose_coverage_sse2(masks[j].data(),simd.data(),count,palette);
+            require(scalar==simd,"Scalar/SSE2 mismatch");
+            glyph_draw(target,px,j,style);same_pixels(scalar,capture(target,px));
+        }
+    }
+    const auto& palette=colors.get(rgb(styles[0].ink),rgb(styles[0].paper));
+    const int iterations=quick?48:warm_count;
+    // Alternate order across configurations to reduce systematic ordering bias.
+    const bool reverse=((dpi/24+logical/4)&1)!=0;
+    for(bool draw_pixels:{false,true})for(int pass=0;pass<2;++pass){
+        const bool vectorized=(pass!=0)!=reverse;
+        ComposeFn volatile fn=vectorized?detail::compose_coverage_sse2:detail::compose_coverage_scalar;
+        // Both routes use the very same destination buffer and GDI blit.
+        const char* name=draw_pixels?(vectorized?"composition_sse2_draw":"composition_scalar_draw"):(vectorized?"composition_sse2_only":"composition_scalar_only");
+        report.run(name,dpi,logical,px,iterations,0,0,[&](int i){
+            fn(masks[static_cast<std::size_t>(i)%masks.size()].data(),scalar.data(),count,palette);
+            if(draw_pixels)png_draw(target,px,scalar);
+        },no_stats);
+        const auto j=static_cast<std::size_t>(iterations-1)%masks.size();
+        detail::compose_coverage_scalar(masks[j].data(),simd.data(),count,palette);
+        require(scalar==simd,"Composition output mismatch after timing");
+        if(draw_pixels)same_pixels(simd,capture(target,px));
+    }
 }
 // Generate lossless, opaque PNG fixtures from the actual glyph output, outside timed runs.
 // GDIEngine composites ink + paper itself; use 24-bit RGB PNG and decode to 32-bit BGR.
@@ -196,6 +244,7 @@ void test_case(Report& r,IWICImagingFactory* factory,unsigned dpi,int logical,bo
         r.run(s==1?"png_disk_accent_decode":"png_disk_dark_decode",dpi,logical,px,static_cast<int>(glyphs.size()),png_bytes,bytes_per_set*(s+1),[&](int i){auto j=index(i);bitmaps[s][j]=decode_file(factory,px,paths[s][j]);png_draw(target,px,bitmaps[s][j]);},no_stats);
     }
     r.run("png_disk_cache_clear",dpi,logical,px,1,png_bytes,0,[&](int){for(auto& s:bitmaps)for(auto& p:s)Pixels{}.swap(p);},no_stats);
+    compare_composition(r,target,dpi,logical,px,quick);
 
 }
 }

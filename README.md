@@ -1,4 +1,4 @@
-# GDIEngine v0.8.30 — motor gráfico nativo
+# GDIEngine v0.8.31 — motor gráfico nativo
 
 **By Abel Elias Ledo Amachi** · C++17 · Windows x64 (MSVC) · Win32/GDI + GlyphCanvas · biblioteca estática.
 
@@ -157,3 +157,9 @@ La variante de zonas RGB completamente coloreadas reutiliza `paint_button_surfac
 - Validación de claves, LRU, colores y presupuesto en pruebas portables; prueba Win32 de equivalencia de píxeles, variantes y aciertos de caché compartida. El rendimiento real y las pruebas Win32 deben verificarse en Windows.
 
 - El benchmark general de Studio añade `specialized_uncached` y `specialized_cache_warm`, con cinco iconos de navegación (40 px) y cinco perfiles (34 px), 2.000 cuadros por fase y tres DPI; exige 20.000 aciertos y cero fallos después del calentamiento. El benchmark PNG conserva el protocolo de v0.8.29.
+
+## v0.8.31 — composición SSE2 de máscaras
+
+- La composición caliente usa ocho píxeles por iteración SSE2 en x64 a partir de 128 píxeles de superficie; la fórmula, el redondeo y el formato BGRX son idénticos a la tabla escalar. No se añaden buffers, metadatos, asignaciones, dependencias ni detección de CPU en tiempo de ejecución. Las máscaras, LRU, límite de 128 KiB, geometrías, 4×4 y rasterización fría permanecen intactos.
+- `GDI_ENGINE_SCALAR_COMPOSITION=ON` permite compilar la biblioteca con la ruta escalar de referencia para A/B. Por defecto SSE2 está activo; se mantiene el camino escalar para superficies pequeñas y cola de menos de ocho píxeles.
+- Prueba portable de equivalencia exacta, todos los niveles y pares de canales, tamaños impares y límites de escritura. El comparador Windows añade cuatro filas de composición para cada DPI/tamaño, con las mismas máscaras reales, colores, buffer y blit, sin cambiar el protocolo de las filas anteriores. Resultados MSVC/GDI pendientes.

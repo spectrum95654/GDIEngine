@@ -1,5 +1,5 @@
 # Development targets only: not linked into application consumers.
-set(GDI_ENGINE_PORTABLE_TESTS layout history color curve list osd_position window_layout scroll_model dropdown_model dialog_layout action_model interaction_model numeric_model grid_model advanced_model progress_model extra_model active_card_layout stroke_model technical_geometry loading_model palette_model icon_cache)
+set(GDI_ENGINE_PORTABLE_TESTS layout history color curve list osd_position window_layout scroll_model dropdown_model dialog_layout action_model interaction_model numeric_model grid_model advanced_model progress_model extra_model active_card_layout stroke_model technical_geometry loading_model palette_model icon_cache coverage_composition)
 set(GDI_ENGINE_WIN32_TESTS input popup tooltip widgets grid window action_gdi scrollbar theme desktop list_gdi catalog gdi dropdown controls extras active_card_gdi color_picker)
 option(GDI_ENGINE_SELECTIVE_SMOKE "Build selected catalogue executable" OFF)
 option(GDI_ENGINE_INTERACTION_SMOKE "Build interaction smoke tests" OFF)
