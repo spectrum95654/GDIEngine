@@ -51,4 +51,5 @@ int main(){
   if(pos==ActionIconPosition::Left)assert(c.icon.x+c.icon.width<=c.label.x);if(pos==ActionIconPosition::Right)assert(c.label.x+c.label.width<=c.icon.x);
   if(pos==ActionIconPosition::Top)assert(c.icon.y+c.icon.height<=c.label.y);if(pos==ActionIconPosition::Bottom)assert(c.label.y+c.label.height<=c.icon.y);
  }
+ for(unsigned dpi:{96u,120u,144u,192u}){ActionLayout l;l.icon_size=16;l.padding=1;l.vertical_padding=1;Box b{0,0,scale(28,dpi),scale(26,dpi)};auto c=action_content(b,0,0,dpi,l,true,false);assert(c.icon.width==scale(16,dpi));assert(std::abs(2*c.icon.x+c.icon.width-b.width)<=1);assert(std::abs(2*c.icon.y+c.icon.height-b.height)<=1);}
 }

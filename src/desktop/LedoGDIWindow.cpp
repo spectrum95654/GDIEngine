@@ -104,7 +104,7 @@ void WindowHeader::paint_button(const DRAWITEMSTRUCT& d) noexcept{
   if(button.paint_icon){try{button.paint_icon(dc,a,fg,bg,button.context);}catch(...){}return;}
   int n=a.right-a.left;GlyphCanvas g(dc,a.left+n/2,a.top+n/2,n,fg,bg,20,2,c.scratch);
   switch(button.command){case HeaderCommand::Close:caption_close_glyph(g,2,20);break;
-  case HeaderCommand::Minimize:g.line(3,14,17,14);break;
+  case HeaderCommand::Minimize:g.line(3,10,17,10);break;
   case HeaderCommand::MaximizeRestore:if(IsZoomed(c.parent)){g.path({{7,5},{7,2},{18,2},{18,13},{15,13}});g.path({{3,6},{15,6},{15,18},{3,18},{3,6}});}else g.path({{3,3},{17,3},{17,17},{3,17},{3,3}});break;
   default:break;}
  };

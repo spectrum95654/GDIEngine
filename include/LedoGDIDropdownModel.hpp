@@ -18,4 +18,16 @@ constexpr int dropdown_reveal(int first,int selected,int count,int rows) noexcep
     if(selected-first>=rows)return std::min(limit,selected-rows+1);
     return first;
 }
+// Placement in screen pixels; supports negative monitor coordinates and both edges.
+struct AnchoredPopupPlacement {Box bounds{};int arrow_x=0;bool above=false;};
+constexpr AnchoredPopupPlacement anchored_popup(Box work,Box anchor,int width,int height,int arrow_margin) noexcept {
+ if(work.width<=0||work.height<=0||width<=0||height<=0)return {};
+ width=std::min(width,work.width);height=std::min(height,work.height);
+ const int center=anchor.x+anchor.width/2, bottom=anchor.y+anchor.height;
+ const int below=work.y+work.height-bottom,above=anchor.y-work.y;
+ const bool up=below<height&&above>below;
+ const int x=std::clamp(center-width/2,work.x,work.x+work.width-width),y=std::clamp(up?anchor.y-height:bottom,work.y,work.y+work.height-height);
+ const int margin=std::clamp(arrow_margin,0,width/2);
+ return {{x,y,width,height},std::clamp(center-x,margin,width-margin),up};
+}
 }

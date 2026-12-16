@@ -35,6 +35,16 @@ template<class Paint> inline bool raster(HDC dc,int x,int y,int w,int h,Paint pa
  BITMAPINFO bi{};bi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);bi.bmiHeader.biWidth=w;bi.bmiHeader.biHeight=-h;bi.bmiHeader.biPlanes=1;bi.bmiHeader.biBitCount=32;bi.bmiHeader.biCompression=BI_RGB;
  return StretchDIBits(dc,x,y,w,h,0,0,w,h,pixels,&bi,DIB_RGB_COLORS,SRCCOPY)>0;
 }
+// Paint a single rounded silhouette. Only the four corners are sampled.
+inline bool rounded_frame(HDC dc,RECT r,int radius,COLORREF bg,COLORREF face,COLORREF edge,int stroke=1) noexcept {
+ const int w=r.right-r.left,h=r.bottom-r.top;if(!dc||w<=0||h<=0)return false;const int n=std::clamp(radius,0,std::min(w,h)/2);
+ if(n>128)return false;
+ auto old=SetDCBrushColor(dc,edge);auto br=static_cast<HBRUSH>(GetStockObject(DC_BRUSH));FillRect(dc,&r,br);
+ stroke=std::clamp(stroke,0,std::min(w,h)/2);RECT inside{r.left+stroke,r.top+stroke,r.right-stroke,r.bottom-stroke};SetDCBrushColor(dc,face);if(inside.right>inside.left&&inside.bottom>inside.top)FillRect(dc,&inside,br);SetDCBrushColor(dc,old);
+ if(!n)return true;
+ auto paint=[=](double x,double y){if(!rounded(x,y,w,h,n))return bg;return rounded(x-stroke,y-stroke,w-2*stroke,h-2*stroke,std::max(0,n-stroke))?face:edge;};
+ bool ok=true;for(int j=0;j<2;++j)for(int i=0;i<2;++i){int x=i?w-n:0,y=j?h-n:0;RECT corner{r.left+x,r.top+y,r.left+x+n,r.top+y+n};if(!RectVisible(dc,&corner))continue;ok=raster(dc,corner.left,corner.top,n,n,[&](double a,double b){return paint(a+x,b+y);})&&ok;}return ok;
+}
 inline bool checkbox_state(HDC dc,int x,int y,int size,int state,COLORREF bg,COLORREF face,COLORREF border,COLORREF mark,bool circular=false) noexcept {
  return raster(dc,x,y,size,size,[=](double a,double b){const double u=a*16/size,v=b*16/size;
   if(!rounded(u,v,16,16,circular?8:4))return bg;

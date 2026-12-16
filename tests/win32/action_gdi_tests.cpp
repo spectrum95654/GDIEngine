@@ -22,6 +22,14 @@ int main(){
  }
  // The parent needs no draw handler to use the common factory.
  auto plain=create_action_button(h,100,L"Prueba");auto custom=create_action_button(h,101,L"Buscar",{Action::Accept,ActionRole::Secondary,true,true,Glyph::Search});assert(plain&&custom);assert((GetWindowLongPtrW(plain,GWL_STYLE)&BS_TYPEMASK)==BS_OWNERDRAW);assert(!create_action_button(h,100,L"Duplicado"));
- d.CtlType=ODT_BUTTON;d.hwndItem=plain;d.CtlID=100;d.itemState=0;assert(SendMessageW(h,WM_DRAWITEM,100,reinterpret_cast<LPARAM>(&d))==TRUE);d.hwndItem=custom;d.CtlID=101;assert(SendMessageW(h,WM_DRAWITEM,101,reinterpret_cast<LPARAM>(&d))==TRUE);ActionPresentation revised;revised.custom_glyph=Glyph::Search;revised.layout.position=ActionIconPosition::Top;revised.layout.icon_size=20;assert(set_action_presentation(custom,revised));assert(SendMessageW(h,WM_DRAWITEM,101,reinterpret_cast<LPARAM>(&d))==TRUE);DestroyWindow(plain);DestroyWindow(custom);
+ d.CtlType=ODT_BUTTON;d.hwndItem=plain;d.CtlID=100;d.itemState=0;assert(SendMessageW(h,WM_DRAWITEM,100,reinterpret_cast<LPARAM>(&d))==TRUE);d.hwndItem=custom;d.CtlID=101;assert(SendMessageW(h,WM_DRAWITEM,101,reinterpret_cast<LPARAM>(&d))==TRUE);ActionPresentation revised;revised.custom_glyph=Glyph::Search;revised.layout.position=ActionIconPosition::Top;revised.layout.icon_size=20;assert(set_action_presentation(custom,revised));assert(SendMessageW(h,WM_DRAWITEM,101,reinterpret_cast<LPARAM>(&d))==TRUE);// Six variants at logical sizes, real GDI paint path and shared scheduler lifecycle.
+ for(int shape=0;shape<6;++shape)for(int n:{12,16,20,24,32,40,48}){
+  LoadingStyle style;style.shape=static_cast<LoadingShape>(shape);RECT box{0,0,n,n};
+  paint_loading_indicator(dib.dc(),box,96,RGB(0,120,215),RGB(255,255,255),RGB(210,210,210),style,250);
+ }
+ ShowWindow(h,SW_SHOWNOACTIVATE);place(plain,0,0,100,32);place(custom,100,0,100,32);
+ assert(set_loading_animation(plain,true,{4,4,20,20}));assert(set_loading_animation(custom,true,{4,4,20,20}));assert(loading_animation_active());
+ assert(set_loading_animation(plain,false));assert(loading_animation_active());
+ DestroyWindow(custom);assert(!loading_animation_active());DestroyWindow(plain);
  DestroyWindow(h);
 }

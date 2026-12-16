@@ -21,26 +21,29 @@ public:
  void close() noexcept;
  bool visible()const noexcept{return hwnd_&&IsWindowVisible(hwnd_);}
 };
-enum class NoticePosition { BottomRight, TopRight, OwnerCenter };
+enum class NoticePosition { BottomRight, TopRight, OwnerCenter, Anchored };
 struct FloatingNoticeConfig {
  const wchar_t* title=L"Información";const wchar_t* message=L"";
  NoticeKind kind=NoticeKind::Info;NoticePosition position=NoticePosition::BottomRight;
  unsigned duration_ms=4000; // zero = persistent
  int width=340,height=124,slot=0,progress=-1; // caller assigns stacking slot, progress -1 hides bar
  const wchar_t* action=nullptr;void(*on_action)(void*) noexcept=nullptr;void* context=nullptr;
+ HWND anchor=nullptr; // Anchored: borrowed same-thread button
+ HICON icon=nullptr; // optional borrowed application logo
 };
 // One transient window per instance. Copies strings; callback/context borrowed.
 // No timer for persistent notices; caller can update progress explicitly.
 class FloatingNotice final {
  HWND hwnd_{},owner_{},close_{},action_{};FloatingNoticeConfig config_{};
  wchar_t title_[128]{},message_[1024]{},action_text_[64]{};
- GdiOwner<HFONT> font_,title_font_;unsigned dpi_=96;
+ GdiOwner<HFONT> font_,title_font_;unsigned dpi_=96;int arrow_x_=0;bool above_=false,closing_=false;
  static LRESULT CALLBACK proc(HWND,UINT,WPARAM,LPARAM);
  void layout() noexcept;void paint(HDC) noexcept;
 public:
  FloatingNotice()=default;~FloatingNotice(){close();}
  FloatingNotice(const FloatingNotice&)=delete;FloatingNotice& operator=(const FloatingNotice&)=delete;
  bool show(HWND owner,const FloatingNoticeConfig&) noexcept;
+ HWND hwnd() const noexcept{return hwnd_;}
  void close() noexcept;bool visible() const noexcept{return hwnd_&&IsWindowVisible(hwnd_);}
  void set_progress(int percent) noexcept;
 };

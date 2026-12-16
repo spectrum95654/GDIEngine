@@ -76,8 +76,10 @@ bool action_available(Action a) noexcept {
 bool track_action_hover(HWND h) noexcept {if(!h)return false;DWORD_PTR data=0;if(GetWindowSubclass(h,hover_proc,hover_id,&data))return true;return SetWindowSubclass(h,hover_proc,hover_id,0)!=FALSE;}
 int measure_action_button(HDC dc,HFONT font,const wchar_t* label,unsigned dpi) noexcept {DcState s(dc);if(!s)return scale(action_min_width,dpi);if(font)SelectObject(dc,font);return action_width(text_width(dc,label),dpi);}
 namespace {
+struct PresentationPaint {const ActionPresentation* presentation;unsigned dpi;};
 void presentation_icon(HDC dc,RECT r,COLORREF ink,COLORREF paper,const void* context) noexcept {
- const auto& p=*static_cast<const ActionPresentation*>(context);const int n=r.right-r.left;
+ const auto& ctx=*static_cast<const PresentationPaint*>(context);const auto& p=*ctx.presentation;const int n=r.right-r.left;
+ if(p.loading){paint_loading_indicator(dc,r,ctx.dpi,ink,paper,mix_color(paper,ink,22),p.loading_style,loading_phase(GetTickCount64(),p.loading_style));return;}
  if(p.painter)p.painter(dc,r,ink,paper);else if(p.custom_glyph==Glyph::Count){GlyphCanvas c(dc,r.left+n/2,r.top+n/2,n,ink,paper,24,2);draw_action(c,p.glyph);}else draw(dc,r.left+n/2,r.top+n/2,n,p.custom_glyph,ink,paper);
 }}
 void paint_action_button(const DRAWITEMSTRUCT& d,const Theme& t,HFONT font,ActionPresentation presentation) noexcept {
@@ -90,14 +92,23 @@ void paint_action_button(const DRAWITEMSTRUCT& d,const Theme& t,HFONT font,Actio
  const auto p=action_palette(dark,presentation.role,state);const auto paper=native(p.paper),ink=native(p.ink);const auto default_icon_ink=presentation.role==ActionRole::Primary&&state!=ActionState::Disabled?native(p.border):ink;
  const auto icon_ink=presentation.icon_color!=CLR_INVALID&&state!=ActionState::Disabled?presentation.icon_color:default_icon_ink;
  wchar_t text[256]{};if(presentation.show_text)GetWindowTextW(d.hwndItem,text,256);
- const bool available=presentation.show_icon&&(presentation.painter||(presentation.custom_glyph==Glyph::Count?action_available(action):basic_glyph_available(presentation.custom_glyph)));
+ const bool available=presentation.loading||(presentation.show_icon&&(presentation.painter||(presentation.custom_glyph==Glyph::Count?action_available(action):basic_glyph_available(presentation.custom_glyph))));
  const bool focused=(d.itemState&ODS_FOCUS)&&!(d.itemState&ODS_NOFOCUSRECT);
  const auto colors=t.selected_text!=CLR_INVALID?control_colors(t,{state==ActionState::Disabled,state==ActionState::Hover,state==ActionState::Pressed,focused,false}):ControlColors{paper,native(p.border),ink};
- paint_button_surface(d.hDC,r,dpi,t,font,text,presentation.layout,colors,t.selected_text!=CLR_INVALID?colors.ink:icon_ink,focused,available?presentation_icon:nullptr,&presentation);
+ PresentationPaint context{&presentation,dpi};
+ paint_button_surface(d.hDC,r,dpi,t,font,text,presentation.layout,colors,t.selected_text!=CLR_INVALID?colors.ink:icon_ink,focused,available?presentation_icon:nullptr,&context);
 }
 void paint_action_button(const DRAWITEMSTRUCT& d,const Theme& t,HFONT font,Action a) noexcept {paint_action_button(d,t,font,ActionPresentation{a,action_spec(a).role,true,true});}
 namespace {
 constexpr UINT_PTR action_button_id=0x4C474142, action_parent_id=0x4C474150;
+// Only the factory's live HWND manages an animation. Offscreen paint APIs remain side-effect free.
+void sync_action_loading(const DRAWITEMSTRUCT& d,HFONT font,const ActionPresentation& p) noexcept {
+ if(!p.loading)return;DcState guard(d.hDC);if(!guard)return;if(font)SelectObject(d.hDC,font);
+ wchar_t text[256]{};if(p.show_text)GetWindowTextW(d.hwndItem,text,256);SIZE ext{};TEXTMETRICW tm{};GetTextMetricsW(d.hDC,&tm);if(*text)GetTextExtentPoint32W(d.hDC,text,lstrlenW(text),&ext);
+ auto r=d.rcItem;auto b=action_content({int(r.left),int(r.top),int(r.right-r.left),int(r.bottom-r.top)},int(ext.cx),int(tm.tmHeight),window_dpi(d.hwndItem),p.layout,true,*text!=0).icon;
+ set_loading_animation(d.hwndItem,b.width>0,{b.x,b.y,b.x+b.width,b.y+b.height},p.loading_style);
+}
+
 LRESULT CALLBACK action_button_proc(HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR data){
  if(m==WM_NCDESTROY){RemoveWindowSubclass(h,action_button_proc,id);delete reinterpret_cast<ActionPresentation*>(data);return DefSubclassProc(h,m,w,l);}
  if(m==WM_ENABLE||m==WM_SETFONT||m==WM_SETTEXT||m==ledo_gdi_theme_changed())InvalidateRect(h,nullptr,FALSE);
@@ -109,7 +120,7 @@ LRESULT CALLBACK action_parent_proc(HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,
   if(d.CtlType==ODT_BUTTON&&GetWindowSubclass(d.hwndItem,action_button_proc,action_button_id,&data)){
    auto p=*reinterpret_cast<const ActionPresentation*>(data);
    auto font=reinterpret_cast<HFONT>(SendMessageW(d.hwndItem,WM_GETFONT,0,0));if(!font)font=static_cast<HFONT>(GetStockObject(DEFAULT_GUI_FONT));
-   paint_action_button(d,theme_for_window(d.hwndItem),font,p);return TRUE;
+   sync_action_loading(d,font,p);paint_action_button(d,theme_for_window(d.hwndItem),font,p);return TRUE;
   }
  }
  return DefSubclassProc(h,m,w,l);
@@ -122,5 +133,5 @@ HWND create_action_button(HWND parent,int id,const wchar_t* text,ActionPresentat
  if(!h)return nullptr;auto data=new(std::nothrow) ActionPresentation(p);if(!data){DestroyWindow(h);return nullptr;}
  if(!SetWindowSubclass(h,action_button_proc,action_button_id,reinterpret_cast<DWORD_PTR>(data))){delete data;DestroyWindow(h);return nullptr;}if(!track_action_hover(h)){DestroyWindow(h);return nullptr;}return h;
 }
-bool set_action_presentation(HWND h,const ActionPresentation& p) noexcept {DWORD_PTR data=0;if(!h||GetWindowThreadProcessId(h,nullptr)!=GetCurrentThreadId()||!GetWindowSubclass(h,action_button_proc,action_button_id,&data))return false;*reinterpret_cast<ActionPresentation*>(data)=p;InvalidateRect(h,nullptr,FALSE);return true;}
+bool set_action_presentation(HWND h,const ActionPresentation& p) noexcept {DWORD_PTR data=0;if(!h||GetWindowThreadProcessId(h,nullptr)!=GetCurrentThreadId()||!GetWindowSubclass(h,action_button_proc,action_button_id,&data))return false;*reinterpret_cast<ActionPresentation*>(data)=p;if(!p.loading)set_loading_animation(h,false);InvalidateRect(h,nullptr,FALSE);return true;}
 }

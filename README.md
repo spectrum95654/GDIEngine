@@ -1,4 +1,4 @@
-# LedoGDIEngine v0.8.18 — motor gráfico nativo
+# LedoGDIEngine v0.8.19 — motor gráfico nativo
 
 **By Abel Elias Ledo Amachi** · C++17 · Windows x64 (MSVC) · Win32/GDI + GlyphCanvas · biblioteca estática.
 
@@ -89,3 +89,5 @@ Compila solamente el target Studio y su biblioteca estática interna, con /MT en
 - [Suavizado y encabezado v0.8.17](docs/GRAPHICS_v0.8.17.md).
 
 - [Corrección de encabezado e iconos técnicos v0.8.18](docs/FIX_v0.8.18.md).
+
+- [Panel anclado, carga y esquinas v0.8.19](docs/UI_v0.8.19.md).

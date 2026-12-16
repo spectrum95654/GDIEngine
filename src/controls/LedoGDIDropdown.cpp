@@ -6,6 +6,7 @@
 #include "detail/LedoGDISystemTheme.hpp"
 #include "detail/LedoGDIPopupFrame.hpp"
 #include "detail/LedoGDISelectionPaint.hpp"
+#include "LedoGDISmoothControls.hpp"
 #include <windowsx.h>
 #include <vector>
 #include <string>
@@ -19,7 +20,7 @@ namespace {
 constexpr wchar_t popup_class[]=L"LedoGDIEngine.DropdownPopup";
 constexpr UINT dismiss_msg=WM_APP+91,scroll_id=1;
 struct Item {std::wstring text;LPARAM data=0;};
-struct State {HWND hwnd=nullptr,popup=nullptr;Theme theme=dropdown_light_theme();HFONT font=nullptr;std::vector<Item> items;int selected=-1;bool sorted=false;};
+struct State {HWND hwnd=nullptr,popup=nullptr;Theme theme=dropdown_light_theme();HFONT font=nullptr;std::vector<Item> items;int selected=-1;bool sorted=false,hot=false;};
 struct Popup {State* owner;ScrollBar scroll;int rows=0,row=0,first=0,highlight=-1;unsigned dpi=96;};
 LRESULT CALLBACK anchor_proc(HWND,UINT,WPARAM,LPARAM);
 LRESULT CALLBACK popup_proc(HWND,UINT,WPARAM,LPARAM);
@@ -33,7 +34,14 @@ Theme palette(const State& s) noexcept {return detail::system_contrast_theme(s.t
 Theme scroll_palette(const State& s) noexcept {auto t=palette(s);t.background=t.surface;return t;}
 void notify(HWND h,UINT code) noexcept {if(IsWindow(h))SendMessageW(GetParent(h),WM_COMMAND,MAKEWPARAM(GetDlgCtrlID(h),code),reinterpret_cast<LPARAM>(h));}
 void label(HDC dc,RECT r,const State& s,int i,COLORREF ink) noexcept {if(!valid(s,i)||r.right<=r.left)return;DcState guard(dc);if(!guard)return;SelectObject(dc,s.font?s.font:GetStockObject(DEFAULT_GUI_FONT));SetBkMode(dc,TRANSPARENT);SetTextColor(dc,ink);DrawTextW(dc,s.items[i].text.c_str(),-1,&r,DT_LEFT|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX|DT_END_ELLIPSIS);}
-void paint_anchor(HWND h,HDC dc,const State& s) noexcept {RECT r{};GetClientRect(h,&r);if(!dc||r.right<=0||r.bottom<=0)return;auto t=palette(s);bool en=IsWindowEnabled(h)!=FALSE;auto ink=en?t.text:t.muted;fill(dc,r,t.background);rounded(dc,r,px(h,22),en?t.surface:t.disabled,en&&(GetFocus()==h||s.popup)?t.accent:t.border);RECT tr=r;tr.left+=px(h,10);tr.right-=px(h,24);label(dc,tr,s,s.selected,ink);if(r.right<px(h,24))return;DcState guard(dc);if(!guard)return;SelectObject(dc,GetStockObject(DC_PEN));SetDCPenColor(dc,ink);int x=r.right-px(h,14),y=r.bottom/2;MoveToEx(dc,x-px(h,4),y-px(h,2),nullptr);LineTo(dc,x,y+px(h,2));LineTo(dc,x+px(h,5),y-px(h,3));}
+void paint_anchor(HWND h,HDC dc,const State& s) noexcept {
+ RECT r{};GetClientRect(h,&r);if(!dc||r.right<=0||r.bottom<=0)return;auto t=palette(s);bool en=IsWindowEnabled(h)!=FALSE;
+ const bool active=en&&(GetFocus()==h||s.popup);auto colors=control_colors(t,{!en,en&&s.hot,false,active,en&&s.popup});
+ const int radius=px(h,standard_visual_metrics.button_radius);if(!smooth_controls::rounded_frame(dc,r,radius,t.background,colors.paper,colors.border)){fill(dc,r,t.background);rounded(dc,r,2*radius,colors.paper,colors.border);}
+ const int area=px(h,28);RECT tr=r;tr.left+=px(h,10);tr.right-=area;label(dc,tr,s,s.selected,colors.ink);
+ if(r.right<area)return;const int n=std::min({px(h,16),static_cast<int>(r.bottom),area});if(n<2)return;
+ const int x=r.right-area/2,y=(r.top+r.bottom)/2;GlyphCanvas g(dc,x,y,n,colors.ink,colors.paper);if(s.popup)g.path({{6,15},{12,9},{18,15}});else g.path({{6,9},{12,15},{18,9}});
+}
 void paint_popup(HWND h,HDC dc,const Popup& p) noexcept {
  RECT r{};GetClientRect(h,&r);if(!dc)return;auto& s=*p.owner;auto t=palette(s);
  auto frame=r;fill(dc,r,t.surface);InflateRect(&r,-1,-1);if(p.scroll.visible())r.right-=scale(14,p.dpi);
@@ -77,11 +85,13 @@ LRESULT CALLBACK anchor_proc(HWND h,UINT m,WPARAM w,LPARAM l){auto* s=state(h);i
     switch(m){case WM_NCDESTROY:if(s->popup){HWND p=s->popup;s->popup=nullptr;DestroyWindow(p);}SetWindowLongPtrW(h,GWLP_USERDATA,0);delete s;return DefWindowProcW(h,m,w,l);
     case WM_PAINT:{PaintScope ps(h);paint_anchor(h,ps.dc(),*s);return 0;}case WM_PRINTCLIENT:paint_anchor(h,reinterpret_cast<HDC>(w),*s);return 0;case WM_ERASEBKGND:return 1;
     case WM_SETFONT:s->font=reinterpret_cast<HFONT>(w);redraw(*s);return 0;case WM_GETFONT:return reinterpret_cast<LRESULT>(s->font);
-    case WM_ENABLE:case WM_SHOWWINDOW:if(!w&&s->popup)close_popup(*s);if(IsWindow(h))InvalidateRect(h,nullptr,FALSE);return 0;
+    case WM_ENABLE:case WM_SHOWWINDOW:if(!w)s->hot=false;if(!w&&s->popup)close_popup(*s);if(IsWindow(h))InvalidateRect(h,nullptr,FALSE);return 0;
     case WM_CANCELMODE:if(s->popup)close_popup(*s);return 0;
     case WM_SIZE:case WM_MOVE:case WM_DPICHANGED_AFTERPARENT:if(s->popup)close_popup(*s);if(IsWindow(h))InvalidateRect(h,nullptr,FALSE);return 0;
     case WM_SETFOCUS:case WM_KILLFOCUS:case WM_SETTINGCHANGE:case WM_THEMECHANGED:case WM_SYSCOLORCHANGE:redraw(*s);return 0;
     case WM_GETDLGCODE:if(l){auto* msg=reinterpret_cast<const MSG*>(l);if(msg->message==WM_KEYDOWN&&(msg->wParam==VK_F4||msg->wParam==VK_SPACE||msg->wParam==VK_HOME||msg->wParam==VK_END||msg->wParam==VK_PRIOR||msg->wParam==VK_NEXT))return DLGC_WANTMESSAGE;}return DLGC_WANTARROWS|DLGC_WANTCHARS;
+    case WM_MOUSEMOVE:if(!s->hot&&IsWindowEnabled(h)){s->hot=true;TRACKMOUSEEVENT e{sizeof(e),TME_LEAVE,h,0};TrackMouseEvent(&e);InvalidateRect(h,nullptr,FALSE);}return 0;
+    case WM_MOUSELEAVE:s->hot=false;InvalidateRect(h,nullptr,FALSE);return 0;
     case WM_LBUTTONDOWN:if(IsWindowEnabled(h)){if(s->popup)close_popup(*s,false,true);else{SetFocus(h);if(IsWindow(h))open_popup(*state(h));}}return 0;
     case WM_KEYDOWN:case WM_SYSKEYDOWN:if(!IsWindowEnabled(h))return 0;switch(w){case VK_F4:case VK_SPACE:if(s->popup)close_popup(*s,false,true);else open_popup(*s);return 0;case VK_DOWN:case VK_UP:if(m==WM_SYSKEYDOWN){open_popup(*s);return 0;}if(count(*s))user_selection(*s,std::clamp(s->selected+(w==VK_DOWN?1:-1),0,count(*s)-1));return 0;case VK_HOME:user_selection(*s,0);return 0;case VK_END:user_selection(*s,count(*s)-1);return 0;default:break;}break;
     case WM_CHAR:if(w>=32&&w<=0xffff&&w!=VK_SPACE){wchar_t text[]={static_cast<wchar_t>(w),0};user_selection(*s,find_text(*s,s->selected,text,false));return 0;}break;

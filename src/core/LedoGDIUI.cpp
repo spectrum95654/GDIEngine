@@ -30,7 +30,7 @@ void DrawContext::text(RECT r,const wchar_t* label,HFONT font,COLORREF color,UIN
 void paint_button_surface(HDC dc,RECT r,unsigned dpi,const Theme& t,HFONT font,const wchar_t* label,const ActionLayout& layout,ControlColors colors,COLORREF icon_ink,bool focused,ButtonIconPainter painter,const void* context) noexcept {
  if(!dc||!visible(dc,r))return;DcState guard(dc);if(!guard)return;
  IntersectClipRect(dc,r.left,r.top,r.right,r.bottom);if(font)SelectObject(dc,font);
- fill(dc,r,t.background);rounded(dc,r,scale(2*std::clamp(layout.radius,0,128),dpi),colors.paper,colors.border);
+ if(!smooth_controls::rounded_frame(dc,r,scale(std::clamp(layout.radius,0,128),dpi),t.background,colors.paper,colors.border)){fill(dc,r,t.background);rounded(dc,r,scale(2*std::clamp(layout.radius,0,128),dpi),colors.paper,colors.border);}
  SIZE extent{};TEXTMETRICW tm{};GetTextMetricsW(dc,&tm);if(label&&*label)GetTextExtentPoint32W(dc,label,lstrlenW(label),&extent);
  const auto content=action_content({int(r.left),int(r.top),int(r.right-r.left),int(r.bottom-r.top)},int(extent.cx),int(tm.tmHeight),dpi,layout,painter!=nullptr,label&&*label);
  auto rect=[](Box b)->RECT{return {b.x,b.y,b.x+b.width,b.y+b.height};};
