@@ -1,4 +1,4 @@
-# LedoGDIEngine v0.8.14 — motor gráfico nativo
+# LedoGDIEngine v0.8.15 — motor gráfico nativo
 
 **By Abel Elias Ledo Amachi** · C++17 · Windows x64 (MSVC) · Win32/GDI + GlyphCanvas · biblioteca estática.
 
@@ -81,3 +81,5 @@ Para Studio sin pruebas, añadir `-DLEDO_GDI_BUILD_STUDIO=ON`. El icono se incor
 `powershell -ExecutionPolicy Bypass -File tools/build-studio-portable.ps1`
 
 Compila solamente el target Studio y su biblioteca estática interna, con /MT en Release y los recursos incorporados. La salida para distribuir es `dist/LedoGDIStudio.exe`. No requiere instalador ni DLL propias; utiliza las DLL del sistema Windows 10/11 x64. La biblioteca `.lib` es un intermedio de compilación, no un archivo necesario para ejecutar Studio. Las pruebas CTest se conservan en la compilación de validación separada. GitHub Actions publica únicamente el EXE de Studio una vez superada la validación Windows.
+
+- [Corrección de compilación v0.8.15](docs/FIX_v0.8.15.md).

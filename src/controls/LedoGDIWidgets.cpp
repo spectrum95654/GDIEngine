@@ -2,6 +2,7 @@
 #include <cmath>
 #include "LedoGDISmoothControls.hpp"
 #include "LedoGDIAdvancedModel.hpp"
+#include "LedoGDIGridModel.hpp"
 #include <windowsx.h>
 #include <string>
 #include <new>

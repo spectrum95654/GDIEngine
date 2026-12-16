@@ -162,10 +162,10 @@ bool add_header(State& s) noexcept {
 void dock_panel(State& s) noexcept {
  if(!s.dialog||!s.owner||s.dock==ColorPickerDock::Floating)return;
  RECT owner{},panel{};GetWindowRect(s.owner,&owner);GetWindowRect(s.dialog,&panel);MONITORINFO monitor{sizeof(monitor)};if(!GetMonitorInfoW(MonitorFromWindow(s.owner,MONITOR_DEFAULTTONEAREST),&monitor))return;
- const LONG width=panel.right-panel.left,height=panel.bottom-panel.top;LONG x=s.dock==ColorPickerDock::Left?owner.left-width:owner.right;
- if(x<monitor.rcWork.left&&owner.right+width<=monitor.rcWork.right)x=owner.right;
- if(x+width>monitor.rcWork.right&&owner.left-width>=monitor.rcWork.left)x=owner.left-width;
- x=std::clamp(x,monitor.rcWork.left,std::max(monitor.rcWork.left,monitor.rcWork.right-width));auto y=std::clamp(owner.top,monitor.rcWork.top,std::max(monitor.rcWork.top,monitor.rcWork.bottom-height));
+ const LONG panel_width=panel.right-panel.left,panel_height=panel.bottom-panel.top;LONG x=s.dock==ColorPickerDock::Left?owner.left-panel_width:owner.right;
+ if(x<monitor.rcWork.left&&owner.right+panel_width<=monitor.rcWork.right)x=owner.right;
+ if(x+panel_width>monitor.rcWork.right&&owner.left-panel_width>=monitor.rcWork.left)x=owner.left-panel_width;
+ x=std::clamp(x,monitor.rcWork.left,std::max(monitor.rcWork.left,monitor.rcWork.right-panel_width));auto y=std::clamp(owner.top,monitor.rcWork.top,std::max(monitor.rcWork.top,monitor.rcWork.bottom-panel_height));
  SetWindowPos(s.dialog,nullptr,x,y,0,0,SWP_NOSIZE|SWP_NOZORDER|SWP_NOACTIVATE);
 }
 LRESULT CALLBACK owner_proc(HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR data){auto& s=*reinterpret_cast<State*>(data);
