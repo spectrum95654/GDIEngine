@@ -12,5 +12,7 @@ int main(){
  for(auto status:{ProgressStatus::Success,ProgressStatus::Error,ProgressStatus::Paused,ProgressStatus::Warning}){m.options.status=status;assert(!m.animates(true,true));}
  ProgressOptions options;assert(!options.show_label());options.percentage=true;assert(options.show_label());options.label=ProgressLabel::Hidden;assert(!options.show_label());options.label=ProgressLabel::Outside;assert(options.show_label());options.segments=0;assert(options.segment_count()==1);options.segments=100;assert(options.segment_count()==64);
  for(int w:{0,1,2,9,100,4096,INT_MAX})for(unsigned p=0;p<1000;++p){auto s=progress_span(w,p);assert(s.start>=0&&s.end>=s.start&&s.end<=w);if(!p)assert(s.end==0);}
+ assert(progress_semicircle_phase(0)==0&&progress_semicircle_phase(500)==750&&progress_semicircle_phase(1000)==0);
+ for(unsigned p=0;p<1000;++p){assert(progress_semicircle_phase(p)<=750);assert(progress_semicircle_phase(p)==progress_semicircle_phase(1000-p));}
  for(int i=0;i<=100;++i){auto s=progress_percent_text(i);wchar_t expected[5]{};std::swprintf(expected,5,L"%d%%",i);assert(std::wcscmp(s.data(),expected)==0);}
 }

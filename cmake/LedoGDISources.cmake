@@ -5,6 +5,7 @@ set(LEDO_GDI_CORE_SOURCES
   src/core/LedoGDIColorPalette.cpp
   src/core/LedoGDITheme.cpp
 )
+set(LEDO_GDI_ANIMATION_SOURCES src/core/LedoGDIAnimation.cpp)
 set(LEDO_GDI_SOURCE_controls src/controls/LedoGDIControls.cpp src/controls/LedoGDIExtraControls.cpp)
 set(LEDO_GDI_SOURCE_chart src/graphics/LedoGDIChart.cpp)
 set(LEDO_GDI_SOURCE_predator_icons src/adapters/predator/LedoGDIPredator.cpp)

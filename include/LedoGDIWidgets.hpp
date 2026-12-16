@@ -11,7 +11,7 @@ HWND create_progress(HWND parent,int id,int minimum,int maximum,int value) noexc
 HWND create_progress(HWND parent,int id,int minimum,int maximum,int value,const ProgressOptions& options) noexcept;
 bool set_progress_options(HWND progress,const ProgressOptions& options) noexcept;
 bool get_progress_options(HWND progress,ProgressOptions& options) noexcept;
-// True only while this HWND owns a running animation timer.
+// True while this HWND participates in the shared UI-thread scheduler.
 bool progress_animation_active(HWND progress) noexcept;
 // Custom GDI tabs, subset of TCM_* (text, param, count, selection, item rect, insert/delete/adjust).
 HWND create_tabs(HWND parent,int id,const wchar_t* const* labels,int count) noexcept;
@@ -20,8 +20,6 @@ HWND create_expandable(HWND parent,int id,const wchar_t* label,bool expanded=fal
 bool sync_expandable(HWND toggle,HWND panel) noexcept;
 // Place two siblings in logical-height rows. Returns occupied pixel height, or 0 on error.
 int layout_expandable(HWND toggle,HWND panel,RECT bounds,unsigned dpi,int toggle_height,int panel_height,int gap=4) noexcept;
-// Hotkey capture only, never registers global shortcuts. Native HKM_* semantics.
-HWND create_hotkey_input(HWND parent,int id,WORD hotkey=0) noexcept;
 // Paint-only widgets; no window or scheduler. Borrowed font, synchronous.
 void paint_status(HDC dc,RECT bounds,unsigned dpi,const Theme& theme,HFONT font,const wchar_t* left,const wchar_t* right) noexcept;
 void paint_progress_ring(HDC dc,RECT bounds,unsigned dpi,const Theme& theme,int value,int low,int high) noexcept;

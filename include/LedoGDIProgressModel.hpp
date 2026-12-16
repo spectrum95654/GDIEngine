@@ -15,6 +15,7 @@ struct ProgressOptions {
     int radius=-1; // -1 = rounded; 0 = flat
     unsigned segments=1; // 1 = continuous, 2..64 = segmented
     ProgressLabel label=ProgressLabel::Legacy;
+    unsigned animation_fps=30, animation_period_ms=1500;
     constexpr bool show_label() const noexcept {return label==ProgressLabel::Legacy?percentage:label!=ProgressLabel::Hidden;}
     constexpr unsigned segment_count() const noexcept {return std::clamp(segments,1u,64u);}
 
@@ -41,6 +42,8 @@ constexpr std::array<wchar_t,5> progress_percent_text(int n) noexcept {
     if(n>=10)label[i++]=static_cast<wchar_t>(L'0'+n/10%10);
     label[i++]=static_cast<wchar_t>(L'0'+n%10);label[i]=L'%';return label;
 }
+// The active arc remains within the visible semicircle.
+constexpr unsigned progress_semicircle_phase(unsigned phase) noexcept {const auto p=phase%1000;return (p<=500?p:1000-p)*3/2;}
 struct ProgressSpan {int start,end;};
 // Phase in thousandths of one cycle. The segment travels fully offscreen at both ends.
 constexpr ProgressSpan progress_span(int width,unsigned phase) noexcept {

@@ -4,6 +4,7 @@
 #include "LedoGDIPredator.hpp"
 #include "PredatorGeometry.hpp"
 #include "LedoGDIHistory.hpp"
+#include "LedoGDIColorPaletteModel.hpp"
 #include <commctrl.h>
 namespace ledo_gdi {
 namespace ps=predator_style;
@@ -20,7 +21,9 @@ void draw_close_button(const DRAWITEMSTRUCT& d,bool hovered){
  auto r=d.rcItem;const bool pressed=(d.itemState&ODS_SELECTED)!=0;const bool hot=pressed||hovered;const auto paper=pressed?RGB(249,201,205):hot?RGB(253,232,234):RGB(255,255,255);const auto ink=hot?RGB(209,52,56):ps::fg;ps::fill(d.hDC,r,ps::bg);InflateRect(&r,-ps::scale(d.hwndItem,5),-ps::scale(d.hwndItem,1));ps::rounded(d.hDC,r,ps::scale(d.hwndItem,16),paper,hot?ink:RGB(204,204,204));{GlyphCanvas c(d.hDC,(r.left+r.right)/2,(r.top+r.bottom)/2,ps::scale(d.hwndItem,24),ink,paper,48,3);caption_close_glyph(c,12,48);}if(keyboard_focus_visible(d))paint_focus_outline(d.hDC,r,window_dpi(d.hwndItem),ps::outline);
 }
 void draw_color_swatch(const DRAWITEMSTRUCT& d,COLORREF color,bool selected,const wchar_t* label){
- auto dc=d.hDC;auto r=d.rcItem;auto px=[&](int n){return ps::scale(d.hwndItem,n);};DcState guard(dc);if(!guard)return;ps::fill(dc,r,ps::bg);auto paper=selected?RGB(231,242,251):ps::tab;ps::rounded(dc,r,px(5),paper,selected||(d.itemState&ODS_FOCUS)?ps::outline:ps::line);if(auto f=SendMessageW(d.hwndItem,WM_GETFONT,0,0))SelectObject(dc,reinterpret_cast<HFONT>(f));SIZE e{};const wchar_t* text=label?label:L"";GetTextExtentPoint32W(dc,text,lstrlenW(text),&e);int x=(r.left+r.right-static_cast<int>(e.cx)-px(20))/2,cy=(r.top+r.bottom)/2;ps::rounded(dc,{x,cy-px(6),x+px(13),cy+px(7)},px(2),color,ps::line);r.left=x+px(20);ps::label(dc,d.hwndItem,text,r,DT_LEFT|DT_VCENTER|DT_SINGLELINE,(d.itemState&ODS_DISABLED)?ps::disabled:ps::fg);
+ const auto dpi=window_dpi(d.hwndItem);auto t=control_theme_for_window(d.hwndItem);ActionLayout layout;layout.radius=6;
+ auto font=reinterpret_cast<HFONT>(SendMessageW(d.hwndItem,WM_GETFONT,0,0));
+ paint_colored_button(d.hDC,d.rcItem,dpi,t,font,label,layout,color,ColorButtonStyle::Full,{(d.itemState&ODS_DISABLED)!=0,(d.itemState&ODS_HOTLIGHT)!=0,(d.itemState&ODS_SELECTED)!=0,keyboard_focus_visible(d),selected});
 }
 void draw_rgb_preview(HDC dc,RECT rc,const std::array<COLORREF,4>& colors,int selected){
  if(!dc||rc.right<=rc.left||rc.bottom<=rc.top)return;DcState guard(dc);if(!guard)return;ps::rounded(dc,rc,6,RGB(34,34,34),RGB(85,85,85));const int width=(std::min)(static_cast<int>(rc.right-rc.left),MulDiv(static_cast<int>(rc.bottom-rc.top),586,116));const int height=MulDiv(width,116,586);if(width<=0||height<=0)return;SetMapMode(dc,MM_ANISOTROPIC);SetWindowExtEx(dc,586,116,nullptr);SetViewportExtEx(dc,width,height,nullptr);SetViewportOrgEx(dc,(rc.left+rc.right-width)/2,(rc.top+rc.bottom-height)/2,nullptr);

@@ -1,5 +1,6 @@
 #include "LedoGDIUI.hpp"
 #include "LedoGDISmoothControls.hpp"
+#include "LedoGDIColorPaletteModel.hpp"
 namespace ledo_gdi {
 namespace {
 bool valid(RECT r){return r.right>r.left&&r.bottom>r.top;}
@@ -49,16 +50,36 @@ void DrawContext::text(RECT r,const wchar_t* label,HFONT font,COLORREF color,UIN
     SetBkMode(dc_,TRANSPARENT);SetTextColor(dc_,color);if(font)SelectObject(dc_,font);
     DrawTextW(dc_,label,-1,&r,flags);
 }
-void paint_button_surface(HDC dc,RECT r,unsigned dpi,const Theme& t,HFONT font,const wchar_t* label,const ActionLayout& layout,ControlColors colors,COLORREF icon_ink,bool focused,ButtonIconPainter painter,const void* context) noexcept {
+void paint_button_surface(HDC dc,RECT r,unsigned dpi,const Theme& t,HFONT font,const wchar_t* label,const ActionLayout& layout,ControlColors colors,COLORREF icon_ink,bool focused,ButtonIconPainter painter,const void* context,const RECT* content_bounds) noexcept {
  if(!dc||!visible(dc,r))return;DcState guard(dc);if(!guard)return;
  IntersectClipRect(dc,r.left,r.top,r.right,r.bottom);if(font)SelectObject(dc,font);
  paint_focus_frame(dc,r,dpi,scale(std::clamp(layout.radius,0,128),dpi),t,colors.paper,colors.border,focused);
  SIZE extent{};TEXTMETRICW tm{};GetTextMetricsW(dc,&tm);if(label&&*label)GetTextExtentPoint32W(dc,label,lstrlenW(label),&extent);
- const auto content=action_content({int(r.left),int(r.top),int(r.right-r.left),int(r.bottom-r.top)},int(extent.cx),int(tm.tmHeight),dpi,layout,painter!=nullptr,label&&*label);
+ const auto bounds=content_bounds?*content_bounds:r;
+ const auto content=action_content({int(bounds.left),int(bounds.top),int(bounds.right-bounds.left),int(bounds.bottom-bounds.top)},int(extent.cx),int(tm.tmHeight),dpi,layout,painter!=nullptr,label&&*label);
  auto rect=[](Box b)->RECT{return {b.x,b.y,b.x+b.width,b.y+b.height};};
  if(painter&&content.icon.width)painter(dc,rect(content.icon),icon_ink,colors.paper,context);
  if(content.label.width)DrawContext(dc,dpi,t).text(rect(content.label),label,font,colors.ink);
 
+}
+namespace {
+void color_button_check(HDC dc,RECT r,COLORREF ink,COLORREF paper,const void* selected) noexcept {
+ if(!*static_cast<const bool*>(selected))return;
+ GlyphCanvas c(dc,(r.left+r.right)/2,(r.top+r.bottom)/2,std::min(r.right-r.left,r.bottom-r.top),ink,paper);
+ c.path({{5,12},{10,17},{19,7}});
+}
+}
+void paint_colored_button(HDC dc,RECT r,unsigned dpi,const Theme& theme,HFONT font,const wchar_t* label,const ActionLayout& layout,COLORREF color,ColorButtonStyle style,ControlVisual state) noexcept {
+ if(!dc||!visible(dc,r))return;
+ auto t=theme;auto colors=control_colors(t,state);const bool full=style==ColorButtonStyle::Full;
+ const auto ink=palette_dark_mark(GetRValue(color),GetGValue(color),GetBValue(color))?RGB(0,0,0):RGB(255,255,255);
+ if(full){colors.paper=color;colors.ink=ink;colors.border=state.disabled?t.border:state.selected||state.pressed?ink:state.hot?mix_color(color,ink,65):t.border;t.accent=ink;}
+ const auto geometry=color_button_geometry(int(r.right-r.left),int(r.bottom-r.top),scale(4,dpi),scale(2,dpi),scale(30,dpi),scale(6,dpi),style);
+ const auto rect=[&](PaletteCell b)->RECT{return {r.left+b.x,r.top+b.y,r.left+b.x+b.w,r.top+b.y+b.h};};
+ auto content=rect(geometry.content);auto l=layout;l.position=ActionIconPosition::Right;l.icon_size=14;l.padding=4;l.gap=4;
+ // Reserve the check's space even when unselected to avoid shifting text.
+ paint_button_surface(dc,r,dpi,t,font,label,l,colors,colors.ink,state.focused,color_button_check,&state.selected,&content);
+ if(geometry.sample.w>0&&geometry.sample.h>0){auto sample=rect(geometry.sample);paint_rounded_frame(dc,sample,scale(style==ColorButtonStyle::Sample?4:2,dpi),colors.paper,color,mix_color(color,ink,15));}
 }
 namespace {struct BasicButtonIcon {Glyph glyph;IconWorkspace* workspace;};
 void basic_button_icon(HDC dc,RECT r,COLORREF ink,COLORREF paper,const void* ctx) noexcept {const auto& a=*static_cast<const BasicButtonIcon*>(ctx);draw(dc,(r.left+r.right)/2,(r.top+r.bottom)/2,r.right-r.left,a.glyph,ink,paper,a.workspace);}}

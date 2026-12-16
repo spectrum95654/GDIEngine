@@ -11,7 +11,7 @@ template<class State> struct OwnedPage final:Page {
 };
 template<class State> PagePtr make_page(HWND parent,const wchar_t* cls,WNDPROC proc,const wchar_t* title,bool floating=false) {
  auto page=std::make_unique<OwnedPage<State>>();
- auto instance=GetModuleHandleW(nullptr); WNDCLASSW wc{};wc.lpfnWndProc=proc;wc.hInstance=instance;wc.hCursor=LoadCursorW(nullptr,IDC_ARROW);wc.lpszClassName=cls;
+ auto instance=GetModuleHandleW(nullptr); WNDCLASSW wc{};wc.style=CS_HREDRAW|CS_VREDRAW;wc.lpfnWndProc=proc;wc.hInstance=instance;wc.hCursor=LoadCursorW(nullptr,IDC_ARROW);wc.lpszClassName=cls;
  if(!RegisterClassW(&wc)&&GetLastError()!=ERROR_CLASS_ALREADY_EXISTS)return {};
  page->hwnd=CreateWindowExW(floating?0:WS_EX_CONTROLPARENT,cls,title,floating?(WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN):(WS_CHILD|WS_CLIPCHILDREN|WS_CLIPSIBLINGS),floating?CW_USEDEFAULT:0,floating?CW_USEDEFAULT:0,floating?760:1,floating?320:1,parent,nullptr,instance,&page->state);
  if(!page->hwnd)return {};return page;

@@ -97,6 +97,7 @@ void paint_action_button(const DRAWITEMSTRUCT& d,const Theme& t,HFONT font,Actio
  const auto colors=t.selected_text!=CLR_INVALID?control_colors(t,{state==ActionState::Disabled,state==ActionState::Hover,state==ActionState::Pressed,focused,false}):ControlColors{paper,native(p.border),ink};
  PresentationPaint context{&presentation,dpi};
  auto host=t;host.background=control_background(d.hwndItem,t.background);
+ if(presentation.sample_color!=CLR_INVALID){paint_colored_button(d.hDC,r,dpi,host,font,text,presentation.layout,presentation.sample_color,presentation.color_style,{state==ActionState::Disabled,state==ActionState::Hover,state==ActionState::Pressed,focused,presentation.selected});return;}
  paint_button_surface(d.hDC,r,dpi,host,font,text,presentation.layout,colors,t.selected_text!=CLR_INVALID?colors.ink:icon_ink,focused,available?presentation_icon:nullptr,&context);
 }
 void paint_action_button(const DRAWITEMSTRUCT& d,const Theme& t,HFONT font,Action a) noexcept {paint_action_button(d,t,font,ActionPresentation{a,action_spec(a).role,true,true});}
@@ -104,7 +105,7 @@ namespace {
 constexpr UINT_PTR action_button_id=0x4C474142, action_parent_id=0x4C474150;
 // Only the factory's live HWND manages an animation. Offscreen paint APIs remain side-effect free.
 void sync_action_loading(const DRAWITEMSTRUCT& d,HFONT font,const ActionPresentation& p) noexcept {
- if(!p.loading)return;DcState guard(d.hDC);if(!guard)return;if(font)SelectObject(d.hDC,font);
+ if(!p.loading||p.sample_color!=CLR_INVALID)return;DcState guard(d.hDC);if(!guard)return;if(font)SelectObject(d.hDC,font);
  wchar_t text[256]{};if(p.show_text)GetWindowTextW(d.hwndItem,text,256);SIZE ext{};TEXTMETRICW tm{};GetTextMetricsW(d.hDC,&tm);if(*text)GetTextExtentPoint32W(d.hDC,text,lstrlenW(text),&ext);
  auto r=d.rcItem;auto b=action_content({int(r.left),int(r.top),int(r.right-r.left),int(r.bottom-r.top)},int(ext.cx),int(tm.tmHeight),window_dpi(d.hwndItem),p.layout,true,*text!=0).icon;
  set_loading_animation(d.hwndItem,b.width>0,{b.x,b.y,b.x+b.width,b.y+b.height},p.loading_style);
@@ -134,5 +135,5 @@ HWND create_action_button(HWND parent,int id,const wchar_t* text,ActionPresentat
  if(!h)return nullptr;auto data=new(std::nothrow) ActionPresentation(p);if(!data){DestroyWindow(h);return nullptr;}
  if(!SetWindowSubclass(h,action_button_proc,action_button_id,reinterpret_cast<DWORD_PTR>(data))){delete data;DestroyWindow(h);return nullptr;}if(!track_action_hover(h)){DestroyWindow(h);return nullptr;}return h;
 }
-bool set_action_presentation(HWND h,const ActionPresentation& p) noexcept {DWORD_PTR data=0;if(!h||GetWindowThreadProcessId(h,nullptr)!=GetCurrentThreadId()||!GetWindowSubclass(h,action_button_proc,action_button_id,&data))return false;*reinterpret_cast<ActionPresentation*>(data)=p;if(!p.loading)set_loading_animation(h,false);InvalidateRect(h,nullptr,FALSE);return true;}
+bool set_action_presentation(HWND h,const ActionPresentation& p) noexcept {DWORD_PTR data=0;if(!h||GetWindowThreadProcessId(h,nullptr)!=GetCurrentThreadId()||!GetWindowSubclass(h,action_button_proc,action_button_id,&data))return false;*reinterpret_cast<ActionPresentation*>(data)=p;if(!p.loading||p.sample_color!=CLR_INVALID)set_loading_animation(h,false);InvalidateRect(h,nullptr,FALSE);return true;}
 }

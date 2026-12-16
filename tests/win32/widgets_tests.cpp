@@ -1,4 +1,5 @@
 #include "LedoGDIWidgets.hpp"
+#include "LedoGDILoading.hpp"
 #include <cassert>
 using namespace ledo_gdi;
 int main(){auto p=CreateWindowW(L"STATIC",L"test",WS_OVERLAPPEDWINDOW,0,0,500,400,nullptr,nullptr,GetModuleHandleW(nullptr),nullptr);assert(p);
@@ -8,7 +9,7 @@ int main(){auto p=CreateWindowW(L"STATIC",L"test",WS_OVERLAPPEDWINDOW,0,0,500,40
  // Splitter/expandable use generic child panels; grid behavior has dedicated grid_tests.
  auto table=CreateWindowW(L"STATIC",L"Panel A",WS_CHILD|WS_VISIBLE,0,0,1,1,p,nullptr,GetModuleHandleW(nullptr),nullptr);
  auto list=CreateWindowW(L"STATIC",L"Panel B",WS_CHILD|WS_VISIBLE,0,0,1,1,p,nullptr,GetModuleHandleW(nullptr),nullptr);assert(table&&list);
- auto expand=create_expandable(p,7,L"Detalles");assert(expand&&sync_expandable(expand,list));assert(!(GetWindowLongPtrW(list,GWL_STYLE)&WS_VISIBLE));SendMessageW(expand,BM_SETCHECK,BST_CHECKED,0);assert(sync_expandable(expand,list));assert(GetWindowLongPtrW(list,GWL_STYLE)&WS_VISIBLE);assert(layout_expandable(expand,list,{0,0,180,150},96,28,60,4)==92);auto hk=create_hotkey_input(p,9,MAKEWORD(VK_F8,HOTKEYF_CONTROL));assert(hk&&SendMessageW(hk,HKM_GETHOTKEY,0,0)==MAKEWORD(VK_F8,HOTKEYF_CONTROL));
+ auto expand=create_expandable(p,7,L"Detalles");assert(expand&&sync_expandable(expand,list));assert(!(GetWindowLongPtrW(list,GWL_STYLE)&WS_VISIBLE));SendMessageW(expand,BM_SETCHECK,BST_CHECKED,0);assert(sync_expandable(expand,list));assert(GetWindowLongPtrW(list,GWL_STYLE)&WS_VISIBLE);assert(layout_expandable(expand,list,{0,0,180,150},96,28,60,4)==92);
  auto split=create_splitter(p,21,table,list,true,400,30,30);assert(split&&layout_splitter(split,{0,0,400,150}));assert(set_splitter_ratio(split,600)&&splitter_ratio(split)==600);SendMessageW(split,WM_KEYDOWN,VK_LEFT,0);assert(splitter_ratio(split)==580);DestroyWindow(split);
  ExpandableSection sections[]={{expand,list,28,60}};assert(bind_expandable_stack(p,sections,1,{4,4,4,4}));assert(reflow_expandable_stack(p)>=scale(92,GetDpiForWindow(p)));SendMessageW(expand,BM_SETCHECK,BST_UNCHECKED,0);SendMessageW(p,WM_COMMAND,MAKEWPARAM(7,BN_CLICKED),reinterpret_cast<LPARAM>(expand));assert(!(GetWindowLongPtrW(list,GWL_STYLE)&WS_VISIBLE));assert(bind_expandable_stack(p,nullptr,0,{}));
  assert(set_tab_layout(tabs,true,64)&&set_tab_icon(tabs,0,nullptr)&&!set_tab_icon(tabs,4,nullptr));place(tabs,0,0,200,80);RECT tr{};assert(TabCtrl_GetItemRect(tabs,0,&tr)&&tr.bottom==scale(64,GetDpiForWindow(tabs)));assert(set_tab_layout(tabs,false,36));
@@ -22,9 +23,10 @@ int main(){auto p=CreateWindowW(L"STATIC",L"test",WS_OVERLAPPEDWINDOW,0,0,500,40
  opts.status=ProgressStatus::Paused;assert(set_progress_options(progress,opts)&&!progress_animation_active(progress));opts.status=ProgressStatus::Normal;assert(set_progress_options(progress,opts)&&progress_animation_active(progress));
  ShowWindow(progress,SW_HIDE);assert(!progress_animation_active(progress));ShowWindow(progress,SW_SHOW);UpdateWindow(progress);assert(progress_animation_active(progress));
  EnableWindow(progress,FALSE);assert(!progress_animation_active(progress));EnableWindow(progress,TRUE);assert(progress_animation_active(progress));
- opts.mode=ProgressMode::Determinate;assert(set_progress_options(progress,opts)&&!progress_animation_active(progress));opts.shape=ProgressShape::Bar;opts.percentage=false;assert(set_progress_options(progress,opts));
+ auto progress2=create_progress(p,22,0,100,20,opts);assert(progress2&&progress_animation_active(progress2)&&loading_animation_active());
+ opts.mode=ProgressMode::Determinate;assert(set_progress_options(progress,opts)&&!progress_animation_active(progress)&&loading_animation_active());DestroyWindow(progress2);assert(!loading_animation_active());opts.shape=ProgressShape::Bar;opts.percentage=false;assert(set_progress_options(progress,opts));
  // Deterministic GDI progress pixels and resource balance, no screenshot golden files.
- place(progress,0,0,100,16);SendMessageW(progress,PBM_SETPOS,0,0);DibSurface dib;assert(dib.ensure(nullptr,128));auto dc=dib.dc();auto t=effective_window_theme(false);place(hk,0,0,120,32);SendMessageW(hk,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(dc),PRF_CLIENT);assert(GetPixel(dc,0,0)==t.background);assert(SendMessageW(hk,HKM_GETHOTKEY,0,0)==MAKEWORD(VK_F8,HOTKEYF_CONTROL));SendMessageW(progress,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(dc),PRF_CLIENT);GdiFlush();assert(GetPixel(dc,10,8)==t.accent&&GetPixel(dc,90,8)==t.border);
+ place(progress,0,0,100,16);SendMessageW(progress,PBM_SETPOS,0,0);DibSurface dib;assert(dib.ensure(nullptr,128));auto dc=dib.dc();auto t=effective_window_theme(false);SendMessageW(progress,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(dc),PRF_CLIENT);GdiFlush();assert(GetPixel(dc,10,8)==t.accent&&GetPixel(dc,90,8)==t.border);
  // Paint each new shape/label/segmentation variant with the same control.
  for(auto shape:{ProgressShape::Bar,ProgressShape::Vertical,ProgressShape::Ring,ProgressShape::Semicircle})for(unsigned segments:{1u,12u}){opts.shape=shape;opts.segments=segments;opts.thickness=6;opts.label=ProgressLabel::Inside;assert(set_progress_options(progress,opts));place(progress,0,0,96,96);for(int value:{-10,0,10}){SendMessageW(progress,PBM_SETPOS,value,0);SendMessageW(progress,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(dc),PRF_CLIENT);}assert(!progress_animation_active(progress));}
  opts=ProgressOptions{};assert(set_progress_options(progress,opts));place(progress,0,0,100,16);

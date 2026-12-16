@@ -6,6 +6,7 @@
 #include "LedoGDIExtraModel.hpp"
 #include "LedoGDIActionModel.hpp"
 namespace ledo_gdi {
+enum class ColorButtonStyle;
 enum class FocusStyle { Reinforced, Outer };
 struct Theme {
     COLORREF background=RGB(255,255,255), surface=RGB(248,249,250), border=RGB(220,225,230),
@@ -61,7 +62,9 @@ void update_focus_input(const MSG&) noexcept;
 void paint_focus_frame(HDC,RECT,unsigned,int radius,const Theme&,COLORREF face,COLORREF edge,bool focused) noexcept;
 void paint_focus_outline(HDC,RECT,unsigned,COLORREF) noexcept;
 using ButtonIconPainter=void(*)(HDC,RECT,COLORREF,COLORREF,const void*) noexcept;
-void paint_button_surface(HDC,RECT,unsigned,const Theme&,HFONT,const wchar_t*,const ActionLayout&,ControlColors,COLORREF,bool,ButtonIconPainter,const void*) noexcept;
+void paint_button_surface(HDC,RECT,unsigned,const Theme&,HFONT,const wchar_t*,const ActionLayout&,ControlColors,COLORREF,bool,ButtonIconPainter,const void*,const RECT* content_bounds=nullptr) noexcept;
+// Generic color selector: exact RGB, selectable marker and four layouts, no extra HWND.
+void paint_colored_button(HDC,RECT,unsigned,const Theme&,HFONT,const wchar_t*,const ActionLayout&,COLORREF,ColorButtonStyle,ControlVisual) noexcept;
 // Borrowed HDC, font and label. All drawing is synchronous; caller owns input and state.
 class DrawContext {
     HDC dc_; unsigned dpi_; const Theme& theme_; IconWorkspace* workspace_;

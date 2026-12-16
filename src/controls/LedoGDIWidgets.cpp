@@ -1,4 +1,5 @@
 #include "LedoGDIWidgets.hpp"
+#include "LedoGDILoading.hpp"
 #include <cmath>
 #include "LedoGDISmoothControls.hpp"
 #include "LedoGDIAdvancedModel.hpp"
@@ -16,7 +17,6 @@ HWND child(HWND p,int id,const wchar_t* cls,const wchar_t* text,DWORD style,DWOR
  auto h=CreateWindowExW(ex,cls,text?text:L"",WS_CHILD|WS_VISIBLE|style,0,0,1,1,p,reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),GetModuleHandleW(nullptr),nullptr);
  if(h){auto f=SendMessageW(p,WM_GETFONT,0,0);SendMessageW(h,WM_SETFONT,f?f:reinterpret_cast<WPARAM>(GetStockObject(DEFAULT_GUI_FONT)),FALSE);}return h;
 }
-bool common(DWORD flags){INITCOMMONCONTROLSEX ic{sizeof(ic),flags};return InitCommonControlsEx(&ic)!=FALSE;}
 void paint_radio(HWND h,HDC dc,bool hover){if(!dc)return;DcState guard(dc);if(!guard)return;RECT r{};GetClientRect(h,&r);auto t=control_theme_for_window(h);auto d=window_dpi(h);DrawContext c(dc,d,t);c.background(r);
  const bool enabled=IsWindowEnabled(h)!=FALSE,checked=SendMessageW(h,BM_GETCHECK,0,0)==BST_CHECKED;const int rad=std::min<int>(scale(8,d),r.bottom/2-1),x=scale(4,d)+rad,y=r.bottom/2;
  if(rad>0&&r.right>x+rad){const bool focused=keyboard_focus_visible(h);const auto edge=!enabled?t.muted:(checked||focused||hover)?t.accent:t.border;smooth_controls::disc(dc,x,y,rad,t.background,enabled?t.surface:t.disabled,edge,focused?std::max(2,scale(2,d)):std::max(1,scale(1,d)),checked?std::max(1,rad*5/9):0);}
@@ -30,18 +30,17 @@ LRESULT CALLBACK radio_proc(HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PT
  if(m==WM_PRINTCLIENT){paint_radio(h,reinterpret_cast<HDC>(w),ref!=0);return 0;}
  auto result=DefSubclassProc(h,m,w,l);switch(m){case BM_SETCHECK:case BM_SETSTATE:case WM_SETTEXT:case WM_SETFONT:case WM_ENABLE:case WM_SETFOCUS:case WM_KILLFOCUS:case WM_UPDATEUISTATE:case WM_DPICHANGED_AFTERPARENT:case WM_SETTINGCHANGE:case WM_SYSCOLORCHANGE:case WM_THEMECHANGED:if(IsWindow(h))InvalidateRect(h,nullptr,FALSE);break;default:if(m==ledo_gdi_theme_changed()&&IsWindow(h))InvalidateRect(h,nullptr,FALSE);break;}return result;
 }
-constexpr UINT_PTR progress_timer=0x59C;
-struct ProgressControl {ProgressModel model;HFONT font=nullptr;unsigned phase=500;bool running=false;};
+struct ProgressControl {ProgressModel model;HFONT font=nullptr;unsigned phase=500;};
 LRESULT CALLBACK progress_proc(HWND,UINT,WPARAM,LPARAM,UINT_PTR,DWORD_PTR);
 ProgressControl* progress_state(HWND h) noexcept {
  DWORD_PTR ref=0;return h&&GetWindowThreadProcessId(h,nullptr)==GetCurrentThreadId()&&GetWindowSubclass(h,progress_proc,progress_id,&ref)?reinterpret_cast<ProgressControl*>(ref):nullptr;
 }
-void stop_progress(HWND h,ProgressControl& s) noexcept {if(s.running){KillTimer(h,progress_timer);s.running=false;}}
+void stop_progress(HWND h,ProgressControl&) noexcept {set_loading_animation(h,false);}
+LoadingStyle progress_style(const ProgressControl& s) noexcept {LoadingStyle style;style.fps=s.model.options.animation_fps;style.period_ms=s.model.options.animation_period_ms;return style;}
 void sync_progress(HWND h,ProgressControl& s) noexcept {
- const auto root=GetAncestor(h,GA_ROOT);
- const bool visible=IsWindowVisible(h)!=FALSE&&root&&!IsIconic(root);
- if(!s.model.animates(visible,IsWindowEnabled(h)!=FALSE)){stop_progress(h,s);return;}
- if(!s.running)s.running=SetTimer(h,progress_timer,50,nullptr)!=0;
+ if(!s.model.animates(true,IsWindowEnabled(h)!=FALSE)){stop_progress(h,s);return;}
+ RECT r{};GetClientRect(h,&r);if(r.right<=r.left||r.bottom<=r.top){stop_progress(h,s);return;}
+ set_loading_animation(h,true,r,progress_style(s));
 }
 
 void paint_progress(HWND h,HDC dc,ProgressControl& s){
@@ -56,9 +55,9 @@ LRESULT CALLBACK progress_proc(HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,DWORD
  switch(m){
  case WM_NCDESTROY:stop_progress(h,*s);RemoveWindowSubclass(h,progress_proc,id);delete s;return DefSubclassProc(h,m,w,l);
  case WM_ERASEBKGND:return 1;
- case WM_PAINT:{sync_progress(h,*s);PaintScope p(h);paint_progress(h,p.dc(),*s);return 0;}
+ case WM_PAINT:{sync_progress(h,*s);if(loading_animation_active(h))s->phase=loading_phase(GetTickCount64(),progress_style(*s));PaintScope p(h);paint_progress(h,p.dc(),*s);return 0;}
  case WM_PRINTCLIENT:paint_progress(h,reinterpret_cast<HDC>(w),*s);return 0;
- case WM_TIMER:if(w==progress_timer){if(s->running){sync_progress(h,*s);if(s->running){s->phase=(s->phase+33)%1000;InvalidateRect(h,nullptr,FALSE);}}return 0;}break;
+
  case WM_SHOWWINDOW:if(!w)stop_progress(h,*s);break;
  case WM_GETFONT:return reinterpret_cast<LRESULT>(s->font);
  case WM_SETFONT:s->font=reinterpret_cast<HFONT>(w);if(l)InvalidateRect(h,nullptr,FALSE);return 0;
@@ -71,7 +70,7 @@ LRESULT CALLBACK progress_proc(HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,DWORD
  case PBM_GETSTEP:return model.step;
  case PBM_GETSTATE:return native_progress_status(model.options.status);
  case PBM_SETSTATE:{auto old=native_progress_status(model.options.status);if(w==PBST_NORMAL||w==PBST_ERROR||w==PBST_PAUSED){model.options.status=w==PBST_ERROR?ProgressStatus::Error:w==PBST_PAUSED?ProgressStatus::Paused:ProgressStatus::Normal;repaint();}return old;}
- case PBM_SETMARQUEE:model.options.mode=w?ProgressMode::Indeterminate:ProgressMode::Determinate;repaint();return TRUE;
+ case PBM_SETMARQUEE:model.options.mode=w?ProgressMode::Indeterminate:ProgressMode::Determinate;if(w&&l>0){const auto interval=std::clamp<LPARAM>(l,16,1000);model.options.animation_fps=static_cast<unsigned>(1000/interval);}repaint();return TRUE;
  }
  auto result=DefSubclassProc(h,m,w,l);
  if(progress_state(h)==s){switch(m){case WM_SHOWWINDOW:if(!w){stop_progress(h,*s);break;}repaint();break;case WM_WINDOWPOSCHANGED:case WM_SIZE:case WM_ENABLE:case WM_DPICHANGED_AFTERPARENT:case WM_SETTINGCHANGE:case WM_SYSCOLORCHANGE:case WM_THEMECHANGED:repaint();break;default:if(m==ledo_gdi_theme_changed())repaint();break;}}
@@ -101,7 +100,7 @@ HWND create_progress(HWND p,int id,int lo,int hi,int value,const ProgressOptions
 }
 bool set_progress_options(HWND h,const ProgressOptions& options) noexcept {auto s=progress_state(h);if(!s)return false;s->model.options=options;sync_progress(h,*s);InvalidateRect(h,nullptr,FALSE);return true;}
 bool get_progress_options(HWND h,ProgressOptions& options) noexcept {auto s=progress_state(h);if(!s)return false;options=s->model.options;return true;}
-bool progress_animation_active(HWND h) noexcept {auto s=progress_state(h);return s&&s->running;}
+bool progress_animation_active(HWND h) noexcept {auto s=progress_state(h);return s&&loading_animation_active(h);}
 HWND create_tabs(HWND p,int id,const wchar_t* const* labels,int count) noexcept {if(!labels||count<1||count>256)return nullptr;auto s=new(std::nothrow) LedoGDITabs;if(!s)return nullptr;try{s->items.reserve(count);for(int i=0;i<count;++i)s->items.push_back({labels[i]?labels[i]:L"",0});}catch(...){delete s;return nullptr;}auto h=child(p,id,L"STATIC",L"Pestañas",WS_TABSTOP|SS_NOTIFY);if(!h){delete s;return nullptr;}s->font=reinterpret_cast<HFONT>(SendMessageW(h,WM_GETFONT,0,0));if(!SetWindowSubclass(h,own_tabs_proc,own_tabs_id,reinterpret_cast<DWORD_PTR>(s))){delete s;DestroyWindow(h);return nullptr;}InvalidateRect(h,nullptr,FALSE);return h;}
 HWND create_expandable(HWND p,int id,const wchar_t* label,bool expanded) noexcept {auto h=child(p,id,L"BUTTON",label,WS_TABSTOP|BS_AUTOCHECKBOX|BS_PUSHLIKE);if(h&&!SetWindowSubclass(h,expand_proc,expand_id,0)){DestroyWindow(h);return nullptr;}if(h)SendMessageW(h,BM_SETCHECK,expanded?BST_CHECKED:BST_UNCHECKED,0);return h;}
 bool sync_expandable(HWND toggle,HWND panel) noexcept {if(!toggle||!panel||toggle==panel||!IsWindow(toggle)||!IsWindow(panel)||GetParent(toggle)!=GetParent(panel))return false;const bool expanded=SendMessageW(toggle,BM_GETCHECK,0,0)==BST_CHECKED;auto f=GetFocus();if(!expanded&&(f==panel||IsChild(panel,f)))SetFocus(toggle);if(!IsWindow(toggle)||!IsWindow(panel))return false;ShowWindow(panel,expanded?SW_SHOWNA:SW_HIDE);return true;}
@@ -110,14 +109,6 @@ int layout_expandable(HWND toggle,HWND panel,RECT bounds,unsigned d,int toggle_h
  const bool expanded=SendMessageW(toggle,BM_GETCHECK,0,0)==BST_CHECKED;int available=bounds.bottom-bounds.top;int th=std::min(available,scale(toggle_height,d));int spacing=expanded?std::min(available-th,scale(gap,d)):0;int ph=expanded?std::min(available-th-spacing,scale(panel_height,d)):0;
  place(toggle,bounds.left,bounds.top,bounds.right-bounds.left,th);if(!IsWindow(panel)||!IsWindow(toggle))return 0;if(ph>0)place(panel,bounds.left,bounds.top+th+spacing,bounds.right-bounds.left,ph);if(IsWindow(toggle)&&IsWindow(panel)){if(ph>0||!expanded)sync_expandable(toggle,panel);else{auto f=GetFocus();if(f==panel||IsChild(panel,f))SetFocus(toggle);if(IsWindow(panel))ShowWindow(panel,SW_HIDE);}}return th+spacing+ph;
 }
-namespace {
-void paint_hotkey(HWND h,HDC dc){if(!dc)return;RECT r{};GetClientRect(h,&r);auto t=control_theme_for_window(h);auto d=window_dpi(h);bool enabled=IsWindowEnabled(h)!=FALSE;paint_focus_frame(dc,r,d,scale(8,d),t,enabled?t.surface:t.disabled,enabled&&GetFocus()==h?t.accent:t.border,keyboard_focus_visible(h));
- WORD hk=static_cast<WORD>(SendMessageW(h,HKM_GETHOTKEY,0,0));wchar_t label[128]{};if(!LOBYTE(hk))lstrcpynW(label,L"Ninguno",128);else{if(HIBYTE(hk)&HOTKEYF_CONTROL)lstrcatW(label,L"Ctrl + ");if(HIBYTE(hk)&HOTKEYF_SHIFT)lstrcatW(label,L"Shift + ");if(HIBYTE(hk)&HOTKEYF_ALT)lstrcatW(label,L"Alt + ");wchar_t key[64]{};LONG scan=static_cast<LONG>(MapVirtualKeyW(LOBYTE(hk),MAPVK_VK_TO_VSC)<<16);if(HIBYTE(hk)&HOTKEYF_EXT)scan|=1L<<24;if(!GetKeyNameTextW(scan,key,64)){key[0]=static_cast<wchar_t>(LOBYTE(hk));key[1]=0;}lstrcatW(label,key);}
- r.left+=scale(8,d);r.right-=scale(8,d);DrawContext c(dc,d,t);c.text(r,label,reinterpret_cast<HFONT>(SendMessageW(h,WM_GETFONT,0,0)),enabled?t.text:t.muted);
-}
-LRESULT CALLBACK hotkey_proc(HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR){if(m==WM_NCDESTROY){RemoveWindowSubclass(h,hotkey_proc,id);return DefSubclassProc(h,m,w,l);}if(m==WM_ERASEBKGND)return 1;if(m==WM_PAINT){PaintScope p(h);paint_frame(h,p.dc(),[&](HDC dc){paint_hotkey(h,dc);});return 0;}if(m==WM_PRINTCLIENT){paint_hotkey(h,reinterpret_cast<HDC>(w));return 0;}auto result=DefSubclassProc(h,m,w,l);if(IsWindow(h))switch(m){case HKM_SETHOTKEY:case WM_KEYDOWN:case WM_KEYUP:case WM_SYSKEYDOWN:case WM_SYSKEYUP:case WM_SETFOCUS:case WM_KILLFOCUS:case WM_UPDATEUISTATE:case WM_ENABLE:case WM_SETFONT:case WM_SIZE:case WM_DPICHANGED_AFTERPARENT:InvalidateRect(h,nullptr,FALSE);break;default:if(m==ledo_gdi_theme_changed())InvalidateRect(h,nullptr,FALSE);break;}return result;}
-}
-HWND create_hotkey_input(HWND p,int id,WORD hotkey) noexcept {if(!common(ICC_HOTKEY_CLASS))return nullptr;auto h=child(p,id,HOTKEY_CLASSW,L"Atajo",WS_TABSTOP);if(h){if(!SetWindowSubclass(h,hotkey_proc,0x59F,0)){DestroyWindow(h);return nullptr;}SendMessageW(h,HKM_SETHOTKEY,hotkey,0);}return h;}
 void paint_status(HDC dc,RECT r,unsigned d,const Theme& t,HFONT f,const wchar_t* left,const wchar_t* right) noexcept {if(!dc||!RectVisible(dc,&r))return;DcState g(dc);if(!g)return;IntersectClipRect(dc,r.left,r.top,r.right,r.bottom);fill(dc,r,t.surface);fill(dc,{r.left,r.top,r.right,r.top+1},t.border);DrawContext c(dc,d,t);int mid=r.left+(r.right-r.left)*2/3,pad=scale(8,d);c.text({r.left+pad,r.top,mid-pad,r.bottom},left?left:L"",f,t.text);c.text({mid,r.top,r.right-pad,r.bottom},right?right:L"",f,t.muted,DT_RIGHT|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX|DT_END_ELLIPSIS);}
 void paint_progress_ring(HDC dc,RECT r,unsigned d,const Theme& t,int value,int low,int high) noexcept {
  ProgressModel model;if(!model.set_range(low,high))return;model.set_value(value);paint_progress_ring(dc,r,d,t,model);
@@ -131,7 +122,7 @@ void paint_progress_ring(HDC dc,RECT r,unsigned d,const Theme& t,const ProgressM
  const auto ink=progress_ink(t,model.options.status,enabled);
  RECT art=r;const bool outside=model.options.label==ProgressLabel::Outside;
  if(outside&&r.bottom-r.top>scale(24,d))art.bottom-=scale(18,d);
- smooth_controls::ring(dc,art,thickness,fraction,indeterminate?(semi?3.141592653589793:6.283185307179586)*(phase%1000)/1000.0:0,semi,model.options.segment_count(),model.options.radius!=0,t.background,t.border,ink);
+ smooth_controls::ring(dc,art,thickness,fraction,indeterminate?(semi?3.141592653589793*progress_semicircle_phase(phase):6.283185307179586*(phase%1000))/1000.0:0,semi,model.options.segment_count(),model.options.radius!=0,t.background,t.border,ink);
  if(model.options.show_label()&&!indeterminate&&art.right-art.left>=scale(32,d)){const auto text=progress_percent_text(model.percent());RECT label=outside?RECT{r.left,art.bottom,r.right,r.bottom}:art;if(semi&&!outside)label.top+=(art.bottom-art.top)/2;DrawContext(dc,d,t).text(label,text.data(),font,enabled?t.text:t.muted,DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX);}
 
 }

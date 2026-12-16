@@ -22,6 +22,14 @@ int main(){
  }
  // Focus thickness is measured at the middle of the top edge, away from corners.
  {auto t=window_theme(false);RECT r{0,0,100,32};paint_focus_frame(dib.dc(),r,96,6,t,t.surface,t.border,false);assert(GetPixel(dib.dc(),50,0)==t.border&&GetPixel(dib.dc(),50,1)==t.surface);paint_focus_frame(dib.dc(),r,96,6,t,t.surface,t.border,true);assert(GetPixel(dib.dc(),50,0)==t.accent&&GetPixel(dib.dc(),50,1)==t.accent&&GetPixel(dib.dc(),50,2)==t.surface);}
+ // Exact RGB face across interaction states; all styles share the universal renderer.
+ {auto t=window_theme(false);RECT r{0,0,100,30};ActionLayout layout;layout.radius=6;const COLORREF color=RGB(255,128,0);
+  for(auto style:{ColorButtonStyle::Full,ColorButtonStyle::Sample,ColorButtonStyle::BottomStripe,ColorButtonStyle::SideStripe})for(bool selected:{false,true})for(bool hot:{false,true}){
+   paint_colored_button(dib.dc(),r,96,t,font.get(),L"Zona",layout,color,style,{false,hot,false,false,selected});
+   auto g=color_button_geometry(100,30,4,2,30,6,style);const auto pt=g.sample;
+   if(style==ColorButtonStyle::Full)assert(GetPixel(dib.dc(),8,15)==color);else assert(GetPixel(dib.dc(),pt.x+pt.w/2,pt.y+pt.h/2)==color);
+  }
+ }
  // The parent needs no draw handler to use the common factory.
  auto plain=create_action_button(h,100,L"Prueba");auto custom=create_action_button(h,101,L"Buscar",{Action::Accept,ActionRole::Secondary,true,true,Glyph::Search});assert(plain&&custom);assert((GetWindowLongPtrW(plain,GWL_STYLE)&BS_TYPEMASK)==BS_OWNERDRAW);assert(!create_action_button(h,100,L"Duplicado"));
  d.CtlType=ODT_BUTTON;d.hwndItem=plain;d.CtlID=100;d.itemState=0;assert(SendMessageW(h,WM_DRAWITEM,100,reinterpret_cast<LPARAM>(&d))==TRUE);d.hwndItem=custom;d.CtlID=101;assert(SendMessageW(h,WM_DRAWITEM,101,reinterpret_cast<LPARAM>(&d))==TRUE);ActionPresentation revised;revised.custom_glyph=Glyph::Search;revised.layout.position=ActionIconPosition::Top;revised.layout.icon_size=20;assert(set_action_presentation(custom,revised));assert(SendMessageW(h,WM_DRAWITEM,101,reinterpret_cast<LPARAM>(&d))==TRUE);// Six variants at logical sizes, real GDI paint path and shared scheduler lifecycle.

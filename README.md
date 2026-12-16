@@ -1,4 +1,4 @@
-# LedoGDIEngine v0.8.21 — motor gráfico nativo
+# LedoGDIEngine v0.8.23 — motor gráfico nativo
 
 **By Abel Elias Ledo Amachi** · C++17 · Windows x64 (MSVC) · Win32/GDI + GlyphCanvas · biblioteca estática.
 
@@ -95,3 +95,18 @@ Compila solamente el target Studio y su biblioteca estática interna, con /MT en
 - [Composición de esquinas v0.8.20](docs/ESQUINAS_v0.8.20.md).
 
 - [Paleta rectangular, foco reforzado y título regular v0.8.21](docs/UI_v0.8.21.md).
+
+## v0.8.22
+
+Studio conserva el ancho lógico de cada demostración al redimensionar; elimina la captura nativa de atajos y muestra las zonas RGB con relleno completo. `build.yml` publica Release x64 sin esperar a `audit.yml`, que conserva las pruebas exhaustivas y se ejecuta manualmente o con tags `v*`. Los cambios de Win32 necesitan validación real con MSVC.
+
+El progreso indeterminado comparte el temporizador de los indicadores de carga, usa fase temporal y conserva el arco semicircular dentro de la mitad visible. La frecuencia y periodo son configurables; la prueba gráfica y los tiempos de CI quedan pendientes.
+
+La variante de zonas RGB completamente coloreadas reutiliza `paint_button_surface`; las otras variantes configurables y la medición de tiempos en GitHub siguen pendientes. No se ha ejecutado MSVC desde este entorno.
+
+## v0.8.23 — CI rápida y selector RGB universal
+
+- `build.yml` configura `LEDO_GDI_QUICK_TESTS=ON` y construye Studio y nueve pruebas Win32 principales en una sola compilación Release; las pruebas portables Release se ejecutan en paralelo en Ubuntu. `audit.yml` conserva las pruebas completas, Debug, UBSan, módulos aislados y benchmarks; se ejecuta manualmente o con tags `v*`. Ambos workflows registran tiempos de configuración, compilación y pruebas en el resumen de GitHub. La comprobación de importaciones verifica que Studio no dependa de una CRT dinámica.
+- MSVC admite `LEDO_GDI_MSVC_JOBS` (2 por defecto; 1 desactiva `/MP`). Se mantienen `/O2`, `/GL`, `/LTCG`, `/Gy`, `/Gw`, `/MT` y el enlace modular. No se almacena caché de objetos MSVC sin una prueba de beneficio; los tiempos reales antes/después requieren ejecuciones GitHub comparables.
+- `ActionPresentation::sample_color`, `color_style` y `selected` permiten crear un selector de color desde cualquier botón universal. Los estilos son `Full` (predeterminado), `Sample`, `BottomStripe` y `SideStripe`. La rama de color tiene prioridad sobre icono/carga; conserva el color exacto y usa contraste automático, check, borde temático y foco. El adaptador antiguo `draw_color_swatch` delega en la misma primitiva. Studio permite cambiar de estilo en Iluminación RGB y sincroniza zonas, HEX, paleta, vista previa y selectores de color.
+- Pruebas Win32 del color y CI/MSVC pendientes de ejecutar en Windows; las pruebas portables verifican geometría de los cuatro estilos en distintas escalas.
