@@ -15,7 +15,7 @@ jobs:
         shell: pwsh
         run: |
           $watch = [Diagnostics.Stopwatch]::StartNew()
-          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DGDI_ENGINE_TESTS=ON -DGDI_ENGINE_BUILD_STUDIO=ON
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DGDI_ENGINE_TESTS=ON -DGDI_ENGINE_BUILD_STUDIO=ON -DGDI_ENGINE_GLYPH_PNG_BENCHMARK=ON
           $code = $LASTEXITCODE
           $watch.Stop()
           "- Configure full: $([math]::Round($watch.Elapsed.TotalSeconds, 2)) s" >> $env:GITHUB_STEP_SUMMARY
@@ -60,6 +60,28 @@ jobs:
         run: |
           $p = Start-Process -FilePath build/Release/GDIStudio.exe -ArgumentList @("--benchmark", "benchmark.csv") -Wait -PassThru -NoNewWindow
           if ($p.ExitCode -ne 0) { exit $p.ExitCode }
+      - name: Compare GlyphCanvas and PNG (isolated benchmark)
+        shell: pwsh
+        run: |
+          cmake --build build --config Release --target gdi_engine_glyph_vs_png --parallel 2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & build/tests/glyph_vs_png/Release/gdi_engine_glyph_vs_png.exe glyph-vs-png-smoke.csv --quick
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & build/tests/glyph_vs_png/Release/gdi_engine_glyph_vs_png.exe glyph-vs-png.csv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Package standalone benchmark for Studio
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force benchmark-x64 | Out-Null
+          Copy-Item build/Release/GDIStudio.exe benchmark-x64/
+          Copy-Item build/tests/glyph_vs_png/Release/gdi_engine_glyph_vs_png.exe benchmark-x64/
+          Copy-Item glyph-vs-png.csv,glyph-vs-png-smoke.csv,benchmark.csv benchmark-x64/
+          Copy-Item tests/glyph_vs_png/README.md benchmark-x64/README.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-x64
+          path: benchmark-x64/
+          if-no-files-found: error
       - name: Compare full and selective static consumer
         shell: pwsh
         run: |
@@ -131,6 +153,8 @@ jobs:
           name: audit-windows-reports
           path: |
             benchmark.csv
+            glyph-vs-png.csv
+            glyph-vs-png-smoke.csv
             selective-size.csv
             module-smoke-size.csv
   portable-ubsan:
