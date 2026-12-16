@@ -30,6 +30,8 @@ struct FloatingNoticeConfig {
  const wchar_t* action=nullptr;void(*on_action)(void*) noexcept=nullptr;void* context=nullptr;
  HWND anchor=nullptr; // Anchored: borrowed same-thread button
  HICON icon=nullptr; // optional borrowed application logo
+ // Opt-in: measure the copied content with its actual fonts at show time.
+ bool auto_width=false,auto_height=false;
 };
 // One transient window per instance. Copies strings; callback/context borrowed.
 // No timer for persistent notices; caller can update progress explicitly.

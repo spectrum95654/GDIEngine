@@ -1,4 +1,4 @@
-# GDIEngine v0.8.32 — motor gráfico nativo
+# GDIEngine v0.8.33 — motor gráfico nativo
 
 **By Abel Elias Ledo Amachi** · C++17 · Windows x64 (MSVC) · Win32/GDI + GlyphCanvas · biblioteca estática.
 
@@ -176,3 +176,7 @@ La variante de zonas RGB completamente coloreadas reutiliza `paint_button_surfac
 - `GdiFlush` antes de modificar píxeles reutilizados y antes de liberar recursos. `composition_bytes()` informa el payload de la DIB de composición, incluido para tamaños de hasta 32 px; no incluye el overhead GDI ni el scratch. `release_scratch()` y `clear()` liberan ambos pares DC/bitmap; los hits no asignan si la capacidad es suficiente. Dos objetos GDI vivos adicionales por workspace caliente; no son una fuga. Recompilar todos los consumidores por cambio de layout. Sin AVX, hilos, polling, nuevos enlaces o dependencias.
 - Las rutas de escalado del selector de color y otros controles no GlyphCanvas quedan fuera de este cambio. Los benchmarks mantienen StretchDIBits/SetDIBitsToDevice como controles experimentales, no como fallback. La comparación GlyphCanvas vs PNG mantiene el camino PNG anterior y permite medir el efecto de la migración; la comparación aislada SIMD conserva el protocolo original.
 - Pruebas portables de stride, padding, tamaños impares y equivalencia SSE2; pruebas Win32 de RGB, recorte, reutilización, tamaño de composición y recuperación de objetos. Compilación MSVC, pruebas de ventanas y benchmark real pendientes de ejecutar en Windows.
+
+## v0.8.33 — tamaño automático de FloatingNotice
+
+`FloatingNoticeConfig::auto_width` y `auto_height` son optativos e independientes (false por defecto). Se miden los textos copiados con las fuentes de dibujo y DPI del propietario una vez al abrir; se incluyen icono, cierre, márgenes y espacio de acción/progreso. El ancho automático parte de 220 DIP y se limita a 800 DIP y al área de trabajo; la altura se adapta al texto envuelto, hasta 600 DIP y el área disponible. En espacios reducidos o textos muy largos se conserva el recorte existente. GDIStudio usa ambas opciones en Acerca de. Las dimensiones manuales y TextToast/OSD conservan su comportamiento.

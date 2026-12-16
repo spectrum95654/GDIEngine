@@ -43,7 +43,35 @@ bool TextToast::show_impl(HWND reference,const wchar_t* msg,unsigned duration,Ic
  deadline_=GetTickCount64()+duration;if(!SetTimer(hwnd_,expiry,duration,nullptr)){close();return false;}if(!IsWindowVisible(hwnd_))ShowWindow(hwnd_,SW_SHOWNOACTIVATE);return true;
 }
 void TextToast::close() noexcept {if(hwnd_)DestroyWindow(hwnd_);}
-namespace {constexpr wchar_t notice_name[]=L"GDIEngine.FloatingNotice";}
+namespace {
+constexpr wchar_t notice_name[]=L"GDIEngine.FloatingNotice";
+// Match the fonts, flags and insets used by paint(). No persistent DC or timer.
+bool measure_notice(HWND owner,HFONT titleFont,HFONT bodyFont,const wchar_t* title,
+                    const wchar_t* message,const FloatingNoticeConfig& cfg,unsigned dpi,
+                    int availableWidth,int availableHeight,int& width,int& height) noexcept {
+ auto dc=GetDC(owner);if(!dc)return false;
+ const int saved=SaveDC(dc);if(!saved){ReleaseDC(owner,dc);return false;}
+ auto p=[&](int n){return scale(n,dpi);};
+ auto measure=[&](HFONT font,const wchar_t* text,int limit,UINT flags){
+  SelectObject(dc,font);RECT r{0,0,limit,0};
+  DrawTextW(dc,text,-1,&r,flags|DT_CALCRECT|DT_NOPREFIX);return r;
+ };
+ if(cfg.auto_width){
+  const auto t=measure(titleFont,title,0,DT_SINGLELINE);
+  // A wide rectangle finds the longest explicit line, then the monitor cap
+  // determines wrapping during the second measurement pass.
+  const auto m=measure(bodyFont,message,32767,DT_WORDBREAK);
+  const int desired=std::max({p(220),int(t.right)+p(44)+p(42)+p(2),int(m.right)+2*p(14)+p(2)});
+  width=std::min({desired,p(800),availableWidth});
+ }
+ if(cfg.auto_height){
+  const auto m=measure(bodyFont,message,std::max(1,width-2*p(14)),DT_WORDBREAK);
+  const int desired=p(40)+int(m.bottom)+(cfg.action?p(42):p(12))+(cfg.progress>=0?p(12):0)+p(2);
+  height=std::min({std::max(p(cfg.action?132:88),desired),p(600),availableHeight});
+ }
+ RestoreDC(dc,saved);ReleaseDC(owner,dc);return width>0&&height>0;
+}
+}
 void FloatingNotice::layout() noexcept {
  if(!hwnd_)return;RECT r{};GetClientRect(hwnd_,&r);auto p=[&](int n){return scale(n,dpi_);};const bool anchored=config_.position==NoticePosition::Anchored;int tip=anchored?p(7):0,top=above_?0:tip,bottom=r.bottom-(above_?tip:0);
  place(close_,r.right-p(34),top+p(4),p(30),p(28));if(action_)place(action_,r.right-p(126),bottom-p(36),p(116),p(28));
@@ -73,11 +101,14 @@ LRESULT CALLBACK FloatingNotice::proc(HWND h,UINT m,WPARAM w,LPARAM l){
  return DefWindowProcW(h,m,w,l);
 }
 bool FloatingNotice::show(HWND owner,const FloatingNoticeConfig& cfg) noexcept {
- if(!owner||!IsWindow(owner)||GetWindowThreadProcessId(owner,nullptr)!=GetCurrentThreadId()||!cfg.title||!cfg.message||cfg.width<180||cfg.width>800||cfg.height<(cfg.action?132:88)||cfg.height>600||cfg.slot<0||cfg.slot>32||cfg.duration_ms>3600000|| (cfg.action&&!cfg.on_action))return false;
+ if(!owner||!IsWindow(owner)||GetWindowThreadProcessId(owner,nullptr)!=GetCurrentThreadId()||!cfg.title||!cfg.message||(!cfg.auto_width&&(cfg.width<180||cfg.width>800))||(!cfg.auto_height&&(cfg.height<(cfg.action?132:88)||cfg.height>600))||cfg.slot<0||cfg.slot>32||cfg.duration_ms>3600000|| (cfg.action&&!cfg.on_action))return false;
  if(cfg.position==NoticePosition::Anchored&&(!IsWindow(cfg.anchor)||GetWindowThreadProcessId(cfg.anchor,nullptr)!=GetCurrentThreadId()||GetAncestor(cfg.anchor,GA_ROOT)!=GetAncestor(owner,GA_ROOT)))return false;
  close();above_=false;arrow_x_=0;owner_=GetAncestor(owner,GA_ROOT);if(!owner_)owner_=owner;config_=cfg;lstrcpynW(title_,cfg.title,128);lstrcpynW(message_,cfg.message,1024);lstrcpynW(action_text_,cfg.action?cfg.action:L"",64);dpi_=GetDpiForWindow(owner_);if(!dpi_)dpi_=96;
  font_.reset(create_font(dpi_,13,L"Segoe UI"));title_font_.reset(create_font(dpi_,14,L"Segoe UI",FW_SEMIBOLD));if(!font_||!title_font_){close();return false;}
- auto p=[&](int n){return scale(n,dpi_);};MONITORINFO mi{sizeof(mi)};if(!GetMonitorInfoW(MonitorFromWindow(owner_,MONITOR_DEFAULTTONEAREST),&mi)){close();return false;}auto work=mi.rcWork;int width=std::min<int>(p(cfg.width),work.right-work.left),height=std::min<int>(p(cfg.height),work.bottom-work.top);int x=work.right-width-p(12),y=cfg.position==NoticePosition::TopRight?work.top+p(12)+cfg.slot*(height+p(8)):work.bottom-height-p(12)-cfg.slot*(height+p(8));
+ auto p=[&](int n){return scale(n,dpi_);};MONITORINFO mi{sizeof(mi)};if(!GetMonitorInfoW(MonitorFromWindow(owner_,MONITOR_DEFAULTTONEAREST),&mi)){close();return false;}auto work=mi.rcWork;const int availableWidth=work.right-work.left,availableHeight=work.bottom-work.top;
+ int width=std::min<int>(p(cfg.width),availableWidth),height=std::min<int>(p(cfg.height),availableHeight);
+ if(cfg.auto_width||cfg.auto_height){const int bodyHeight=availableHeight-(cfg.position==NoticePosition::Anchored?p(7):0);if(!measure_notice(owner_,title_font_.get(),font_.get(),title_,message_,cfg,dpi_,availableWidth,bodyHeight,width,height)){close();return false;}}
+ if(width<=0||height<=0){close();return false;}int x=work.right-width-p(12),y=cfg.position==NoticePosition::TopRight?work.top+p(12)+cfg.slot*(height+p(8)):work.bottom-height-p(12)-cfg.slot*(height+p(8));
  if(cfg.position==NoticePosition::OwnerCenter){RECT owner_rect{};GetWindowRect(owner_,&owner_rect);x=(owner_rect.left+owner_rect.right-width)/2;y=(owner_rect.top+owner_rect.bottom-height)/2;}if(cfg.position==NoticePosition::Anchored){RECT a{};if(!GetWindowRect(cfg.anchor,&a)){close();return false;}auto placed=anchored_popup({int(work.left),int(work.top),int(work.right-work.left),int(work.bottom-work.top)},{int(a.left),int(a.top),int(a.right-a.left),int(a.bottom-a.top)},width,height+p(7),p(16));x=placed.bounds.x;y=placed.bounds.y;width=placed.bounds.width;height=placed.bounds.height;above_=placed.above;arrow_x_=placed.arrow_x;if(width<=0||height<=0){close();return false;}}x=std::clamp<int>(x,work.left,work.right-width);y=std::clamp<int>(y,work.top,work.bottom-height);
  WNDCLASSW wc{};wc.lpfnWndProc=proc;wc.hInstance=GetModuleHandleW(nullptr);wc.hCursor=LoadCursorW(nullptr,IDC_ARROW);wc.lpszClassName=notice_name;if(!RegisterClassW(&wc)&&GetLastError()!=ERROR_CLASS_ALREADY_EXISTS){close();return false;}
  DWORD ex=WS_EX_TOOLWINDOW|((cfg.position==NoticePosition::OwnerCenter||cfg.position==NoticePosition::Anchored)?0:WS_EX_TOPMOST|WS_EX_NOACTIVATE);auto h=CreateWindowExW(ex,notice_name,title_,WS_POPUP|WS_CLIPCHILDREN,x,y,width,height,owner_,nullptr,wc.hInstance,this);if(!h){close();return false;}
