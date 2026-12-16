@@ -28,4 +28,20 @@ int main(){
   assert(expected==actual&&expected==selected);
   assert(actual.front()==0xdeadbeefu&&actual.back()==0xdeadbeefu);
  }
+ // Reused DIB with larger stride: odd sizes, SIMD tails, padding untouched.
+ for(std::size_t width:{1u,7u,12u,15u,16u,33u,40u,144u,256u})for(std::size_t padding:{0u,1u,7u,23u}){
+  const auto height=width,stride=width+padding;
+  std::vector<std::uint8_t> input(width*height);
+  for(std::size_t i=0;i<input.size();++i)input[i]=static_cast<std::uint8_t>((i*13+i/7)%17);
+  const auto& palette=colors.get(0x89ab23,0x1234fe);
+  std::vector<std::uint32_t> expected(input.size()),actual(stride*height+2,0xdeadbeefu);
+  compose_coverage_scalar(input.data(),expected.data(),input.size(),palette);
+  compose_coverage_rows(input.data(),actual.data()+1,width,height,stride,palette);
+  for(std::size_t y=0;y<height;++y){
+   for(std::size_t x=0;x<width;++x)assert(actual[1+y*stride+x]==expected[y*width+x]);
+   for(std::size_t x=width;x<stride;++x)assert(actual[1+y*stride+x]==0xdeadbeefu);
+  }
+  assert(actual.front()==0xdeadbeefu&&actual.back()==0xdeadbeefu);
+ }
+
 }

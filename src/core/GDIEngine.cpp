@@ -141,12 +141,12 @@ void geometry(GlyphCanvas& c,Glyph glyph) {
     default:break;
     }
 }
-void blit_mask(HDC dc,int cx,int cy,int size,const std::uint8_t* coverage,COLORREF ink,COLORREF paper,std::uint32_t* pixels,detail::CoveragePalette& colors){
+bool blit_mask(HDC dc,int cx,int cy,int size,const std::uint8_t* coverage,COLORREF ink,COLORREF paper,DibSurface& surface,detail::CoveragePalette& colors){
+    if(!surface.ensure_capacity(dc,size)||!GdiFlush())return false;
     const auto rgb=[](COLORREF c){return (std::uint32_t(GetRValue(c))<<16)|(std::uint32_t(GetGValue(c))<<8)|GetBValue(c);};
     const auto& palette=colors.get(rgb(ink),rgb(paper));
-    detail::compose_coverage(coverage,pixels,static_cast<std::size_t>(size)*size,palette);
-    BITMAPINFO bi{};bi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);bi.bmiHeader.biWidth=size;bi.bmiHeader.biHeight=-size;bi.bmiHeader.biPlanes=1;bi.bmiHeader.biBitCount=32;bi.bmiHeader.biCompression=BI_RGB;
-    StretchDIBits(dc,cx-size/2,cy-size/2,size,size,0,0,size,size,pixels,&bi,DIB_RGB_COLORS,SRCCOPY);
+    detail::compose_coverage_rows(coverage,surface.bits(),size,size,surface.side(),palette);
+    return BitBlt(dc,cx-size/2,cy-size/2,size,size,surface.dc(),0,0,SRCCOPY)!=FALSE;
 }
 }
 bool basic_glyph_available(Glyph glyph) noexcept {switch(glyph){
@@ -275,10 +275,11 @@ void detail::draw_geometry(HDC dc,int cx,int cy,int size,IconKey key,COLORREF in
     const auto direct=[&]{GlyphCanvas c(dc,cx,cy,size,ink,paper,key.grid,key.stroke);painter(c,context);};
     if(!workspace||!workspace->can_cache(size)){direct();return;}
     if(const auto* e=workspace->cache_.find(key,size)){
-        std::array<std::uint32_t,32*32> small;
-        auto* pixels=size<=32?small.data():workspace->composition(static_cast<std::size_t>(size)*size);
-        if(pixels){++workspace->stats_.hits;blit_mask(dc,cx,cy,size,e->coverage.get(),ink,paper,pixels,workspace->palette_);return;}
-        ++workspace->stats_.misses;direct();return;
+        // No alternate transfer backend: a failed GDI operation leaves the draw
+        // incomplete; a future draw can retry without invalidating the mask.
+        ++workspace->stats_.hits;
+        blit_mask(dc,cx,cy,size,e->coverage.get(),ink,paper,workspace->composition_,workspace->palette_);
+        return;
     }
     ++workspace->stats_.misses;
     auto* e=workspace->cache_.prepare(key,size);

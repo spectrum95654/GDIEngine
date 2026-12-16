@@ -1,4 +1,4 @@
-// Development-only benchmark for GDIEngine v0.8.31 cached glyph transfer.
+// Development-only benchmark for GDIEngine v0.8.32 cached glyph transfer.
 #include "GDIEngine.hpp"
 #include "detail/GDICoverageComposition.hpp"
 #include <psapi.h>
@@ -155,7 +155,7 @@ int wmain(int argc,wchar_t** argv){
         const bool quick=argc==3;const int n=quick?1000:100000;const int rounds=quick?1:3;
         // Default OS batching retained, recorded in console; no forced per-draw flush except
         // the necessary synchronization of the CPU-writable BitBlt DIB source.
-        std::cout<<"GDIEngine v0.8.31 transfer benchmark | batch limit="<<GdiGetBatchLimit()<<"\n";
+        std::cout<<"GDIEngine v0.8.32 transfer benchmark | batch limit="<<GdiGetBatchLimit()<<"\n";
         for(auto glyph:glyphs)require(basic_glyph_available(glyph),"full basic glyph catalogue required");
         std::ofstream out{std::filesystem::path(argv[1])};require(static_cast<bool>(out),"open CSV");
         out<<"scenario,route,dpi,logical_px,physical_px,round,order,operations,wall_ms,cpu_ms,us_per_op,thread_cycles,cycles_per_op,setup_ms,source_pixel_bytes,ws_before,ws_active,ws_after,ws_released,private_before,private_active,private_after,private_released,gdi_before,gdi_active,gdi_after,gdi_released,user_before,user_active,user_after,user_released,gdi_batch_limit,rgb_pass\n"<<std::fixed<<std::setprecision(6);

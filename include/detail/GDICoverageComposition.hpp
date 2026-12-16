@@ -47,4 +47,19 @@ static inline void compose_coverage(const std::uint8_t* mask,std::uint32_t* pixe
  else compose_coverage_sse2(mask,pixels,count,palette);
 #endif
 }
+// Source mask is tightly packed; the reusable destination DIB can be wider.
+// Keep the original contiguous path for equal widths (the common case).
+static inline void compose_coverage_rows(const std::uint8_t* mask,std::uint32_t* pixels,std::size_t width,std::size_t height,std::size_t stride,const CoverageColors& palette) noexcept {
+ if(!width||!height||stride<width)return;
+ if(stride==width){compose_coverage(mask,pixels,width*height,palette);return;}
+ for(std::size_t y=0;y<height;++y){
+#if defined(GDI_ENGINE_SCALAR_COMPOSITION)
+  compose_coverage_scalar(mask+y*width,pixels+y*stride,width,palette);
+#else
+  if(width*height<128)compose_coverage_scalar(mask+y*width,pixels+y*stride,width,palette);
+  else compose_coverage_sse2(mask+y*width,pixels+y*stride,width,palette);
+#endif
+ }
+}
+
 }

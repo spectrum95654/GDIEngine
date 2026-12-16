@@ -28,7 +28,7 @@ int main(){
         c.toggle({20,70,66,92},true);c.slider({20,110,200,140},50,0,100);c.progress({20,160,200,172},50,0,100);
         GdiFlush();
     };
-    draw_frame();const DWORD before=GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS);
+    draw_frame();draw_frame();const DWORD before=GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS);
     const auto saved_font=GetCurrentObject(dc,OBJ_FONT);const auto saved_pen=GetCurrentObject(dc,OBJ_PEN);
     for(int i=0;i<200;++i)draw_frame();
     assert(GetCurrentObject(dc,OBJ_FONT)==saved_font);assert(GetCurrentObject(dc,OBJ_PEN)==saved_pen);
@@ -69,6 +69,43 @@ int main(){
         cache.clear();assert(cache.stats().hits==0);
     }
     assert(GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS)==baseline);
+    // Production BitBlt: a single grow-only composition DIB, mixed sizes,
+    // independent scalar RGB reference, partial clipping and untouched pixels.
+    {
+        IconWorkspace cache(IconWorkspace::default_budget,false);
+        DibSurface a,b;assert(a.ensure(nullptr,128)&&b.ensure(nullptr,128));
+        const DWORD start=GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS);
+        const COLORREF ink=RGB(19,173,61),paper=RGB(220,224,230),sentinel=RGB(3,5,7);
+        const auto rgb=[](COLORREF c){return (std::uint32_t(GetRValue(c))<<16)|(std::uint32_t(GetGValue(c))<<8)|GetBValue(c);};
+        // A first large hit reserves capacity; smaller hits must not reallocate.
+        for(int n:{96,13,40,17,32,96,13}){
+            const int x=9,y=11;
+            draw(b.dc(),x+n/2,y+n/2,n,Glyph::System,RGB(255,255,255),RGB(0,0,0));GdiFlush();
+            const auto prior=cache.stats();
+            draw(a.dc(),x+n/2,y+n/2,n,Glyph::System,ink,paper,&cache);
+            fill(a.dc(),{0,0,128,128},sentinel);
+            {DcState state(a.dc());assert(state);IntersectClipRect(a.dc(),x+2,y+3,x+n-1,y+n-2);
+             draw(a.dc(),x+n/2,y+n/2,n,Glyph::System,ink,paper,&cache);}
+            GdiFlush();
+            const auto mix=[](unsigned i,unsigned p,unsigned w){return (i*w+p*(16-w)+8)/16;};
+            for(int yy=0;yy<128;++yy)for(int xx=0;xx<128;++xx){
+                auto expected=rgb(sentinel);
+                if(xx>=x+2&&xx<x+n-1&&yy>=y+3&&yy<y+n-2){
+                    const auto gray=b.bits()[yy*128+xx]&255u,w=(gray*16+127)/255;
+                    expected=(mix(GetRValue(ink),GetRValue(paper),w)<<16)|(mix(GetGValue(ink),GetGValue(paper),w)<<8)|mix(GetBValue(ink),GetBValue(paper),w);
+                }
+                assert((a.bits()[yy*128+xx]&0xffffffu)==expected);
+            }
+            assert(cache.stats().hits>=prior.hits+1);
+            assert(cache.composition_bytes()==96u*96u*4u);
+            assert(GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS)==start+2);
+        }
+        cache.release_scratch();assert(cache.composition_bytes()==0);
+        assert(cache.coverage_bytes()>0&&GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS)==start);
+        draw(a.dc(),16,16,13,Glyph::System,ink,paper,&cache);GdiFlush();
+        assert(cache.composition_bytes()==13u*13u*4u);
+        cache.clear();assert(GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS)==start);
+    }
     // RectVisible must honor the current clip region.
     {DcState guard(dc);assert(guard);IntersectClipRect(dc,0,0,20,20);
      IconWorkspace cache;

@@ -1,4 +1,4 @@
-# GDIEngine v0.8.31 — motor gráfico nativo
+# GDIEngine v0.8.32 — motor gráfico nativo
 
 **By Abel Elias Ledo Amachi** · C++17 · Windows x64 (MSVC) · Win32/GDI + GlyphCanvas · biblioteca estática.
 
@@ -166,4 +166,13 @@ La variante de zonas RGB completamente coloreadas reutiliza `paint_button_surfac
 
 ### Complemento experimental: comparación de transferencias GDI
 
-`GDI_ENGINE_TRANSFER_BENCHMARK=ON` habilita el ejecutable independiente `gdi_engine_transfer`, con pruebas de StretchDIBits, SetDIBitsToDevice y BitBlt+DIBSection usando el mismo SSE2. El workflow de auditoría lo compila y publica con CSV y lanzador; el build rápido y la biblioteca no cambian. Protocolo y ejecución local: [tests/gdi_transfer/README.md](tests/gdi_transfer/README.md). No se ha seleccionado aún una ruta nueva de producción.
+`GDI_ENGINE_TRANSFER_BENCHMARK=ON` habilita el ejecutable independiente `gdi_engine_transfer`, con pruebas de StretchDIBits, SetDIBitsToDevice y BitBlt+DIBSection usando el mismo SSE2. El workflow de auditoría lo compila y publica con CSV y lanzador; el benchmark no se enlaza con el build rápido ni con la biblioteca. Protocolo y ejecución local: [tests/gdi_transfer/README.md](tests/gdi_transfer/README.md). En v0.8.32 se seleccionó BitBlt para GlyphCanvas; las otras rutas se conservan únicamente en esta herramienta de auditoría.
+
+
+## v0.8.32 — transferencias BitBlt sin respaldo en GlyphCanvas
+
+- Todas las rutas de GlyphCanvas (hits, misses, dibujo sin caché y detalle blanco) transfieren con `BitBlt(SRCCOPY)` desde DIBSection top-down de 32 bits. Sin StretchDIBits/SetDIBitsToDevice como alternativa y sin rasterización directa degradada al destino. Si no se puede crear la superficie o transferir, no se intenta otro backend. No se modifica la API pública de dibujo (void).
+- Un único DC y DIB de composición por workspace, perezoso, reutilizable y de capacidad creciente hasta 256×256 (256 KiB de píxeles), independiente de las máscaras LRU de 128 KiB. Sustituye al búfer heap y al array de pila de la composición caliente. SSE2 escribe directamente respetando el stride real, sin copia adicional; la rasterización fría compacta el resultado en la esquina superior izquierda de su DIB 4×4 existente. El scratch de supersampling sigue siendo transitorio salvo la política explícita anterior para tamaños pequeños.
+- `GdiFlush` antes de modificar píxeles reutilizados y antes de liberar recursos. `composition_bytes()` informa el payload de la DIB de composición, incluido para tamaños de hasta 32 px; no incluye el overhead GDI ni el scratch. `release_scratch()` y `clear()` liberan ambos pares DC/bitmap; los hits no asignan si la capacidad es suficiente. Dos objetos GDI vivos adicionales por workspace caliente; no son una fuga. Recompilar todos los consumidores por cambio de layout. Sin AVX, hilos, polling, nuevos enlaces o dependencias.
+- Las rutas de escalado del selector de color y otros controles no GlyphCanvas quedan fuera de este cambio. Los benchmarks mantienen StretchDIBits/SetDIBitsToDevice como controles experimentales, no como fallback. La comparación GlyphCanvas vs PNG mantiene el camino PNG anterior y permite medir el efecto de la migración; la comparación aislada SIMD conserva el protocolo original.
+- Pruebas portables de stride, padding, tamaños impares y equivalencia SSE2; pruebas Win32 de RGB, recorte, reutilización, tamaño de composición y recuperación de objetos. Compilación MSVC, pruebas de ventanas y benchmark real pendientes de ejecutar en Windows.

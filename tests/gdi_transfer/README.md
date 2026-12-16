@@ -1,10 +1,10 @@
-# GDIEngine v0.8.31 — benchmark experimental de transferencias GDI
+# GDIEngine v0.8.32 — benchmark de referencia de transferencias GDI
 
-Este complemento de desarrollo compara `StretchDIBits`, `SetDIBitsToDevice` y `BitBlt` con una `DibSurface` (DIBSection de 32 bits top-down). No cambia el renderizador de producción, su versión, la caché de 128 KiB ni la composición SSE2. No se vincula a Studio ni a las aplicaciones. Windows x64, C++17, MSVC, CRT estático; no requiere administrador.
+Este complemento de desarrollo compara `StretchDIBits`, `SetDIBitsToDevice` y `BitBlt` con una `DibSurface` (DIBSection de 32 bits top-down). Desde v0.8.32, producción usa exclusivamente BitBlt para GlyphCanvas. Los otros dos métodos existen aquí solo como referencias experimentales, no como respaldo del motor. No se vincula a Studio ni a las aplicaciones. Windows x64, C++17, MSVC, CRT estático; no requiere administrador.
 
 ## Ejecutar desde GitHub Actions
 
-1. Incorporar los archivos del complemento al repositorio de v0.8.31. Ejecutar manualmente **GDIEngine audit x64** (no el workflow rápido).
+1. Usar el repositorio de v0.8.32. Ejecutar manualmente **GDIEngine audit x64** (no el workflow rápido).
 2. Descargar el artefacto `benchmark-x64`, extraerlo en una carpeta local. Contiene `gdi_engine_transfer.exe`, `run-transfer.cmd`, los CSV del runner y este README. El workflow existente de build rápido y su artefacto de Studio no cambian.
 3. Ejecutar `run-transfer.cmd` en el equipo real con Windows. Para una prueba de funcionamiento inicial se puede ejecutar `run-transfer.cmd --quick` desde una consola. Cada ejecución crea un nombre CSV distinto en la carpeta del ejecutable. Enviar el CSV local completo; el código de salida debe ser 0.
 

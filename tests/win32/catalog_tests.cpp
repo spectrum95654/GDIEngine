@@ -32,7 +32,8 @@ void audit(HDC dc,const std::uint32_t* pixels){
 int main(){
  DibSurface surface;assert(surface.ensure(nullptr,side));auto dc=surface.dc();auto pixels=surface.bits();
  // Warm up the GDI paths before comparing exact process resource counts.
- audit(dc,pixels);const auto objects=GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS);audit(dc,pixels);assert(GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS)==objects);
+ audit(dc,pixels);audit(dc,pixels);const auto warm_objects=GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS);audit(dc,pixels);assert(GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS)==warm_objects);
+ shared_icon_workspace().clear();const auto objects=GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS);
  // Ensure semantic counterparts cannot collapse to identical pixel masks at small sizes.
  for(int n:{16,20,24})for(auto pair:{std::array<Glyph,2>{Glyph::Lock,Glyph::Unlock},std::array<Glyph,2>{Glyph::Add,Glyph::Remove},std::array<Glyph,2>{Glyph::Copy,Glyph::Paste}}){
   std::array<std::uint32_t,24*24> first{};fill(dc,{0,0,side,side},RGB(255,255,255));draw(dc,center,center,n,pair[0],RGB(0,0,0),RGB(255,255,255));GdiFlush();int low=center-n/2;for(int y=0;y<n;++y)for(int x=0;x<n;++x)first[y*n+x]=pixels[(low+y)*side+low+x]&0xffffffu;
