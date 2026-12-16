@@ -17,7 +17,7 @@ class Demo {
     void layout(){RECT r{};GetClientRect(hwnd_,&r);int p=scale(16,dpi_),w=std::max<int>(0,r.right-2*p),h=scale(32,dpi_);LayoutItem items[]={{32,0},{32,0},{32,0},{32,0},{0,1}};Box boxes[5]{};stack_layout({p,p,w,std::max<int>(0,r.bottom-2*p)},Axis::Vertical,dpi_,8,items,boxes,5);
         // Combo retains native drop list height; menu and chart remain independent.
         HWND controls[]={toggle_,slider_,combo_,menu_};Box placements[]={boxes[0],boxes[1],boxes[2],boxes[3]};placements[1].width=std::max(0,w-scale(80,dpi_));placements[2].height=scale(27,dpi_);apply_layout(hwnd_,controls,placements,4);
-        auto b=boxes[4];chart_={b.x,b.y,b.x+b.width,b.y+b.height};value_={p+placements[1].width+scale(6,dpi_),boxes[1].y,p+w,boxes[1].y+h};InvalidateRect(hwnd_,nullptr,FALSE);
+        auto b=boxes[4];chart_={b.x,b.y,b.x+scale(586,dpi_),b.y+scale(386,dpi_)};value_={p+placements[1].width+scale(6,dpi_),boxes[1].y,p+w,boxes[1].y+h};InvalidateRect(hwnd_,nullptr,FALSE);
     }
     void change_range(int i){if(i<0||i>=static_cast<int>(history_ranges.size())||i==selected_)return;selected_=i;history_.range=history_ranges[static_cast<std::size_t>(i)];set_dropdown(combo_,i);InvalidateRect(hwnd_,&chart_,FALSE);}
     void paint(){PaintScope paint(hwnd_);if(!paint.dc())return;DrawContext c(paint.dc(),dpi_,theme_,&icons_);c.background(paint.dirty());wchar_t text[32];swprintf_s(text,32,L"%d %%",slider_value(slider_));c.text(value_,text,font_.get(),theme_.text);temperature_chart(paint.dc(),chart_,dpi_,font_.get(),theme_,history_,now_);}

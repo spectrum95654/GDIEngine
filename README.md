@@ -1,4 +1,4 @@
-# LedoGDIEngine v0.8.23 — motor gráfico nativo
+# LedoGDIEngine v0.8.24 — motor gráfico nativo
 
 **By Abel Elias Ledo Amachi** · C++17 · Windows x64 (MSVC) · Win32/GDI + GlyphCanvas · biblioteca estática.
 
@@ -110,3 +110,10 @@ La variante de zonas RGB completamente coloreadas reutiliza `paint_button_surfac
 - MSVC admite `LEDO_GDI_MSVC_JOBS` (2 por defecto; 1 desactiva `/MP`). Se mantienen `/O2`, `/GL`, `/LTCG`, `/Gy`, `/Gw`, `/MT` y el enlace modular. No se almacena caché de objetos MSVC sin una prueba de beneficio; los tiempos reales antes/después requieren ejecuciones GitHub comparables.
 - `ActionPresentation::sample_color`, `color_style` y `selected` permiten crear un selector de color desde cualquier botón universal. Los estilos son `Full` (predeterminado), `Sample`, `BottomStripe` y `SideStripe`. La rama de color tiene prioridad sobre icono/carga; conserva el color exacto y usa contraste automático, check, borde temático y foco. El adaptador antiguo `draw_color_swatch` delega en la misma primitiva. Studio permite cambiar de estilo en Iluminación RGB y sincroniza zonas, HEX, paleta, vista previa y selectores de color.
 - Pruebas Win32 del color y CI/MSVC pendientes de ejecutar en Windows; las pruebas portables verifican geometría de los cuatro estilos en distintas escalas.
+
+## v0.8.24 — recuperación de proporciones
+
+- Se revierte el límite global del lienzo introducido en v0.8.22, manteniendo la invalidación al redimensionar.
+- Curvas e histórico: área de referencia de 586 × 386 unidades lógicas (96 DPI).
+- Perfiles: 114 × 60, iconos 34; navegación: 114 × 66, iconos 40; separación 4.
+- Se mantienen las mejoras de CI, animación, RGB y foco. Pendiente verificar visualmente en Windows; la barra térmica integrada original y el selector Curvas/Historial requieren integración adicional.
