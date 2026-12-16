@@ -14,16 +14,7 @@ bool get_progress_options(HWND progress,ProgressOptions& options) noexcept;
 // True only while this HWND owns a running animation timer.
 bool progress_animation_active(HWND progress) noexcept;
 // Custom GDI tabs, subset of TCM_* (text, param, count, selection, item rect, insert/delete/adjust).
-// Use create_native_tabs when full native TCM compatibility or accessibility is needed.
 HWND create_tabs(HWND parent,int id,const wchar_t* const* labels,int count) noexcept;
-HWND create_native_tabs(HWND parent,int id,const wchar_t* const* labels,int count) noexcept;
-struct TableColumn {const wchar_t* label;int logical_width;};
-HWND create_table(HWND parent,int id,const TableColumn* columns,int count,bool multiple=false) noexcept;
-// lParam is a caller-owned key; compare follows PFNLVCOMPARE (no item indices).
-// Host calls on LVN_COLUMNCLICK, and chooses the comparison and direction.
-bool sort_table(HWND table,int column,bool ascending,PFNLVCOMPARE compare,LPARAM context) noexcept;
-// One-column ListView; insert items using LVM_INSERTITEM.
-HWND create_multi_list(HWND parent,int id) noexcept;
 // Host forwards BN_CLICKED from this checkbox to sync_expandable().
 HWND create_expandable(HWND parent,int id,const wchar_t* label,bool expanded=false) noexcept;
 bool sync_expandable(HWND toggle,HWND panel) noexcept;

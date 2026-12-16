@@ -21,7 +21,7 @@ LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  if(m==ledo_gdi_theme_changed()&&m){s->dark=w!=0;InvalidateRect(h,nullptr,FALSE);return 0;}
  switch(m){
  case WM_CREATE:{s->dark=inherited_dark(h).value_or(false);if(!set_window_theme(h,inherited_dark(h).value_or(false)))return -1;HeaderButton a[]={{refresh_id,L"Actualizar",HeaderCommand::Action,refresh_icon},{history_id,L"Históricos",HeaderCommand::Action,history_icon},{theme_id,L"Cambiar tema",HeaderCommand::Action,theme_icon,s},{0,L"Minimizar",HeaderCommand::Minimize},{0,L"Maximizar / restaurar",HeaderCommand::MaximizeRestore},{0,L"Cerrar",HeaderCommand::Close}};
-  if(!s->header.create(h,{L"LedoGDIStudio v0.8.8 x64",L"By Abel Elias Ledo Amachi",LoadIconW(GetModuleHandleW(nullptr),MAKEINTRESOURCEW(101)),s->dark,a,6}))return -1;
+  if(!s->header.create(h,{L"LedoGDIStudio v0.8.13 x64",L"By Abel Elias Ledo Amachi",LoadIconW(GetModuleHandleW(nullptr),MAKEINTRESOURCEW(101)),s->dark,a,6}))return -1;
   apply_window_frame(h,s->dark);layout(h,*s);return 0;}
  case WM_GETMINMAXINFO:{auto p=reinterpret_cast<MINMAXINFO*>(l);const auto dpi=GetDpiForWindow(h);p->ptMinTrackSize.x=scale(320,dpi);p->ptMinTrackSize.y=scale(180,dpi);return 0;}
  case WM_SIZE:layout(h,*s);s->header.invalidate_button(4);InvalidateRect(h,nullptr,FALSE);return 0;

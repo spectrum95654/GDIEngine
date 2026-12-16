@@ -62,5 +62,13 @@ int main(){
      DrawContext with_cache(dc,96,theme,&cache);
      with_cache.button({100,100,200,130},L"Invisible",f,Glyph::Memory,{});
      assert(cache.stats().misses==0);}
+    auto host=CreateWindowW(L"STATIC",L"frame test",WS_POPUP,0,0,80,60,nullptr,nullptr,GetModuleHandleW(nullptr),nullptr);assert(host);
+    fill(dc,{0,0,80,60},RGB(1,2,3));
+    {DcState guard(dc);assert(guard);IntersectClipRect(dc,10,10,40,40);
+     auto painter=[](HDC dst){fill(dst,{0,0,80,60},RGB(20,40,60));};
+     paint_frame(host,dc,painter);GdiFlush();auto count=GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS);
+     for(int i=0;i<100;++i)paint_frame(host,dc,painter);
+     GdiFlush();assert(GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS)==count);}
+    assert(GetPixel(dc,15,15)==RGB(20,40,60)&&GetPixel(dc,5,5)==RGB(1,2,3));DestroyWindow(host);
     SelectObject(dc,old);DeleteObject(f);DeleteObject(bm);DeleteDC(dc);
 }

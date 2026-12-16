@@ -41,13 +41,33 @@ inline int action_width(int text_pixels,unsigned dpi) noexcept {
  return std::max(scale(action_min_width,dpi),static_cast<int>(std::min<std::int64_t>(width,INT32_MAX)));
 }
 struct ActionContent {Box icon,label;};
-inline ActionContent action_content(Box bounds,int text_pixels,unsigned dpi) noexcept {
- ActionContent out{};const int pad=scale(action_padding,dpi),gap=scale(action_gap,dpi),n=scale(action_icon_size,dpi);
- if(bounds.width<2*pad+n||bounds.height<n)return out;
- const int available=bounds.width-2*pad-n-gap;
- const int text=std::clamp(text_pixels,0,std::max(0,available));
- const int total=n+(text?gap+text:0),start=bounds.x+(bounds.width-total)/2;
- out.icon={start,bounds.y+(bounds.height-n)/2,n,n};
- if(text)out.label={start+n+gap,bounds.y,text,bounds.height};return out;
+// Independent icon/text composition, usable without Win32.
+enum class ActionIconPosition {Left,Right,Top,Bottom};
+enum class ActionAlignment {Start,Center,End};
+struct ActionLayout {int icon_size=action_icon_size,gap=action_gap,padding=action_padding,vertical_padding=2,radius=action_radius;ActionIconPosition position=ActionIconPosition::Left;ActionAlignment alignment=ActionAlignment::Center;};
+inline Box action_preferred_size(int text_pixels,int text_height,unsigned dpi,ActionLayout style,bool show_icon,bool show_text) noexcept {
+ const int px=scale(std::clamp(style.padding,0,128),dpi),py=scale(std::clamp(style.vertical_padding,0,128),dpi);
+ const int n=show_icon?scale(std::clamp(style.icon_size,1,128),dpi):0;
+ const int tw=show_text?std::clamp(text_pixels,0,INT32_MAX/4):0,th=tw?std::clamp(text_height,1,INT32_MAX/4):0;
+ const int gap=n&&tw?scale(std::clamp(style.gap,0,128),dpi):0;
+ const bool vertical=style.position==ActionIconPosition::Top||style.position==ActionIconPosition::Bottom;
+ return {0,0,2*px+(vertical?std::max(n,tw):n+tw+gap),2*py+(vertical?n+th+gap:std::max(n,th))};
 }
+inline ActionContent action_content(Box b,int text_pixels,int text_height,unsigned dpi,ActionLayout style,bool show_icon,bool show_text) noexcept {
+ ActionContent out{};const int px=scale(std::clamp(style.padding,0,128),dpi),py=scale(std::clamp(style.vertical_padding,0,128),dpi),gap=scale(std::clamp(style.gap,0,128),dpi);
+ b.x+=px;b.y+=py;b.width=std::max(0,b.width-2*px);b.height=std::max(0,b.height-2*py);if(!b.width||!b.height)return out;
+ bool vertical=style.position==ActionIconPosition::Top||style.position==ActionIconPosition::Bottom;
+ int n=show_icon?std::min({scale(std::clamp(style.icon_size,1,128),dpi),b.width,b.height}):0;
+ int th=show_text&&text_pixels>0?std::clamp(text_height,1,b.height):0;
+ if(vertical&&n&&th)n=std::min(n,std::max(0,b.height-th-gap));
+ if(!vertical&&n&&th&&b.width<=n+gap)n=std::max(0,b.width-gap-1);
+ int tw=th?std::min(text_pixels,std::max(0,b.width-(!vertical&&n?n+gap:0))):0;if(!tw)th=0;
+ int totalw=vertical?std::max(n,tw):n+tw+(n&&tw?gap:0),totalh=vertical?n+th+(n&&th?gap:0):std::max(n,th);
+ auto aligned=[&](int width){return b.x+(style.alignment==ActionAlignment::Start?0:style.alignment==ActionAlignment::End?b.width-width:(b.width-width)/2);};
+ int x=aligned(totalw),y=b.y+(b.height-totalh)/2;
+ if(vertical){bool bottom=style.position==ActionIconPosition::Bottom;if(n)out.icon={aligned(n),y+(bottom&&th?th+gap:0),n,n};if(th)out.label={aligned(tw),y+(!bottom&&n?n+gap:0),tw,th};}
+ else{bool right=style.position==ActionIconPosition::Right;if(n)out.icon={x+(right&&tw?tw+gap:0),b.y+(b.height-n)/2,n,n};if(th)out.label={x+(!right&&n?n+gap:0),b.y+(b.height-th)/2,tw,th};}
+ return out;
+}
+
 }

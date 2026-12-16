@@ -94,7 +94,7 @@ function(ledo_gdi_windows_development)
       examples/studio/main.cpp examples/studio/advanced.cpp examples/studio/diagnostics.cpp examples/studio/components.cpp examples/studio/progress.cpp
       examples/catalogs/catalog.cpp examples/catalogs/control_catalog.cpp examples/catalogs/extra_catalog.cpp
       examples/demos/demo.cpp examples/demos/scrollbar_demo.cpp examples/demos/window_demo.cpp
-      tests/benchmarks/benchmark.cpp resources/LedoGDIStudio.rc)
+      examples/studio/benchmark.cpp resources/LedoGDIStudio.rc)
     target_link_libraries(LedoGDIStudio PRIVATE LedoGDIEngine psapi shell32)
     target_include_directories(LedoGDIStudio PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/resources")
     target_compile_options(LedoGDIStudio PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/utf-8> $<$<COMPILE_LANGUAGE:CXX>:/W4> $<$<COMPILE_LANGUAGE:CXX>:/EHsc>)

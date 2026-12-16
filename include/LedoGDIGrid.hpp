@@ -6,7 +6,7 @@ namespace ledo_gdi {
 // The host supplies text into a bounded buffer for visible cells only; callback
 // must not mutate/destroy the grid, pump messages or throw. UI thread only.
 struct GridColumn {const wchar_t* title;int width;};
-struct GridStyle {int row_height=28,header_height=30;bool alternate=false,horizontal_lines=true,vertical_lines=false;bool circular_checks=false;bool hover=true,rounded_border=true,selectable=true;};
+struct GridStyle {int row_height=28,header_height=30;bool alternate=false,horizontal_lines=true,vertical_lines=false;bool circular_checks=false;bool hover=true,rounded_border=true,selectable=true;bool cell_selection=false,center_values=false,accent_header=false,stretch_last=false;};
 using GridIconPainter=void(*)(HDC,RECT,COLORREF,COLORREF) noexcept;
 struct GridCellVisual {COLORREF color=CLR_INVALID;bool show_icon=false;NoticeKind icon=NoticeKind::Info;GridIconPainter painter=nullptr;bool semantic_color=false;};
 using GridVisual=GridCellVisual(*)(void*,int,int) noexcept;
@@ -14,6 +14,15 @@ bool grid_set_style(HWND,const GridStyle&) noexcept;
 bool grid_set_visual(HWND,GridVisual) noexcept;
 bool grid_fit_columns(HWND) noexcept;
 bool grid_copy_selection(HWND) noexcept;
+// Atomic host transaction: validate ALL cells before mutating any model data.
+// Values are row-major, borrowed for the duration of the callback only.
+using GridPaste=bool(*)(void*,int row,int column,int rows,int columns,const wchar_t* const* values) noexcept;
+bool grid_set_paste(HWND,GridPaste) noexcept;
+bool grid_paste_text(HWND,const wchar_t*,size_t length) noexcept;
+bool grid_paste_selection(HWND) noexcept;
+// Cell mode only: rectangular range, independent of row multi-selection.
+GridCellRange grid_cell_selection(HWND) noexcept;
+bool grid_select_cells(HWND,int anchor_row,int anchor_column,int row,int column) noexcept;
 using GridText=void(*)(void* context,int row,int column,wchar_t* buffer,int capacity) noexcept;
 inline constexpr UINT LEDO_GDI_GRID_SELECTION=static_cast<UINT>(-1810),LEDO_GDI_GRID_SORT=static_cast<UINT>(-1811);
 struct GridNotification {NMHDR hdr;int row,column;bool ascending;};

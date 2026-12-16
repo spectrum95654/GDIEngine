@@ -12,9 +12,6 @@ constexpr Theme window_theme(bool dark) noexcept {
  Theme{RGB(245,245,245),RGB(255,255,255),RGB(204,204,204),RGB(37,37,37),RGB(105,105,105),RGB(0,120,215),RGB(225,239,252),RGB(245,245,245)};
 }
 Theme effective_window_theme(bool dark) noexcept;
+inline Theme theme_for_window(HWND h) noexcept {return effective_window_theme(inherited_dark(h).value_or(false));}
 // Host paints its own application content in response to ledo_gdi_theme_changed().
-}
-namespace ledo_gdi {
-// Compatibility wrapper, requires optional action_buttons module.
-void paint_dialog_button(const DRAWITEMSTRUCT& item,const Theme& theme,HFONT font,bool primary) noexcept;
 }

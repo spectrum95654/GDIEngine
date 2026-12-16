@@ -2,8 +2,9 @@
 #include "LedoGDIPopup.hpp"
 #include "LedoGDICaptionGlyph.hpp"
 #include "LedoGDIPredator.hpp"
-#include "LedoGDIPredatorStyle.hpp"
+#include "PredatorGeometry.hpp"
 #include "LedoGDIHistory.hpp"
+#include <commctrl.h>
 namespace ledo_gdi {
 namespace ps=predator_style;
 void draw_history_menu_button(const DRAWITEMSTRUCT& d){auto r=d.rcItem;auto paper=(d.itemState&ODS_SELECTED)?RGB(231,242,251):ps::tab;ps::fill(d.hDC,r,ps::bg);ps::rounded(d.hDC,r,ps::scale(d.hwndItem,7),paper,ps::line);const int cx=(r.left+r.right)/2,cy=(r.top+r.bottom)/2;{ps::GlyphCanvas c(d.hDC,cx-ps::scale(d.hwndItem,5),cy,ps::scale(d.hwndItem,18),ps::fg,paper);c.circle(12,12,9);c.path({{12,6},{12,12},{16,15}});}{ps::GlyphCanvas c(d.hDC,cx+ps::scale(d.hwndItem,10),cy,ps::scale(d.hwndItem,10),ps::fg,paper);c.path({{4,8},{12,16},{20,8}});}if(d.itemState&ODS_FOCUS){InflateRect(&r,-2,-2);DrawFocusRect(d.hDC,&r);}}
@@ -33,7 +34,7 @@ void draw_osd_surface(HDC dc,RECT r,unsigned dpi,int state){if(state<0||state>=1
 namespace {
 struct TileIcon {int index;bool profile;};
 void tile_icon(HDC dc,RECT r,COLORREF ink,COLORREF paper,const void* context) noexcept {const auto& data=*static_cast<const TileIcon*>(context);int n=r.right-r.left;int x=r.left+n/2,y=r.top+n/2;if(data.profile)ps::profile_icon(dc,x,y,n,data.index,ink,paper);else ps::module_icon(dc,x,y,n,data.index,ink,paper);}
-void tile(const DRAWITEMSTRUCT& d,int index,bool active,bool profile){auto dpi=GetDpiForWindow(d.hwndItem);if(!dpi)dpi=96;auto dark=inherited_dark(d.hwndItem).value_or(false);auto t=effective_window_theme(dark);if(!dark&&t.selected_text==CLR_INVALID)t={ps::bg,ps::tab,ps::line,ps::fg,ps::disabled,ps::blue,RGB(231,242,251),ps::tab};wchar_t text[128]{};GetWindowTextW(d.hwndItem,text,128);TileIcon icon{index,profile};CardData card;card.title=text;card.context=&icon;card.contextual_icon=tile_icon;card.original_tile=true;card.state.disabled=(d.itemState&ODS_DISABLED)!=0;card.state.focused=(d.itemState&ODS_FOCUS)!=0;card.state.selected=active;paint_card(d.hDC,d.rcItem,dpi,t,reinterpret_cast<HFONT>(SendMessageW(d.hwndItem,WM_GETFONT,0,0)),nullptr,card);}
+void tile(const DRAWITEMSTRUCT& d,int index,bool active,bool profile){auto dpi=window_dpi(d.hwndItem);auto dark=inherited_dark(d.hwndItem).value_or(false);auto t=effective_window_theme(dark);if(!dark&&t.selected_text==CLR_INVALID)t={ps::bg,ps::tab,ps::line,ps::fg,ps::disabled,ps::blue,RGB(231,242,251),ps::tab};wchar_t text[128]{};GetWindowTextW(d.hwndItem,text,128);TileIcon icon{index,profile};CardData card;card.title=text;card.context=&icon;card.contextual_icon=tile_icon;card.original_tile=true;card.state.disabled=(d.itemState&ODS_DISABLED)!=0;card.state.focused=(d.itemState&ODS_FOCUS)!=0;card.state.selected=active;paint_card(d.hDC,d.rcItem,dpi,t,reinterpret_cast<HFONT>(SendMessageW(d.hwndItem,WM_GETFONT,0,0)),nullptr,card);}
 }
 void draw_profile_tile(const DRAWITEMSTRUCT& d,int profile,bool active){if(profile>=0&&profile<5)tile(d,profile,active,true);}
 void draw_module_tile(const DRAWITEMSTRUCT& d,int module,bool active){if(module>=0&&module<5)tile(d,module,active,false);}

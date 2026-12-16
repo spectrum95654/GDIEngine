@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
-  project(LedoGDIEngine VERSION 0.8.8 LANGUAGES CXX)
+  project(LedoGDIEngine VERSION 0.8.14 LANGUAGES CXX)
 endif()
 option(LEDO_GDI_TESTS "Build development-only tests" OFF)
 option(LEDO_GDI_BUILD_STUDIO "Build optional development studio" OFF)
@@ -72,7 +72,7 @@ endif()
 set_property(TARGET LedoGDIEngine PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
 # Link the dialog resource directly to the consuming executable, only on request.
-if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR OR LEDO_GDI_BUILD_STUDIO)
+if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR OR LEDO_GDI_BUILD_STUDIO OR LEDO_GDI_TESTS)
   enable_language(RC)
 endif()
 function(ledo_gdi_enable_color_picker target)

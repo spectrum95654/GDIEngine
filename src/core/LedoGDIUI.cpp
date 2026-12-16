@@ -27,19 +27,22 @@ void DrawContext::text(RECT r,const wchar_t* label,HFONT font,COLORREF color,UIN
     SetBkMode(dc_,TRANSPARENT);SetTextColor(dc_,color);if(font)SelectObject(dc_,font);
     DrawTextW(dc_,label,-1,&r,flags);
 }
+void paint_button_surface(HDC dc,RECT r,unsigned dpi,const Theme& t,HFONT font,const wchar_t* label,const ActionLayout& layout,ControlColors colors,COLORREF icon_ink,bool focused,ButtonIconPainter painter,const void* context) noexcept {
+ if(!dc||!visible(dc,r))return;DcState guard(dc);if(!guard)return;
+ IntersectClipRect(dc,r.left,r.top,r.right,r.bottom);if(font)SelectObject(dc,font);
+ fill(dc,r,t.background);rounded(dc,r,scale(2*std::clamp(layout.radius,0,128),dpi),colors.paper,colors.border);
+ SIZE extent{};TEXTMETRICW tm{};GetTextMetricsW(dc,&tm);if(label&&*label)GetTextExtentPoint32W(dc,label,lstrlenW(label),&extent);
+ const auto content=action_content({int(r.left),int(r.top),int(r.right-r.left),int(r.bottom-r.top)},int(extent.cx),int(tm.tmHeight),dpi,layout,painter!=nullptr,label&&*label);
+ auto rect=[](Box b)->RECT{return {b.x,b.y,b.x+b.width,b.y+b.height};};
+ if(painter&&content.icon.width)painter(dc,rect(content.icon),icon_ink,colors.paper,context);
+ if(content.label.width)DrawContext(dc,dpi,t).text(rect(content.label),label,font,colors.ink);
+ if(focused){InflateRect(&r,-scale(4,dpi),-scale(4,dpi));if(valid(r))DrawFocusRect(dc,&r);}
+}
+namespace {struct BasicButtonIcon {Glyph glyph;IconWorkspace* workspace;};
+void basic_button_icon(HDC dc,RECT r,COLORREF ink,COLORREF paper,const void* ctx) noexcept {const auto& a=*static_cast<const BasicButtonIcon*>(ctx);draw(dc,(r.left+r.right)/2,(r.top+r.bottom)/2,r.right-r.left,a.glyph,ink,paper,a.workspace);}}
 void DrawContext::button(RECT r,const wchar_t* label,HFONT font,Glyph glyph,ButtonState state) const {
-    if(!visible(dc_,r))return;
-    const auto colors=control_colors(theme_,{state.disabled,false,state.pressed,state.focused,state.selected});
-    const auto paper=colors.paper,ink=colors.ink;
-    DcState guard(dc_);if(!guard)return;
-    IntersectClipRect(dc_,r.left,r.top,r.right,r.bottom);
-    background(r);rounded(dc_,r,px(control_radius),paper,colors.border);
-    const int cy=(r.top+r.bottom)/2;
-    draw(dc_,r.left+px(20),cy,px(20),glyph,ink,paper,workspace_);
-    RECT label_rect=r;label_rect.left+=px(37);label_rect.right-=px(5);
-    text(label_rect,label,font,ink);
-    if(state.focused){InflateRect(&r,-px(3),-px(3));if(valid(r))DrawFocusRect(dc_,&r);}
-
+ const auto colors=control_colors(theme_,{state.disabled,false,state.pressed,state.focused,state.selected});
+ BasicButtonIcon icon{glyph,workspace_};paint_button_surface(dc_,r,dpi_,theme_,font,label,ActionLayout{},colors,colors.ink,state.focused,basic_glyph_available(glyph)?basic_button_icon:nullptr,&icon);
 }
 void DrawContext::toggle(RECT r,bool on,bool enabled) const {
     if(!visible(dc_,r))return;

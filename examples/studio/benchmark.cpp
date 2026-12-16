@@ -1,4 +1,4 @@
-#include "../../examples/studio/studio.hpp"
+#include "studio.hpp"
 #include "LedoGDIUI.hpp"
 #include <psapi.h>
 #include <iostream>

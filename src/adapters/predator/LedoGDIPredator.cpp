@@ -1,5 +1,5 @@
 #include "LedoGDIPredator.hpp"
-#include "LedoGDIPredatorStyle.hpp"
+#include "PredatorGeometry.hpp"
 #include "LedoGDISelection.hpp"
 namespace ledo_gdi {
 namespace ps=predator_style;

@@ -31,12 +31,14 @@ case ListGlyph::FolderMinus: return L"FolderMinus";
 case ListGlyph::Drive: return L"Drive";
 #endif
 
+#if LEDO_GDI_LIST_Eye || LEDO_GDI_LIST_EyeOff
 #if LEDO_GDI_LIST_Eye
-case ListGlyph::Eye: return L"Eye";
+case ListGlyph::Eye:
 #endif
-
 #if LEDO_GDI_LIST_EyeOff
-case ListGlyph::EyeOff: return L"EyeOff";
+case ListGlyph::EyeOff:
+#endif
+ return L"Eye";
 #endif
 
 #if LEDO_GDI_LIST_Down
@@ -47,12 +49,14 @@ case ListGlyph::Down: return L"Down";
 case ListGlyph::Up: return L"Up";
 #endif
 
+#if LEDO_GDI_LIST_Check || LEDO_GDI_LIST_Square
 #if LEDO_GDI_LIST_Check
-case ListGlyph::Check: return L"Check";
+case ListGlyph::Check:
 #endif
-
 #if LEDO_GDI_LIST_Square
-case ListGlyph::Square: return L"Square";
+case ListGlyph::Square:
+#endif
+ return L"Check";
 #endif
 
 #if LEDO_GDI_LIST_Circle
@@ -115,12 +119,14 @@ case ListGlyph::FolderMinus: line({p(2,20),p(2,5),p(9,5),p(12,8),p(22,8),p(22,20
 case ListGlyph::Drive: line({p(2,15),p(6,4),p(18,4),p(22,15),p(22,20),p(2,20),p(2,15),p(22,15)});line({p(6,17),p(8,17)});line({p(11,17),p(13,17)});break;
 #endif
 
+#if LEDO_GDI_LIST_Eye || LEDO_GDI_LIST_EyeOff
 #if LEDO_GDI_LIST_Eye
-case ListGlyph::Eye: curve({p(2,12),p(8,2),p(16,2),p(22,12),p(16,22),p(8,22),p(2,12)});ellipse(9,9,15,15);if(icon==ListGlyph::EyeOff)line({p(2,2),p(22,22)});break;
+case ListGlyph::Eye:
 #endif
-
 #if LEDO_GDI_LIST_EyeOff
-case ListGlyph::EyeOff: curve({p(2,12),p(8,2),p(16,2),p(22,12),p(16,22),p(8,22),p(2,12)});ellipse(9,9,15,15);if(icon==ListGlyph::EyeOff)line({p(2,2),p(22,22)});break;
+case ListGlyph::EyeOff:
+#endif
+ curve({p(2,12),p(8,2),p(16,2),p(22,12),p(16,22),p(8,22),p(2,12)});ellipse(9,9,15,15);if(icon==ListGlyph::EyeOff)line({p(2,2),p(22,22)});break;
 #endif
 
 #if LEDO_GDI_LIST_Down
@@ -151,12 +157,14 @@ case ListGlyph::Stop: rect(5,5,19,19);break;
 case ListGlyph::Info: action_geometry::action_glyph<action_geometry::ActionIcon::Info>(c);break;
 #endif
 
+#if LEDO_GDI_LIST_Check || LEDO_GDI_LIST_Square
 #if LEDO_GDI_LIST_Check
-case ListGlyph::Check: rect(3,3,21,21);if(icon==ListGlyph::Check)line({p(check_geometry::ax,check_geometry::ay),p(check_geometry::bx,check_geometry::by),p(check_geometry::cx,check_geometry::cy)});break;
+case ListGlyph::Check:
 #endif
-
 #if LEDO_GDI_LIST_Square
-case ListGlyph::Square: rect(3,3,21,21);if(icon==ListGlyph::Check)line({p(check_geometry::ax,check_geometry::ay),p(check_geometry::bx,check_geometry::by),p(check_geometry::cx,check_geometry::cy)});break;
+case ListGlyph::Square:
+#endif
+ rect(3,3,21,21);if(icon==ListGlyph::Check)line({p(check_geometry::ax,check_geometry::ay),p(check_geometry::bx,check_geometry::by),p(check_geometry::cx,check_geometry::cy)});break;
 #endif
  }
 }

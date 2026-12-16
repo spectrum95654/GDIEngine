@@ -48,7 +48,7 @@ void FloatingNotice::layout() noexcept {
  auto region=CreateRoundRectRgn(0,0,r.right+1,r.bottom+1,p(16),p(16));if(region&&!SetWindowRgn(hwnd_,region,FALSE))DeleteObject(region);
 }
 void FloatingNotice::paint(HDC dc) noexcept {
- if(!dc)return;RECT r{};GetClientRect(hwnd_,&r);auto t=effective_window_theme(inherited_dark(owner_).value_or(false));auto p=[&](int n){return scale(n,dpi_);};DrawContext c(dc,dpi_,t);c.background(r);rounded(dc,r,p(16),t.surface,t.border);
+ if(!dc)return;RECT r{};GetClientRect(hwnd_,&r);auto t=theme_for_window(owner_);auto p=[&](int n){return scale(n,dpi_);};DrawContext c(dc,dpi_,t);c.background(r);rounded(dc,r,p(16),t.surface,t.border);
  auto ink=notice_ink(t,config_.kind);detail::notice_icon(dc,{p(12),p(13),p(34),p(35)},config_.kind,ink,t.surface);
  c.text({p(44),p(7),r.right-p(42),p(36)},title_,title_font_.get(),t.text);
  int bottom=r.bottom-p(action_?42:12);if(config_.progress>=0)bottom-=p(12);
@@ -60,7 +60,7 @@ LRESULT CALLBACK FloatingNotice::proc(HWND h,UINT m,WPARAM w,LPARAM l){
  switch(m){case WM_ERASEBKGND:return 1;case WM_PAINT:{PaintScope paint(h);s->paint(paint.dc());return 0;}case WM_PRINTCLIENT:s->paint(reinterpret_cast<HDC>(w));return 0;
  case WM_TIMER:if(w==1)s->close();return 0;case WM_CLOSE:s->close();return 0;
  case WM_COMMAND:if(HIWORD(w)==BN_CLICKED){if(LOWORD(w)==1)s->close();else if(LOWORD(w)==2){auto action=s->config_.on_action;auto context=s->config_.context;s->close();if(action)action(context);}return 0;}break;
- case WM_DRAWITEM:if(l){auto& item=*reinterpret_cast<DRAWITEMSTRUCT*>(l);auto t=effective_window_theme(inherited_dark(s->owner_).value_or(false));auto r=item.rcItem;auto d=s->dpi_;bool down=(item.itemState&ODS_SELECTED)!=0,focus=(item.itemState&ODS_FOCUS)!=0;auto colors=control_colors(t,{false,false,down,focus,false});fill(item.hDC,r,t.surface);rounded(item.hDC,r,scale(16,d),colors.paper,colors.border);DrawContext c(item.hDC,d,t);if(item.CtlID==1){GlyphCanvas glyph(item.hDC,(r.left+r.right)/2,(r.top+r.bottom)/2,scale(16,d),colors.ink,colors.paper);glyph.line(7,7,17,17);glyph.line(7,17,17,7);}else c.text(r,s->action_text_,s->font_.get(),colors.ink,DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS|DT_NOPREFIX);return TRUE;}break;
+ case WM_DRAWITEM:if(l){auto& item=*reinterpret_cast<DRAWITEMSTRUCT*>(l);auto t=theme_for_window(s->owner_);auto r=item.rcItem;auto d=s->dpi_;bool down=(item.itemState&ODS_SELECTED)!=0,focus=(item.itemState&ODS_FOCUS)!=0;auto colors=control_colors(t,{false,false,down,focus,false});fill(item.hDC,r,t.surface);rounded(item.hDC,r,scale(16,d),colors.paper,colors.border);DrawContext c(item.hDC,d,t);if(item.CtlID==1){GlyphCanvas glyph(item.hDC,(r.left+r.right)/2,(r.top+r.bottom)/2,scale(16,d),colors.ink,colors.paper);glyph.line(7,7,17,17);glyph.line(7,17,17,7);}else c.text(r,s->action_text_,s->font_.get(),colors.ink,DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS|DT_NOPREFIX);return TRUE;}break;
  case WM_NCDESTROY:KillTimer(h,1);SetWindowLongPtrW(h,GWLP_USERDATA,0);s->hwnd_=s->close_=s->action_=nullptr;s->font_.reset();s->title_font_.reset();s->owner_=nullptr;break;
  default:if(m==ledo_gdi_theme_changed()&&m){InvalidateRect(h,nullptr,FALSE);if(s->close_)InvalidateRect(s->close_,nullptr,FALSE);if(s->action_)InvalidateRect(s->action_,nullptr,FALSE);return 0;}break;}
  return DefWindowProcW(h,m,w,l);

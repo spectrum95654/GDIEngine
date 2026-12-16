@@ -21,4 +21,9 @@ int main(){
  assert(menu_visible_row(4,3,2)==1);
  assert(menu_visible_row(2,3,2)==-1);
  assert(menu_visible_row(5,3,2)==-1);
+    bool sections[]={true,false,false};
+    assert(set_section_expanded(sections,3,1,true));assert(sections[0]&&sections[1]);
+    assert(set_section_expanded(sections,3,2,true,true));assert(!sections[0]&&!sections[1]&&sections[2]);
+    assert(set_section_expanded(sections,3,2,false,true));assert(!sections[2]);
+    assert(!set_section_expanded(sections,3,3,true));
 }

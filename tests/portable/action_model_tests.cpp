@@ -35,11 +35,19 @@ int main(){
  assert(action_palette(true,R::Primary,S::Normal).paper==0x243B50);
  for(unsigned dpi:{96u,120u,144u,168u,192u,240u,288u}){
   int text=scale(130,dpi),w=action_width(text,dpi),h=scale(action_height,dpi);
-  assert(w>=scale(action_min_width,dpi));auto a=action_content({5,7,w,h},text,dpi);
+  assert(w>=scale(action_min_width,dpi));auto a=action_content({5,7,w,h},text,scale(13,dpi),dpi,ActionLayout{},true,true);
   assert(a.icon.width==scale(action_icon_size,dpi)&&a.icon.height==a.icon.width);
   assert(a.icon.x>=5+scale(action_padding,dpi));assert(a.label.x-a.icon.x-a.icon.width==scale(action_gap,dpi));assert(a.label.width==text);
   assert(a.label.x+a.label.width<=5+w-scale(action_padding,dpi));
-  auto b=action_content({0,0,scale(100,dpi),h},text,dpi);assert(b.label.width<text);assert(b.label.x+b.label.width<=scale(100,dpi));
-  auto c=action_content({0,0,1,1},text,dpi);assert(c.icon.width==0&&c.label.width==0);
+  auto b=action_content({0,0,scale(100,dpi),h},text,scale(13,dpi),dpi,ActionLayout{},true,true);assert(b.label.width<text);assert(b.label.x+b.label.width<=scale(100,dpi));
+  auto c=action_content({0,0,1,1},text,scale(13,dpi),dpi,ActionLayout{},true,true);assert(c.icon.width==0&&c.label.width==0);
+ }
+ for(auto pos:{ActionIconPosition::Left,ActionIconPosition::Right,ActionIconPosition::Top,ActionIconPosition::Bottom})for(auto align:{ActionAlignment::Start,ActionAlignment::Center,ActionAlignment::End})for(unsigned dpi:{96u,144u,192u}){
+  ActionLayout l;l.position=pos;l.alignment=align;l.icon_size=20;Box b{0,0,scale(150,dpi),scale(70,dpi)};
+  auto preferred=action_preferred_size(scale(50,dpi),scale(15,dpi),dpi,l,true,true);auto exact=action_content(preferred,scale(50,dpi),scale(15,dpi),dpi,l,true,true);assert(exact.icon.width==scale(20,dpi)&&exact.label.width==scale(50,dpi));
+  auto c=action_content(b,scale(50,dpi),scale(15,dpi),dpi,l,true,true);assert(c.icon.width==scale(20,dpi)&&c.label.width>0);
+  for(auto r:{c.icon,c.label})assert(r.x>=0&&r.y>=0&&r.x+r.width<=b.width&&r.y+r.height<=b.height);
+  if(pos==ActionIconPosition::Left)assert(c.icon.x+c.icon.width<=c.label.x);if(pos==ActionIconPosition::Right)assert(c.label.x+c.label.width<=c.icon.x);
+  if(pos==ActionIconPosition::Top)assert(c.icon.y+c.icon.height<=c.label.y);if(pos==ActionIconPosition::Bottom)assert(c.label.y+c.label.height<=c.icon.y);
  }
 }

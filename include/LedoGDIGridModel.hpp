@@ -36,6 +36,23 @@ constexpr int grid_column_at(const int* widths,int count,int x,int offset) noexc
  if(!widths||count<=0||x<0||offset<0)return -1;auto at=static_cast<std::int64_t>(x)+offset;
  for(int i=0;i<count;++i){if(widths[i]<=0)return -1;if(at<widths[i])return i;at-=widths[i];}return -1;
 }
+// Rectangular selection: inclusive endpoints, constant storage regardless of row count.
+struct GridCellRange {
+ int top=-1,left=-1,bottom=-1,right=-1;
+ constexpr bool valid() const noexcept {return top>=0&&left>=0&&bottom>=top&&right>=left;}
+ constexpr bool contains(int row,int col) const noexcept {return valid()&&row>=top&&row<=bottom&&col>=left&&col<=right;}
+};
+constexpr GridCellRange grid_cell_range(int ar,int ac,int row,int col,int rows,int cols) noexcept {
+ if(ar<0||ac<0||row<0||col<0||ar>=rows||row>=rows||ac>=cols||col>=cols)return {};
+ return {std::min(ar,row),std::min(ac,col),std::max(ar,row),std::max(ac,col)};
+}
+constexpr int grid_column_offset(const int* widths,int count,int col,int offset,int viewport) noexcept {
+ if(!widths||col<0||col>=count||viewport<=0)return offset;
+ std::int64_t left=0,total=0;for(int i=0;i<count;++i){if(widths[i]<=0)return offset;if(i<col)left+=widths[i];total+=widths[i];}
+ auto right=left+widths[col];auto maxoff=std::min<std::int64_t>(INT32_MAX,std::max<std::int64_t>(0,total-viewport));
+ auto next=static_cast<std::int64_t>(offset);if(left<next||widths[col]>viewport)next=left;else if(right>next+viewport)next=right-viewport;
+ return static_cast<int>(std::clamp<std::int64_t>(next,0,maxoff));
+}
 constexpr int split_extent(int extent,int divider,int minimum_a,int minimum_b,int per_mille) noexcept {
  const int available=std::max(0,std::max(0,extent)-std::max(0,divider));
  const int lo=std::clamp(minimum_a,0,available),hi=available-std::clamp(minimum_b,0,available);

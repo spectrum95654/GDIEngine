@@ -4,6 +4,7 @@
 #include "LedoGDIVisualMetrics.hpp"
 #include "LedoGDIProgressModel.hpp"
 #include "LedoGDIExtraModel.hpp"
+#include "LedoGDIActionModel.hpp"
 namespace ledo_gdi {
 struct Theme {
     COLORREF background=RGB(255,255,255), surface=RGB(248,249,250), border=RGB(220,225,230),
@@ -39,6 +40,7 @@ inline COLORREF notice_ink(const Theme& t,NoticeKind kind) noexcept {
 inline COLORREF progress_contrast(COLORREF c) noexcept {
     return 299u*GetRValue(c)+587u*GetGValue(c)+114u*GetBValue(c)>=145000u?RGB(0,0,0):RGB(255,255,255);
 }
+inline unsigned window_dpi(HWND h) noexcept {const auto dpi=GetDpiForWindow(h);return dpi?dpi:96u;}
 HFONT create_font(unsigned dpi,int logical_size,const wchar_t* face,int weight=FW_NORMAL) noexcept;
 void place(HWND control,int x,int y,int width,int height) noexcept;
 // Invalidates only the two changed child HWNDs, never the entire parent.
@@ -47,6 +49,8 @@ inline void invalidate_transition(HWND previous,HWND current) noexcept {
     if(previous)InvalidateRect(previous,nullptr,FALSE);
     if(current)InvalidateRect(current,nullptr,FALSE);
 }
+using ButtonIconPainter=void(*)(HDC,RECT,COLORREF,COLORREF,const void*) noexcept;
+void paint_button_surface(HDC,RECT,unsigned,const Theme&,HFONT,const wchar_t*,const ActionLayout&,ControlColors,COLORREF,bool,ButtonIconPainter,const void*) noexcept;
 // Borrowed HDC, font and label. All drawing is synchronous; caller owns input and state.
 class DrawContext {
     HDC dc_; unsigned dpi_; const Theme& theme_; IconWorkspace* workspace_;

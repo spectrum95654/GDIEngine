@@ -20,3 +20,15 @@ constexpr int menu_visible_row(int index,int first,int rows) noexcept {
     return index>=first&&index-first<rows?index-first:-1;
 }
 }
+
+#include <cstddef>
+namespace ledo_gdi {
+// Caller-owned expansion state. A single accordion section may remain open;
+// independent mode leaves other sections unchanged. No timers or allocation.
+inline bool set_section_expanded(bool* states,std::size_t count,std::size_t index,bool expanded,bool accordion=false) noexcept {
+    if(!states||index>=count)return false;
+    if(expanded&&accordion)for(std::size_t i=0;i<count;++i)states[i]=(i==index);
+    else states[index]=expanded;
+    return true;
+}
+}

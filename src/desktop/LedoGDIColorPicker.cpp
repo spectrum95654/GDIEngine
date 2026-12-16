@@ -138,7 +138,7 @@ void apply_theme(State& s,bool dark) noexcept {
  s.header.set_dark(dark);apply_window_frame(s.dialog,dark);RedrawWindow(s.dialog,nullptr,nullptr,RDW_INVALIDATE|RDW_ERASE|RDW_ALLCHILDREN);
 }
 bool add_header(State& s) noexcept {
- auto h=s.dialog;const bool dark=inherited_dark(h).value_or(false);auto dpi=GetDpiForWindow(h);if(!dpi)dpi=96;
+ auto h=s.dialog;const bool dark=inherited_dark(h).value_or(false);auto dpi=window_dpi(h);
  const int extra=s.show_header?scale(header_height,dpi):0;RECT window{},client{};GetWindowRect(h,&window);GetClientRect(h,&client);
  // The custom header is the only caption. Preserve original client dimensions.
  SetWindowLongPtrW(h,GWL_STYLE,GetWindowLongPtrW(h,GWL_STYLE)&~static_cast<LONG_PTR>(WS_CAPTION|WS_SYSMENU));

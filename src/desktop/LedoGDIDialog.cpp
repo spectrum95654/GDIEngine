@@ -20,7 +20,7 @@ int measure(State& s,int width) noexcept {
  DrawTextW(dc,s.config.message?s.config.message:L"",-1,&r,DT_CALCRECT|DT_WORDBREAK|DT_NOPREFIX|DT_EDITCONTROL);if(saved)RestoreDC(dc,saved);ReleaseDC(s.hwnd,dc);return std::max(0,static_cast<int>(r.bottom));
 }
 bool layout(State& s,bool center) noexcept {
- auto dpi=GetDpiForWindow(s.hwnd);s.dpi=dpi?dpi:96;s.font.reset(create_font(s.dpi,13,L"Segoe UI"));s.action_font.reset(create_font(s.dpi,action_font_size,L"Segoe UI"));
+ s.dpi=window_dpi(s.hwnd);s.font.reset(create_font(s.dpi,13,L"Segoe UI"));s.action_font.reset(create_font(s.dpi,action_font_size,L"Segoe UI"));
  RECT owner{};GetWindowRect(s.owner,&owner);MONITORINFO mi{};mi.cbSize=sizeof(mi);if(!GetMonitorInfoW(MonitorFromWindow(center?s.owner:s.hwnd,MONITOR_DEFAULTTONEAREST),&mi))mi.rcWork={0,0,GetSystemMetrics(SM_CXSCREEN),GetSystemMetrics(SM_CYSCREEN)};
  const int mw=std::max(1,static_cast<int>(mi.rcWork.right-mi.rcWork.left)-scale(16,s.dpi)),mh=std::max(1,static_cast<int>(mi.rcWork.bottom-mi.rcWork.top)-scale(16,s.dpi));
  const bool confirm=s.config.kind==DialogKind::Confirmation;

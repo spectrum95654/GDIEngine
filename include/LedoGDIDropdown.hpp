@@ -14,8 +14,4 @@ bool is_rounded_dropdown(HWND h) noexcept;
 // Host with close-on-deactivation policy must exempt its own dropdown popup.
 bool is_dropdown_popup(HWND h) noexcept;
 bool set_dropdown_theme(HWND h,const Theme& theme) noexcept;
-inline bool style_rounded_dropdown(HWND h,const Theme& theme=dropdown_light_theme()) noexcept {return set_dropdown_theme(h,theme);}
-// Legacy compatibility helpers: no native owner-draw or parent subclass needed.
-inline constexpr DWORD rounded_dropdown_style(DWORD style) noexcept {return style&(WS_VISIBLE|WS_TABSTOP|WS_DISABLED|WS_GROUP|CBS_SORT);}
-inline bool draw_rounded_dropdown_item(const DRAWITEMSTRUCT&) noexcept {return false;}
 }

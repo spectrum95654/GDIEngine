@@ -15,7 +15,7 @@ constexpr Palette palette(bool dark) noexcept {
          dark?RGB(57,57,57):RGB(222,222,222),t.accent};
 }
 RECT rect(Box b) noexcept{return {b.x,b.y,b.x+b.width,b.y+b.height};}
-unsigned window_dpi(HWND h) noexcept{const auto d=GetDpiForWindow(h);return d?d:96;}
+
 int frame_hit_code(HWND h,POINT p) noexcept{
  if(!(GetWindowLongPtrW(h,GWL_STYLE)&WS_THICKFRAME)||IsZoomed(h))return HTCLIENT;
  RECT r{};if(!GetWindowRect(h,&r))return HTCLIENT;
@@ -96,19 +96,22 @@ void WindowHeader::paint_button(const DRAWITEMSTRUCT& d) noexcept{
  auto ink=disabled?p.muted:p.text, paper=disabled?p.bg:down?p.pressed:hot?p.hover:p.paper,border=p.border;
  if(!disabled&&(hot||down)){auto t=dark_?dark_theme():light_theme();ink=border=t.accent;paper=down?mix_color(t.selected,t.accent,18):t.selected;}
  if(b.command==HeaderCommand::Close&&!disabled&&(hot||down)){ink=border=RGB(209,52,56);paper=down?RGB(249,201,205):RGB(253,232,234);}
- const auto r=d.rcItem;DcState guard(d.hDC);if(!guard)return;IntersectClipRect(d.hDC,r.left,r.top,r.right,r.bottom);fill(d.hDC,r,p.bg);rounded(d.hDC,r,scale(2*header_button_radius,dpi_),paper,border);
- const int n=scale(20,dpi_),cy=(r.top+r.bottom)/2,cx=b.show_text?r.left+scale(14,dpi_):(r.left+r.right)/2;
- const bool has_icon=b.paint_icon||b.command!=HeaderCommand::Action;
- if(b.paint_icon){try{b.paint_icon(d.hDC,{cx-n/2,cy-n/2,cx-n/2+n,cy-n/2+n},ink,paper,b.context);}catch(...){/* Do not unwind across WndProc. */}}
- else if(has_icon){GlyphCanvas c(d.hDC,cx,cy,n,ink,paper,20,2,&scratch_);
-  switch(b.command){case HeaderCommand::Close:caption_close_glyph(c,2,20);break;
-  case HeaderCommand::Minimize:c.line(3,14,17,14);break;
-  case HeaderCommand::MaximizeRestore:if(IsZoomed(parent_)){c.path({{7,5},{7,2},{18,2},{18,13},{15,13}});c.path({{3,6},{15,6},{15,18},{3,18},{3,6}});}else c.path({{3,3},{17,3},{17,17},{3,17},{3,3}});break;
+ const auto r=d.rcItem;const bool has_icon=b.paint_icon||b.command!=HeaderCommand::Action;
+ struct IconContext {const HeaderButton* button;HWND parent;DibSurface* scratch;};
+ IconContext context{&b,parent_,&scratch_};
+ auto paint_icon=+[](HDC dc,RECT a,COLORREF fg,COLORREF bg,const void* ptr) noexcept {
+  const auto& c=*static_cast<const IconContext*>(ptr);const auto& button=*c.button;
+  if(button.paint_icon){try{button.paint_icon(dc,a,fg,bg,button.context);}catch(...){}return;}
+  int n=a.right-a.left;GlyphCanvas g(dc,a.left+n/2,a.top+n/2,n,fg,bg,20,2,c.scratch);
+  switch(button.command){case HeaderCommand::Close:caption_close_glyph(g,2,20);break;
+  case HeaderCommand::Minimize:g.line(3,14,17,14);break;
+  case HeaderCommand::MaximizeRestore:if(IsZoomed(c.parent)){g.path({{7,5},{7,2},{18,2},{18,13},{15,13}});g.path({{3,6},{15,6},{15,18},{3,18},{3,6}});}else g.path({{3,3},{17,3},{17,17},{3,17},{3,3}});break;
   default:break;}
- }
- if(b.show_text){RECT tr=r;tr.left+=scale(has_icon?27:4,dpi_);tr.right-=scale(4,dpi_);
-  const Theme theme=dark_?dark_theme():light_theme();DrawContext text_glyph(d.hDC,dpi_,theme);text_glyph.text(tr,b.label,credits_font_.get(),ink,DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX|DT_END_ELLIPSIS);
- }
+ };
+ ActionLayout layout;layout.icon_size=20;layout.padding=b.show_text?4:1;layout.vertical_padding=1;layout.gap=3;layout.radius=header_button_radius;
+ auto t=effective_window_theme(dark_);ControlColors colors{paper,border,ink};
+ if(t.selected_text!=CLR_INVALID)colors=control_colors(t,{disabled,hot,down,false,false});else t.background=p.bg;
+ paint_button_surface(d.hDC,r,dpi_,t,credits_font_.get(),b.show_text?b.label:nullptr,layout,colors,colors.ink,false,has_icon?paint_icon:nullptr,&context);
  if((d.itemState&ODS_FOCUS)&&!(d.itemState&ODS_NOFOCUSRECT)){RECT f=r;InflateRect(&f,-scale(4,dpi_),-scale(4,dpi_));if(f.right>f.left&&f.bottom>f.top){DcState fg(d.hDC);if(fg){SelectObject(d.hDC,GetStockObject(NULL_BRUSH));SelectObject(d.hDC,GetStockObject(DC_PEN));SetDCPenColor(d.hDC,p.focus);RoundRect(d.hDC,f.left,f.top,f.right,f.bottom,6,6);}}}
 }
 void WindowHeader::activate(std::size_t i) noexcept{

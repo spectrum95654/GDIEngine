@@ -35,6 +35,6 @@ if(NOT independent STREQUAL "widgets")
 endif()
 
 ledo_gdi_resolve_modules(grid grid_deps)
-if(NOT grid_deps STREQUAL "grid;scrollbar")
+if(NOT grid_deps STREQUAL "grid;scrollbar;input")
   message(FATAL_ERROR "Unexpected grid closure: ${grid_deps}")
 endif()

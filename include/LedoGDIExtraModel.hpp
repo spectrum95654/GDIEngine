@@ -13,8 +13,7 @@ struct RangeValues {
   return move(high,static_cast<int>(std::clamp<std::int64_t>(v,minimum,maximum)));
  }
  constexpr int at(int x,int width) const noexcept {
-  if(!valid()||width<=0)return minimum;const auto span=static_cast<std::int64_t>(maximum)-minimum;
-  return static_cast<int>(minimum+(span*std::clamp(x,0,width)+width/2)/width);
+  return valid()?slider_value_at(x,minimum,maximum,width):minimum;
  }
 };
 constexpr int segment_edge(int width,int index,int count) noexcept {

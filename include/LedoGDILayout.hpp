@@ -21,6 +21,11 @@ constexpr int slider_offset(int value,int low,int high,int pixels) noexcept {
     const auto range=static_cast<std::int64_t>(high)-low;
     return static_cast<int>((v*pixels+range/2)/range);
 }
+constexpr int slider_value_at(int offset,int low,int high,int pixels) noexcept {
+ if(high<=low||pixels<=0)return low;
+ const auto span=static_cast<std::int64_t>(high)-low;
+ return static_cast<int>(static_cast<std::int64_t>(low)+(span*std::clamp(offset,0,pixels)+pixels/2)/pixels);
+}
 }
 
 namespace ledo_gdi {
@@ -49,5 +54,52 @@ inline bool stack_layout(Box bounds,Axis axis,unsigned dpi,int logical_gap,
         out[i]=axis==Axis::Horizontal?Box{bounds.x+pos,bounds.y,size,bounds.height}:Box{bounds.x,bounds.y+pos,bounds.width,size};
         pos+=size;if(i+1<count)pos+=gap;
     }return true;
+}
+}
+
+namespace ledo_gdi {
+// Insets and gaps use logical units; output boxes use physical pixels.
+struct LayoutInsets {int left=0,top=0,right=0,bottom=0;};
+constexpr bool valid_layout_box(Box b) noexcept {
+    return b.width>=0&&b.height>=0&&static_cast<std::int64_t>(b.x)+b.width<=INT32_MAX&&static_cast<std::int64_t>(b.y)+b.height<=INT32_MAX;
+}
+inline Box inset_layout(Box b,LayoutInsets m,unsigned dpi) noexcept {
+    if(!valid_layout_box(b))return {};
+    int l=std::clamp(scale(m.left,dpi),0,b.width),t=std::clamp(scale(m.top,dpi),0,b.height);
+    int r=std::clamp(scale(m.right,dpi),0,b.width-l),d=std::clamp(scale(m.bottom,dpi),0,b.height-t);
+    return {b.x+l,b.y+t,b.width-l-r,b.height-t-d};
+}
+// Equal tracks with deterministic remainder distribution. No allocation or HWND.
+struct GridLayout {
+    Box bounds{}; unsigned dpi=96; int columns=1,rows=1,gap_x=0,gap_y=0; LayoutInsets margins{};
+    Box cell(int column,int row,int column_span=1,int row_span=1) const noexcept {
+        if(!valid_layout_box(bounds)||columns<=0||rows<=0||column<0||row<0||column>=columns||row>=rows||column_span<=0||row_span<=0||column_span>columns-column||row_span>rows-row)return {};
+        const Box b=inset_layout(bounds,margins,dpi);
+        auto track=[&](int total,int n,int gap,int i,int span,int& start,int& length){
+            gap=n>1?std::clamp(scale(gap,dpi),0,total/(n-1)):0;
+            const int space=total-gap*(n-1);
+            auto edge=[&](int k){return static_cast<int>(static_cast<std::int64_t>(space)*k/n);};
+            start=edge(i)+gap*i;
+            length=edge(i+span)-edge(i)+gap*(span-1);
+        };
+        int x,y,w,h;track(b.width,columns,gap_x,column,column_span,x,w);track(b.height,rows,gap_y,row,row_span,y,h);
+        return {b.x+x,b.y+y,w,h};
+    }
+};
+enum LayoutAnchor : unsigned {AnchorLeft=1,AnchorTop=2,AnchorRight=4,AnchorBottom=8};
+// Input child is relative to old parent; return relative to new parent.
+// Both edges stretch, trailing edge alone preserves its distance, neither centers.
+inline Box anchored_layout(Box child,Box old_parent,Box new_parent,unsigned anchors) noexcept {
+    if(!valid_layout_box(child)||!valid_layout_box(old_parent)||!valid_layout_box(new_parent))return {};
+    auto dimension=[](int pos,int size,int old_size,int new_size,bool leading,bool trailing,int& p,int& s){
+        const auto delta=static_cast<std::int64_t>(new_size)-old_size;
+        std::int64_t start=pos,length=size;
+        if(leading&&trailing)length+=delta;else if(trailing)start+=delta;else if(!leading)start+=delta/2;
+        start=std::clamp<std::int64_t>(start,0,new_size);
+        length=std::clamp<std::int64_t>(length,0,new_size-start);
+        p=static_cast<int>(start);s=static_cast<int>(length);
+    };
+    Box out;dimension(child.x,child.width,old_parent.width,new_parent.width,anchors&AnchorLeft,anchors&AnchorRight,out.x,out.width);
+    dimension(child.y,child.height,old_parent.height,new_parent.height,anchors&AnchorTop,anchors&AnchorBottom,out.y,out.height);return out;
 }
 }
