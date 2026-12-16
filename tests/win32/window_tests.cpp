@@ -1,6 +1,7 @@
 #include "LedoGDIWindow.hpp"
 #include <cassert>
 using namespace ledo_gdi;
+static_assert(header_height==32&&header_icon_size==30&&header_button_width==28&&header_button_height==26&&header_button_radius==6&&header_action_icon_size==16&&header_gap==2);
 namespace {
 unsigned clicked=0;LRESULT CALLBACK host_proc(HWND h,UINT m,WPARAM w,LPARAM l){
  if(m==WM_COMMAND&&HIWORD(w)==BN_CLICKED&&LOWORD(w)==123){++clicked;return 0;}
@@ -16,15 +17,17 @@ int main(){
  WindowHeader header;HeaderConfig cfg{L"PredatorNative x64",L"By Abel Elias Ledo Amachi",LoadIconW(nullptr,IDI_APPLICATION),false,actions,2};
  assert(header.create(h,cfg));header.place(500,96);assert(header.height()==32);
  RECT r{};assert(GetClientRect(header.hwnd(),&r)&&r.bottom==32);
- assert(header.button(0)&&header.button(1));assert(GetClientRect(header.button(1),&r)&&r.right==32&&r.bottom==30);
+ assert(header.button(0)&&header.button(1));
+ for(unsigned i=0;i<2;++i)assert(GetClientRect(header.button(i),&r)&&r.right==scale(header_button_width,96)&&r.bottom==scale(header_button_height,96));
  SendMessageW(header.button(0),BM_CLICK,0,0);assert(clicked==1);
  header.set_enabled(0,false);assert(!IsWindowEnabled(header.button(0)));header.set_enabled(0,true);assert(IsWindowEnabled(header.button(0)));
  header.place(100,96);assert(!(GetWindowLongPtrW(header.button(0),GWL_STYLE)&WS_VISIBLE));assert(GetWindowLongPtrW(header.button(1),GWL_STYLE)&WS_VISIBLE);
- header.place(500,144);assert(header.height()==48);assert(GetClientRect(header.button(1),&r)&&r.right==48&&r.bottom==45);
+ header.place(500,144);assert(header.height()==48);
+ for(unsigned i=0;i<2;++i)assert(GetClientRect(header.button(i),&r)&&r.right==scale(header_button_width,144)&&r.bottom==scale(header_button_height,144));
  header.set_dark(true);header.set_dark(false);
  // Exercise paint into an offscreen DC, independent of monitor visibility.
  auto dc=CreateCompatibleDC(nullptr);assert(dc);auto bmp=CreateBitmap(80,80,1,32,nullptr);assert(bmp);auto old=SelectObject(dc,bmp);assert(old&&old!=HGDI_ERROR);
- DRAWITEMSTRUCT di{};di.CtlID=2;di.CtlType=ODT_BUTTON;di.hwndItem=header.button(1);di.hDC=dc;di.rcItem={0,0,51,48};
+ DRAWITEMSTRUCT di{};di.CtlID=2;di.CtlType=ODT_BUTTON;di.hwndItem=header.button(1);di.hDC=dc;assert(GetClientRect(header.button(1),&di.rcItem));
  SendMessageW(header.hwnd(),WM_DRAWITEM,2,reinterpret_cast<LPARAM>(&di));
  const auto before=GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS);
  for(int i=0;i<100;++i){di.itemState=(i%2)?ODS_SELECTED:0;SendMessageW(header.hwnd(),WM_DRAWITEM,2,reinterpret_cast<LPARAM>(&di));}

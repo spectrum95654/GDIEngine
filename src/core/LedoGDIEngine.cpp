@@ -1,6 +1,7 @@
 #include "LedoGDIEngine.hpp"
 #include "LedoGDISelection.hpp"
 #include "LedoGDIActionGeometry.hpp"
+#include "detail/LedoGDITechnicalGeometry.hpp"
 namespace ledo_gdi {
 void fill(HDC dc, RECT r, COLORREF color) {
     auto old=SetDCBrushColor(dc,color);
@@ -29,7 +30,7 @@ void geometry(GlyphCanvas& c,Glyph glyph) {
 #endif
 #if LEDO_GDI_BASIC_Graphics
     case Glyph::Graphics:
-        c.rounded(3,6,21,18,3);c.circle(8,12,3);c.circle(16,12,3);c.line(3,4,3,20);c.line(7,18,7,21);c.line(15,18,15,21); break;
+        technical_geometry::gpu(c); break;
 #endif
 #if LEDO_GDI_BASIC_Report
     case Glyph::Report:
@@ -50,10 +51,10 @@ void geometry(GlyphCanvas& c,Glyph glyph) {
     case Glyph::Filter: c.path({{3,4},{21,4},{14,13},{14,21},{10,18},{10,13},{3,4}}); break;
 #endif
 #if LEDO_GDI_BASIC_Copy
-    case Glyph::Copy: c.rounded(9,9,21,21,3);c.path({{5,16},{3,16},{3,3},{16,3},{16,5}}); break;
+    case Glyph::Copy: technical_geometry::copy(c); break;
 #endif
 #if LEDO_GDI_BASIC_Paste
-    case Glyph::Paste: c.path({{8,4},{5,4},{5,21},{19,21},{19,4},{16,4}});c.rounded(8,2,16,7,3); break;
+    case Glyph::Paste: technical_geometry::paste(c); break;
 #endif
 #if LEDO_GDI_BASIC_Add
     case Glyph::Add: c.line(12,4,12,20);c.line(4,12,20,12); break;
@@ -83,13 +84,13 @@ void geometry(GlyphCanvas& c,Glyph glyph) {
     case Glyph::Wifi: c.curve(2,8,{{7,2},{17,2},{22,8}});c.curve(5,12,{{9,8},{15,8},{19,12}});c.curve(8,16,{{10,14},{14,14},{16,16}});c.filled_circle(12,20,1); break;
 #endif
 #if LEDO_GDI_BASIC_Bluetooth
-    case Glyph::Bluetooth: c.path({{6,6},{18,17},{12,22},{12,2},{18,7},{6,18}}); break;
+    case Glyph::Bluetooth: technical_geometry::bluetooth(c); break;
 #endif
 #if LEDO_GDI_BASIC_Ethernet
     case Glyph::Ethernet: c.path({{3,5},{21,5},{21,16},{16,16},{16,20},{8,20},{8,16},{3,16},{3,5}});if(c.size_pixels()<=20){for(int x:{8,12,16})c.line(x,6,x,10);}else{for(int x:{7,10,13,16})c.line(x,6,x,10); } break;
 #endif
 #if LEDO_GDI_BASIC_Usb
-    case Glyph::Usb: c.line(12,19,12,3);c.path({{9,6},{12,3},{15,6}});c.path({{12,15},{5,11},{5,9}});c.circle(5,7,2);c.path({{12,11},{19,7},{19,6}});c.rounded(17,2,21,6,1);c.filled_circle(12,21,2); break;
+    case Glyph::Usb: technical_geometry::usb(c); break;
 #endif
 #if LEDO_GDI_BASIC_Drive
     case Glyph::Drive: c.rounded(3,3,21,21,3);c.circle(12,10,4);c.line(12,10,17,15);if(c.size_pixels()>20)c.filled_circle(17,18,1); break;
@@ -110,7 +111,7 @@ void geometry(GlyphCanvas& c,Glyph glyph) {
     case Glyph::Activity: c.path({{2,12},{7,12},{10,4},{14,20},{17,12},{22,12}}); break;
 #endif
 #if LEDO_GDI_BASIC_Temperature
-    case Glyph::Temperature: c.path({{9,15},{9,5}});c.curve(9,5,{{9,1},{15,1},{15,5}});c.line(15,5,15,15);c.curve(15,15,{{20,20},{15,23},{12,22},{8,22},{5,18},{9,15}});c.line(12,8,12,18); break;
+    case Glyph::Temperature: technical_geometry::temperature(c); break;
 #endif
 #if LEDO_GDI_BASIC_Warning
     case Glyph::Warning: c.path({{12,3},{22,21},{2,21},{12,3}});c.line(12,8,12,14);c.filled_circle(12,17,1); break;
@@ -125,13 +126,13 @@ void geometry(GlyphCanvas& c,Glyph glyph) {
     case Glyph::Pause: c.line(9,5,9,19);c.line(15,5,15,19); break;
 #endif
 #if LEDO_GDI_BASIC_Lock
-    case Glyph::Lock: c.rounded(5,10,19,21,3);c.line(8,10,8,6);c.curve(8,6,{{8,1},{16,1},{16,6}});c.line(16,6,16,10);c.line(12,15,12,17); break;
+    case Glyph::Lock: technical_geometry::lock(c,true); break;
 #endif
 #if LEDO_GDI_BASIC_Unlock
-    case Glyph::Unlock: c.rounded(5,10,19,21,3);c.line(8,10,8,6);c.curve(8,6,{{8,1},{16,1},{16,6}});c.line(12,15,12,17); break;
+    case Glyph::Unlock: technical_geometry::lock(c,false); break;
 #endif
 #if LEDO_GDI_BASIC_Terminal
-    case Glyph::Terminal: c.rounded(3,4,21,20,3);c.path({{7,8},{11,12},{7,16}});c.line(13,16,17,16); break;
+    case Glyph::Terminal: technical_geometry::terminal(c); break;
 #endif
 #if LEDO_GDI_BASIC_Tree
     case Glyph::Tree: c.path({{4,3},{4,19},{9,19}});c.line(4,10,9,10);c.rounded(9,7,21,12,2);c.rounded(9,16,21,21,2); break;

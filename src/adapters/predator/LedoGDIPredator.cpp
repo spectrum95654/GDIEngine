@@ -442,7 +442,7 @@ case PredatorGlyph::ExtraAcPlug: {GlyphCanvas c(dc,cx,cy,size,ink,paper);c.round
 #endif
 
 #if LEDO_GDI_PREDATOR_ExtraBatteryLevel
-case PredatorGlyph::ExtraBatteryLevel: {GlyphCanvas c(dc,cx,cy,size,ink,paper);c.rounded(2,6,20,18,4);c.path({{20,10},{23,10},{23,14},{20,14}});if(battery_percent<=100){int x=4+static_cast<int>(battery_percent)*14/100;if(x>4)c.solid({{4,8},{x,8},{x,16},{4,16}});}} break;
+case PredatorGlyph::ExtraBatteryLevel: {GlyphCanvas c(dc,cx,cy,size,ink,paper);technical_geometry::battery_level(c,battery_percent);} break;
 #endif
 
 #if LEDO_GDI_PREDATOR_ExtraClock

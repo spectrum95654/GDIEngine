@@ -9,6 +9,7 @@ struct GeometryProbe {
  int ops=0;
  static void point(int x,int y){assert(x>=1&&x<=23&&y>=1&&y<=23);}
  void path(std::initializer_list<Point> p){assert(p.size()>=2);for(auto v:p)point(v.x,v.y);++ops;}
+ void solid(std::initializer_list<Point> p){assert(p.size()>=3);for(auto v:p)point(v.x,v.y);++ops;}
  void curve(int x,int y,std::initializer_list<Point> p){assert(p.size()>=3&&p.size()%3==0);point(x,y);for(auto v:p)point(v.x,v.y);++ops;}
  void rounded(int x,int y,int a,int b,int r){point(x,y);point(a,b);assert(a>x&&b>y&&r>=0);++ops;}
  void line(int x,int y,int a,int b){point(x,y);point(a,b);++ops;}

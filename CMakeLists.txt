@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
-  project(LedoGDIEngine VERSION 0.8.17 LANGUAGES CXX)
+  project(LedoGDIEngine VERSION 0.8.18 LANGUAGES CXX)
 endif()
 option(LEDO_GDI_TESTS "Build development-only tests" OFF)
 option(LEDO_GDI_BUILD_STUDIO "Build optional development studio" OFF)

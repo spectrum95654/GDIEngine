@@ -38,6 +38,15 @@ int main(){
   std::array<std::uint32_t,24*24> first{};fill(dc,{0,0,side,side},RGB(255,255,255));draw(dc,center,center,n,pair[0],RGB(0,0,0),RGB(255,255,255));GdiFlush();int low=center-n/2;for(int y=0;y<n;++y)for(int x=0;x<n;++x)first[y*n+x]=pixels[(low+y)*side+low+x]&0xffffffu;
   fill(dc,{0,0,side,side},RGB(255,255,255));draw(dc,center,center,n,pair[1],RGB(0,0,0),RGB(255,255,255));GdiFlush();bool different=false;for(int y=0;y<n;++y)for(int x=0;x<n;++x)if(first[y*n+x]!=(pixels[(low+y)*side+low+x]&0xffffffu))different=true;assert(different);
  }
+ // The basic and Predator GPU entries now use the same geometry at every size.
+ for(int n:{16,20,24,32,40,48}){
+  const auto ink=RGB(0,0,0),paper=RGB(255,255,255);const int low=center-n/2;
+  std::array<std::uint32_t,48*48> first{};
+  fill(dc,{0,0,side,side},paper);draw(dc,center,center,n,Glyph::Graphics,ink,paper);GdiFlush();
+  for(int y=0;y<n;++y)for(int x=0;x<n;++x)first[y*n+x]=pixels[(low+y)*side+low+x]&0xffffffu;
+  fill(dc,{0,0,side,side},paper);draw_predator(dc,center,center,n,PredatorGlyph::PowerGpu,ink,paper);GdiFlush();
+  for(int y=0;y<n;++y)for(int x=0;x<n;++x)assert(first[y*n+x]==(pixels[(low+y)*side+low+x]&0xffffffu));
+ }
  assert(Glyph::Monitor==Glyph::System&&Glyph::Ram==Glyph::Memory);assert(GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS)==objects);
  auto p=CreateWindowW(L"STATIC",L"test",WS_OVERLAPPEDWINDOW,0,0,500,400,nullptr,nullptr,GetModuleHandleW(nullptr),nullptr);assert(p);ThermalCurve first,second;auto curve=create_curve_editor(p,22,first,second);assert(curve);place(curve,0,0,400,300);SendMessageW(curve,WM_KEYDOWN,VK_RIGHT,0);SendMessageW(curve,WM_KEYDOWN,VK_UP,0);assert(get_curve_editor(curve,first,second)&&first.points[0].v==1);assert(set_curve_editor(curve,first,second,true));DestroyWindow(curve);DestroyWindow(p);
 }

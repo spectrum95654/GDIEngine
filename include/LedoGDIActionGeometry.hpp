@@ -1,5 +1,6 @@
 #pragma once
 #include "LedoGDICheckGeometry.hpp"
+#include "detail/LedoGDITechnicalGeometry.hpp"
 // Shared 24-unit action paths. Keep the 2-unit rounded stroke and a clear optical margin.
 namespace ledo_gdi::action_geometry {
 enum class ActionIcon : unsigned { Save=1, Reset, Check, Battery, Stop, Cancel, Export, Import, Repeat, Gear, Info, Refresh, Trash };
@@ -7,7 +8,7 @@ template<ActionIcon icon,class DrawContext> inline void action_glyph(DrawContext
  if constexpr(icon==ActionIcon::Save){c.path({{3,3},{17,3},{21,7},{21,21},{3,21},{3,3}});c.path({{7,3},{7,10},{16,10},{16,3}});c.path({{7,21},{7,14},{17,14},{17,21}});}
  else if constexpr(icon==ActionIcon::Reset){c.curve(4,9,{{6,4},{11,2},{16,5},{22,8},{22,15},{17,19},{13,22},{8,21},{5,17}});c.path({{4,3},{4,9},{10,9}});}
  else if constexpr(icon==ActionIcon::Check){c.path({{check_geometry::ax,check_geometry::ay},{check_geometry::bx,check_geometry::by},{check_geometry::cx,check_geometry::cy}});}
- else if constexpr(icon==ActionIcon::Battery){c.rounded(2,6,20,18,2);c.path({{20,10},{23,10},{23,14},{20,14}});c.path({{11,8},{8,13},{13,13},{10,16}});}
+ else if constexpr(icon==ActionIcon::Battery){technical_geometry::battery_charge(c);}
  else if constexpr(icon==ActionIcon::Stop){c.rounded(5,5,19,19,2);}
  else if constexpr(icon==ActionIcon::Cancel){c.line(5,5,19,19);c.line(5,19,19,5);}
  else if constexpr(icon==ActionIcon::Export||icon==ActionIcon::Import){c.path({{4,3},{15,3},{20,8},{20,21},{4,21},{4,3}});c.path({{15,3},{15,8},{20,8}});if constexpr(icon==ActionIcon::Export){c.line(12,18,12,10);c.path({{8,14},{12,10},{16,14}});}else{c.line(12,10,12,18);c.path({{8,14},{12,18},{16,14}});}}

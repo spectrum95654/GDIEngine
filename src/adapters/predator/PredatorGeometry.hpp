@@ -13,6 +13,7 @@ inline void label(HDC dc,HWND h,const wchar_t* str,RECT r,UINT flags,COLORREF c=
 using action_geometry::ActionIcon;
 using action_geometry::action_glyph;
 inline void module_icon(HDC dc,int cx,int cy,int size,int index,COLORREF ink=fg,COLORREF paper=bg){
+ if(index==1&&size<=24){GlyphCanvas c(dc,cx,cy,size,ink,paper);technical_geometry::fan_compact(c);return;}
  GlyphCanvas c(dc,cx,cy,size,ink,paper,40,2);
  if(index==0){c.circle(20,20,8);c.line(20,3,20,8);c.line(20,32,20,37);c.line(3,20,8,20);c.line(32,20,37,20);c.line(8,8,12,12);c.line(28,28,32,32);c.line(8,32,12,28);c.line(28,12,32,8);}
  else if(index==1){c.curve(17,16,{{9,14},{9,4},{16,3},{23,2},{30,9},{24,15}});c.line(24,15,22,17);c.curve(25,19,{{31,14},{39,19},{36,26},{34,33},{24,35},{22,27}});c.line(22,27,22,23);c.curve(17,25,{{19,33},{10,38},{5,31},{1,25},{4,16},{12,18}});c.line(12,18,16,20);c.circle(20,20,4);}
@@ -48,7 +49,12 @@ inline void rgb_label_icon(HDC dc,int cx,int cy,int size,unsigned kind,COLORREF 
  else if(kind==4){c.path({{3,18},{12,6},{21,18}});c.line(12,6,12,22);}
  else{c.path({{2,12},{8,6},{8,18},{2,12}});c.path({{22,12},{16,6},{16,18},{22,12}});}
 }
-inline void power_icon(HDC dc,int cx,int cy,int size,int index,COLORREF paper,COLORREF ink=fg){GlyphCanvas c(dc,cx,cy,size,ink,paper,40,2);if(index<2){c.rounded(8,8,32,32,6);for(int p:{13,20,27}){c.line(p,3,p,8);c.line(p,32,p,37);c.line(3,p,8,p);c.line(32,p,37,p);}if(index==0)c.path({{12,22},{16,22},{19,15},{23,25},{26,18},{29,18}});else c.solid({{22,12},{14,22},{20,22},{17,29},{27,18},{21,18}});}else{c.rounded(3,9,37,32,6);for(int x:{13,27}){c.circle(x,20,7);c.filled_circle(x,20,2);if(size>20){c.line(x,16,x+2,14);c.line(x+4,20,x+6,22);c.line(x,24,x-2,26);c.line(x-4,20,x-6,18);}}c.path({{8,32},{8,36},{22,36},{22,32}});c.line(3,5,3,36);}}
+inline void power_icon(HDC dc,int cx,int cy,int size,int index,COLORREF paper,COLORREF ink=fg){
+ if(index>=2){GlyphCanvas c(dc,cx,cy,size,ink,paper);technical_geometry::gpu(c);return;}
+ GlyphCanvas c(dc,cx,cy,size,ink,paper,40,2);
+ c.rounded(8,8,32,32,6);for(int p:{13,20,27}){c.line(p,3,p,8);c.line(p,32,p,37);c.line(3,p,8,p);c.line(32,p,37,p);}
+ if(index==0)c.path({{12,22},{16,22},{19,15},{23,25},{26,18},{29,18}});else c.solid({{22,12},{14,22},{20,22},{17,29},{27,18},{21,18}});
+}
 inline void profile_icon(HDC dc,int cx,int cy,int size,int index,COLORREF ink=fg,COLORREF paper=bg){
  GlyphCanvas c(dc,cx,cy,size,ink,paper,predator_geometry::grid,predator_geometry::stroke);predator_geometry::profile(c,index);
 }
