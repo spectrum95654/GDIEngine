@@ -3,6 +3,7 @@
 // By Abel Elias Ledo Amachi. Native GDI, 4x coverage mask, no external renderer.
 #include <windows.h>
 #include "GDIResources.hpp"
+#include "detail/GDIIconCache.hpp"
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
@@ -105,20 +106,32 @@ enum class Glyph { System, Memory, Graphics, Report, Refresh, Save, Search, Filt
 enum class GlyphCategory { Hardware, Actions, Navigation, Connectivity, Peripherals, Charts, States };
 const wchar_t* glyph_name(Glyph) noexcept;
 GlyphCategory glyph_category(Glyph) noexcept;
-// Optional per-window cache: eight monochrome masks of up to 32x32 pixels.
-// Exact-size DIB retained only for these small icons. Larger icons stay transient.
+// Optional per-window cache for named basic glyphs. Color-independent masks,
+// allocated on demand. No large supersampling DIB retained after a large miss.
 class IconWorkspace {
+ using Cache=detail::IconCache<Glyph>;
 public:
- static constexpr int max_icon=32, slots=8;
- struct Entry { Glyph glyph{};int size=0;std::array<std::uint8_t,max_icon*max_icon> coverage{}; };
- struct Stats {std::uint64_t hits=0,misses=0;};
+ static constexpr int max_icon=Cache::max_icon,slots=Cache::slots;
+ static constexpr std::size_t default_budget=Cache::default_budget;
+ struct Stats {std::uint64_t hits=0,misses=0;std::size_t coverage_bytes=0,composition_bytes=0;};
 private:
- DibSurface scratch_;std::array<Entry,slots> entries_{};std::size_t next_=0;Stats stats_{};
+ DibSurface scratch_;Cache cache_;Stats stats_{};
+ std::unique_ptr<std::uint32_t[]> pixels_;std::size_t pixel_capacity_=0;
  friend void draw(HDC,int,int,int,Glyph,COLORREF,COLORREF,IconWorkspace*);
+ std::uint32_t* composition(std::size_t n) noexcept {
+  if(n>pixel_capacity_){std::unique_ptr<std::uint32_t[]> p(new(std::nothrow) std::uint32_t[n]);if(!p)return nullptr;pixels_=std::move(p);pixel_capacity_=n;}
+  return pixels_.get();
+ }
 public:
- void clear() noexcept {scratch_.reset();for(auto& e:entries_)e.size=0;next_=0;stats_={};}
- void release_scratch() noexcept {scratch_.reset();}
- Stats stats() const noexcept{return stats_;}
+ explicit IconWorkspace(std::size_t budget=default_budget) noexcept:cache_(budget){}
+ void clear() noexcept {release_scratch();cache_.clear();stats_={};}
+ void release_scratch() noexcept {scratch_.reset();pixels_.reset();pixel_capacity_=0;}
+ void set_cache_budget(std::size_t bytes) noexcept {cache_.set_budget(bytes);release_scratch();}
+ std::size_t cache_budget() const noexcept{return cache_.budget();}
+ std::size_t coverage_bytes() const noexcept{return cache_.bytes();}
+ std::size_t composition_bytes() const noexcept{return pixel_capacity_*sizeof(std::uint32_t);}
+ bool can_cache(int size) const noexcept{return cache_.can_cache(size);}
+ Stats stats() const noexcept{return {stats_.hits,stats_.misses,coverage_bytes(),composition_bytes()};}
 };
 bool basic_glyph_available(Glyph glyph) noexcept;
 void draw(HDC dc, int cx, int cy, int size, Glyph glyph, COLORREF ink, COLORREF paper,IconWorkspace* workspace=nullptr);

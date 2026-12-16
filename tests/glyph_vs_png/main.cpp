@@ -46,11 +46,11 @@ Snapshot snapshot() {
 struct Report {
     std::ostream& out; long long freq;
     explicit Report(std::ostream& o):out(o) { LARGE_INTEGER f{}; require(QueryPerformanceFrequency(&f)!=0,"QPF");freq=f.QuadPart;
-        out<<"mode,dpi,logical_px,physical_px,operations,wall_ms,cpu_ms,us_per_op,ws_before,ws_after,private_before,private_after,gdi_before,gdi_after,user_before,user_after,png_fixture_bytes,decoded_pixel_bytes,mask_hits,mask_misses\n"<<std::fixed<<std::setprecision(6); }
+        out<<"mode,dpi,logical_px,physical_px,operations,wall_ms,cpu_ms,us_per_op,ws_before,ws_after,private_before,private_after,gdi_before,gdi_after,user_before,user_after,png_fixture_bytes,decoded_pixel_bytes,mask_hits,mask_misses,mask_coverage_bytes,mask_composition_bytes\n"<<std::fixed<<std::setprecision(6); }
     template<class Work,class Stats> void run(const char* mode,unsigned dpi,int logical,int px,int n,std::size_t png_bytes,std::size_t pixel_bytes,Work work,Stats stats) {
         auto a=snapshot(); for(int i=0;i<n;++i)work(i); auto b=snapshot(); auto s=stats();
         double ms=1000.0*static_cast<double>(b.qpc-a.qpc)/static_cast<double>(freq);
-        out<<mode<<','<<dpi<<','<<logical<<','<<px<<','<<n<<','<<ms<<','<<static_cast<double>(b.cpu-a.cpu)/10000.0<<','<<1000.0*ms/n<<','<<a.ws<<','<<b.ws<<','<<a.private_bytes<<','<<b.private_bytes<<','<<a.gdi<<','<<b.gdi<<','<<a.user<<','<<b.user<<','<<png_bytes<<','<<pixel_bytes<<','<<s.hits<<','<<s.misses<<'\n';
+        out<<mode<<','<<dpi<<','<<logical<<','<<px<<','<<n<<','<<ms<<','<<static_cast<double>(b.cpu-a.cpu)/10000.0<<','<<1000.0*ms/n<<','<<a.ws<<','<<b.ws<<','<<a.private_bytes<<','<<b.private_bytes<<','<<a.gdi<<','<<b.gdi<<','<<a.user<<','<<b.user<<','<<png_bytes<<','<<pixel_bytes<<','<<s.hits<<','<<s.misses<<','<<s.coverage_bytes<<','<<s.composition_bytes<<'\n';
         out.flush();require(static_cast<bool>(out),"CSV write");
     }
 };
@@ -132,8 +132,11 @@ struct DiskFixtures {
 using FixtureSet=std::array<std::array<Bytes,glyphs.size()>,styles.size()>;
 using BitmapSet=std::array<std::array<Pixels,glyphs.size()>,styles.size()>;
 void test_case(Report& r,IWICImagingFactory* factory,unsigned dpi,int logical,bool quick,const DiskFixtures& disk) {
-    int px=MulDiv(logical,static_cast<int>(dpi),96);bool cacheable=px<=IconWorkspace::max_icon;
-    int cold=quick?24:cold_count, warm=quick?48:(cacheable?warm_count:cold_count);
+    int px=MulDiv(logical,static_cast<int>(dpi),96);
+    IconWorkspace cache;
+    bool cacheable=cache.can_cache(px)&&static_cast<std::size_t>(px)*px*glyphs.size()<=cache.cache_budget();
+    require(cacheable,"Benchmark requires six masks to fit the cache budget");
+    int cold=quick?24:cold_count, warm=quick?48:warm_count;
     DibSurface target;require(target.ensure(nullptr,px),"Target DIB");
     FixtureSet fixtures;std::size_t png_bytes=0;
     for(std::size_t s=0;s<styles.size();++s)for(std::size_t j=0;j<glyphs.size();++j){
@@ -150,18 +153,18 @@ void test_case(Report& r,IWICImagingFactory* factory,unsigned dpi,int logical,bo
     // No cache, with actual draw included on both sides. No filesystem IO.
     r.run("glyph_uncached_draw",dpi,logical,px,cold,png_bytes,0,[&](int i){glyph_draw(target,px,index(i),styles[0]);},no_stats);
     r.run("png_decode_draw",dpi,logical,px,cold,png_bytes,0,[&](int i){auto p=decode(factory,px,fixtures[0][index(i)]);png_draw(target,px,p);},no_stats);
-    IconWorkspace cache;
-    if(cacheable){
+    {
         r.run("glyph_first_cache_fill",dpi,logical,px,static_cast<int>(glyphs.size()),png_bytes,0,[&](int i){glyph_draw(target,px,index(i),styles[0],&cache);},[&]{return cache.stats();});
-        require(cache.stats().misses==glyphs.size()&&cache.stats().hits==0,"Glyph cache fill mismatch");cache.release_scratch();
+        require(cache.stats().misses==static_cast<std::uint64_t>(glyphs.size())&&cache.stats().hits==0,"Glyph cache fill mismatch");cache.release_scratch();
     }
     BitmapSet bitmaps;
     r.run("png_first_cache_fill",dpi,logical,px,static_cast<int>(glyphs.size()),png_bytes,bytes_per_set,[&](int i){auto j=index(i);bitmaps[0][j]=decode(factory,px,fixtures[0][j]);png_draw(target,px,bitmaps[0][j]);},no_stats);
     // Check actual cached output too, before timing. Stats are reported as deltas.
-    if(cacheable)for(std::size_t j=0;j<glyphs.size();++j){glyph_draw(target,px,j,styles[0],&cache);same_pixels(bitmaps[0][j],capture(target,px));}
-    auto prior=cache.stats();auto delta=[&]{auto v=cache.stats();return IconWorkspace::Stats{v.hits-prior.hits,v.misses-prior.misses};};
-    r.run(cacheable?"glyph_cache_warm_draw":"glyph_repeated_no_cache_over32",dpi,logical,px,warm,png_bytes,0,[&](int i){glyph_draw(target,px,index(i),styles[0],&cache);},delta);
-    if(cacheable)require(delta().hits==static_cast<std::uint64_t>(warm)&&delta().misses==0,"Unexpected warm cache miss");
+    for(std::size_t j=0;j<glyphs.size();++j){glyph_draw(target,px,j,styles[0],&cache);same_pixels(bitmaps[0][j],capture(target,px));}
+    auto prior=cache.stats();auto delta=[&]{auto v=cache.stats();return IconWorkspace::Stats{v.hits-prior.hits,v.misses-prior.misses,v.coverage_bytes,v.composition_bytes};};
+    r.run("glyph_cache_warm_draw",dpi,logical,px,warm,png_bytes,0,[&](int i){glyph_draw(target,px,index(i),styles[0],&cache);},delta);
+    require(delta().hits==static_cast<std::uint64_t>(warm)&&delta().misses==0,"Unexpected warm cache miss");
+    require(cache.coverage_bytes()==static_cast<std::size_t>(px)*px*glyphs.size(),"Unexpected mask memory");
     r.run("png_cache_warm_draw",dpi,logical,px,warm,png_bytes,bytes_per_set,[&](int i){png_draw(target,px,bitmaps[0][index(i)]);},no_stats);
     // Color/theme transitions: same size, actual mask reused; PNG alternatives already encoded,
     // but must be decoded once per variant. This is not a benchmark of dynamic PNG tinting.
@@ -171,7 +174,8 @@ void test_case(Report& r,IWICImagingFactory* factory,unsigned dpi,int logical,bo
         r.run(s==1?"png_accent_decode":"png_dark_decode",dpi,logical,px,static_cast<int>(glyphs.size()),png_bytes,bytes_per_set*(s+1),[&](int i){auto j=index(i);bitmaps[s][j]=decode(factory,px,fixtures[s][j]);png_draw(target,px,bitmaps[s][j]);},no_stats);
         for(std::size_t j=0;j<glyphs.size();++j){glyph_draw(target,px,j,styles[s],&cache);same_pixels(bitmaps[s][j],capture(target,px));}
     }
-    r.run("glyph_cache_clear",dpi,logical,px,1,png_bytes,0,[&](int){cache.clear();},no_stats);
+    r.run("glyph_cache_clear",dpi,logical,px,1,png_bytes,0,[&](int){cache.clear();},[&]{return cache.stats();});
+    require(cache.coverage_bytes()==0&&cache.composition_bytes()==0,"Cache clear did not release payload");
     r.run("png_cache_clear",dpi,logical,px,1,png_bytes,0,[&](int){for(auto& s:bitmaps)for(auto& p:s)Pixels{}.swap(p);},no_stats);
     // The existing RAM comparison finishes before preparing the disk fixtures.
     // Writing and validation are intentionally outside the timed regions.

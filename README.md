@@ -1,4 +1,4 @@
-# GDIEngine v0.8.28 — motor gráfico nativo
+# GDIEngine v0.8.29 — motor gráfico nativo
 
 **By Abel Elias Ledo Amachi** · C++17 · Windows x64 (MSVC) · Win32/GDI + GlyphCanvas · biblioteca estática.
 
@@ -139,3 +139,12 @@ La variante de zonas RGB completamente coloreadas reutiliza `paint_button_surfac
 - Se conserva el encabezado común de 32 px lógicos sin línea separadora. La navegación lateral empieza 4 px debajo del encabezado, en lugar de 8; la navegación compacta reduce su margen de 5 a 3 px y su bloque de 43 a 39 px.
 - Las páginas de Studio aprovechan 4 px lógicos del margen vacío superior (2 px en Scrollbars). La ventana de contenido sigue debajo del encabezado; se conserva la geometría interna de cada página y se descuenta el margen de los rangos de desplazamiento. No se modifica la biblioteca gráfica ni las dimensiones de controles o gráficas.
 - La prueba de arranque de Studio comprueba el tamaño de página y su posición dentro del viewport al redimensionar. Validación visual y MSVC pendientes en Windows.
+
+
+## v0.8.29 — caché adaptable de GlyphCanvas
+
+- `IconWorkspace` (ruta de iconos básicos `draw` con workspace explícito) conserva hasta ocho máscaras de cobertura independientes del color. Reserva exacta bajo demanda, desde 1 hasta 256 px físicos; no precarga iconos. Presupuesto predeterminado de cobertura: 128 KiB por workspace, no preasignados. Reemplazo LRU; si una máscara no cabe o falla una asignación, se dibuja sin caché.
+- `IconWorkspace cache;` conserva el uso habitual. `IconWorkspace cache(16*1024);` o `set_cache_budget(bytes)` permiten limitar el presupuesto; cero desactiva la caché. `coverage_bytes()` y `composition_bytes()` informan los payloads vivos; no incluyen metadatos ni DIB. `clear()` libera máscaras, scratch y composición y reinicia estadísticas; `release_scratch()` libera scratch y composición sin invalidar máscaras. Recompilar consumidores por cambio de layout.
+- El supersampling de tamaños mayores a 32 px usa una DIB transitoria, no retenida. El repintado de máscaras de hasta 32 px utiliza 4 KiB de pila; tamaños superiores usan un único búfer de composición de 32 bits asignado al mayor tamaño solicitado desde la última liberación (hasta 256 KiB), aparte del presupuesto de cobertura. El scratch pequeño puede conservar hasta 64 KiB. No se añaden objetos GDI por máscara, hilos, temporizadores, decodificadores ni precarga.
+- La mezcla RGB en un hit usa una tabla local de 17 colores (0–16 muestras de cobertura) con la misma aritmética entera que la rasterización. El benchmark de PNG mantiene los seis iconos, dimensiones, colores, métodos y operaciones sin caché; ahora mide 100.000 repintados por método en las 35 combinaciones, incluidas las de más de 32 px, y exige cero fallos tras la población. Añade dos columnas de bytes de máscaras y composición. Comparar `us_per_op` para las antiguas filas de 2.000 operaciones de tamaños grandes.
+- Prueba portable de presupuesto, LRU, asignación exacta y liberación. Prueba Win32 ampliada para igualdad RGB, cambios de color, tamaños 34–256 px, liberación y recursos GDI. La aceleración real y la compilación MSVC deben verificarse en Windows. No se cambia el diseño de Studio ni se añade caché implícita a los iconos especializados que dibujan directamente con `GlyphCanvas` (por ejemplo, las tarjetas de PredatorNative).

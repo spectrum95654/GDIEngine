@@ -46,13 +46,26 @@ int main(){
         assert(cache.stats().hits==1&&cache.stats().misses==1);
         for(int i=0;i<200;++i)draw(dc,80,40,20,Glyph::System,RGB(20,180,90),RGB(240,240,240),&cache);
         assert(cache.stats().hits==201);
-        // Oversize icons bypass the bounded cache.
-        draw(dc,200,60,48,Glyph::System,theme.accent,theme.background,&cache);
-        assert(cache.stats().hits==201&&cache.stats().misses==1);
-        cache.release_scratch();
+        // Large masks are allocated on demand; cached recolor equals direct rasterization.
+        for(int size:{34,40,48,64,96,144,256}){
+            const auto prior=cache.stats();
+            DibSurface a,b;assert(a.ensure(nullptr,size)&&b.ensure(nullptr,size));
+            draw(a.dc(),size/2,size/2,size,Glyph::System,theme.accent,theme.background,&cache);
+            draw(a.dc(),size/2,size/2,size,Glyph::System,RGB(20,180,90),RGB(240,240,240),&cache);
+            draw(b.dc(),size/2,size/2,size,Glyph::System,RGB(20,180,90),RGB(240,240,240));
+            GdiFlush();for(int j=0;j<size*size;++j)assert((a.bits()[j]&0xffffffu)==(b.bits()[j]&0xffffffu));
+            assert(cache.stats().hits==prior.hits+1&&cache.stats().misses==prior.misses+1);
+            assert(cache.coverage_bytes()<=cache.cache_budget());
+        }
+        cache.release_scratch();assert(cache.composition_bytes()==0);
         assert(GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS)==baseline);
+        const auto prior=cache.stats();
+        draw(dc,160,150,256,Glyph::System,theme.accent,theme.background,&cache);
+        assert(cache.stats().hits==prior.hits+1);
+        cache.set_cache_budget(0);assert(cache.coverage_bytes()==0&&cache.composition_bytes()==0);
+        const auto disabled=cache.stats();
         draw(dc,80,40,20,Glyph::System,theme.accent,theme.background,&cache);
-        assert(cache.stats().hits==202);
+        assert(cache.stats().hits==disabled.hits&&cache.stats().misses==disabled.misses);
         cache.clear();assert(cache.stats().hits==0);
     }
     assert(GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS)==baseline);

@@ -140,12 +140,14 @@ void geometry(GlyphCanvas& c,Glyph glyph) {
     default:break;
     }
 }
-void blit_mask(HDC dc,int cx,int cy,int size,const std::uint8_t* coverage,COLORREF ink,COLORREF paper){
-    std::array<std::uint32_t,IconWorkspace::max_icon*IconWorkspace::max_icon> pixels;
+void blit_mask(HDC dc,int cx,int cy,int size,const std::uint8_t* coverage,COLORREF ink,COLORREF paper,std::uint32_t* pixels){
+    // Coverage has only 17 possible levels (4x4 samples). Blend each level once.
+    std::array<std::uint32_t,17> palette;
     const auto blend=[](unsigned a,unsigned b,unsigned w){return (a*w+b*(16-w)+8)/16;};
-    for(int i=0;i<size*size;++i){const auto w=coverage[i];pixels[i]=(blend(GetRValue(ink),GetRValue(paper),w)<<16)|(blend(GetGValue(ink),GetGValue(paper),w)<<8)|blend(GetBValue(ink),GetBValue(paper),w);}
+    for(unsigned w=0;w<palette.size();++w)palette[w]=(blend(GetRValue(ink),GetRValue(paper),w)<<16)|(blend(GetGValue(ink),GetGValue(paper),w)<<8)|blend(GetBValue(ink),GetBValue(paper),w);
+    for(int i=0;i<size*size;++i)pixels[i]=palette[coverage[i]];
     BITMAPINFO bi{};bi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);bi.bmiHeader.biWidth=size;bi.bmiHeader.biHeight=-size;bi.bmiHeader.biPlanes=1;bi.bmiHeader.biBitCount=32;bi.bmiHeader.biCompression=BI_RGB;
-    StretchDIBits(dc,cx-size/2,cy-size/2,size,size,0,0,size,size,pixels.data(),&bi,DIB_RGB_COLORS,SRCCOPY);
+    StretchDIBits(dc,cx-size/2,cy-size/2,size,size,0,0,size,size,pixels,&bi,DIB_RGB_COLORS,SRCCOPY);
 }
 }
 bool basic_glyph_available(Glyph glyph) noexcept {switch(glyph){
@@ -267,12 +269,20 @@ void draw(HDC dc,int cx,int cy,int size,Glyph glyph,COLORREF ink,COLORREF paper,
     if(!dc||size<=0||size>256||!basic_glyph_available(glyph))return;
     RECT bounds{cx-size/2,cy-size/2,cx-size/2+size,cy-size/2+size};
     if(!RectVisible(dc,&bounds))return;
-    if(!workspace||size>IconWorkspace::max_icon){GlyphCanvas c(dc,cx,cy,size,ink,paper);geometry(c,glyph);return;}
-    for(const auto& e:workspace->entries_)if(e.size==size&&e.glyph==glyph){++workspace->stats_.hits;blit_mask(dc,cx,cy,size,e.coverage.data(),ink,paper);return;}
+    if(!workspace||!workspace->can_cache(size)){GlyphCanvas c(dc,cx,cy,size,ink,paper);geometry(c,glyph);return;}
+    if(const auto* e=workspace->cache_.find(glyph,size)){
+        std::array<std::uint32_t,32*32> small;
+        auto* pixels=size<=32?small.data():workspace->composition(static_cast<std::size_t>(size)*size);
+        if(pixels){++workspace->stats_.hits;blit_mask(dc,cx,cy,size,e->coverage.get(),ink,paper,pixels);return;}
+        // Allocation failure must never prevent painting.
+        ++workspace->stats_.misses;GlyphCanvas c(dc,cx,cy,size,ink,paper);geometry(c,glyph);return;
+    }
     ++workspace->stats_.misses;
-    auto& e=workspace->entries_[workspace->next_];workspace->next_=(workspace->next_+1)%IconWorkspace::slots;e.size=0;
+    auto* e=workspace->cache_.prepare(glyph,size);
+    if(!e){GlyphCanvas c(dc,cx,cy,size,ink,paper);geometry(c,glyph);return;}
     bool success=false;
-    {GlyphCanvas c(dc,cx,cy,size,ink,paper,24,2,&workspace->scratch_,e.coverage.data(),&success);geometry(c,glyph);}
-    if(success){e.glyph=glyph;e.size=size;}
+    // Supersampling for large icons is transient (up to 4 MiB); keep only coverage.
+    {GlyphCanvas c(dc,cx,cy,size,ink,paper,24,2,size<=32?&workspace->scratch_:nullptr,e->coverage.get(),&success);geometry(c,glyph);}
+    if(success)workspace->cache_.commit(*e);else workspace->cache_.discard(*e);
 }
 }
