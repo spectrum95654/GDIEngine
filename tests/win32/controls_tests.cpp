@@ -1,5 +1,6 @@
 #include "LedoGDIControls.hpp"
 #include "LedoGDIChart.hpp"
+#include "LedoGDIStroke.hpp"
 #include <cassert>
 using namespace ledo_gdi;
 namespace {int clicks=0;LRESULT CALLBACK proc(HWND w,UINT m,WPARAM p,LPARAM l){if(m==WM_COMMAND&&LOWORD(p)==1&&HIWORD(p)==BN_CLICKED)++clicks;return DefWindowProcW(w,m,p,l);}}
@@ -16,6 +17,21 @@ int main(){
     DibSurface surface;assert(surface.ensure(nullptr,400));assert(set_slider_style(slider,{false,true}));SendMessageW(slider,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(surface.dc()),PRF_CLIENT);assert(set_slider_style(slider,{true,false}));SendMessageW(toggle,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(surface.dc()),PRF_CLIENT);GdiFlush();assert(GetPixel(surface.dc(),249,29)==theme.background);
     // Reuse a dirty surface and compare with a fresh rendering at the same value.
     for(int value:{-20,50,160,300,-20}){set_slider(slider,value);SendMessageW(slider,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(surface.dc()),PRF_CLIENT);GdiFlush();DibSurface clean;assert(clean.ensure(nullptr,400));SendMessageW(slider,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(clean.dc()),PRF_CLIENT);GdiFlush();for(int y=0;y<30;++y)for(int x=0;x<250;++x)assert(GetPixel(surface.dc(),x,y)==GetPixel(clean.dc(),x,y));}
+    // Track the live value and frame before releasing mouse capture.
+    RECT channel{};SendMessageW(slider,TBM_GETCHANNELRECT,0,reinterpret_cast<LPARAM>(&channel));
+    const int left=channel.left,right=channel.right;
+    assert(right>left+20);
+    set_slider(slider,-20);UpdateWindow(slider);
+    SendMessageW(slider,WM_LBUTTONDOWN,MK_LBUTTON,MAKELPARAM(left,15));
+    assert(GetCapture()==slider);
+    SendMessageW(slider,WM_MOUSEMOVE,MK_LBUTTON,MAKELPARAM((left+right)/2,15));
+    assert(slider_value(slider)>-20&&slider_value(slider)<300);
+    assert(!GetUpdateRect(slider,nullptr,FALSE));
+    SendMessageW(slider,WM_MOUSEMOVE,MK_LBUTTON,MAKELPARAM(right,15));
+    assert(slider_value(slider)==300&&GetCapture()==slider);
+    assert(!GetUpdateRect(slider,nullptr,FALSE));
+    SendMessageW(slider,WM_LBUTTONUP,0,MAKELPARAM(right,15));
+    assert(GetCapture()!=slider);
     assert(set_dropdown_theme(drop,theme));
     SendMessageW(drop,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(surface.dc()),PRF_CLIENT);
     GdiFlush();HIGHCONTRASTW hc{sizeof(hc)};if(SystemParametersInfoW(SPI_GETHIGHCONTRAST,sizeof(hc),&hc,0)&&!(hc.dwFlags&HCF_HIGHCONTRASTON))assert(GetPixel(surface.dc(),120,5)==theme.surface);
@@ -29,6 +45,12 @@ int main(){
     TemperatureHistory hist;hist.add(0,100,30);hist.add(0,200,60);hist.add(1,100,40);hist.add(1,200,45);
     GdiOwner<HFONT> font(create_font(96,12,L"Segoe UI"));assert(font);temperature_chart(surface.dc(),{0,0,400,300},96,font.get(),theme,hist,200);
     GdiFlush();auto baseline=GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS);for(int i=0;i<200;++i)temperature_chart(surface.dc(),{0,0,400,300},96,font.get(),theme,hist,200);GdiFlush();assert(GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS)==baseline);
+    // The GDI composition must preserve gaps and fractional edge coverage.
+    fill(surface.dc(),{0,0,100,50},RGB(255,255,255));
+    {SmoothStroke line(surface.dc(),{0,0,100,50},96,RGB(0,0,0),{2,true});line.point({5,10});line.point({25,10});line.gap();line.point({60,10});line.point({80,10});}
+    GdiFlush();assert(GetPixel(surface.dc(),15,10)==RGB(0,0,0));
+    const auto edge=GetPixel(surface.dc(),15,11);assert(GetRValue(edge)>0&&GetRValue(edge)<255);
+    assert(GetPixel(surface.dc(),40,10)==RGB(255,255,255));
     ShowWindow(parent,SW_SHOWNOACTIVATE);UpdateWindow(parent);ValidateRect(parent,nullptr);invalidate_rect_transition(parent,{2,2,20,20},{100,100,110,110});auto region=CreateRectRgn(0,0,0,0);assert(region);assert(GetUpdateRgn(parent,region,FALSE)==COMPLEXREGION);assert(PtInRegion(region,5,5)&&!PtInRegion(region,50,50)&&PtInRegion(region,105,105));DeleteObject(region);
     DestroyWindow(parent);UnregisterClassW(wc.lpszClassName,wc.hInstance);
 }

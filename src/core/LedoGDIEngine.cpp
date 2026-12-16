@@ -89,7 +89,7 @@ void geometry(GlyphCanvas& c,Glyph glyph) {
     case Glyph::Ethernet: c.path({{3,5},{21,5},{21,16},{16,16},{16,20},{8,20},{8,16},{3,16},{3,5}});if(c.size_pixels()<=20){for(int x:{8,12,16})c.line(x,6,x,10);}else{for(int x:{7,10,13,16})c.line(x,6,x,10); } break;
 #endif
 #if LEDO_GDI_BASIC_Usb
-    case Glyph::Usb: c.line(12,21,12,3);c.path({{9,6},{12,2},{15,6}});c.path({{12,16},{6,12},{6,8}});c.circle(6,6,2);c.path({{12,12},{18,8},{18,6}});c.rounded(16,2,20,6,1); break;
+    case Glyph::Usb: c.line(12,19,12,3);c.path({{9,6},{12,3},{15,6}});c.path({{12,15},{5,11},{5,9}});c.circle(5,7,2);c.path({{12,11},{19,7},{19,6}});c.rounded(17,2,21,6,1);c.filled_circle(12,21,2); break;
 #endif
 #if LEDO_GDI_BASIC_Drive
     case Glyph::Drive: c.rounded(3,3,21,21,3);c.circle(12,10,4);c.line(12,10,17,15);if(c.size_pixels()>20)c.filled_circle(17,18,1); break;

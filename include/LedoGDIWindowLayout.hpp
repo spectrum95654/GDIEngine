@@ -2,8 +2,8 @@
 #include "LedoGDILayout.hpp"
 #include <array>
 namespace ledo_gdi {
-inline constexpr int header_height=32,header_icon_size=30,header_button_width=32,
- header_button_height=30,header_button_radius=8,header_gap=3,header_margin=5;
+inline constexpr int header_height=32,header_icon_size=30,header_button_width=28,
+ header_button_height=26,header_button_radius=6,header_action_icon_size=16,header_gap=2,header_margin=5;
 inline constexpr std::size_t header_max_buttons=12;
 struct HeaderLayout {
  Box icon{},title{},credits{};

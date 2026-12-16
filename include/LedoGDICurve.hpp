@@ -1,11 +1,12 @@
 #pragma once
 #include "LedoGDICurveModel.hpp"
 #include "LedoGDIUI.hpp"
+#include "LedoGDIStrokeModel.hpp"
 namespace ledo_gdi {
 struct CurveMarker {const wchar_t* label=nullptr;unsigned temperature=0,accepted=127,preview=127;COLORREF color=RGB(0,0,0);};
 CurvePlot thermal_plot(RECT bounds,unsigned dpi)noexcept;
 // Host owns samples, curves, selection, input capture, and invalidation. No sensor reads/writes.
-void draw_thermal_curves(HDC dc,RECT bounds,unsigned dpi,HFONT font,const Theme& theme,const ThermalCurve& cpu,const ThermalCurve& gpu,bool gpu_selected,unsigned enabled_mask,const std::array<CurveMarker,3>& markers)noexcept;
+void draw_thermal_curves(HDC dc,RECT bounds,unsigned dpi,HFONT font,const Theme& theme,const ThermalCurve& cpu,const ThermalCurve& gpu,bool gpu_selected,unsigned enabled_mask,const std::array<CurveMarker,3>& markers,StrokeStyle active={3,true},StrokeStyle inactive={1,true})noexcept;
 }
 namespace ledo_gdi {
 // Two curves, owned by the control. Host receives WM_COMMAND with this notification

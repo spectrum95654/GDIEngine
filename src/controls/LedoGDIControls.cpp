@@ -23,7 +23,7 @@ LRESULT CALLBACK slider_proc(HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,DWORD_P
   const int lo=static_cast<int>(SendMessageW(h,TBM_GETRANGEMIN,0,0)),hi=static_cast<int>(SendMessageW(h,TBM_GETRANGEMAX,0,0));
   const int width=channel.right-channel.left;if(width<=0||hi<=lo)return;
   const int next=slider_value_at(x-static_cast<int>(channel.left),lo,hi,width);
-  if(next!=static_cast<int>(SendMessageW(h,TBM_GETPOS,0,0))){SendMessageW(h,TBM_SETPOS,FALSE,next);SendMessageW(GetParent(h),WM_HSCROLL,MAKEWPARAM(TB_THUMBTRACK,next),reinterpret_cast<LPARAM>(h));}
+  if(next!=static_cast<int>(SendMessageW(h,TBM_GETPOS,0,0))){SendMessageW(h,TBM_SETPOS,FALSE,next);UpdateWindow(h);if(!IsWindow(h))return;SendMessageW(GetParent(h),WM_HSCROLL,MAKEWPARAM(TB_THUMBTRACK,next),reinterpret_cast<LPARAM>(h));}
  };
  if((m==WM_LBUTTONDOWN||m==WM_LBUTTONDBLCLK)&&IsWindowEnabled(h)){SetFocus(h);if(!IsWindow(h))return 0;SetCapture(h);if(GetCapture()==h){InvalidateRect(h,nullptr,FALSE);move(GET_X_LPARAM(l));}return 0;}
  if(m==WM_MOUSEMOVE&&GetCapture()==h){move(GET_X_LPARAM(l));return 0;}
@@ -91,7 +91,11 @@ LRESULT paint_slider(NMCUSTOMDRAW& d,const Theme& theme)noexcept{return paint_sl
 LRESULT paint_slider(NMCUSTOMDRAW& d,const Theme& theme,const SliderStyle& style)noexcept{
  if(d.dwDrawStage!=CDDS_PREPAINT||!d.hdc)return CDRF_DODEFAULT;
  HWND w=d.hdr.hwndFrom;RECT r{},thumb{},channel{};GetClientRect(w,&r);SendMessageW(w,TBM_GETTHUMBRECT,0,reinterpret_cast<LPARAM>(&thumb));SendMessageW(w,TBM_GETCHANNELRECT,0,reinterpret_cast<LPARAM>(&channel));
- DcState guard(d.hdc);if(!guard)return CDRF_DODEFAULT;const auto bg=style.on_surface?theme.surface:theme.background;fill(d.hdc,r,bg);auto dpi=window_dpi(w);const int cy=(thumb.top+thumb.bottom)/2,cx=(thumb.left+thumb.right)/2;
+ DcState guard(d.hdc);if(!guard)return CDRF_DODEFAULT;const auto bg=style.on_surface?theme.surface:theme.background;fill(d.hdc,r,bg);auto dpi=window_dpi(w);const int cy=(thumb.top+thumb.bottom)/2;
+ // The native thumb rectangle can lag TBM_SETPOS(FALSE). Use the same
+ // channel and value mapping as the custom mouse handler instead.
+ const int lo=static_cast<int>(SendMessageW(w,TBM_GETRANGEMIN,0,0)),hi=static_cast<int>(SendMessageW(w,TBM_GETRANGEMAX,0,0));
+ const int cx=channel.left+slider_offset(slider_value(w),lo,hi,channel.right-channel.left);
  int rad=std::min<int>(scale(9,dpi),std::min<int>(cy,r.bottom-cy));const bool enabled=IsWindowEnabled(w)!=FALSE;const bool focus=GetFocus()==w&&!(SendMessageW(w,WM_QUERYUISTATE,0,0)&UISF_HIDEFOCUS);DWORD_PTR data=0;GetWindowSubclass(w,slider_proc,slider_id,&data);const auto ink=enabled?theme.accent:theme.muted;
  smooth_controls::slider(d.hdc,channel.left,channel.right,cy,channel.left,cx,rad,std::max(1,scale(2,dpi)),bg,theme.border,ink,enabled?theme.surface:theme.disabled,enabled&&(data&2)?theme.accent:theme.border,false,style.filled,focus,GetCapture()==w);return CDRF_SKIPDEFAULT;
 }

@@ -108,7 +108,7 @@ void WindowHeader::paint_button(const DRAWITEMSTRUCT& d) noexcept{
   case HeaderCommand::MaximizeRestore:if(IsZoomed(c.parent)){g.path({{7,5},{7,2},{18,2},{18,13},{15,13}});g.path({{3,6},{15,6},{15,18},{3,18},{3,6}});}else g.path({{3,3},{17,3},{17,17},{3,17},{3,3}});break;
   default:break;}
  };
- ActionLayout layout;layout.icon_size=20;layout.padding=b.show_text?4:1;layout.vertical_padding=1;layout.gap=3;layout.radius=header_button_radius;
+ ActionLayout layout;layout.icon_size=header_action_icon_size;layout.padding=b.show_text?4:1;layout.vertical_padding=1;layout.gap=header_gap;layout.radius=header_button_radius;
  auto t=effective_window_theme(dark_);ControlColors colors{paper,border,ink};
  if(t.selected_text!=CLR_INVALID)colors=control_colors(t,{disabled,hot,down,false,false});else t.background=p.bg;
  paint_button_surface(d.hDC,r,dpi_,t,credits_font_.get(),b.show_text?b.label:nullptr,layout,colors,colors.ink,false,has_icon?paint_icon:nullptr,&context);
