@@ -163,3 +163,7 @@ La variante de zonas RGB completamente coloreadas reutiliza `paint_button_surfac
 - La composición caliente usa ocho píxeles por iteración SSE2 en x64 a partir de 128 píxeles de superficie; la fórmula, el redondeo y el formato BGRX son idénticos a la tabla escalar. No se añaden buffers, metadatos, asignaciones, dependencias ni detección de CPU en tiempo de ejecución. Las máscaras, LRU, límite de 128 KiB, geometrías, 4×4 y rasterización fría permanecen intactos.
 - `GDI_ENGINE_SCALAR_COMPOSITION=ON` permite compilar la biblioteca con la ruta escalar de referencia para A/B. Por defecto SSE2 está activo; se mantiene el camino escalar para superficies pequeñas y cola de menos de ocho píxeles.
 - Prueba portable de equivalencia exacta, todos los niveles y pares de canales, tamaños impares y límites de escritura. El comparador Windows añade cuatro filas de composición para cada DPI/tamaño, con las mismas máscaras reales, colores, buffer y blit, sin cambiar el protocolo de las filas anteriores. Resultados MSVC/GDI pendientes.
+
+### Complemento experimental: comparación de transferencias GDI
+
+`GDI_ENGINE_TRANSFER_BENCHMARK=ON` habilita el ejecutable independiente `gdi_engine_transfer`, con pruebas de StretchDIBits, SetDIBitsToDevice y BitBlt+DIBSection usando el mismo SSE2. El workflow de auditoría lo compila y publica con CSV y lanzador; el build rápido y la biblioteca no cambian. Protocolo y ejecución local: [tests/gdi_transfer/README.md](tests/gdi_transfer/README.md). No se ha seleccionado aún una ruta nueva de producción.

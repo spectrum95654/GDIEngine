@@ -15,7 +15,7 @@ jobs:
         shell: pwsh
         run: |
           $watch = [Diagnostics.Stopwatch]::StartNew()
-          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DGDI_ENGINE_TESTS=ON -DGDI_ENGINE_BUILD_STUDIO=ON -DGDI_ENGINE_GLYPH_PNG_BENCHMARK=ON
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DGDI_ENGINE_TESTS=ON -DGDI_ENGINE_BUILD_STUDIO=ON -DGDI_ENGINE_GLYPH_PNG_BENCHMARK=ON -DGDI_ENGINE_TRANSFER_BENCHMARK=ON
           $code = $LASTEXITCODE
           $watch.Stop()
           "- Configure full: $([math]::Round($watch.Elapsed.TotalSeconds, 2)) s" >> $env:GITHUB_STEP_SUMMARY
@@ -69,6 +69,15 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & build/tests/glyph_vs_png/Release/gdi_engine_glyph_vs_png.exe glyph-vs-png.csv
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Compare GDI transfer routes (isolated benchmark)
+        shell: pwsh
+        run: |
+          cmake --build build --config Release --target gdi_engine_transfer --parallel 2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & build/tests/gdi_transfer/Release/gdi_engine_transfer.exe gdi-transfer-smoke.csv --quick
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & build/tests/gdi_transfer/Release/gdi_engine_transfer.exe gdi-transfer.csv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Package standalone benchmark for Studio
         shell: pwsh
         run: |
@@ -77,6 +86,10 @@ jobs:
           Copy-Item build/tests/glyph_vs_png/Release/gdi_engine_glyph_vs_png.exe benchmark-x64/
           Copy-Item glyph-vs-png.csv,glyph-vs-png-smoke.csv,benchmark.csv benchmark-x64/
           Copy-Item tests/glyph_vs_png/README.md benchmark-x64/README.md
+          Copy-Item build/tests/gdi_transfer/Release/gdi_engine_transfer.exe benchmark-x64/
+          Copy-Item gdi-transfer.csv,gdi-transfer-smoke.csv benchmark-x64/
+          Copy-Item tests/gdi_transfer/README.md benchmark-x64/README-transfer.md
+          Copy-Item tests/gdi_transfer/run-transfer.cmd benchmark-x64/
       - uses: actions/upload-artifact@v4
         with:
           name: benchmark-x64
@@ -155,6 +168,8 @@ jobs:
             benchmark.csv
             glyph-vs-png.csv
             glyph-vs-png-smoke.csv
+            gdi-transfer.csv
+            gdi-transfer-smoke.csv
             selective-size.csv
             module-smoke-size.csv
   portable-ubsan:
