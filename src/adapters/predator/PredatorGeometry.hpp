@@ -1,14 +1,14 @@
 #pragma once
 // Private geometry retained from PredatorNative, by Abel Elias Ledo Amachi.
-#include "LedoGDIUI.hpp"
-#include "LedoGDIProfileGeometry.hpp"
-#include "LedoGDIActionGeometry.hpp"
-namespace ledo_gdi::predator_style {
-using ledo_gdi::GlyphCanvas;
-using ledo_gdi::fill;
-using ledo_gdi::rounded;
+#include "GDIUI.hpp"
+#include "GDIProfileGeometry.hpp"
+#include "GDIActionGeometry.hpp"
+namespace gdi_engine::predator_style {
+using gdi_engine::GlyphCanvas;
+using gdi_engine::fill;
+using gdi_engine::rounded;
 inline constexpr COLORREF bg=RGB(255,255,255), tab=RGB(243,243,243), line=RGB(218,218,218), fg=RGB(35,35,35), disabled=RGB(170,170,170), blue=RGB(0,120,215), outline=blue;
-inline int scale(HWND h,int n){return ledo_gdi::scale(n,window_dpi(h));}
+inline int scale(HWND h,int n){return gdi_engine::scale(n,window_dpi(h));}
 inline void label(HDC dc,HWND h,const wchar_t* str,RECT r,UINT flags,COLORREF c=fg){DrawContext(dc,window_dpi(h),light_theme()).text(r,str,reinterpret_cast<HFONT>(SendMessageW(h,WM_GETFONT,0,0)),c,flags|DT_NOPREFIX);}
 using action_geometry::ActionIcon;
 using action_geometry::action_glyph;

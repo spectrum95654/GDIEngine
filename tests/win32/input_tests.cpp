@@ -1,7 +1,7 @@
-#include "LedoGDIInput.hpp"
+#include "GDIInput.hpp"
 #include <commctrl.h>
 #include <cassert>
-using namespace ledo_gdi;
+using namespace gdi_engine;
 int main(){
  auto parent=CreateWindowW(L"STATIC",L"test",WS_OVERLAPPEDWINDOW,50,50,400,300,nullptr,nullptr,GetModuleHandleW(nullptr),nullptr);assert(parent);
  auto edit=create_input(parent,1,L"-2",true);assert(edit);

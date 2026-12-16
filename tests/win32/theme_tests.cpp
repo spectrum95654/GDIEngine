@@ -1,19 +1,19 @@
-#include "LedoGDITheme.hpp"
-#include "LedoGDIDialog.hpp"
+#include "GDITheme.hpp"
+#include "GDIDialog.hpp"
 #include <cassert>
-using namespace ledo_gdi;
+using namespace gdi_engine;
 namespace {
 int updates=0;int choice=IDCANCEL;
 LRESULT CALLBACK auto_answer(int code,WPARAM w,LPARAM l){
  if(code==HCBT_ACTIVATE){auto h=reinterpret_cast<HWND>(w);wchar_t name[32]{};GetClassNameW(h,name,32);if(lstrcmpW(name,L"#32770")==0)PostMessageW(h,WM_COMMAND,MAKEWPARAM(choice,BN_CLICKED),0);}
  return CallNextHookEx(nullptr,code,w,l);
 }
-LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){if(m==ledo_gdi_theme_changed()&&m){assert(inherited_dark(h)==(w!=0));++updates;return 0;}return DefWindowProcW(h,m,w,l);}
+LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){if(m==gdi_engine_theme_changed()&&m){assert(inherited_dark(h)==(w!=0));++updates;return 0;}return DefWindowProcW(h,m,w,l);}
 }
 int main(){
  auto t=window_theme(false);auto normal=control_colors(t,{});auto hover=control_colors(t,{false,true,false,false,false});auto down=control_colors(t,{false,true,true,false,false});auto focus=control_colors(t,{false,false,false,true,false});auto disabled=control_colors(t,{true,true,true,true,true});assert(normal.paper==t.surface&&hover.paper==t.selected&&down.paper!=hover.paper&&focus.border==t.accent&&disabled.ink==t.muted);auto hc=t;hc.selected_text=RGB(255,255,255);assert(control_colors(hc,{false,true,true,false,false}).ink==hc.selected_text);
 
- WNDCLASSW wc{};wc.lpfnWndProc=proc;wc.hInstance=GetModuleHandleW(nullptr);wc.lpszClassName=L"LedoGDI.Theme.Test";assert(RegisterClassW(&wc));
+ WNDCLASSW wc{};wc.lpfnWndProc=proc;wc.hInstance=GetModuleHandleW(nullptr);wc.lpszClassName=L"GDI.Theme.Test";assert(RegisterClassW(&wc));
  auto make=[&](DWORD style,HWND owner){return CreateWindowW(wc.lpszClassName,L"Test",style,0,0,400,250,owner,nullptr,wc.hInstance,nullptr);};
  auto a=make(WS_OVERLAPPEDWINDOW,nullptr),b=make(WS_OVERLAPPEDWINDOW,nullptr),owned=make(WS_POPUP,a),child=make(WS_CHILD,owned);assert(a&&b&&owned&&child);
  assert(!inherited_dark(a)&&!inherited_dark(owned));assert(set_window_theme(a,true));assert(updates==3);assert(inherited_dark(a)==true&&inherited_dark(child)==true&&!inherited_dark(b));

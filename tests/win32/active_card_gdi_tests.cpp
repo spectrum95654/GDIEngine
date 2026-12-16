@@ -1,6 +1,6 @@
-#include "LedoGDIPredatorActiveCard.hpp"
+#include "GDIPredatorActiveCard.hpp"
 #include <cassert>
-using namespace ledo_gdi;
+using namespace gdi_engine;
 namespace {
 unsigned mask=0;
 void icon(HDC,RECT r,COLORREF,COLORREF,ActiveCardSlot slot,const void*) noexcept {

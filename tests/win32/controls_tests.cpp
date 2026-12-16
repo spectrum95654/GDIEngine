@@ -1,11 +1,11 @@
-#include "LedoGDIControls.hpp"
-#include "LedoGDIChart.hpp"
-#include "LedoGDIStroke.hpp"
+#include "GDIControls.hpp"
+#include "GDIChart.hpp"
+#include "GDIStroke.hpp"
 #include <cassert>
-using namespace ledo_gdi;
+using namespace gdi_engine;
 namespace {int clicks=0;LRESULT CALLBACK proc(HWND w,UINT m,WPARAM p,LPARAM l){if(m==WM_COMMAND&&LOWORD(p)==1&&HIWORD(p)==BN_CLICKED)++clicks;return DefWindowProcW(w,m,p,l);}}
 int main(){
-    WNDCLASSW wc{};wc.lpfnWndProc=proc;wc.hInstance=GetModuleHandleW(nullptr);wc.lpszClassName=L"LedoGDI.ControlTests";assert(RegisterClassW(&wc));
+    WNDCLASSW wc{};wc.lpfnWndProc=proc;wc.hInstance=GetModuleHandleW(nullptr);wc.lpszClassName=L"GDI.ControlTests";assert(RegisterClassW(&wc));
     auto parent=CreateWindowW(wc.lpszClassName,L"test",WS_OVERLAPPEDWINDOW,0,0,500,400,nullptr,nullptr,wc.hInstance,nullptr);assert(parent);
     auto toggle=create_toggle(parent,1,L"Activado",false);auto slider=create_slider(parent,2,-20,300,50);const wchar_t* labels[]={L"A",L"B",L"C"};auto drop=create_dropdown(parent,3,labels,3,1);assert(toggle&&slider&&drop);ShowWindow(parent,SW_SHOWNOACTIVATE);
     assert(!toggle_value(toggle));SendMessageW(toggle,BM_CLICK,0,0);assert(toggle_value(toggle)&&clicks==1);set_toggle(toggle,false);assert(!toggle_value(toggle));

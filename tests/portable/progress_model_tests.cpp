@@ -1,8 +1,8 @@
-#include "LedoGDIProgressModel.hpp"
+#include "GDIProgressModel.hpp"
 #include <cassert>
 #include <climits>
 #include <cwchar>
-using namespace ledo_gdi;
+using namespace gdi_engine;
 int main(){
  ProgressModel m;assert(m.percent()==0);assert(m.set_range(-10,10));assert(m.percent()==50);
  assert(m.set_value(30)==0&&m.value==10&&m.percent()==100);assert(m.advance(INT_MAX)==10&&m.value==10);

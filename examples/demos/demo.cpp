@@ -1,11 +1,14 @@
 #include "../studio/studio.hpp"
-#include "LedoGDIControls.hpp"
-#include "LedoGDIChart.hpp"
-#include "LedoGDITheme.hpp"
-#include "LedoGDIPredator.hpp"
+#include "GDIControls.hpp"
+#include "GDIChart.hpp"
+#include "GDITheme.hpp"
+#include "GDIPredator.hpp"
+#include "GDIWidgets.hpp"
+#include "GDIPopup.hpp"
+#include <string>
 #include <array>
 #include <cwchar>
-using namespace ledo_gdi;
+using namespace gdi_engine;
 namespace {
 constexpr int toggle_id=100,slider_id=101,combo_id=102,menu_id=103;
 constexpr const wchar_t* ranges[]={L"30 segundos",L"1 min",L"2 min",L"5 min",L"10 min",L"15 min",L"30 min",L"1 hora"};
@@ -14,16 +17,12 @@ class Demo {
     IconWorkspace icons_;TemperatureHistory history_;std::uint64_t now_=3600000;RECT chart_{},value_{};unsigned dpi_=96;
     int selected_=3;
     void fonts(){GdiOwner<HFONT> next(create_font(dpi_,14,L"Segoe UI"));if(!next)return;for(auto w:{toggle_,slider_,combo_,menu_})SendMessageW(w,WM_SETFONT,reinterpret_cast<WPARAM>(next.get()),TRUE);style_.font=next.get();font_=std::move(next);}
-    void layout(){RECT r{};GetClientRect(hwnd_,&r);int p=scale(16,dpi_),w=std::max<int>(0,r.right-2*p),h=scale(32,dpi_);LayoutItem items[]={{32,0},{32,0},{32,0},{32,0},{0,1}};Box boxes[5]{};stack_layout({p,p,w,std::max<int>(0,r.bottom-2*p)},Axis::Vertical,dpi_,8,items,boxes,5);
-        // Combo retains native drop list height; menu and chart remain independent.
-        HWND controls[]={toggle_,slider_,combo_,menu_};Box placements[]={boxes[0],boxes[1],boxes[2],boxes[3]};placements[1].width=std::max(0,w-scale(80,dpi_));placements[2].height=scale(27,dpi_);apply_layout(hwnd_,controls,placements,4);
-        auto b=boxes[4];chart_={b.x,b.y,b.x+scale(586,dpi_),b.y+scale(386,dpi_)};value_={p+placements[1].width+scale(6,dpi_),boxes[1].y,p+w,boxes[1].y+h};InvalidateRect(hwnd_,nullptr,FALSE);
-    }
+    void layout(){int p=scale(16,dpi_);place(menu_,p+scale(548,dpi_),p,scale(38,dpi_),scale(29,dpi_));chart_={p,p+scale(36,dpi_),p+scale(586,dpi_),p+scale(422,dpi_)};place(toggle_,p,p+scale(456,dpi_),scale(180,dpi_),scale(30,dpi_));place(slider_,p,p+scale(494,dpi_),scale(500,dpi_),scale(30,dpi_));value_={p+scale(508,dpi_),p+scale(494,dpi_),p+scale(586,dpi_),p+scale(524,dpi_)};place(combo_,p,p+scale(532,dpi_),scale(586,dpi_),scale(28,dpi_));InvalidateRect(hwnd_,nullptr,FALSE);}
     void change_range(int i){if(i<0||i>=static_cast<int>(history_ranges.size())||i==selected_)return;selected_=i;history_.range=history_ranges[static_cast<std::size_t>(i)];set_dropdown(combo_,i);InvalidateRect(hwnd_,&chart_,FALSE);}
-    void paint(){PaintScope paint(hwnd_);if(!paint.dc())return;DrawContext c(paint.dc(),dpi_,theme_,&icons_);c.background(paint.dirty());wchar_t text[32];swprintf_s(text,32,L"%d %%",slider_value(slider_));c.text(value_,text,font_.get(),theme_.text);temperature_chart(paint.dc(),chart_,dpi_,font_.get(),theme_,history_,now_);}
+    void paint(){PaintScope paint(hwnd_);if(!paint.dc())return;DrawContext c(paint.dc(),dpi_,theme_,&icons_);c.background(paint.dirty());wchar_t text[32];swprintf_s(text,32,L"%d %%",slider_value(slider_));c.text(value_,text,font_.get(),theme_.text);temperature_chart(paint.dc(),chart_,dpi_,font_.get(),theme_,history_,now_);std::wstring hint=L"Historial de temperaturas · ";hint+=ranges[selected_];c.text({chart_.left,chart_.bottom+scale(3,dpi_),chart_.right,chart_.bottom+scale(27,dpi_)},hint.c_str(),font_.get(),theme_.muted);}
 public:
-    LRESULT handle(HWND w,UINT m,WPARAM p,LPARAM l){if(m==ledo_gdi_theme_changed()&&m){theme_=effective_window_theme(p!=0);if(toggle_)set_toggle(toggle_,p!=0);if(combo_)set_dropdown_theme(combo_,p?theme_:dropdown_light_theme());InvalidateRect(w,nullptr,FALSE);return 0;}switch(m){
-    case WM_CREATE:{hwnd_=w;theme_=effective_window_theme(inherited_dark(w).value_or(false));dpi_=GetDpiForWindow(w);toggle_=create_toggle(w,toggle_id,L"Tema oscuro",inherited_dark(w).value_or(false));slider_=create_slider(w,slider_id,0,100,50);combo_=create_dropdown(w,combo_id,ranges,8,selected_);menu_=CreateWindowW(L"BUTTON",L"Intervalo (menú)",WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_OWNERDRAW,0,0,1,1,w,reinterpret_cast<HMENU>(static_cast<INT_PTR>(menu_id)),GetModuleHandleW(nullptr),nullptr);if(!toggle_||!slider_||!combo_||!menu_||!style_toggle(toggle_,style_))return -1;
+    LRESULT handle(HWND w,UINT m,WPARAM p,LPARAM l){if(m==gdi_engine_theme_changed()&&m){theme_=effective_window_theme(p!=0);if(toggle_)set_toggle(toggle_,p!=0);if(combo_)set_dropdown_theme(combo_,p?theme_:dropdown_light_theme());InvalidateRect(w,nullptr,FALSE);return 0;}switch(m){
+    case WM_CREATE:{hwnd_=w;theme_=effective_window_theme(inherited_dark(w).value_or(false));dpi_=GetDpiForWindow(w);toggle_=create_toggle(w,toggle_id,L"Tema oscuro",inherited_dark(w).value_or(false));slider_=create_slider(w,slider_id,0,100,50);combo_=create_dropdown(w,combo_id,ranges,8,selected_);menu_=CreateWindowW(L"BUTTON",L"Intervalo (menú)",WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_OWNERDRAW,0,0,1,1,w,reinterpret_cast<HMENU>(static_cast<INT_PTR>(menu_id)),GetModuleHandleW(nullptr),nullptr);if(!toggle_||!slider_||!combo_||!menu_||!style_toggle(toggle_,style_))return -1;set_gdi_engine_tooltip(menu_,L"Intervalo del historial");
         // Synthetic data only, generated once. No monitoring and no timer.
         for(unsigned i=0;i<=3600;++i){history_.add(0,i*1000ull,42+(i%97)/3);history_.add(1,i*1000ull,35+(i%61)/4);history_.add(2,i*1000ull,27+(i%43)/5);}fonts();layout();return 0;}
     case WM_SIZE:if(toggle_)layout();return 0;
@@ -34,11 +33,11 @@ public:
         if(LOWORD(p)==menu_id&&HIWORD(p)==BN_CLICKED){auto i=popup_dropdown(menu_,ranges,8,selected_);if(i)change_range(i-1);return 0;}break;
     case WM_HSCROLL:if(reinterpret_cast<HWND>(l)==slider_){InvalidateRect(w,&value_,FALSE);return 0;}break;
     case WM_NOTIFY:{auto n=reinterpret_cast<NMHDR*>(l);if(n&&n->hwndFrom==slider_&&n->code==NM_CUSTOMDRAW)return paint_slider(*reinterpret_cast<NMCUSTOMDRAW*>(l),theme_);break;}
-    case WM_DRAWITEM:{auto d=reinterpret_cast<DRAWITEMSTRUCT*>(l);if(d&&d->CtlID==menu_id){DrawContext c(d->hDC,dpi_,theme_,&icons_);c.button(d->rcItem,L"Intervalo (menú)",font_.get(),Glyph::Count,{false,(d->itemState&ODS_SELECTED)!=0,(d->itemState&ODS_DISABLED)!=0,(d->itemState&ODS_FOCUS)!=0});auto r=d->rcItem;int n=scale(18,dpi_);draw_predator(d->hDC,r.left+scale(16,dpi_),(r.top+r.bottom)/2,n,PredatorGlyph::ExtraClock,theme_.text,theme_.surface);return TRUE;}break;}
+    case WM_DRAWITEM:{auto d=reinterpret_cast<DRAWITEMSTRUCT*>(l);if(d&&d->CtlID==menu_id){draw_history_menu_button(*d);return TRUE;}break;}
     case WM_ERASEBKGND:return 1;case WM_PAINT:paint();return 0;case WM_DESTROY:return 0;
     }return DefWindowProcW(w,m,p,l);}
 };
 LRESULT CALLBACK proc(HWND w,UINT m,WPARAM p,LPARAM l){auto demo=reinterpret_cast<Demo*>(GetWindowLongPtrW(w,GWLP_USERDATA));if(m==WM_NCCREATE){demo=static_cast<Demo*>(reinterpret_cast<CREATESTRUCTW*>(l)->lpCreateParams);SetWindowLongPtrW(w,GWLP_USERDATA,reinterpret_cast<LONG_PTR>(demo));}return demo?demo->handle(w,m,p,l):DefWindowProcW(w,m,p,l);}
 }
 
-studio::PagePtr studio::graphs(HWND parent){return make_page<Demo>(parent,L"LedoGDIEngine.Demo",proc,L"Demostración");}
+studio::PagePtr studio::graphs(HWND parent){return make_page<Demo>(parent,L"GDIEngine.Demo",proc,L"Demostración");}

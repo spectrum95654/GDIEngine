@@ -1,6 +1,6 @@
-#include "LedoGDIEngine.hpp"
+#include "GDIEngine.hpp"
 #include <cstdio>
-int main(){using namespace ledo_gdi;
+int main(){using namespace gdi_engine;
  DibSurface d;if(!d.ensure(nullptr,64))return 1;
  unsigned enabled=0;for(auto g:{Glyph::System,Glyph::Memory,Glyph::Graphics,Glyph::Report,Glyph::Refresh,Glyph::Save})if(basic_glyph_available(g))++enabled;
  if(!basic_glyph_available(Glyph::System)||!basic_glyph_available(Glyph::Refresh))return 2;

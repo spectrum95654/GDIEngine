@@ -1,4 +1,4 @@
-#include "LedoGDIExtraModel.hpp"
+#include "GDIExtraModel.hpp"
 #include <cassert>
-using namespace ledo_gdi;
+using namespace gdi_engine;
 int main(){RangeValues r{INT32_MIN,INT32_MAX,-100,100,INT32_MAX};assert(r.valid());assert(r.at(0,INT32_MAX)==INT32_MIN);assert(r.at(INT32_MAX,INT32_MAX)==INT32_MAX);assert(r.move(false,INT32_MAX)&&r.lower==100);assert(r.advance(true,1)&&r.upper==INT32_MAX);assert(r.advance(false,-1)&&r.lower==100-INT32_MAX);assert(r.move(true,INT32_MIN)&&r.upper==r.lower);assert(!r.advance(false,1));RangeValues invalid{5,5,5,5,1};assert(!invalid.valid()&&!invalid.move(true,10));for(int width=1;width<=200;++width)for(int n=1;n<=64;++n)for(int x=0;x<width;++x){int i=segment_hit(width,x,n);assert(i>=0&&i<n&&segment_edge(width,i,n)<=x&&segment_edge(width,i+1,n)>x);}assert(segment_hit(10,-1,2)==-1&&segment_hit(10,10,2)==-1);assert(capacity_kind(79,80,90)==NoticeKind::Info);assert(capacity_kind(80,80,90)==NoticeKind::Warning);assert(capacity_kind(90,80,90)==NoticeKind::Error);assert(capacity_kind(20,25,10,false)==NoticeKind::Warning);assert(capacity_kind(10,25,10,false)==NoticeKind::Error);assert(capacity_kind(80,25,10,false)==NoticeKind::Success);}

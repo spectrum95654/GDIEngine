@@ -1,4 +1,4 @@
-# LedoGDIEngine v0.8.24 — motor gráfico nativo
+# GDIEngine v0.8.25 — motor gráfico nativo
 
 **By Abel Elias Ledo Amachi** · C++17 · Windows x64 (MSVC) · Win32/GDI + GlyphCanvas · biblioteca estática.
 
@@ -19,7 +19,7 @@ La API está en desarrollo: se prioriza la arquitectura del motor sobre la compa
 | `src/adapters/list/` | Iconos y widgets de lista procedentes de WUHideNative. |
 | `resources/` | Recurso RC opcional del selector de color. |
 | `cmake/` | Módulos, selección de iconos, manifiesto de fuentes y targets de desarrollo. |
-| `examples/catalogs/` y `examples/demos/` | Páginas reutilizadas por LedoGDIStudio. |
+| `examples/catalogs/` y `examples/demos/` | Páginas reutilizadas por GDIStudio. |
 | `tests/portable/`, `tests/win32/`, `tests/cmake/` | Pruebas separadas por plataforma. |
 | `examples/studio/` | Studio y benchmark opcionales, fuera de la biblioteca. |
 | `tools/` | Scripts PowerShell de auditoría y comparación. |
@@ -31,31 +31,31 @@ La API está en desarrollo: se prioriza la arquitectura del motor sobre la compa
 Desde la raíz, con Visual Studio 2022 y SDK de Windows:
 
 ```powershell
-cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DLEDO_GDI_TESTS=ON -DLEDO_GDI_BUILD_STUDIO=ON
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DGDI_ENGINE_TESTS=ON -DGDI_ENGINE_BUILD_STUDIO=ON
 cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 cmake --build build --config Debug
 ctest --test-dir build -C Debug --output-on-failure
 ```
 
-LedoGDIStudio.exe reúne los catálogos, demostraciones y benchmark en un solo ejecutable interactivo. Las pruebas automáticas conservan sus ejecutables independientes; los consumidores no los enlazan. El target de biblioteca es LedoGDIEngine; las opciones usan LEDO_GDI_. Studio está desactivado por defecto e independiente de las pruebas. La biblioteca conserva el runtime estático, optimizaciones de enlace en Release y soporte opcional LTO.
+GDIStudio.exe reúne los catálogos, demostraciones y benchmark en un solo ejecutable interactivo. Las pruebas automáticas conservan sus ejecutables independientes; los consumidores no los enlazan. El target de biblioteca es GDIEngine; las opciones usan GDI_ENGINE_. Studio está desactivado por defecto e independiente de las pruebas. La biblioteca conserva el runtime estático, optimizaciones de enlace en Release y soporte opcional LTO.
 
 ## Integración selectiva
 
 Ejemplo de consumidor CMake (ajustar la ruta local):
 
 ```cmake
-set(LEDO_GDI_MODULES "grid;widgets;input" CACHE STRING "" FORCE)
-add_subdirectory(LedoGDIEngine)
-target_link_libraries(MiAplicacion PRIVATE LedoGDIEngine)
+set(GDI_ENGINE_MODULES "grid;widgets;input" CACHE STRING "" FORCE)
+add_subdirectory(GDIEngine)
+target_link_libraries(MiAplicacion PRIVATE GDIEngine)
 ```
 
-El núcleo está siempre disponible. `grid` arrastra `scrollbar` e `input` automáticamente. `controls` incorpora `tooltip` a su cierre de dependencias para la barra de herramientas. Para enlazar únicamente lo necesario, configurar `LEDO_GDI_MODULES` (`ALL`, `NONE` o lista) y los catálogos `LEDO_GDI_BASIC_GLYPHS`, `LEDO_GDI_PREDATOR_GLYPHS`, `LEDO_GDI_LIST_GLYPHS`, `LEDO_GDI_ACTION_GLYPHS`. El manifiesto de dependencias es `cmake/LedoGDIModules.cmake`. El selector de color requiere el módulo `color_picker` y `ledo_gdi_enable_color_picker(MiAplicacion)`.
+El núcleo está siempre disponible. `grid` arrastra `scrollbar` e `input` automáticamente. `controls` incorpora `tooltip` a su cierre de dependencias para la barra de herramientas. Para enlazar únicamente lo necesario, configurar `GDI_ENGINE_MODULES` (`ALL`, `NONE` o lista) y los catálogos `GDI_ENGINE_BASIC_GLYPHS`, `GDI_ENGINE_PREDATOR_GLYPHS`, `GDI_ENGINE_LIST_GLYPHS`, `GDI_ENGINE_ACTION_GLYPHS`. El manifiesto de dependencias es `cmake/GDIModules.cmake`. El selector de color requiere el módulo `color_picker` y `gdi_engine_enable_color_picker(MiAplicacion)`.
 
 ## Pruebas portables
 
 ```sh
-cmake -S . -B build-portable -DLEDO_GDI_PORTABLE_TESTS_ONLY=ON -DCMAKE_BUILD_TYPE=Release
+cmake -S . -B build-portable -DGDI_ENGINE_PORTABLE_TESTS_ONLY=ON -DCMAKE_BUILD_TYPE=Release
 cmake --build build-portable
 ctest --test-dir build-portable --output-on-failure
 ```
@@ -71,16 +71,16 @@ Las pruebas portables verifican modelos y manifiestos; no sustituyen la compilac
 
 ```powershell
 cmake -S . -B build-engine -G "Visual Studio 17 2022" -A x64
-cmake --build build-engine --config Release --target LedoGDIEngine
+cmake --build build-engine --config Release --target GDIEngine
 ```
 
-Para Studio sin pruebas, añadir `-DLEDO_GDI_BUILD_STUDIO=ON`. El icono se incorpora como recurso de Studio, no como dependencia de la biblioteca.
+Para Studio sin pruebas, añadir `-DGDI_ENGINE_BUILD_STUDIO=ON`. El icono se incorpora como recurso de Studio, no como dependencia de la biblioteca.
 
 ## Studio portable (un único EXE)
 
 `powershell -ExecutionPolicy Bypass -File tools/build-studio-portable.ps1`
 
-Compila solamente el target Studio y su biblioteca estática interna, con /MT en Release y los recursos incorporados. La salida para distribuir es `dist/LedoGDIStudio.exe`. No requiere instalador ni DLL propias; utiliza las DLL del sistema Windows 10/11 x64. La biblioteca `.lib` es un intermedio de compilación, no un archivo necesario para ejecutar Studio. Las pruebas CTest se conservan en la compilación de validación separada. GitHub Actions publica únicamente el EXE de Studio una vez superada la validación Windows.
+Compila solamente el target Studio y su biblioteca estática interna, con /MT en Release y los recursos incorporados. La salida para distribuir es `dist/GDIStudio.exe`. No requiere instalador ni DLL propias; utiliza las DLL del sistema Windows 10/11 x64. La biblioteca `.lib` es un intermedio de compilación, no un archivo necesario para ejecutar Studio. Las pruebas CTest se conservan en la compilación de validación separada. GitHub Actions publica únicamente el EXE de Studio una vez superada la validación Windows.
 
 - [Corrección de compilación v0.8.15](docs/FIX_v0.8.15.md).
 
@@ -106,8 +106,8 @@ La variante de zonas RGB completamente coloreadas reutiliza `paint_button_surfac
 
 ## v0.8.23 — CI rápida y selector RGB universal
 
-- `build.yml` configura `LEDO_GDI_QUICK_TESTS=ON` y construye Studio y nueve pruebas Win32 principales en una sola compilación Release; las pruebas portables Release se ejecutan en paralelo en Ubuntu. `audit.yml` conserva las pruebas completas, Debug, UBSan, módulos aislados y benchmarks; se ejecuta manualmente o con tags `v*`. Ambos workflows registran tiempos de configuración, compilación y pruebas en el resumen de GitHub. La comprobación de importaciones verifica que Studio no dependa de una CRT dinámica.
-- MSVC admite `LEDO_GDI_MSVC_JOBS` (2 por defecto; 1 desactiva `/MP`). Se mantienen `/O2`, `/GL`, `/LTCG`, `/Gy`, `/Gw`, `/MT` y el enlace modular. No se almacena caché de objetos MSVC sin una prueba de beneficio; los tiempos reales antes/después requieren ejecuciones GitHub comparables.
+- `build.yml` configura `GDI_ENGINE_QUICK_TESTS=ON` y construye Studio y nueve pruebas Win32 principales en una sola compilación Release; las pruebas portables Release se ejecutan en paralelo en Ubuntu. `audit.yml` conserva las pruebas completas, Debug, UBSan, módulos aislados y benchmarks; se ejecuta manualmente o con tags `v*`. Ambos workflows registran tiempos de configuración, compilación y pruebas en el resumen de GitHub. La comprobación de importaciones verifica que Studio no dependa de una CRT dinámica.
+- MSVC admite `GDI_ENGINE_MSVC_JOBS` (2 por defecto; 1 desactiva `/MP`). Se mantienen `/O2`, `/GL`, `/LTCG`, `/Gy`, `/Gw`, `/MT` y el enlace modular. No se almacena caché de objetos MSVC sin una prueba de beneficio; los tiempos reales antes/después requieren ejecuciones GitHub comparables.
 - `ActionPresentation::sample_color`, `color_style` y `selected` permiten crear un selector de color desde cualquier botón universal. Los estilos son `Full` (predeterminado), `Sample`, `BottomStripe` y `SideStripe`. La rama de color tiene prioridad sobre icono/carga; conserva el color exacto y usa contraste automático, check, borde temático y foco. El adaptador antiguo `draw_color_swatch` delega en la misma primitiva. Studio permite cambiar de estilo en Iluminación RGB y sincroniza zonas, HEX, paleta, vista previa y selectores de color.
 - Pruebas Win32 del color y CI/MSVC pendientes de ejecutar en Windows; las pruebas portables verifican geometría de los cuatro estilos en distintas escalas.
 
@@ -117,3 +117,9 @@ La variante de zonas RGB completamente coloreadas reutiliza `paint_button_surfac
 - Curvas e histórico: área de referencia de 586 × 386 unidades lógicas (96 DPI).
 - Perfiles: 114 × 60, iconos 34; navegación: 114 × 66, iconos 40; separación 4.
 - Se mantienen las mejoras de CI, animación, RGB y foco. Pendiente verificar visualmente en Windows; la barra térmica integrada original y el selector Curvas/Historial requieren integración adicional.
+
+## v0.8.25 — GDIEngine
+
+- Renombrado de biblioteca, Studio, namespace, macros, cabeceras, CMake, recursos y workflows. Autor y emblema conservados. Migración incompatible a nivel de nombres: `LedoGDIEngine` → `GDIEngine`, `LedoGDIStudio` → `GDIStudio`, `ledo_gdi` → `gdi_engine`, `LEDO_GDI_` → `GDI_ENGINE_`, `LedoGDI*.hpp` → `GDI*.hpp`. Limpiar el directorio de compilación y retirar las rutas antiguas antes de integrar.
+- Referencia: PredatorNative v0.5.85, `apps/PredatorSettings/settings_model.hpp`, `thermal_panel.hpp`, `history_graph.hpp`, `profile_geometry.hpp`. La demostración térmica comparte un espacio de 586 × 386 px para curvas e historial (278 px de alto con opciones desplegadas), barra compacta CPU/GPU/reloj/vistas/ajustes y ocho intervalos. Los ajustes de Studio son demostrativos, no ejecutan control térmico de hardware.
+- Se conservan arquitectura gráfica, escalado DPI, compilación modular, workflows rápido y exhaustivo, y datos simulados.

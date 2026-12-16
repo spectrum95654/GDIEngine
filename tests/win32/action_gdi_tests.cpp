@@ -1,6 +1,6 @@
-#include "LedoGDIAction.hpp"
+#include "GDIAction.hpp"
 #include <cassert>
-using namespace ledo_gdi;
+using namespace gdi_engine;
 int main(){
  assert(action_available(Action::Accept)&&action_available(Action::Cancel));
  auto h=CreateWindowExW(0,L"STATIC",L"Test",WS_POPUP,0,0,300,160,nullptr,nullptr,GetModuleHandleW(nullptr),nullptr);assert(h);

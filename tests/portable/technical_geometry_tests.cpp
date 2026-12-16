@@ -1,7 +1,7 @@
-#include "detail/LedoGDITechnicalGeometry.hpp"
+#include "detail/GDITechnicalGeometry.hpp"
 #include <cassert>
 #include <initializer_list>
-using namespace ledo_gdi::technical_geometry;
+using namespace gdi_engine::technical_geometry;
 namespace {
 struct Point {int x,y;};
 struct Recorder {

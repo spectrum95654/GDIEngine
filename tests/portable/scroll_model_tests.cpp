@@ -1,7 +1,7 @@
-#include "LedoGDIScrollModel.hpp"
+#include "GDIScrollModel.hpp"
 #include <cassert>
 #include <climits>
-using namespace ledo_gdi;
+using namespace gdi_engine;
 int main(){
  ScrollModel m;assert(!m.visible()&&!m.set(1));m.range(1000,200,20);assert(m.visible()&&m.maximum()==800);
  auto t=m.thumb(200,24);assert(t.top==0&&t.height==40);assert(m.set(400));assert(m.thumb(200,24).top==80);

@@ -1,11 +1,11 @@
-#include "LedoGDIPredator.hpp"
-#include "LedoGDICurve.hpp"
-#include "LedoGDIList.hpp"
-#include "LedoGDIAction.hpp"
+#include "GDIPredator.hpp"
+#include "GDICurve.hpp"
+#include "GDIList.hpp"
+#include "GDIAction.hpp"
 #include <cassert>
 #include <array>
 #include <cstdio>
-using namespace ledo_gdi;
+using namespace gdi_engine;
 namespace {
 constexpr int side=128, center=64;
 constexpr int sizes[]={16,20,24,32,40,48,92};

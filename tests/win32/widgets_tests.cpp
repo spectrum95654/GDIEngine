@@ -1,7 +1,7 @@
-#include "LedoGDIWidgets.hpp"
-#include "LedoGDILoading.hpp"
+#include "GDIWidgets.hpp"
+#include "GDILoading.hpp"
 #include <cassert>
-using namespace ledo_gdi;
+using namespace gdi_engine;
 int main(){auto p=CreateWindowW(L"STATIC",L"test",WS_OVERLAPPEDWINDOW,0,0,500,400,nullptr,nullptr,GetModuleHandleW(nullptr),nullptr);assert(p);
  auto a=create_radio(p,1,L"A",true,true),b=create_radio(p,2,L"B");assert(a&&b&&SendMessageW(a,BM_GETCHECK,0,0)==BST_CHECKED);assert(!create_radio(p,1,L"duplicate"));
  auto progress=create_progress(p,3,-10,10,30);assert(progress&&SendMessageW(progress,PBM_GETPOS,0,0)==10);assert(!create_progress(p,8,2,2,2));

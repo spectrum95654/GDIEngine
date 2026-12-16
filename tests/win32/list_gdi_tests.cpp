@@ -1,7 +1,7 @@
-#include "LedoGDIList.hpp"
+#include "GDIList.hpp"
 #include <cassert>
 #include <cstdio>
-using namespace ledo_gdi;
+using namespace gdi_engine;
 namespace {
 struct Counts { DWORD gdi, user; };
 Counts counts(){

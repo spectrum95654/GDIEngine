@@ -1,9 +1,9 @@
-#include "LedoGDIAdvancedModel.hpp"
+#include "GDIAdvancedModel.hpp"
 #include <cassert>
 #include <random>
 #include <vector>
 #include <utility>
-using namespace ledo_gdi;
+using namespace gdi_engine;
 // Independent oracle: split contiguous runs by column, then scan each run
 // for extrema, choosing the earliest on ties. Missing entries are gaps.
 static void check_reducer(){

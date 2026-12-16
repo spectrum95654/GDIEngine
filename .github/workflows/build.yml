@@ -1,4 +1,4 @@
-name: LedoGDIEngine x64
+name: GDIEngine x64
 on: [push, pull_request, workflow_dispatch]
 concurrency:
   group: build-${{ github.workflow }}-${{ github.ref }}
@@ -14,7 +14,7 @@ jobs:
         shell: pwsh
         run: |
           $watch = [Diagnostics.Stopwatch]::StartNew()
-          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DLEDO_GDI_TESTS=OFF -DLEDO_GDI_QUICK_TESTS=ON -DLEDO_GDI_BUILD_STUDIO=ON
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DGDI_ENGINE_TESTS=OFF -DGDI_ENGINE_QUICK_TESTS=ON -DGDI_ENGINE_BUILD_STUDIO=ON
           $code = $LASTEXITCODE
           $watch.Stop()
           "- Configure Release x64: $([math]::Round($watch.Elapsed.TotalSeconds, 2)) s" >> $env:GITHUB_STEP_SUMMARY
@@ -40,7 +40,7 @@ jobs:
       - name: Verify AMD64 executable, runtime imports and SHA256
         shell: pwsh
         run: |
-          $exe = Get-Item build/Release/LedoGDIStudio.exe
+          $exe = Get-Item build/Release/GDIStudio.exe
           $bytes = [IO.File]::ReadAllBytes($exe.FullName)
           $pe = [BitConverter]::ToInt32($bytes, 60)
           if ([BitConverter]::ToUInt16($bytes, $pe + 4) -ne 0x8664) { throw "Not AMD64" }
@@ -56,13 +56,13 @@ jobs:
           Get-FileHash $exe.FullName -Algorithm SHA256
       - uses: actions/upload-artifact@v4
         with:
-          name: LedoGDIStudio-portable-x64
-          path: build/Release/LedoGDIStudio.exe
+          name: GDIStudio-portable-x64
+          path: build/Release/GDIStudio.exe
           if-no-files-found: error
   portable:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: cmake -S . -B build -DLEDO_GDI_PORTABLE_TESTS_ONLY=ON -DCMAKE_BUILD_TYPE=Release
+      - run: cmake -S . -B build -DGDI_ENGINE_PORTABLE_TESTS_ONLY=ON -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build --parallel 2
       - run: ctest --test-dir build --output-on-failure

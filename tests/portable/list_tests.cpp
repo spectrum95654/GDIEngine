@@ -1,7 +1,7 @@
-#include "LedoGDIListModel.hpp"
+#include "GDIListModel.hpp"
 #include <cassert>
 #include <climits>
-using namespace ledo_gdi;
+using namespace gdi_engine;
 int main(){ListMetrics m;assert(m.size()==0&&m.total()==0);assert(m.visible(0,100).end==0);assert(m.rebuild(nullptr,0));
  ListRowExtent rows[]={{54,0},{60,100},{80,0},{54,0}};assert(m.rebuild(rows,4));assert(m.total()==348);assert(m.top(2)==214);assert(m.height(1)==160);assert(m.hit(53)==0&&m.hit(54)==1&&m.hit(213)==1&&m.hit(214)==2&&m.hit(348)==4);assert(m.hit(-1)==4);
  auto v=m.visible(54,160);assert(v.first==1&&v.end==2);v=m.visible(53,162);assert(v.first==0&&v.end==3);assert(m.clamp_scroll(1000,100)==248);assert(m.reveal(1,200,100)==54);assert(m.reveal(2,0,100)==194);assert(m.reveal(2,200,100)==200);

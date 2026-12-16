@@ -1,9 +1,9 @@
 #include "studio.hpp"
-#include "LedoGDIUI.hpp"
+#include "GDIUI.hpp"
 #include <psapi.h>
 #include <iostream>
 #include <cstdint>
-using namespace ledo_gdi;
+using namespace gdi_engine;
 namespace {
 
 struct Sample {std::uint64_t cpu=0;SIZE_T working=0,private_bytes=0;DWORD gdi=0,user=0;LARGE_INTEGER time{};bool valid=false;};

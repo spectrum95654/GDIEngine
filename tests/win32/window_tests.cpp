@@ -1,6 +1,6 @@
-#include "LedoGDIWindow.hpp"
+#include "GDIWindow.hpp"
 #include <cassert>
-using namespace ledo_gdi;
+using namespace gdi_engine;
 static_assert(header_height==32&&header_icon_size==30&&header_button_width==28&&header_button_height==26&&header_button_radius==6&&header_action_icon_size==16&&header_gap==2);
 namespace {
 unsigned clicked=0;LRESULT CALLBACK host_proc(HWND h,UINT m,WPARAM w,LPARAM l){
@@ -11,7 +11,7 @@ void draw_test(HDC dc,RECT r,COLORREF ink,COLORREF paper,void*){GlyphCanvas c(dc
 }
 int main(){
  SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
- WNDCLASSW wc{};wc.lpfnWndProc=host_proc;wc.hInstance=GetModuleHandleW(nullptr);wc.lpszClassName=L"LedoGDI.Header.Test";assert(RegisterClassW(&wc));
+ WNDCLASSW wc{};wc.lpfnWndProc=host_proc;wc.hInstance=GetModuleHandleW(nullptr);wc.lpszClassName=L"GDI.Header.Test";assert(RegisterClassW(&wc));
  auto h=CreateWindowW(wc.lpszClassName,L"Test",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,0,0,600,300,nullptr,nullptr,wc.hInstance,nullptr);assert(h);
  HeaderButton actions[]={{123,L"Actualizar",HeaderCommand::Action,draw_test},{0,L"Cerrar",HeaderCommand::Close}};
  WindowHeader header;HeaderConfig cfg{L"PredatorNative x64",L"By Abel Elias Ledo Amachi",LoadIconW(nullptr,IDI_APPLICATION),false,actions,2};

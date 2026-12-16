@@ -1,8 +1,8 @@
-#include "LedoGDIGridModel.hpp"
+#include "GDIGridModel.hpp"
 #include <cassert>
-#include "LedoGDITsv.hpp"
+#include "GDITsv.hpp"
 #include <climits>
-using namespace ledo_gdi;
+using namespace gdi_engine;
 int main(){
  GridTsv t;assert(grid_parse_tsv(L"a\tb\r\nc\td\r\n",t)&&t.rows==2&&t.columns==2&&t.cells[3]==L"d");
  assert(grid_parse_tsv(L"\t",t)&&t.columns==2&&t.cells[0].empty()&&t.cells[1].empty());

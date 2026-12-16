@@ -1,6 +1,6 @@
-#include "LedoGDIWindowLayout.hpp"
+#include "GDIWindowLayout.hpp"
 #include <cassert>
-using namespace ledo_gdi;
+using namespace gdi_engine;
 int main(){
  const int widths[]={28,28,28,28};
  auto a=header_layout(450,96,widths,4);

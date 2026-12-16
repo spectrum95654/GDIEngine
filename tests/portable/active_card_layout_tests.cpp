@@ -1,6 +1,6 @@
-#include "LedoGDIActiveCardLayout.hpp"
+#include "GDIActiveCardLayout.hpp"
 #include <cassert>
-using namespace ledo_gdi;
+using namespace gdi_engine;
 int main(){
  auto a=active_card_layout(586,96,96);
  assert((a.primary_icon==Box{8,5,36,36}));assert((a.primary_text==Box{51,5,164,18}));

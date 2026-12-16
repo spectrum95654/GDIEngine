@@ -1,9 +1,9 @@
-#include "LedoGDIActionModel.hpp"
+#include "GDIActionModel.hpp"
 #include <cassert>
 #include <cwchar>
 #include <initializer_list>
 #include "../../examples/catalogs/icon_catalog_layout.hpp"
-using namespace ledo_gdi;
+using namespace gdi_engine;
 struct Point {int x,y;};
 struct GeometryProbe {
  int ops=0;

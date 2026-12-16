@@ -1,9 +1,9 @@
-#include "LedoGDIHistory.hpp"
-#include "LedoGDILayout.hpp"
+#include "GDIHistory.hpp"
+#include "GDILayout.hpp"
 #include <cassert>
 #include <vector>
 #include <climits>
-using namespace ledo_gdi;
+using namespace gdi_engine;
 int main(){
     HistorySeries<4> s;assert(s.size()==0);assert(s.add(1000,10));assert(s.add(1001,50));assert(!s.add(1000,99));assert(s.add(1001,40));assert(!s.add(1001,40));assert(s.size()==2);assert(s.at(1).value==40);
     s.add(1002,5);s.add(1003,20);s.add(1004,12);assert(s.size()==4&&s.at(0).tick==1001);assert(s.first_at_or_after(1003)==2);assert(s.first_at_or_after(1005)==4);assert(s.at(99).value==0);

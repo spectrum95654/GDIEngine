@@ -1,6 +1,6 @@
-#include "LedoGDIDialogLayout.hpp"
+#include "GDIDialogLayout.hpp"
 #include <cassert>
-using namespace ledo_gdi;
+using namespace gdi_engine;
 int main(){
  for(unsigned dpi:{96u,120u,144u,168u,192u,240u,288u}){
   auto a=dialog_layout(dpi,scale(800,dpi),scale(600,dpi),scale(70,dpi),true);

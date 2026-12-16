@@ -1,9 +1,9 @@
 #include "studio.hpp"
-#include "LedoGDIWidgets.hpp"
-#include "LedoGDIControls.hpp"
-#include "LedoGDIAction.hpp"
+#include "GDIWidgets.hpp"
+#include "GDIControls.hpp"
+#include "GDIAction.hpp"
 #include <array>
-using namespace ledo_gdi;
+using namespace gdi_engine;
 namespace {
 constexpr int slider_id=1,neutral_id=2,mode_id=3,status_id=4,enabled_id=5,loading_id=6,loading_first=200,first=100;
 constexpr const wchar_t* labels[]={L"Ultrafina",L"Compacta",L"Estándar",L"Gruesa",L"Porcentaje interno",L"Porcentaje externo",L"Segmentada",L"Vertical",L"Circular fina",L"Circular estándar",L"Circular gruesa",L"Sin porcentaje",L"Circular segmentada",L"Semicircular"};
@@ -23,7 +23,7 @@ ActionPresentation loading_presentation(int i,bool active){ActionPresentation a;
 void layout(HWND h){at(h,loading_id,12,642,210,32);for(int i=0;i<6;++i)at(h,loading_first+i,12+(i%3)*220,684+(i/3)*42,210,34);at(h,slider_id,12,8,350,32);at(h,neutral_id,374,8,180,32);at(h,mode_id,12,50,210,32);at(h,status_id,230,50,240,32);at(h,enabled_id,478,50,180,32);for(int i=0;i<7;++i)at(h,first+i,170,92+38*i,392,30);at(h,first+7,575,92,85,258);for(int i=8;i<count;++i)at(h,first+i,16+(i-8)%3*220,380+(i-8)/3*128,200,98);}
 void fonts(HWND h,State& s){GdiOwner<HFONT> f(create_font(dpi(h),standard_visual_metrics.text_size,default_font_face));if(!f)return;EnumChildWindows(h,[](HWND w,LPARAM f)->BOOL{SendMessageW(w,WM_SETFONT,f,FALSE);return TRUE;},reinterpret_cast<LPARAM>(f.get()));s.font=std::move(f);}
 void apply(HWND h,State& s){for(int i=0;i<count;++i){auto w=GetDlgItem(h,first+i);set_progress_options(w,options(i,s));EnableWindow(w,toggle_value(GetDlgItem(h,enabled_id)));}InvalidateRect(h,nullptr,FALSE);}
-LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){auto s=reinterpret_cast<State*>(GetWindowLongPtrW(h,GWLP_USERDATA));if(m==WM_NCCREATE){s=static_cast<State*>(reinterpret_cast<CREATESTRUCTW*>(l)->lpCreateParams);SetWindowLongPtrW(h,GWLP_USERDATA,reinterpret_cast<LONG_PTR>(s));}if(!s)return DefWindowProcW(h,m,w,l);if(m==ledo_gdi_theme_changed()&&m){InvalidateRect(h,nullptr,FALSE);return 0;}
+LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){auto s=reinterpret_cast<State*>(GetWindowLongPtrW(h,GWLP_USERDATA));if(m==WM_NCCREATE){s=static_cast<State*>(reinterpret_cast<CREATESTRUCTW*>(l)->lpCreateParams);SetWindowLongPtrW(h,GWLP_USERDATA,reinterpret_cast<LONG_PTR>(s));}if(!s)return DefWindowProcW(h,m,w,l);if(m==gdi_engine_theme_changed()&&m){InvalidateRect(h,nullptr,FALSE);return 0;}
  switch(m){case WM_CREATE:{if(!create_action_button(h,loading_id,L"Activar carga"))return -1;for(int i=0;i<6;++i)if(!create_action_button(h,loading_first+i,loading_labels[i],loading_presentation(i,false)))return -1;if(!create_slider(h,slider_id,0,100,65)||!create_toggle(h,neutral_id,L"Barra neutra",false)||!create_action_button(h,mode_id,L"Modo determinado")||!create_action_button(h,status_id,L"Estado normal")||!create_toggle(h,enabled_id,L"Habilitado",true))return -1;for(int i=0;i<count;++i)if(!create_progress(h,first+i,0,100,65,options(i,*s)))return -1;fonts(h,*s);layout(h);return 0;}
  case WM_SIZE:layout(h);InvalidateRect(h,nullptr,FALSE);return 0;case WM_DPICHANGED_AFTERPARENT:fonts(h,*s);layout(h);return 0;
  case WM_HSCROLL:if(reinterpret_cast<HWND>(l)==GetDlgItem(h,slider_id)){int v=slider_value(GetDlgItem(h,slider_id));for(int i=0;i<count;++i)SendMessageW(GetDlgItem(h,first+i),PBM_SETPOS,v,0);InvalidateRect(h,nullptr,FALSE);}return 0;
@@ -32,4 +32,4 @@ LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){auto s=reinterpret_cast<S
  return DefWindowProcW(h,m,w,l);
 }
 }
-studio::PagePtr studio::progress(HWND h){return make_page<State>(h,L"LedoGDI.Studio.Progress",proc,L"Progreso");}
+studio::PagePtr studio::progress(HWND h){return make_page<State>(h,L"GDI.Studio.Progress",proc,L"Progreso");}

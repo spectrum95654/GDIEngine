@@ -1,16 +1,16 @@
 #include "../studio/studio.hpp"
-#include "LedoGDIPredator.hpp"
-#include "LedoGDITheme.hpp"
-#include "LedoGDIList.hpp"
-#include "LedoGDIColorPicker.hpp"
-#include "LedoGDIControls.hpp"
-#include "LedoGDIAction.hpp"
-#include "LedoGDIVisualMetrics.hpp"
+#include "GDIPredator.hpp"
+#include "GDITheme.hpp"
+#include "GDIList.hpp"
+#include "GDIColorPicker.hpp"
+#include "GDIControls.hpp"
+#include "GDIAction.hpp"
+#include "GDIVisualMetrics.hpp"
 #include "icon_catalog_layout.hpp"
 #include "icon_catalog_names.hpp"
 #include <algorithm>
 #include <cwchar>
-using namespace ledo_gdi;
+using namespace gdi_engine;
 using namespace studio::icon_catalog;
 namespace {
 constexpr const wchar_t* categories[]={L"Hardware",L"Acciones",L"Navegación",L"Conectividad",L"Periféricos",L"Gráficos",L"Estados",L"PredatorNative",L"Listas",L"Botones semánticos"};
@@ -37,7 +37,7 @@ LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  auto s=reinterpret_cast<State*>(GetWindowLongPtrW(h,GWLP_USERDATA));
  if(m==WM_NCCREATE){s=static_cast<State*>(reinterpret_cast<CREATESTRUCTW*>(l)->lpCreateParams);SetWindowLongPtrW(h,GWLP_USERDATA,reinterpret_cast<LONG_PTR>(s));}
  if(!s)return DefWindowProcW(h,m,w,l);
- if(m==ledo_gdi_theme_changed()&&m){s->dark=w!=0;InvalidateRect(h,nullptr,FALSE);return 0;}
+ if(m==gdi_engine_theme_changed()&&m){s->dark=w!=0;InvalidateRect(h,nullptr,FALSE);return 0;}
  const auto dpi=GetDpiForWindow(h);auto px=[dpi](int a){return scale(a,dpi?dpi:96);};
  switch(m){
  case WM_CREATE:{s->dark=inherited_dark(h).value_or(false);s->category=create_dropdown(h,1,categories,10,1);s->mode=create_dropdown(h,2,modes,2,0);s->picker=create_action_button(h,3,L"Elegir color");s->theme=create_action_button(h,4,L"Tema claro / oscuro");s->prev=create_action_button(h,5,L"Anterior");s->next=create_action_button(h,6,L"Siguiente");if(!s->category||!s->mode||!s->picker||!s->theme||!s->prev||!s->next)return -1;layout(h,*s);refresh(h,*s);return 0;}
@@ -52,4 +52,4 @@ LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  }return DefWindowProcW(h,m,w,l);
 }
 }
-studio::PagePtr studio::icons(HWND parent){return make_page<State>(parent,L"LedoGDIEngine.Catalog",proc,L"Iconos");}
+studio::PagePtr studio::icons(HWND parent){return make_page<State>(parent,L"GDIEngine.Catalog",proc,L"Iconos");}

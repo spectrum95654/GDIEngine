@@ -1,7 +1,7 @@
-#include "LedoGDIInteractionModel.hpp"
+#include "GDIInteractionModel.hpp"
 #include <cassert>
 #include <climits>
-using namespace ledo_gdi;
+using namespace gdi_engine;
 int main(){
  assert(stepped_value(INT_MAX,INT_MIN,INT_MAX,10,1)==INT_MAX);
  assert(stepped_value(INT_MIN,INT_MIN,INT_MAX,10,-1)==INT_MIN);

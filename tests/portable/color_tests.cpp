@@ -1,9 +1,9 @@
-#include "LedoGDIColorModel.hpp"
-#include "LedoGDIProfileGeometry.hpp"
+#include "GDIColorModel.hpp"
+#include "GDIProfileGeometry.hpp"
 #include <cassert>
 #include <initializer_list>
 #include <limits>
-using namespace ledo_gdi::color_model;
+using namespace gdi_engine::color_model;
 struct Point{int x,y;};
 struct Recorder {
  unsigned count=0;void line(int,int,int,int){++count;}void circle(int,int,int){++count;}void rounded(int,int,int,int,int){++count;}
@@ -15,6 +15,6 @@ int main(){
  assert(hex(L"#00ffA0")&&pixel(*hex(L"#00ffA0"))==0x00ffa0);assert(!hex(L"12345")&&!hex(L"zzzzzz"));assert(component(L"255")==255&&!component(L"256")&&!component(L"-1"));
  assert(spectrum_pixel(unpack(0xff0000),0,0,320,180)==0xffffff);assert(spectrum_pixel(unpack(0xff0000),319,0,320,180)==0xff0000);assert(spectrum_pixel(unpack(0xff0000),319,179,320,180)==0);assert(spectrum_pixel(unpack(0xff0000),0,0,1,1)==0xff0000);
  assert(hue(std::numeric_limits<double>::infinity())==0);
- for(int i=0;i<5;++i){Recorder r;ledo_gdi::predator_geometry::profile(r,i);assert(r.count>0);}
- for(int i=0;i<13;++i){Recorder r;ledo_gdi::predator_geometry::osd(r,i);assert(r.count>0);}
+ for(int i=0;i<5;++i){Recorder r;gdi_engine::predator_geometry::profile(r,i);assert(r.count>0);}
+ for(int i=0;i<13;++i){Recorder r;gdi_engine::predator_geometry::osd(r,i);assert(r.count>0);}
 }

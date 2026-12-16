@@ -1,4 +1,4 @@
-name: LedoGDIEngine audit x64
+name: GDIEngine audit x64
 on:
   workflow_dispatch:
   push:
@@ -15,7 +15,7 @@ jobs:
         shell: pwsh
         run: |
           $watch = [Diagnostics.Stopwatch]::StartNew()
-          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DLEDO_GDI_TESTS=ON -DLEDO_GDI_BUILD_STUDIO=ON
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DGDI_ENGINE_TESTS=ON -DGDI_ENGINE_BUILD_STUDIO=ON
           $code = $LASTEXITCODE
           $watch.Stop()
           "- Configure full: $([math]::Round($watch.Elapsed.TotalSeconds, 2)) s" >> $env:GITHUB_STEP_SUMMARY
@@ -58,37 +58,37 @@ jobs:
           exit $code
       - shell: pwsh
         run: |
-          $p = Start-Process -FilePath build/Release/LedoGDIStudio.exe -ArgumentList @("--benchmark", "benchmark.csv") -Wait -PassThru -NoNewWindow
+          $p = Start-Process -FilePath build/Release/GDIStudio.exe -ArgumentList @("--benchmark", "benchmark.csv") -Wait -PassThru -NoNewWindow
           if ($p.ExitCode -ne 0) { exit $p.ExitCode }
       - name: Compare full and selective static consumer
         shell: pwsh
         run: |
-          cmake -S . -B full-smoke -G "Visual Studio 17 2022" -A x64 -DLEDO_GDI_SELECTIVE_SMOKE=ON
+          cmake -S . -B full-smoke -G "Visual Studio 17 2022" -A x64 -DGDI_ENGINE_SELECTIVE_SMOKE=ON
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          cmake --build full-smoke --config Release --target ledo_gdi_selective_smoke --parallel 2
+          cmake --build full-smoke --config Release --target gdi_engine_selective_smoke --parallel 2
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          cmake -S . -B selective -G "Visual Studio 17 2022" -A x64 -DLEDO_GDI_SELECTIVE_SMOKE=ON -DLEDO_GDI_MODULES=NONE '-DLEDO_GDI_BASIC_GLYPHS=System;Refresh' -DLEDO_GDI_PREDATOR_GLYPHS=NONE -DLEDO_GDI_LIST_GLYPHS=NONE
+          cmake -S . -B selective -G "Visual Studio 17 2022" -A x64 -DGDI_ENGINE_SELECTIVE_SMOKE=ON -DGDI_ENGINE_MODULES=NONE '-DGDI_ENGINE_BASIC_GLYPHS=System;Refresh' -DGDI_ENGINE_PREDATOR_GLYPHS=NONE -DGDI_ENGINE_LIST_GLYPHS=NONE
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          cmake --build selective --config Release --target ledo_gdi_selective_smoke --parallel 2
+          cmake --build selective --config Release --target gdi_engine_selective_smoke --parallel 2
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $a = & full-smoke/Release/ledo_gdi_selective_smoke.exe
+          $a = & full-smoke/Release/gdi_engine_selective_smoke.exe
           if ($LASTEXITCODE -ne 0 -or $a -ne 'Selected core icons: 6') { throw 'Full catalogue smoke failed' }
-          $b = & selective/Release/ledo_gdi_selective_smoke.exe
+          $b = & selective/Release/gdi_engine_selective_smoke.exe
           if ($LASTEXITCODE -ne 0 -or $b -ne 'Selected core icons: 2') { throw 'Selective catalogue smoke failed' }
-          @('build,exe_bytes', ('full,' + (Get-Item full-smoke/Release/ledo_gdi_selective_smoke.exe).Length), ('selective,' + (Get-Item selective/Release/ledo_gdi_selective_smoke.exe).Length)) | Set-Content selective-size.csv
+          @('build,exe_bytes', ('full,' + (Get-Item full-smoke/Release/gdi_engine_selective_smoke.exe).Length), ('selective,' + (Get-Item selective/Release/gdi_engine_selective_smoke.exe).Length)) | Set-Content selective-size.csv
       - name: Validate isolated window module
         shell: pwsh
         run: |
-          cmake -S . -B window-only -G "Visual Studio 17 2022" -A x64 -DLEDO_GDI_MODULES=window -DLEDO_GDI_BASIC_GLYPHS=NONE -DLEDO_GDI_PREDATOR_GLYPHS=NONE -DLEDO_GDI_LIST_GLYPHS=NONE -DLEDO_GDI_WINDOW_SMOKE=ON
+          cmake -S . -B window-only -G "Visual Studio 17 2022" -A x64 -DGDI_ENGINE_MODULES=window -DGDI_ENGINE_BASIC_GLYPHS=NONE -DGDI_ENGINE_PREDATOR_GLYPHS=NONE -DGDI_ENGINE_LIST_GLYPHS=NONE -DGDI_ENGINE_WINDOW_SMOKE=ON
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          cmake --build window-only --config Release --target ledo_gdi_window_tests --parallel 2
+          cmake --build window-only --config Release --target gdi_engine_window_tests --parallel 2
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           ctest --test-dir window-only -C Release --output-on-failure
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Validate isolated scrollbar module
         shell: pwsh
         run: |
-          cmake -S . -B scroll-only -G "Visual Studio 17 2022" -A x64 -DLEDO_GDI_MODULES=scrollbar -DLEDO_GDI_BASIC_GLYPHS=NONE -DLEDO_GDI_PREDATOR_GLYPHS=NONE -DLEDO_GDI_LIST_GLYPHS=NONE -DLEDO_GDI_SCROLLBAR_SMOKE=ON
+          cmake -S . -B scroll-only -G "Visual Studio 17 2022" -A x64 -DGDI_ENGINE_MODULES=scrollbar -DGDI_ENGINE_BASIC_GLYPHS=NONE -DGDI_ENGINE_PREDATOR_GLYPHS=NONE -DGDI_ENGINE_LIST_GLYPHS=NONE -DGDI_ENGINE_SCROLLBAR_SMOKE=ON
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cmake --build scroll-only --config Release --parallel 2
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -97,7 +97,7 @@ jobs:
       - name: Validate isolated action module
         shell: pwsh
         run: |
-          cmake -S . -B action-only -G "Visual Studio 17 2022" -A x64 -DLEDO_GDI_MODULES=action_buttons -DLEDO_GDI_BASIC_GLYPHS=NONE -DLEDO_GDI_PREDATOR_GLYPHS=NONE -DLEDO_GDI_LIST_GLYPHS=NONE '-DLEDO_GDI_ACTION_GLYPHS=Accept;Cancel' -DLEDO_GDI_ACTION_SMOKE=ON
+          cmake -S . -B action-only -G "Visual Studio 17 2022" -A x64 -DGDI_ENGINE_MODULES=action_buttons -DGDI_ENGINE_BASIC_GLYPHS=NONE -DGDI_ENGINE_PREDATOR_GLYPHS=NONE -DGDI_ENGINE_LIST_GLYPHS=NONE '-DGDI_ENGINE_ACTION_GLYPHS=Accept;Cancel' -DGDI_ENGINE_ACTION_SMOKE=ON
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cmake --build action-only --config Release --parallel 2
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -109,19 +109,19 @@ jobs:
           'module,test_exe_bytes' | Set-Content module-smoke-size.csv
           foreach ($module in @('input','popup','tooltip','widgets','grid')) {
             $dir = "$module-only"
-            cmake -S . -B $dir -G "Visual Studio 17 2022" -A x64 "-DLEDO_GDI_MODULES=$module" -DLEDO_GDI_BASIC_GLYPHS=NONE -DLEDO_GDI_PREDATOR_GLYPHS=NONE -DLEDO_GDI_LIST_GLYPHS=NONE -DLEDO_GDI_INTERACTION_SMOKE=ON
+            cmake -S . -B $dir -G "Visual Studio 17 2022" -A x64 "-DGDI_ENGINE_MODULES=$module" -DGDI_ENGINE_BASIC_GLYPHS=NONE -DGDI_ENGINE_PREDATOR_GLYPHS=NONE -DGDI_ENGINE_LIST_GLYPHS=NONE -DGDI_ENGINE_INTERACTION_SMOKE=ON
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             cmake --build $dir --config Release --parallel 2
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             ctest --test-dir $dir -C Release --output-on-failure
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            $exe = Get-Item "$dir/Release/ledo_gdi_${module}_tests.exe"
+            $exe = Get-Item "$dir/Release/gdi_engine_${module}_tests.exe"
             "$module,$($exe.Length)" | Add-Content module-smoke-size.csv
           }
       - name: Validate isolated controls module with dynamic tooltips
         shell: pwsh
         run: |
-          cmake -S . -B controls-only -G "Visual Studio 17 2022" -A x64 -DLEDO_GDI_MODULES=controls -DLEDO_GDI_BASIC_GLYPHS=NONE -DLEDO_GDI_PREDATOR_GLYPHS=NONE -DLEDO_GDI_LIST_GLYPHS=NONE
+          cmake -S . -B controls-only -G "Visual Studio 17 2022" -A x64 -DGDI_ENGINE_MODULES=controls -DGDI_ENGINE_BASIC_GLYPHS=NONE -DGDI_ENGINE_PREDATOR_GLYPHS=NONE -DGDI_ENGINE_LIST_GLYPHS=NONE
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cmake --build controls-only --config Release --parallel 2
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -137,7 +137,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: cmake -S . -B build -DLEDO_GDI_PORTABLE_TESTS_ONLY=ON -DCMAKE_BUILD_TYPE=Debug '-DCMAKE_CXX_FLAGS=-fsanitize=undefined -fno-sanitize-recover=undefined'
+      - run: cmake -S . -B build -DGDI_ENGINE_PORTABLE_TESTS_ONLY=ON -DCMAKE_BUILD_TYPE=Debug '-DCMAKE_CXX_FLAGS=-fsanitize=undefined -fno-sanitize-recover=undefined'
       - run: cmake --build build --parallel 2
       - run: ctest --test-dir build --output-on-failure
   module-audit:

@@ -1,8 +1,8 @@
-#include "LedoGDIUI.hpp"
-#include "LedoGDIResources.hpp"
+#include "GDIUI.hpp"
+#include "GDIResources.hpp"
 #include <cassert>
 #include <type_traits>
-using namespace ledo_gdi;
+using namespace gdi_engine;
 namespace {
 struct StudioLikeState { GdiOwner<HFONT> font; };
 struct StudioLikePage { StudioLikeState state{}; };

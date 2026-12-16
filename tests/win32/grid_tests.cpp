@@ -1,7 +1,7 @@
-#include "LedoGDIGrid.hpp"
+#include "GDIGrid.hpp"
 #include <cassert>
 #include <cwchar>
-using namespace ledo_gdi;
+using namespace gdi_engine;
 struct Data{int reads=0,last=-1,edited=-1;bool typed=false;int pasted=0;};
 void text(void* ctx,int row,int col,wchar_t* out,int cap) noexcept{auto& d=*static_cast<Data*>(ctx);++d.reads;d.last=row;swprintf(out,cap,L"%d:%d",row,col);}
 bool commit(void* ctx,int row,int col,const wchar_t* value) noexcept{auto& d=*static_cast<Data*>(ctx);if(col!=1||wcscmp(value,d.typed?L"12.50":L"nuevo"))return false;d.edited=row;return true;}

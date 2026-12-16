@@ -1,7 +1,7 @@
-#include "LedoGDIStrokeModel.hpp"
+#include "GDIStrokeModel.hpp"
 #include <cassert>
 #include <array>
-using namespace ledo_gdi;
+using namespace gdi_engine;
 int main(){
  using namespace stroke_model;
  assert(coverage({5,5},{0,5},{10,5},1)==255);
