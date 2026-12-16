@@ -91,7 +91,7 @@ function(ledo_gdi_windows_development)
   endif()
   if(LEDO_GDI_BUILD_STUDIO)
     add_executable(LedoGDIStudio WIN32
-      examples/studio/main.cpp examples/studio/advanced.cpp examples/studio/diagnostics.cpp examples/studio/components.cpp
+      examples/studio/main.cpp examples/studio/advanced.cpp examples/studio/diagnostics.cpp examples/studio/components.cpp examples/studio/progress.cpp
       examples/catalogs/catalog.cpp examples/catalogs/control_catalog.cpp examples/catalogs/extra_catalog.cpp
       examples/demos/demo.cpp examples/demos/scrollbar_demo.cpp examples/demos/window_demo.cpp
       tests/benchmarks/benchmark.cpp resources/LedoGDIStudio.rc)

@@ -14,13 +14,13 @@ int main(){
  auto h=CreateWindowW(wc.lpszClassName,L"Test",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,0,0,600,300,nullptr,nullptr,wc.hInstance,nullptr);assert(h);
  HeaderButton actions[]={{123,L"Actualizar",HeaderCommand::Action,draw_test},{0,L"Cerrar",HeaderCommand::Close}};
  WindowHeader header;HeaderConfig cfg{L"PredatorNative x64",L"By Abel Elias Ledo Amachi",LoadIconW(nullptr,IDI_APPLICATION),false,actions,2};
- assert(header.create(h,cfg));header.place(500,96);assert(header.height()==44);
- RECT r{};assert(GetClientRect(header.hwnd(),&r)&&r.bottom==44);
- assert(header.button(0)&&header.button(1));assert(GetClientRect(header.button(1),&r)&&r.right==34&&r.bottom==32);
+ assert(header.create(h,cfg));header.place(500,96);assert(header.height()==32);
+ RECT r{};assert(GetClientRect(header.hwnd(),&r)&&r.bottom==32);
+ assert(header.button(0)&&header.button(1));assert(GetClientRect(header.button(1),&r)&&r.right==32&&r.bottom==30);
  SendMessageW(header.button(0),BM_CLICK,0,0);assert(clicked==1);
  header.set_enabled(0,false);assert(!IsWindowEnabled(header.button(0)));header.set_enabled(0,true);assert(IsWindowEnabled(header.button(0)));
  header.place(100,96);assert(!(GetWindowLongPtrW(header.button(0),GWL_STYLE)&WS_VISIBLE));assert(GetWindowLongPtrW(header.button(1),GWL_STYLE)&WS_VISIBLE);
- header.place(500,144);assert(header.height()==66);assert(GetClientRect(header.button(1),&r)&&r.right==51&&r.bottom==48);
+ header.place(500,144);assert(header.height()==48);assert(GetClientRect(header.button(1),&r)&&r.right==48&&r.bottom==45);
  header.set_dark(true);header.set_dark(false);
  // Exercise paint into an offscreen DC, independent of monitor visibility.
  auto dc=CreateCompatibleDC(nullptr);assert(dc);auto bmp=CreateBitmap(80,80,1,32,nullptr);assert(bmp);auto old=SelectObject(dc,bmp);assert(old&&old!=HGDI_ERROR);

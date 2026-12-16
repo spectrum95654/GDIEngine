@@ -16,6 +16,7 @@ int main(){
  assert(grid_set_sort(g,0,true)&&!grid_set_sort(g,2,true));assert(grid_set_rows(g,2)&&grid_selection(g)==-1);assert(grid_select(g,0));SendMessageW(g,WM_KEYDOWN,VK_DOWN,0);assert(grid_selection(g)==1);
  assert(grid_set_multiple(g,true)&&grid_select_range(g,0,2,true)&&grid_selected_count(g)==2);
  assert(grid_select_range(g,0,1,false)&&!grid_row_selected(g,0)&&grid_row_selected(g,1));
+ GridStyle modern;modern.circular_checks=true;modern.alternate=true;assert(grid_set_style(g,modern)&&grid_fit_columns(g));modern.selectable=false;assert(grid_set_style(g,modern)&&grid_selected_count(g)==0&&!grid_select(g,0));modern.selectable=true;assert(grid_set_style(g,modern));
  assert(grid_set_editor(g,commit,1));assert(grid_begin_edit(g,0,1));auto e=GetDlgItem(g,3);assert(e);SetWindowTextW(e,L"invalid");assert(!grid_end_edit(g,true));SetWindowTextW(e,L"nuevo");assert(grid_end_edit(g,true)&&data.edited==0&&!IsWindow(e));
  data.typed=true;assert(grid_set_edit_spec(g,fixed));assert(grid_begin_edit(g,0,1));e=GetDlgItem(g,3);SetWindowTextW(e,L"21.00");assert(!grid_end_edit(g,true));SetWindowTextW(e,L"12.50");assert(grid_end_edit(g,true));data.typed=false;assert(grid_set_edit_spec(g,nullptr));
  assert(grid_set_tree(g,node,toggle));assert(grid_select(g,0));SendMessageW(g,WM_KEYDOWN,VK_RIGHT,0);assert(grid_select(g,2));assert(grid_set_tree(g,nullptr,nullptr));

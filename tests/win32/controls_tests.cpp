@@ -13,7 +13,7 @@ int main(){
     assert(dropdown_value(drop)==1);set_dropdown(drop,2);assert(dropdown_value(drop)==2);
     auto theme=dark_theme();ToggleStyle style{&theme,nullptr};assert(style_toggle(toggle,style));
     HWND controls[]={toggle,slider,drop};Box b[]={{10,10,250,30},{10,50,250,30},{10,90,250,180}};apply_layout(parent,controls,b,3);
-    DibSurface surface;assert(surface.ensure(nullptr,400));SendMessageW(toggle,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(surface.dc()),PRF_CLIENT);GdiFlush();assert(GetPixel(surface.dc(),249,29)==theme.background);
+    DibSurface surface;assert(surface.ensure(nullptr,400));assert(set_slider_style(slider,{false,true}));SendMessageW(slider,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(surface.dc()),PRF_CLIENT);assert(set_slider_style(slider,{true,false}));SendMessageW(toggle,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(surface.dc()),PRF_CLIENT);GdiFlush();assert(GetPixel(surface.dc(),249,29)==theme.background);
     assert(set_dropdown_theme(drop,theme));
     SendMessageW(drop,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(surface.dc()),PRF_CLIENT);
     GdiFlush();HIGHCONTRASTW hc{sizeof(hc)};if(SystemParametersInfoW(SPI_GETHIGHCONTRAST,sizeof(hc),&hc,0)&&!(hc.dwFlags&HCF_HIGHCONTRASTON))assert(GetPixel(surface.dc(),120,5)==theme.surface);

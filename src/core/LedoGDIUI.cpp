@@ -52,34 +52,38 @@ void DrawContext::toggle(RECT r,bool on,bool enabled) const {
 }
 void DrawContext::slider(RECT r,int value,int low,int high,bool enabled) const {
     if(!visible(dc_,r))return;
-    const int radius=(std::max)(1,px(6)),left=r.left+radius,right=r.right-radius;
-    if(right<=left||r.bottom-r.top<2*radius)return;
-    const int cy=(r.top+r.bottom)/2,half=(std::max)(1,px(2));
-    const int pos=left+slider_offset(value,low,high,right-left);
-    RECT track{left,cy-half,right,cy+half},active{left,cy-half,pos,cy+half};
-    fill(dc_,track,theme_.border);const auto ink=enabled?theme_.accent:theme_.muted;
-    if(valid(active))fill(dc_,active,ink);disk(dc_,pos,cy,radius,ink);
+    const int radius=std::min<int>(px(9),(r.bottom-r.top)/2),left=r.left+radius,right=r.right-radius;
+    if(right<=left||radius<1)return;
+    const int cy=(r.top+r.bottom)/2,pos=left+slider_offset(value,low,high,right-left);
+    smooth_controls::slider(dc_,left,right,cy,left,pos,radius,std::max(1,px(2)),theme_.background,theme_.border,enabled?theme_.accent:theme_.muted,enabled?theme_.surface:theme_.disabled,theme_.border,false,true,false,false);
 }
 void DrawContext::progress(RECT r,int value,int low,int high) const {
     ProgressModel model;if(!model.set_range(low,high))return;model.set_value(value);progress(r,model);
 }
 void DrawContext::progress(RECT r,const ProgressModel& model,unsigned phase,HFONT font,bool enabled) const {
     if(!visible(dc_,r)||model.high<=model.low)return;
-    const int width=r.right-r.left,height=r.bottom-r.top;
-    const int diameter=std::max(1,std::min(width,height));
-    const auto ink=progress_ink(theme_,model.options.status,enabled);
-    DcState guard(dc_);if(!guard)return;
-    IntersectClipRect(dc_,r.left,r.top,r.right,r.bottom);
-    background(r);rounded(dc_,r,diameter,theme_.border,theme_.border);
-    const bool indeterminate=model.options.mode==ProgressMode::Indeterminate;
-    const auto span=indeterminate?progress_span(width,phase):ProgressSpan{0,slider_offset(model.value,model.low,model.high,width)};
-    RECT active{r.left+span.start,r.top,r.left+span.end,r.bottom};
-    if(valid(active))rounded(dc_,active,std::min<int>(diameter,active.right-active.left),ink,ink);
-    if(model.options.percentage&&!indeterminate&&height>=px(14)){
-        const auto label=progress_percent_text(model.percent());
-        const UINT flags=DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX;
-        text(r,label.data(),font,progress_contrast(theme_.border),flags);
-        if(valid(active)){DcState clip(dc_);if(clip){IntersectClipRect(dc_,active.left,active.top,active.right,active.bottom);text(r,label.data(),font,progress_contrast(ink),flags);}}
+    const auto& opt=model.options;const auto ink=progress_ink(theme_,opt.status,enabled);
+    DcState guard(dc_);if(!guard)return;IntersectClipRect(dc_,r.left,r.top,r.right,r.bottom);background(r);
+    const bool vertical=opt.shape==ProgressShape::Vertical,indeterminate=opt.mode==ProgressMode::Indeterminate;
+    RECT bar=r,label=r;
+    if(opt.label==ProgressLabel::Outside){if(vertical){bar.bottom-=px(18);label.top=bar.bottom;}else{bar.right-=px(42);label.left=bar.right;}}
+    if(opt.thickness>0){int n=px(std::clamp(opt.thickness,1,128));if(vertical){n=std::min<int>(n,bar.right-bar.left);bar.left+=(bar.right-bar.left-n)/2;bar.right=bar.left+n;}else{n=std::min<int>(n,bar.bottom-bar.top);bar.top+=(bar.bottom-bar.top-n)/2;bar.bottom=bar.top+n;}}
+    if(!valid(bar))return;
+    const int len=vertical?bar.bottom-bar.top:bar.right-bar.left,thick=vertical?bar.right-bar.left:bar.bottom-bar.top;
+    const int rad=opt.radius<0?thick/2:std::min(thick/2,px(std::clamp(opt.radius,0,128)));
+    const auto span=indeterminate?progress_span(len,phase):ProgressSpan{0,slider_offset(model.value,model.low,model.high,len)};
+    const bool inside=opt.show_label()&&!indeterminate&&opt.label!=ProgressLabel::Outside;
+    const auto text_value=progress_percent_text(model.percent());const UINT flags=DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX;
+    auto region=[&](int a,int b){return vertical?RECT{bar.left,bar.bottom-b,bar.right,bar.bottom-a}:RECT{bar.left+a,bar.top,bar.left+b,bar.bottom};};
+    const int segments=static_cast<int>(opt.segment_count());
+    for(int i=0;i<segments;++i){int a=static_cast<int>(static_cast<long long>(len)*i/segments),b=static_cast<int>(static_cast<long long>(len)*(i+1)/segments);if(segments>1&&i+1<segments)b-=std::min(px(2),std::max(0,b-a-1));if(b<=a)continue;
+      auto base=region(a,b);smooth_controls::pill(dc_,base,theme_.background,theme_.border,rad);
+      int start=std::max(a,span.start),end=std::min(b,span.end);if(end>start){if(start==a&&end==b)smooth_controls::pill(dc_,base,theme_.background,ink,rad);else {DcState clip(dc_);if(clip){GdiOwner<HRGN> mask(rad?CreateRoundRectRgn(base.left,base.top,base.right,base.bottom,2*rad,2*rad):CreateRectRgn(base.left,base.top,base.right,base.bottom));if(mask)ExtSelectClipRgn(dc_,mask.get(),RGN_AND);smooth_controls::pill(dc_,region(start,end),theme_.border,ink,rad);}}}
     }
+    if(opt.show_label()&&!indeterminate&&opt.label==ProgressLabel::Outside)text(label,text_value.data(),font,theme_.text,flags);
+    if(inside&&r.bottom-r.top>=px(14)){text(bar,text_value.data(),font,progress_contrast(theme_.border),flags);
+     for(int i=0;i<segments;++i){int a=static_cast<int>(static_cast<long long>(len)*i/segments),b=static_cast<int>(static_cast<long long>(len)*(i+1)/segments);if(segments>1&&i+1<segments)b-=std::min(px(2),std::max(0,b-a-1));a=std::max(a,span.start);b=std::min(b,span.end);if(b<=a)continue;auto active=region(a,b);DcState clip(dc_);if(clip){auto n=std::min<int>(rad,std::min(active.right-active.left,active.bottom-active.top)/2);GdiOwner<HRGN> mask(n?CreateRoundRectRgn(active.left,active.top,active.right,active.bottom,2*n,2*n):CreateRectRgn(active.left,active.top,active.right,active.bottom));if(mask)ExtSelectClipRgn(dc_,mask.get(),RGN_AND);else IntersectClipRect(dc_,active.left,active.top,active.right,active.bottom);text(bar,text_value.data(),font,progress_contrast(ink),flags);}}
+    }
+
 }
 }

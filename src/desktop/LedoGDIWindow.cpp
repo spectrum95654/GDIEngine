@@ -45,7 +45,7 @@ bool WindowHeader::create(HWND parent,const HeaderConfig& c) noexcept{
  if(!RegisterClassExW(&wc)&&GetLastError()!=ERROR_CLASS_ALREADY_EXISTS)return false;
  INITCOMMONCONTROLSEX ic{sizeof(ic),ICC_WIN95_CLASSES};if(!InitCommonControlsEx(&ic))return false;
  if(GetAncestor(parent,GA_ROOTOWNER)==parent&&!inherited_dark(parent)&&!set_window_theme(parent,c.dark))return false;
- parent_=parent;title_=c.title?c.title:L"";credits_=c.credits?c.credits:L"";icon_=c.icon;dark_=inherited_dark(parent).value_or(c.dark);count_=c.count;
+ logical_height_=std::clamp(c.logical_height,32,96);parent_=parent;title_=c.title?c.title:L"";credits_=c.credits?c.credits:L"";icon_=c.icon;dark_=inherited_dark(parent).value_or(c.dark);count_=c.count;
  for(std::size_t i=0;i<count_;++i)buttons_[i]=c.buttons[i];
  fonts(window_dpi(parent));RECT rc{};GetClientRect(parent,&rc);
  auto h=CreateWindowExW(WS_EX_CONTROLPARENT,header_class,L"",WS_CHILD|WS_CLIPCHILDREN,0,0,rc.right,height(),parent,nullptr,wc.hInstance,this);
@@ -73,7 +73,7 @@ void WindowHeader::place(int width,unsigned dpi) noexcept{
 void WindowHeader::relayout() noexcept{
  if(!hwnd_)return;RECT rc{};GetClientRect(hwnd_,&rc);
  std::array<int,header_max_buttons> widths{};for(std::size_t i=0;i<count_;++i)widths[i]=buttons_[i].logical_width;
- layout_=header_layout(rc.right,dpi_,widths.data(),count_,icon_!=nullptr);
+ layout_=header_layout(rc.right,dpi_,widths.data(),count_,icon_!=nullptr,logical_height_);
  for(std::size_t i=0;i<count_;++i){if(!children_[i])continue;auto b=layout_.buttons[i];
   if(!b.width){if(hot_==children_[i])hover(nullptr);if(GetFocus()==children_[i])SetFocus(parent_);ShowWindow(children_[i],SW_HIDE);continue;}
   SetWindowPos(children_[i],nullptr,b.x,b.y,b.width,b.height,SWP_NOZORDER|SWP_NOACTIVATE|SWP_SHOWWINDOW);
@@ -94,9 +94,10 @@ LRESULT CALLBACK WindowHeader::button_proc(HWND h,UINT m,WPARAM w,LPARAM l,UINT_
 void WindowHeader::paint_button(const DRAWITEMSTRUCT& d) noexcept{
  if(d.CtlID==0||d.CtlID>count_)return;const auto& b=buttons_[d.CtlID-1];auto p=palette(dark_);const bool disabled=(d.itemState&ODS_DISABLED)!=0,down=(d.itemState&ODS_SELECTED)!=0,hot=d.hwndItem==hot_;
  auto ink=disabled?p.muted:p.text, paper=disabled?p.bg:down?p.pressed:hot?p.hover:p.paper,border=p.border;
+ if(!disabled&&(hot||down)){auto t=dark_?dark_theme():light_theme();ink=border=t.accent;paper=down?mix_color(t.selected,t.accent,18):t.selected;}
  if(b.command==HeaderCommand::Close&&!disabled&&(hot||down)){ink=border=RGB(209,52,56);paper=down?RGB(249,201,205):RGB(253,232,234);}
  const auto r=d.rcItem;DcState guard(d.hDC);if(!guard)return;IntersectClipRect(d.hDC,r.left,r.top,r.right,r.bottom);fill(d.hDC,r,p.bg);rounded(d.hDC,r,scale(2*header_button_radius,dpi_),paper,border);
- const int n=scale(16,dpi_),cy=(r.top+r.bottom)/2,cx=b.show_text?r.left+scale(14,dpi_):(r.left+r.right)/2;
+ const int n=scale(20,dpi_),cy=(r.top+r.bottom)/2,cx=b.show_text?r.left+scale(14,dpi_):(r.left+r.right)/2;
  const bool has_icon=b.paint_icon||b.command!=HeaderCommand::Action;
  if(b.paint_icon){try{b.paint_icon(d.hDC,{cx-n/2,cy-n/2,cx-n/2+n,cy-n/2+n},ink,paper,b.context);}catch(...){/* Do not unwind across WndProc. */}}
  else if(has_icon){GlyphCanvas c(d.hDC,cx,cy,n,ink,paper,20,2,&scratch_);
@@ -108,7 +109,7 @@ void WindowHeader::paint_button(const DRAWITEMSTRUCT& d) noexcept{
  if(b.show_text){RECT tr=r;tr.left+=scale(has_icon?27:4,dpi_);tr.right-=scale(4,dpi_);
   const Theme theme=dark_?dark_theme():light_theme();DrawContext text_glyph(d.hDC,dpi_,theme);text_glyph.text(tr,b.label,credits_font_.get(),ink,DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX|DT_END_ELLIPSIS);
  }
- if((d.itemState&ODS_FOCUS)&&!(d.itemState&ODS_NOFOCUSRECT)){RECT f=r;InflateRect(&f,-scale(4,dpi_),-scale(4,dpi_));DrawFocusRect(d.hDC,&f);}
+ if((d.itemState&ODS_FOCUS)&&!(d.itemState&ODS_NOFOCUSRECT)){RECT f=r;InflateRect(&f,-scale(4,dpi_),-scale(4,dpi_));if(f.right>f.left&&f.bottom>f.top){DcState fg(d.hDC);if(fg){SelectObject(d.hDC,GetStockObject(NULL_BRUSH));SelectObject(d.hDC,GetStockObject(DC_PEN));SetDCPenColor(d.hDC,p.focus);RoundRect(d.hDC,f.left,f.top,f.right,f.bottom,6,6);}}}
 }
 void WindowHeader::activate(std::size_t i) noexcept{
  if(i>=count_||!buttons_[i].enabled)return;const auto b=buttons_[i];auto parent=parent_;
@@ -127,7 +128,7 @@ LRESULT CALLBACK WindowHeader::proc(HWND h,UINT m,WPARAM w,LPARAM l){
  case WM_ERASEBKGND:return 1;
  case WM_PAINT:{PaintScope paint(h);auto dc=paint.dc();if(!dc)return 0;const auto p=palette(s->dark_);fill(dc,paint.dirty(),p.bg);const auto theme=s->dark_?dark_theme():light_theme();DrawContext c(dc,s->dpi_,theme);const auto& r=s->layout_;
   const RECT ir=rect(r.icon);if(s->icon_&&r.icon.width&&RectVisible(dc,&ir))DrawIconEx(dc,r.icon.x,r.icon.y,s->icon_,r.icon.width,r.icon.height,0,nullptr,DI_NORMAL);
-  c.text(rect(r.title),s->title_,s->title_font_.get(),p.text);c.text(rect(r.credits),s->credits_,s->credits_font_.get(),p.muted);
+  c.text(rect(r.title),s->title_,s->title_font_.get(),p.text);
   RECT rc{};GetClientRect(h,&rc);if(rc.bottom>0)fill(dc,{0,rc.bottom-1,rc.right,rc.bottom},p.border);return 0;}
  case WM_DRAWITEM:if(l){s->paint_button(*reinterpret_cast<const DRAWITEMSTRUCT*>(l));return TRUE;}break;
  case WM_COMMAND:if(HIWORD(w)==BN_CLICKED&&LOWORD(w)>0&&LOWORD(w)<=s->count_&&reinterpret_cast<HWND>(l)==s->children_[LOWORD(w)-1]){s->activate(LOWORD(w)-1);return 0;}break;

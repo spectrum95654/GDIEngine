@@ -6,6 +6,14 @@ namespace ledo_gdi {
 // The host supplies text into a bounded buffer for visible cells only; callback
 // must not mutate/destroy the grid, pump messages or throw. UI thread only.
 struct GridColumn {const wchar_t* title;int width;};
+struct GridStyle {int row_height=28,header_height=30;bool alternate=false,horizontal_lines=true,vertical_lines=false;bool circular_checks=false;bool hover=true,rounded_border=true,selectable=true;};
+using GridIconPainter=void(*)(HDC,RECT,COLORREF,COLORREF) noexcept;
+struct GridCellVisual {COLORREF color=CLR_INVALID;bool show_icon=false;NoticeKind icon=NoticeKind::Info;GridIconPainter painter=nullptr;bool semantic_color=false;};
+using GridVisual=GridCellVisual(*)(void*,int,int) noexcept;
+bool grid_set_style(HWND,const GridStyle&) noexcept;
+bool grid_set_visual(HWND,GridVisual) noexcept;
+bool grid_fit_columns(HWND) noexcept;
+bool grid_copy_selection(HWND) noexcept;
 using GridText=void(*)(void* context,int row,int column,wchar_t* buffer,int capacity) noexcept;
 inline constexpr UINT LEDO_GDI_GRID_SELECTION=static_cast<UINT>(-1810),LEDO_GDI_GRID_SORT=static_cast<UINT>(-1811);
 struct GridNotification {NMHDR hdr;int row,column;bool ascending;};

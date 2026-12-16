@@ -23,4 +23,24 @@ constexpr ActiveCardLayout active_card_layout(int width,int height,unsigned dpi)
  for(int i=0;i<3;++i){int l=8+195*i;out.metric_icons[i]=icon(l+1,54,l+33,86,32);out.metric_labels[i]=box(l+39,48,l+185,65);out.metric_values[i]=box(l+39,65,l+185,94);}
  return out;
 }
+// Generic two-line parameter card; host supplies ordinary engine controls.
+// Geometry is independent of data, devices and HWND creation.
+struct ParameterCardOptions {bool icon=true,slider=true,number=true,unit=true,automatic=true;int icon_size=20;};
+struct ParameterCardLayout {Box icon,title,value,slider,number,unit,automatic;};
+inline ParameterCardLayout parameter_card_layout(int width,int height,unsigned dpi,ParameterCardOptions options={}) noexcept {
+ ParameterCardLayout out{};if(width<=0||height<=0)return out;
+ int pad=std::min(scale(10,dpi),width/2),top=std::min(scale(6,dpi),height/2),inner=width-2*pad;
+ const bool controls=options.slider||options.number||options.unit||options.automatic;
+ int row=controls?std::min(scale(30,dpi),std::max(0,(height-2*top)/2)):0;
+ int head=height-2*top-row-(row?std::min(scale(6,dpi),std::max(0,height-2*top-row)):0);
+ int n=options.icon?std::max(0,std::min({scale(std::clamp(options.icon_size,8,48),dpi),head,inner/3})):0;
+ out.icon={pad,top+(head-n)/2,n,n};int title_x=pad+n+(n?std::min(scale(7,dpi),std::max(0,inner-n)):0);
+ int right=width-pad,value_width=std::min(scale(140,dpi),std::max(0,(right-title_x)/2));
+ out.title={title_x,top,std::max(0,right-value_width-title_x),head};out.value={right-value_width,top,value_width,head};
+ if(row){LayoutItem items[4]{};Box slots[4]{};Box* target[4]{};std::size_t count=0;auto add=[&](bool visible,LayoutItem item,Box& box){if(visible){items[count]=item;target[count++]=&box;}};
+  add(options.slider,{0,1},out.slider);add(options.number,{44,0},out.number);add(options.unit,{12,0},out.unit);add(options.automatic,{104,0},out.automatic);
+  if(stack_layout({pad,height-top-row,inner,row},Axis::Horizontal,dpi,4,items,slots,count))for(std::size_t i=0;i<count;++i)*target[i]=slots[i];}
+ return out;
+}
+
 }

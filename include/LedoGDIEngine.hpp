@@ -89,6 +89,7 @@ public:
   if(complete)*complete=static_cast<bool>(pen);
  }
  GlyphCanvas(const GlyphCanvas&)=delete;GlyphCanvas& operator=(const GlyphCanvas&)=delete;
+ int size_pixels() const noexcept{return size;}
  void line(int x,int y,int a,int b){if(saved){MoveToEx(dc,x,y,nullptr);LineTo(dc,a,b);}}
  void path(std::initializer_list<POINT> p){if(saved)Polyline(dc,p.begin(),static_cast<int>(p.size()));}
  void curve(int x,int y,std::initializer_list<POINT> p){if(saved){MoveToEx(dc,x,y,nullptr);PolyBezierTo(dc,p.begin(),static_cast<DWORD>(p.size()));}}

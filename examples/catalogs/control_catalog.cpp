@@ -25,7 +25,7 @@ void layout(HWND h){auto d=dpi(h);auto p=[d](int n){return scale(n,d);};RECT r{}
  at(table_id,p(12),246,half,130);at(grid_id,right,246,half,130);at(expand_id,p(12),386,width,30);at(multi_dropdown_id,p(12),426,width,32);at(multi_id,p(12),466,width,60);at(ring_id,p(12),538,p(70),70);at(loading_id,p(94),542,std::max(1,width-p(82)),20);at(loading_mode_id,p(94),570,std::max(1,width-p(82)),30);
 }
 BOOL CALLBACK font_child(HWND h,LPARAM l){SendMessageW(h,WM_SETFONT,static_cast<WPARAM>(l),FALSE);return TRUE;}
-void fonts(HWND h,State& s){GdiOwner<HFONT> f(create_font(dpi(h),13,L"Segoe UI"));if(!f)return;EnumChildWindows(h,font_child,reinterpret_cast<LPARAM>(f.get()));s.font=std::move(f);}
+void fonts(HWND h,State& s){GdiOwner<HFONT> f(create_font(dpi(h),standard_visual_metrics.text_size,default_font_face));if(!f)return;EnumChildWindows(h,font_child,reinterpret_cast<LPARAM>(f.get()));s.font=std::move(f);}
 HWND button(HWND h,int id,const wchar_t* label){return create_action_button(h,id,label);}
 void small_text(void* ctx,int row,int col,wchar_t* buffer,int capacity) noexcept {auto s=static_cast<State*>(ctx);int i=s->ascending?row:1-row;const wchar_t* labels[]={L"1. Progreso",L"2. Decimal"};const wchar_t* statuses[]={L"GDI + Win32",L"GDI + EDIT"};swprintf_s(buffer,capacity,L"%ls",col?statuses[i]:labels[i]);}
 void multi_text(void*,int row,int,wchar_t* buffer,int capacity) noexcept {swprintf_s(buffer,capacity,L"Opción %lc",static_cast<wchar_t>(L'A'+row));}

@@ -1,4 +1,5 @@
 #include "LedoGDICheckGeometry.hpp"
+#include "LedoGDIActionGeometry.hpp"
 #include "LedoGDIList.hpp"
 #include <cwchar>
 #include "LedoGDISelection.hpp"
@@ -91,7 +92,7 @@ void draw_list_glyph(HDC dc, ListGlyph icon, RECT b, COLORREF color, COLORREF ba
  default: break;
 
 #if LEDO_GDI_LIST_Refresh
-case ListGlyph::Refresh: curve({p(20,8),p(15,-1),p(3,3),p(3,12),p(3,22),p(17,25),p(21,15)});line({p(20,2),p(20,8),p(14,8)});break;
+case ListGlyph::Refresh: action_geometry::action_glyph<action_geometry::ActionIcon::Refresh>(c);break;
 #endif
 
 #if LEDO_GDI_LIST_Sun
@@ -147,7 +148,7 @@ case ListGlyph::Stop: rect(5,5,19,19);break;
 #endif
 
 #if LEDO_GDI_LIST_Info
-case ListGlyph::Info: ellipse(3,3,21,21);line({p(12,11),p(12,17)});line({p(12,7),p(12,8)});break;
+case ListGlyph::Info: action_geometry::action_glyph<action_geometry::ActionIcon::Info>(c);break;
 #endif
 
 #if LEDO_GDI_LIST_Check

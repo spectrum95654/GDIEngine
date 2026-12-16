@@ -1,5 +1,6 @@
 #include "LedoGDIWidgets.hpp"
 #include <cmath>
+#include "LedoGDISmoothControls.hpp"
 #include "LedoGDIAdvancedModel.hpp"
 #include "LedoGDIGridModel.hpp"
 #include <windowsx.h>
@@ -16,15 +17,17 @@ HWND child(HWND p,int id,const wchar_t* cls,const wchar_t* text,DWORD style,DWOR
  if(h){auto f=SendMessageW(p,WM_GETFONT,0,0);SendMessageW(h,WM_SETFONT,f?f:reinterpret_cast<WPARAM>(GetStockObject(DEFAULT_GUI_FONT)),FALSE);}return h;
 }
 bool common(DWORD flags){INITCOMMONCONTROLSEX ic{sizeof(ic),flags};return InitCommonControlsEx(&ic)!=FALSE;}
-void paint_radio(HWND h,HDC dc){if(!dc)return;RECT r{};GetClientRect(h,&r);auto t=theme(h);auto d=dpi(h);DrawContext c(dc,d,t);c.background(r);
+void paint_radio(HWND h,HDC dc,bool hover){if(!dc)return;DcState guard(dc);if(!guard)return;RECT r{};GetClientRect(h,&r);auto t=theme(h);auto d=dpi(h);DrawContext c(dc,d,t);c.background(r);
  const bool enabled=IsWindowEnabled(h)!=FALSE,checked=SendMessageW(h,BM_GETCHECK,0,0)==BST_CHECKED;const int rad=std::min<int>(scale(8,d),r.bottom/2-1),x=scale(4,d)+rad,y=r.bottom/2;
- if(rad>0&&r.right>x+rad){DcState g(dc);if(g){SelectObject(dc,GetStockObject(DC_PEN));SelectObject(dc,GetStockObject(DC_BRUSH));SetDCPenColor(dc,enabled&&checked?t.accent:t.border);SetDCBrushColor(dc,t.surface);Ellipse(dc,x-rad,y-rad,x+rad+1,y+rad+1);if(checked&&rad>2){int a=std::max(1,rad/2);SetDCPenColor(dc,enabled?t.accent:t.muted);SetDCBrushColor(dc,enabled?t.accent:t.muted);Ellipse(dc,x-a,y-a,x+a+1,y+a+1);}}}
- wchar_t text[512]{};GetWindowTextW(h,text,512);r.left=x+rad+scale(6,d);auto f=reinterpret_cast<HFONT>(SendMessageW(h,WM_GETFONT,0,0));c.text(r,text,f,enabled?t.text:t.muted);if(GetFocus()==h&&!(SendMessageW(h,WM_QUERYUISTATE,0,0)&UISF_HIDEFOCUS)&&r.right>r.left)DrawFocusRect(dc,&r);}
-LRESULT CALLBACK radio_proc(HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR){
+ if(rad>0&&r.right>x+rad){const bool focused=GetFocus()==h&&!(SendMessageW(h,WM_QUERYUISTATE,0,0)&UISF_HIDEFOCUS);const auto edge=!enabled?t.muted:(checked||focused||hover)?t.accent:t.border;smooth_controls::disc(dc,x,y,rad,t.background,enabled?t.surface:t.disabled,edge,focused?2:1,checked?std::max(1,rad*5/9):0);}
+ wchar_t text[512]{};GetWindowTextW(h,text,512);r.left=x+rad+scale(6,d);auto f=reinterpret_cast<HFONT>(SendMessageW(h,WM_GETFONT,0,0));c.text(r,text,f,enabled?t.text:t.muted);}
+LRESULT CALLBACK radio_proc(HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR ref){
  if(m==WM_NCDESTROY){RemoveWindowSubclass(h,radio_proc,id);return DefSubclassProc(h,m,w,l);}
  if(m==WM_ERASEBKGND)return 1;
- if(m==WM_PAINT){PaintScope p(h);paint_radio(h,p.dc());return 0;}
- if(m==WM_PRINTCLIENT){paint_radio(h,reinterpret_cast<HDC>(w));return 0;}
+ if(m==WM_MOUSEMOVE&&!ref){TRACKMOUSEEVENT e{sizeof(e),TME_LEAVE,h,0};if(TrackMouseEvent(&e)){SetWindowSubclass(h,radio_proc,id,1);InvalidateRect(h,nullptr,FALSE);}}
+ if(m==WM_MOUSELEAVE&&ref){SetWindowSubclass(h,radio_proc,id,0);InvalidateRect(h,nullptr,FALSE);}
+ if(m==WM_PAINT){PaintScope p(h);paint_radio(h,p.dc(),ref!=0);return 0;}
+ if(m==WM_PRINTCLIENT){paint_radio(h,reinterpret_cast<HDC>(w),ref!=0);return 0;}
  auto result=DefSubclassProc(h,m,w,l);switch(m){case BM_SETCHECK:case BM_SETSTATE:case WM_SETTEXT:case WM_SETFONT:case WM_ENABLE:case WM_SETFOCUS:case WM_KILLFOCUS:case WM_UPDATEUISTATE:case WM_DPICHANGED_AFTERPARENT:case WM_SETTINGCHANGE:case WM_SYSCOLORCHANGE:case WM_THEMECHANGED:if(IsWindow(h))InvalidateRect(h,nullptr,FALSE);break;default:if(m==ledo_gdi_theme_changed()&&IsWindow(h))InvalidateRect(h,nullptr,FALSE);break;}return result;
 }
 constexpr UINT_PTR progress_timer=0x59C;
@@ -43,7 +46,7 @@ void sync_progress(HWND h,ProgressControl& s) noexcept {
 
 void paint_progress(HWND h,HDC dc,ProgressControl& s){
  if(!dc)return;RECT r{};GetClientRect(h,&r);auto t=theme(h);auto d=dpi(h);const bool enabled=IsWindowEnabled(h)!=FALSE;
- if(s.model.options.shape==ProgressShape::Ring){DrawContext c(dc,d,t);c.background(r);paint_progress_ring(dc,r,d,t,s.model,s.phase,s.font,enabled);}
+ if(s.model.options.shape==ProgressShape::Ring||s.model.options.shape==ProgressShape::Semicircle){DrawContext c(dc,d,t);c.background(r);paint_progress_ring(dc,r,d,t,s.model,s.phase,s.font,enabled);}
  else DrawContext(dc,d,t).progress(r,s.model,s.phase,s.font,enabled);
 }
 int native_progress_status(ProgressStatus s) noexcept {return s==ProgressStatus::Error?PBST_ERROR:s==ProgressStatus::Paused?PBST_PAUSED:PBST_NORMAL;}
@@ -127,20 +130,16 @@ void paint_progress_ring(HDC dc,RECT r,unsigned d,const Theme& t,int value,int l
 }
 void paint_progress_ring(HDC dc,RECT r,unsigned d,const Theme& t,const ProgressModel& model,unsigned phase,HFONT font,bool enabled) noexcept {
  if(!dc||!RectVisible(dc,&r)||model.high<=model.low)return;
- const int thickness=std::max(1,scale(3,d));const int size=std::min<int>(r.right-r.left,r.bottom-r.top)-2*thickness;if(size<4)return;
- const int x=r.left+(r.right-r.left)/2,y=r.top+(r.bottom-r.top)/2,rad=size/2;
- const auto ink=progress_ink(t,model.options.status,enabled);
- GdiOwner<HPEN> track(CreatePen(PS_SOLID,thickness,t.border)),active(CreatePen(PS_SOLID,thickness,ink));
- DcState g(dc);if(!g||!track||!active)return;IntersectClipRect(dc,r.left,r.top,r.right,r.bottom);
- SelectObject(dc,GetStockObject(NULL_BRUSH));SelectObject(dc,track.get());Ellipse(dc,x-rad,y-rad,x+rad+1,y+rad+1);
- const bool indeterminate=model.options.mode==ProgressMode::Indeterminate;
+ const bool semi=model.options.shape==ProgressShape::Semicircle;const bool indeterminate=model.options.mode==ProgressMode::Indeterminate;
+ const int thickness=std::max(1,scale(std::clamp(model.options.thickness?model.options.thickness:6,1,64),d));
  const double fraction=indeterminate?0.25:static_cast<double>(static_cast<std::int64_t>(std::clamp(model.value,model.low,model.high))-model.low)/(static_cast<std::int64_t>(model.high)-model.low);
- if(fraction>0){SelectObject(dc,active.get());if(fraction>=1)Ellipse(dc,x-rad,y-rad,x+rad+1,y+rad+1);else{
-   constexpr double tau=6.283185307179586;const double start=indeterminate?tau*(phase%1000)/1000.0:0;
-   std::array<POINT,65> points{};const int steps=std::max(1,static_cast<int>(std::ceil(64*fraction)));
-   for(int i=0;i<=steps;++i){const double angle=start+tau*fraction*i/steps;points[i]={x+static_cast<int>(std::lround(rad*std::sin(angle))),y-static_cast<int>(std::lround(rad*std::cos(angle)))};}Polyline(dc,points.data(),steps+1);
- }}
- if(model.options.percentage&&!indeterminate&&size>=scale(36,d)){const auto text=progress_percent_text(model.percent());DrawContext(dc,d,t).text({x-rad+thickness,y-rad+thickness,x+rad-thickness,y+rad-thickness},text.data(),font,enabled?t.text:t.muted,DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX);}
+ DcState g(dc);if(!g)return;IntersectClipRect(dc,r.left,r.top,r.right,r.bottom);
+ const auto ink=progress_ink(t,model.options.status,enabled);
+ RECT art=r;const bool outside=model.options.label==ProgressLabel::Outside;
+ if(outside&&r.bottom-r.top>scale(24,d))art.bottom-=scale(18,d);
+ smooth_controls::ring(dc,art,thickness,fraction,indeterminate?(semi?3.141592653589793:6.283185307179586)*(phase%1000)/1000.0:0,semi,model.options.segment_count(),model.options.radius!=0,t.background,t.border,ink);
+ if(model.options.show_label()&&!indeterminate&&art.right-art.left>=scale(32,d)){const auto text=progress_percent_text(model.percent());RECT label=outside?RECT{r.left,art.bottom,r.right,r.bottom}:art;if(semi&&!outside)label.top+=(art.bottom-art.top)/2;DrawContext(dc,d,t).text(label,text.data(),font,enabled?t.text:t.muted,DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX);}
+
 }
 
 namespace {

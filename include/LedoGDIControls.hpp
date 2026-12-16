@@ -3,6 +3,7 @@
 #include "LedoGDIResources.hpp"
 #include "LedoGDIDropdown.hpp"
 #include <commctrl.h>
+#include "LedoGDIVisualMetrics.hpp"
 namespace ledo_gdi {
 // HWNDs belong to the parent. Fonts are borrowed. The native checkbox and
 // trackbar own input, focus, accessibility and notification behavior.
@@ -25,6 +26,8 @@ void unstyle_toggle(HWND hwnd)noexcept;
 // Route parent WM_NOTIFY/NM_CUSTOMDRAW from a horizontal trackbar here.
 // The native thumb and channel geometry remain authoritative.
 LRESULT paint_slider(NMCUSTOMDRAW& draw,const Theme& theme)noexcept;
+LRESULT paint_slider(NMCUSTOMDRAW& draw,const Theme& theme,const SliderStyle& style)noexcept;
+bool set_slider_style(HWND control,const SliderStyle& style) noexcept;
 // Themed action popup: returns zero on cancellation, one-based index on selection.
 int popup_dropdown(HWND anchor,const wchar_t* const* items,int count,int selected)noexcept;
 // Standard keyboard traversal. Host calls before TranslateMessage/DispatchMessage.

@@ -56,7 +56,7 @@ inline void emblem(HDC dc,int cx,int cy,int size,COLORREF ink,COLORREF paper){
  c.solid({{61,2},{49,19},{34,32},{32,62},{43,47},{43,36},{50,29},{50,46},{61,35}});
 }
 inline void cooling_icon(HDC dc,int cx,int cy,int size,int index,COLORREF ink,COLORREF paper){
- if(index==1){module_icon(dc,cx-size/6,cy,size*2/3,1,ink,paper);GlyphCanvas c(dc,cx+size/3,cy,size/2,ink,paper);c.path({{4,10},{12,2},{20,10}});c.line(12,2,12,22);return;}
+ if(index==1){module_icon(dc,cx-size/4,cy,size/2,1,ink,paper);GlyphCanvas c(dc,cx+size/4,cy,size/2,ink,paper);c.path({{4,10},{12,2},{20,10}});c.line(12,2,12,22);return;}
  GlyphCanvas c(dc,cx,cy,size,ink,paper,24,2);
  if(index==0){c.curve(3,10,{{3,2},{13,1},{19,5}});c.path({{22,2},{22,8},{16,8}});c.line(19,5,22,8);c.curve(21,14,{{21,22},{11,23},{5,19}});c.path({{2,22},{2,16},{8,16}});c.line(5,19,2,16);}
  else if(index==2){for(int i=0;i<3;++i){int y=5+7*i,x=i==0?8:i==1?16:10;c.line(2,y,x-3,y);c.line(x+3,y,22,y);c.circle(x,y,3);}}
@@ -66,7 +66,7 @@ inline void cooling_icon(HDC dc,int cx,int cy,int size,int index,COLORREF ink,CO
 inline void rgb_device_icon(HDC dc,int cx,int cy,int size,int index,COLORREF ink=fg,COLORREF paper=bg){
  if(index==2){{GlyphCanvas c(dc,cx,cy,size,ink,paper,32,2);c.rounded(5,3,27,24,3);c.path({{5,24},{1,29},{31,29},{27,24}});}emblem(dc,cx,cy-size/12,size*45/100,ink,paper);return;}
  GlyphCanvas c(dc,cx,cy,size,ink,paper,32,2);
- if(index==0){c.rounded(2,6,30,26,5);for(int y:{11,16})for(int x:{6,11,16,21,26})c.line(x,y,x+1,y);c.line(8,21,24,21);}
+ if(index==0){c.rounded(2,6,30,26,5);if(size<=20){for(int x:{8,16,24})c.line(x,12,x+2,12);}else{for(int y:{11,16})for(int x:{6,11,16,21,26})c.line(x,y,x+1,y);}c.line(8,21,24,21);}
  else if(index==1){c.rounded(5,5,27,27,7);c.curve(10,20,{{4,12},{11,8},{16,8},{21,8},{28,12},{22,20}});c.line(16,17,21,11);c.filled_circle(16,17,1);}
 
 }
@@ -77,7 +77,7 @@ inline void rgb_label_icon(HDC dc,int cx,int cy,int size,unsigned kind,COLORREF 
  else if(kind==4){c.path({{3,18},{12,6},{21,18}});c.line(12,6,12,22);}
  else{c.path({{2,12},{8,6},{8,18},{2,12}});c.path({{22,12},{16,6},{16,18},{22,12}});}
 }
-inline void power_icon(HDC dc,int cx,int cy,int size,int index,COLORREF paper,COLORREF ink=fg){GlyphCanvas c(dc,cx,cy,size,ink,paper,40,2);if(index<2){c.rounded(8,8,32,32,6);for(int p:{13,20,27}){c.line(p,3,p,8);c.line(p,32,p,37);c.line(3,p,8,p);c.line(32,p,37,p);}if(index==0)c.path({{12,22},{16,22},{19,15},{23,25},{26,18},{29,18}});else c.solid({{22,12},{14,22},{20,22},{17,29},{27,18},{21,18}});}else{c.rounded(3,9,37,32,6);for(int x:{13,27}){c.circle(x,20,7);c.filled_circle(x,20,2);c.line(x,16,x+2,14);c.line(x+4,20,x+6,22);c.line(x,24,x-2,26);c.line(x-4,20,x-6,18);}c.path({{8,32},{8,36},{22,36},{22,32}});c.line(3,5,3,36);}}
+inline void power_icon(HDC dc,int cx,int cy,int size,int index,COLORREF paper,COLORREF ink=fg){GlyphCanvas c(dc,cx,cy,size,ink,paper,40,2);if(index<2){c.rounded(8,8,32,32,6);for(int p:{13,20,27}){c.line(p,3,p,8);c.line(p,32,p,37);c.line(3,p,8,p);c.line(32,p,37,p);}if(index==0)c.path({{12,22},{16,22},{19,15},{23,25},{26,18},{29,18}});else c.solid({{22,12},{14,22},{20,22},{17,29},{27,18},{21,18}});}else{c.rounded(3,9,37,32,6);for(int x:{13,27}){c.circle(x,20,7);c.filled_circle(x,20,2);if(size>20){c.line(x,16,x+2,14);c.line(x+4,20,x+6,22);c.line(x,24,x-2,26);c.line(x-4,20,x-6,18);}}c.path({{8,32},{8,36},{22,36},{22,32}});c.line(3,5,3,36);}}
 inline void text_font(HDC dc,HFONT font,const wchar_t* value,RECT r,UINT flags,COLORREF color=fg){int s=SaveDC(dc);SelectObject(dc,font);SetBkMode(dc,TRANSPARENT);SetTextColor(dc,color);DrawTextW(dc,value,-1,&r,flags|DT_NOPREFIX);RestoreDC(dc,s);}
 using action_geometry::ActionIcon;
 using action_geometry::action_glyph;

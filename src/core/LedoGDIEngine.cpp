@@ -29,11 +29,11 @@ void geometry(GlyphCanvas& c,Glyph glyph) {
 #endif
 #if LEDO_GDI_BASIC_Graphics
     case Glyph::Graphics:
-        c.rounded(5,5,19,19,3); c.rounded(9,9,15,15,2); for(int x:{9,15}) {c.line(x,2,x,5);c.line(x,19,x,22);c.line(2,x,5,x);c.line(19,x,22,x);} break;
+        c.rounded(3,6,21,18,3);c.circle(8,12,3);c.circle(16,12,3);c.line(3,4,3,20);c.line(7,18,7,21);c.line(15,18,15,21); break;
 #endif
 #if LEDO_GDI_BASIC_Report
     case Glyph::Report:
-        file_outline(c); c.line(8,11,17,11); c.line(8,15,17,15); c.line(8,19,14,19); break;
+        file_outline(c); c.line(8,11,17,11); c.line(8,15,17,15); if(c.size_pixels()>20)c.line(8,19,14,19); break;
 #endif
 #if LEDO_GDI_BASIC_Refresh
     case Glyph::Refresh:
@@ -41,19 +41,19 @@ void geometry(GlyphCanvas& c,Glyph glyph) {
 #endif
 #if LEDO_GDI_BASIC_Save
     case Glyph::Save:
-        c.rounded(3,2,21,22,3); c.path({{7,2},{7,9},{17,9},{17,2}}); c.rounded(7,13,17,22,2); break;
+        action_geometry::action_glyph<action_geometry::ActionIcon::Save>(c); break;
 #endif
 #if LEDO_GDI_BASIC_Search
-    case Glyph::Search: c.circle(10,10,6);c.line(15,15,21,21); break;
+    case Glyph::Search: c.circle(10,10,7);c.line(15,15,21,21); break;
 #endif
 #if LEDO_GDI_BASIC_Filter
-    case Glyph::Filter: c.path({{3,4},{21,4},{15,12},{15,20},{9,17},{9,12},{3,4}}); break;
+    case Glyph::Filter: c.path({{3,4},{21,4},{14,13},{14,21},{10,18},{10,13},{3,4}}); break;
 #endif
 #if LEDO_GDI_BASIC_Copy
-    case Glyph::Copy: c.rounded(8,7,21,22,2);c.path({{5,17},{3,17},{3,2},{16,2},{16,5}}); break;
+    case Glyph::Copy: c.rounded(9,9,21,21,3);c.path({{5,16},{3,16},{3,3},{16,3},{16,5}}); break;
 #endif
 #if LEDO_GDI_BASIC_Paste
-    case Glyph::Paste: c.rounded(5,4,19,22,2);c.rounded(8,2,16,7,2); break;
+    case Glyph::Paste: c.path({{8,4},{5,4},{5,21},{19,21},{19,4},{16,4}});c.rounded(8,2,16,7,3); break;
 #endif
 #if LEDO_GDI_BASIC_Add
     case Glyph::Add: c.line(12,4,12,20);c.line(4,12,20,12); break;
@@ -65,13 +65,13 @@ void geometry(GlyphCanvas& c,Glyph glyph) {
     case Glyph::Delete: action_geometry::action_glyph<action_geometry::ActionIcon::Trash>(c); break;
 #endif
 #if LEDO_GDI_BASIC_Edit
-    case Glyph::Edit: c.path({{3,21},{4,15},{16,3},{21,8},{9,20},{3,21}});c.line(13,6,18,11); break;
+    case Glyph::Edit: c.path({{3,21},{5,14},{16,3},{21,8},{10,19},{3,21}});c.line(13,6,18,11); break;
 #endif
 #if LEDO_GDI_BASIC_Folder
     case Glyph::Folder: c.path({{2,5},{9,5},{12,8},{22,8},{22,20},{2,20},{2,5}}); break;
 #endif
 #if LEDO_GDI_BASIC_FolderOpen
-    case Glyph::FolderOpen: c.path({{2,20},{2,5},{9,5},{12,8},{20,8},{20,11}});c.path({{2,20},{6,11},{23,11},{19,20},{2,20}}); break;
+    case Glyph::FolderOpen: c.path({{2,20},{2,5},{9,5},{12,8},{20,8},{20,11}});c.path({{2,20},{6,11},{22,11},{18,20},{2,20}}); break;
 #endif
 #if LEDO_GDI_BASIC_File
     case Glyph::File: file_outline(c); break;
@@ -86,34 +86,34 @@ void geometry(GlyphCanvas& c,Glyph glyph) {
     case Glyph::Bluetooth: c.path({{6,6},{18,17},{12,22},{12,2},{18,7},{6,18}}); break;
 #endif
 #if LEDO_GDI_BASIC_Ethernet
-    case Glyph::Ethernet: c.path({{3,5},{21,5},{21,16},{16,16},{16,20},{8,20},{8,16},{3,16},{3,5}});for(int x:{7,10,13,16})c.line(x,6,x,10); break;
+    case Glyph::Ethernet: c.path({{3,5},{21,5},{21,16},{16,16},{16,20},{8,20},{8,16},{3,16},{3,5}});if(c.size_pixels()<=20){for(int x:{8,12,16})c.line(x,6,x,10);}else{for(int x:{7,10,13,16})c.line(x,6,x,10); } break;
 #endif
 #if LEDO_GDI_BASIC_Usb
     case Glyph::Usb: c.line(12,21,12,3);c.path({{9,6},{12,2},{15,6}});c.path({{12,16},{6,12},{6,8}});c.circle(6,6,2);c.path({{12,12},{18,8},{18,6}});c.rounded(16,2,20,6,1); break;
 #endif
 #if LEDO_GDI_BASIC_Drive
-    case Glyph::Drive: c.rounded(3,3,21,21,3);c.circle(12,10,4);c.line(12,10,17,15);c.filled_circle(17,18,1); break;
+    case Glyph::Drive: c.rounded(3,3,21,21,3);c.circle(12,10,4);c.line(12,10,17,15);if(c.size_pixels()>20)c.filled_circle(17,18,1); break;
 #endif
 #if LEDO_GDI_BASIC_Mouse
     case Glyph::Mouse: c.rounded(6,2,18,22,10);c.line(12,2,12,10);c.line(6,10,18,10); break;
 #endif
 #if LEDO_GDI_BASIC_BarChart
-    case Glyph::BarChart: c.path({{3,2},{3,21},{23,21}});c.rounded(6,12,9,19,1);c.rounded(12,7,15,19,1);c.rounded(18,3,21,19,1); break;
+    case Glyph::BarChart: c.path({{3,3},{3,21},{22,21}});c.line(8,17,8,13);c.line(13,17,13,9);c.line(18,17,18,5); break;
 #endif
 #if LEDO_GDI_BASIC_HistoryChart
-    case Glyph::HistoryChart: c.path({{3,2},{3,21},{23,21}});c.path({{4,15},{7,10},{11,17},{15,7},{18,11},{22,4}}); break;
+    case Glyph::HistoryChart: c.path({{3,3},{3,21},{22,21}});c.path({{4,15},{7,10},{11,17},{15,7},{18,11},{22,4}}); break;
 #endif
 #if LEDO_GDI_BASIC_CurveEditor
-    case Glyph::CurveEditor: c.path({{3,2},{3,21},{23,21}});c.path({{4,17},{10,14},{15,6},{22,6}});for(auto p:{POINT{4,17},POINT{10,14},POINT{15,6},POINT{22,6}})c.circle(p.x,p.y,1); break;
+    case Glyph::CurveEditor: c.path({{3,3},{3,21},{22,21}});c.path({{4,17},{10,14},{15,6},{22,6}});for(auto p:{POINT{4,17},POINT{10,14},POINT{15,6},POINT{22,6}})c.filled_circle(p.x,p.y,1); break;
 #endif
 #if LEDO_GDI_BASIC_Activity
     case Glyph::Activity: c.path({{2,12},{7,12},{10,4},{14,20},{17,12},{22,12}}); break;
 #endif
 #if LEDO_GDI_BASIC_Temperature
-    case Glyph::Temperature: c.rounded(9,2,15,17,6);c.circle(12,18,4);c.line(12,7,12,18); break;
+    case Glyph::Temperature: c.path({{9,15},{9,5}});c.curve(9,5,{{9,1},{15,1},{15,5}});c.line(15,5,15,15);c.curve(15,15,{{20,20},{15,23},{12,22},{8,22},{5,18},{9,15}});c.line(12,8,12,18); break;
 #endif
 #if LEDO_GDI_BASIC_Warning
-    case Glyph::Warning: c.path({{12,2},{23,21},{1,21},{12,2}});c.line(12,8,12,14);c.filled_circle(12,17,1); break;
+    case Glyph::Warning: c.path({{12,3},{22,21},{2,21},{12,3}});c.line(12,8,12,14);c.filled_circle(12,17,1); break;
 #endif
 #if LEDO_GDI_BASIC_Error
     case Glyph::Error: c.circle(12,12,10);c.line(8,8,16,16);c.line(16,8,8,16); break;
@@ -125,13 +125,13 @@ void geometry(GlyphCanvas& c,Glyph glyph) {
     case Glyph::Pause: c.line(9,5,9,19);c.line(15,5,15,19); break;
 #endif
 #if LEDO_GDI_BASIC_Lock
-    case Glyph::Lock: c.rounded(5,10,19,22,2);c.curve(8,10,{{8,-1},{16,-1},{16,10}});c.line(12,15,12,18); break;
+    case Glyph::Lock: c.rounded(5,10,19,21,3);c.line(8,10,8,6);c.curve(8,6,{{8,1},{16,1},{16,6}});c.line(16,6,16,10);c.line(12,15,12,17); break;
 #endif
 #if LEDO_GDI_BASIC_Unlock
-    case Glyph::Unlock: c.rounded(5,10,19,22,2);c.curve(8,10,{{8,-1},{16,-1},{16,5}});c.line(12,15,12,18); break;
+    case Glyph::Unlock: c.rounded(5,10,19,21,3);c.line(8,10,8,6);c.curve(8,6,{{8,1},{16,1},{16,6}});c.line(12,15,12,17); break;
 #endif
 #if LEDO_GDI_BASIC_Terminal
-    case Glyph::Terminal: c.rounded(2,3,22,21,2);c.path({{6,7},{10,11},{6,15}});c.line(13,16,18,16); break;
+    case Glyph::Terminal: c.rounded(3,4,21,20,3);c.path({{7,8},{11,12},{7,16}});c.line(13,16,17,16); break;
 #endif
 #if LEDO_GDI_BASIC_Tree
     case Glyph::Tree: c.path({{4,3},{4,19},{9,19}});c.line(4,10,9,10);c.rounded(9,7,21,12,2);c.rounded(9,16,21,21,2); break;

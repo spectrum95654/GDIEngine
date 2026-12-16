@@ -21,7 +21,7 @@ LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  if(m==ledo_gdi_theme_changed()&&m){s->dark=w!=0;InvalidateRect(h,nullptr,FALSE);return 0;}
  switch(m){
  case WM_CREATE:{s->dark=inherited_dark(h).value_or(false);if(!set_window_theme(h,inherited_dark(h).value_or(false)))return -1;HeaderButton a[]={{refresh_id,L"Actualizar",HeaderCommand::Action,refresh_icon},{history_id,L"Históricos",HeaderCommand::Action,history_icon},{theme_id,L"Cambiar tema",HeaderCommand::Action,theme_icon,s},{0,L"Minimizar",HeaderCommand::Minimize},{0,L"Maximizar / restaurar",HeaderCommand::MaximizeRestore},{0,L"Cerrar",HeaderCommand::Close}};
-  if(!s->header.create(h,{L"LedoGDIStudio v0.8.6 x64",L"By Abel Elias Ledo Amachi",LoadIconW(GetModuleHandleW(nullptr),MAKEINTRESOURCEW(101)),s->dark,a,6}))return -1;
+  if(!s->header.create(h,{L"LedoGDIStudio v0.8.8 x64",L"By Abel Elias Ledo Amachi",LoadIconW(GetModuleHandleW(nullptr),MAKEINTRESOURCEW(101)),s->dark,a,6}))return -1;
   apply_window_frame(h,s->dark);layout(h,*s);return 0;}
  case WM_GETMINMAXINFO:{auto p=reinterpret_cast<MINMAXINFO*>(l);const auto dpi=GetDpiForWindow(h);p->ptMinTrackSize.x=scale(320,dpi);p->ptMinTrackSize.y=scale(180,dpi);return 0;}
  case WM_SIZE:layout(h,*s);s->header.invalidate_button(4);InvalidateRect(h,nullptr,FALSE);return 0;
@@ -31,7 +31,7 @@ LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
   case refresh_id:s->refreshed=show_dialog(h,{L"Confirmación",L"LedoGDIEngine",L"¿Actualizar la vista de demostración?",DialogKind::Confirmation})==DialogResult::Accepted;break;
   case history_id:{const int chosen=history_menu(s->header.button(1),s->range,s->close_on_blur);if(chosen>0)s->range=static_cast<unsigned>(chosen);else if(chosen==-1)s->close_on_blur=!s->close_on_blur;break;}
   default:break;}InvalidateRect(h,nullptr,FALSE);}return 0;
- case WM_PAINT:{PaintScope p(h);if(!p.dc())return 0;const auto dpi=GetDpiForWindow(h);const auto t=list_theme(s->dark);DrawContext c(p.dc(),dpi,t);c.background(p.dirty());RECT r{};GetClientRect(h,&r);r.left+=scale(16,dpi);r.right-=scale(16,dpi);r.top=s->header.height()+scale(12,dpi);r.bottom=r.top+scale(36,dpi);GdiOwner<HFONT> font(create_font(dpi,14,L"Segoe UI"));c.text(r,s->refreshed?L"Acción de ejemplo recibida":L"Encabezado modular de 44 DIP",font.get(),t.text);r.top=r.bottom;r.bottom+=scale(32,dpi);wchar_t value[100]{};swprintf_s(value,100,L"Histórico: %u s · Cierre al perder foco: %ls (preferencia de ejemplo)",s->range,s->close_on_blur?L"Sí":L"No");c.text(r,value,font.get(),t.muted);return 0;}
+ case WM_PAINT:{PaintScope p(h);if(!p.dc())return 0;const auto dpi=GetDpiForWindow(h);const auto t=list_theme(s->dark);DrawContext c(p.dc(),dpi,t);c.background(p.dirty());RECT r{};GetClientRect(h,&r);r.left+=scale(16,dpi);r.right-=scale(16,dpi);r.top=s->header.height()+scale(12,dpi);r.bottom=r.top+scale(36,dpi);GdiOwner<HFONT> font(create_font(dpi,14,L"Segoe UI"));c.text(r,s->refreshed?L"Acción de ejemplo recibida":L"Encabezado modular de 32 DIP",font.get(),t.text);r.top=r.bottom;r.bottom+=scale(32,dpi);wchar_t value[100]{};swprintf_s(value,100,L"Histórico: %u s · Cierre al perder foco: %ls (preferencia de ejemplo)",s->range,s->close_on_blur?L"Sí":L"No");c.text(r,value,font.get(),t.muted);return 0;}
  case WM_ERASEBKGND:return 1;
  case WM_DESTROY:return 0;
  }return DefWindowProcW(h,m,w,l);

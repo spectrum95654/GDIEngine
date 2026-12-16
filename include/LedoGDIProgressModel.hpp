@@ -2,14 +2,22 @@
 #include "LedoGDILayout.hpp"
 #include <array>
 namespace ledo_gdi {
-enum class ProgressShape { Bar, Ring };
+enum class ProgressShape { Bar, Ring, Vertical, Semicircle };
+enum class ProgressLabel { Legacy, Hidden, Inside, Outside };
 enum class ProgressMode { Determinate, Indeterminate };
-enum class ProgressStatus { Normal, Success, Error, Paused };
+enum class ProgressStatus { Normal, Success, Error, Paused, Warning };
 struct ProgressOptions {
     ProgressShape shape=ProgressShape::Bar;
     ProgressMode mode=ProgressMode::Determinate;
     ProgressStatus status=ProgressStatus::Normal;
     bool percentage=false;
+    int thickness=0; // logical px; 0 = fit available (bar), 6 (ring)
+    int radius=-1; // -1 = rounded; 0 = flat
+    unsigned segments=1; // 1 = continuous, 2..64 = segmented
+    ProgressLabel label=ProgressLabel::Legacy;
+    constexpr bool show_label() const noexcept {return label==ProgressLabel::Legacy?percentage:label!=ProgressLabel::Hidden;}
+    constexpr unsigned segment_count() const noexcept {return std::clamp(segments,1u,64u);}
+
 };
 struct ProgressModel {
     int low=0, high=100, value=0, step=10;

@@ -11,11 +11,11 @@ constexpr Theme list_theme(bool dark) noexcept {
                 Theme{RGB(245,245,245),RGB(255,255,255),RGB(225,225,225),RGB(37,37,37),RGB(105,105,105),RGB(40,120,188),RGB(237,245,252),RGB(245,245,245)};
 }
 // Drawing primitives; data, input, keyboard focus and update operations remain with host.
-struct ListRowView {const wchar_t* title=L"";const wchar_t* subtitle=L"";const wchar_t* description=L"";const wchar_t* size=L"";const wchar_t* status=L"";bool checked=false,expanded=false,visible=true;};
+struct ListRowView {const wchar_t* title=L"";const wchar_t* subtitle=L"";const wchar_t* description=L"";const wchar_t* size=L"";const wchar_t* status=L"";bool checked=false,expanded=false,visible=true;bool circular_check=false;};
 struct DetailField {const wchar_t* label;const wchar_t* value;};
 int measure_list_row(HDC dc,HFONT font,int width,unsigned dpi,const ListRowView& row);
 void paint_list_row(HDC dc,RECT bounds,unsigned dpi,HFONT font,const Theme& theme,const ListRowView& row);
-void paint_list_header(HDC dc,RECT bounds,unsigned dpi,HFONT font,const Theme& theme,SelectionMark mark,const wchar_t* title,const wchar_t* size,const wchar_t* status);
+void paint_list_header(HDC dc,RECT bounds,unsigned dpi,HFONT font,const Theme& theme,SelectionMark mark,const wchar_t* title,const wchar_t* size,const wchar_t* status,bool circular_check=false);
 void paint_list_counter(HDC dc,RECT bounds,unsigned dpi,HFONT font,const Theme& theme,const wchar_t* label,const wchar_t* count,ButtonState state);
 void paint_list_button(HDC dc,RECT bounds,unsigned dpi,HFONT font,const Theme& theme,ListGlyph icon,const wchar_t* label,ButtonState state,bool close_hover=false);
 void paint_list_scrollbar(HDC dc,RECT bounds,const Theme& theme,ScrollThumb thumb,unsigned dpi=96,bool hot=false);

@@ -15,7 +15,7 @@ int measure_list_row(HDC dc,HFONT font,int width,unsigned dpi,const ListRowView&
 }
 void paint_list_row(HDC dc,RECT r,unsigned dpi,HFONT font,const Theme& theme,const ListRowView& row){
  if(!dc||!RectVisible(dc,&r))return;DcState guard(dc);if(!guard)return;IntersectClipRect(dc,r.left,r.top,r.right,r.bottom);if(font)SelectObject(dc,font);DrawContext canvas(dc,dpi,theme);auto px=[dpi](int n){return scale(n,dpi);};auto c=columns(r,dpi);const auto bg=row.checked?theme.selected:theme.surface;fill(dc,r,bg);
- draw_list_glyph(dc,row.checked?ListGlyph::CircleCheck:ListGlyph::Circle,{r.left+px(8),r.top+px(10),r.left+px(22),r.top+px(24)},row.checked?theme.accent:theme.text,bg);
+ detail::paint_selection_box(dc,r.left+px(8),r.top+px(8),px(16),row.checked?1:0,theme,bg,true,row.circular_check);
  RECT tr{r.left+px(30),r.top+px(4),c.title-px(4),r.bottom};int w=std::max(1,static_cast<int>(tr.right-tr.left));int a=measure(dc,row.title,w,dpi),b=measure(dc,L"Ag",w,dpi);canvas.text({tr.left,tr.top,tr.right,tr.top+a},safe(row.title),font,theme.text,DT_LEFT|DT_WORDBREAK|DT_NOPREFIX);tr.top+=a;canvas.text({tr.left,tr.top,tr.right,tr.top+b},safe(row.subtitle),font,theme.muted);tr.top+=b;canvas.text(tr,safe(row.description),font,theme.muted,DT_LEFT|DT_WORDBREAK|DT_NOPREFIX);
  canvas.text({c.title,r.top+px(8),c.size,r.bottom},safe(row.size),font,theme.text,DT_LEFT|DT_SINGLELINE|DT_NOPREFIX|DT_END_ELLIPSIS);
  const auto status_ink=row.visible?(theme.background==RGB(25,25,25)?RGB(100,210,150):RGB(22,128,75)):theme.muted;
@@ -24,9 +24,9 @@ void paint_list_row(HDC dc,RECT r,unsigned dpi,HFONT font,const Theme& theme,con
  draw_list_glyph(dc,row.expanded?ListGlyph::Up:ListGlyph::Down,{r.right-px(18),r.top+px(8),r.right-px(2),r.top+px(24)},theme.text,bg);
  fill(dc,{r.left,r.bottom-1,r.right,r.bottom},theme.border);
 }
-void paint_list_header(HDC dc,RECT r,unsigned dpi,HFONT font,const Theme& theme,SelectionMark mark,const wchar_t* title,const wchar_t* size,const wchar_t* status){
+void paint_list_header(HDC dc,RECT r,unsigned dpi,HFONT font,const Theme& theme,SelectionMark mark,const wchar_t* title,const wchar_t* size,const wchar_t* status,bool circular_check){
  if(!dc||!RectVisible(dc,&r))return;DcState guard(dc);if(!guard)return;IntersectClipRect(dc,r.left,r.top,r.right,r.bottom);DrawContext c(dc,dpi,theme);auto col=columns(r,dpi);auto px=[dpi](int n){return scale(n,dpi);};fill(dc,r,theme.background);
- const int n=px(16);detail::paint_selection_box(dc,r.left+px(8),(r.top+r.bottom-n)/2,n,mark==SelectionMark::All?1:mark==SelectionMark::Partial?2:0,theme,theme.background);
+ const int n=px(16);detail::paint_selection_box(dc,r.left+px(8),(r.top+r.bottom-n)/2,n,mark==SelectionMark::All?1:mark==SelectionMark::Partial?2:0,theme,theme.background,true,circular_check);
  c.text({r.left+px(30),r.top,col.title,r.bottom},safe(title),font,theme.text);c.text({col.title,r.top,col.size,r.bottom},safe(size),font,theme.text);c.text({col.size,r.top,r.right,r.bottom},safe(status),font,theme.text);
 }
 void paint_list_counter(HDC dc,RECT r,unsigned dpi,HFONT font,const Theme& theme,const wchar_t* label,const wchar_t* count,ButtonState state){

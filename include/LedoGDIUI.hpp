@@ -30,7 +30,7 @@ constexpr ControlColors control_colors(const Theme& t,ControlVisual s) noexcept 
 inline COLORREF progress_ink(const Theme& t,ProgressStatus status,bool enabled=true) noexcept {
     if(!enabled)return t.muted;
     if(t.selected_text!=CLR_INVALID)return t.accent;
-    switch(status){case ProgressStatus::Success:return RGB(36,138,78);case ProgressStatus::Error:return RGB(205,55,62);case ProgressStatus::Paused:return RGB(178,118,20);default:return t.accent;}
+    switch(status){case ProgressStatus::Success:return RGB(36,138,78);case ProgressStatus::Error:return RGB(205,55,62);case ProgressStatus::Paused:case ProgressStatus::Warning:return RGB(178,118,20);default:return t.accent;}
 }
 inline COLORREF notice_ink(const Theme& t,NoticeKind kind) noexcept {
  if(t.selected_text!=CLR_INVALID)return kind==NoticeKind::Inactive?t.muted:t.text;

@@ -28,7 +28,7 @@ void prop_text(void* c,int row,int col,wchar_t* b,int n) noexcept {matrix_text(c
 bool prop_edit(void* c,int row,int col,const wchar_t* v) noexcept{return matrix_edit(c,row,col,v);}
 HWND child(HWND h,int id,const wchar_t* cls,const wchar_t* text,DWORD style){return CreateWindowW(cls,text,WS_CHILD|WS_VISIBLE|style,0,0,1,1,h,reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),GetModuleHandleW(nullptr),nullptr);}
 BOOL CALLBACK setfont(HWND h,LPARAM p){SendMessageW(h,WM_SETFONT,static_cast<WPARAM>(p),TRUE);return TRUE;}
-void fonts(HWND h,State& s){GdiOwner<HFONT> f(create_font(dpi(h),13,L"Segoe UI"));if(f){EnumChildWindows(h,setfont,reinterpret_cast<LPARAM>(f.get()));s.font=std::move(f);}}
+void fonts(HWND h,State& s){GdiOwner<HFONT> f(create_font(dpi(h),standard_visual_metrics.text_size,default_font_face));if(f){EnumChildWindows(h,setfont,reinterpret_cast<LPARAM>(f.get()));s.font=std::move(f);}}
 constexpr const wchar_t* form_labels[]={L"Estado Min [%]",L"Estado Max [%]",L"EPP [%]",L"Núcleos Min [%]",L"Núcleos Max [%]",L"Turbo Boost",L"Tareas cortas",L"Tareas largas"};
 constexpr int defaults[5][4]={{5,5,5,5},{100,100,80,80},{25,25,80,80},{50,0,10,0},{100,100,100,100}};
 constexpr const wchar_t* boost[]={L"Deshabilitado",L"Habilitado",L"Agresivo"};

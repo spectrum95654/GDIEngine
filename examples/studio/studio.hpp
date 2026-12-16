@@ -16,7 +16,7 @@ template<class State> PagePtr make_page(HWND parent,const wchar_t* cls,WNDPROC p
  page->hwnd=CreateWindowExW(floating?0:WS_EX_CONTROLPARENT,cls,title,floating?(WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN):(WS_CHILD|WS_CLIPCHILDREN|WS_CLIPSIBLINGS),floating?CW_USEDEFAULT:0,floating?CW_USEDEFAULT:0,floating?760:1,floating?320:1,parent,nullptr,instance,&page->state);
  if(!page->hwnd)return {};return page;
 }
-PagePtr icons(HWND);PagePtr controls(HWND);PagePtr extras(HWND);PagePtr graphs(HWND);PagePtr scrollbars(HWND);PagePtr frame(HWND);PagePtr advanced(HWND);PagePtr diagnostics(HWND);
+PagePtr progress(HWND);PagePtr icons(HWND);PagePtr controls(HWND);PagePtr extras(HWND);PagePtr graphs(HWND);PagePtr scrollbars(HWND);PagePtr frame(HWND);PagePtr advanced(HWND);PagePtr diagnostics(HWND);
 PagePtr cards(HWND);PagePtr rgb(HWND);PagePtr lists(HWND);PagePtr desktop(HWND);PagePtr actions(HWND);PagePtr telemetry(HWND);
 int benchmark(std::ostream&);
 }

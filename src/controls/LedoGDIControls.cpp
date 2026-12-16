@@ -3,6 +3,7 @@
 #include <iterator>
 #include <new>
 #include <memory>
+#include "LedoGDISmoothControls.hpp"
 namespace ledo_gdi {
 namespace {
 HWND child(HWND parent,int id,const wchar_t* klass,const wchar_t* label,DWORD style){
@@ -11,6 +12,15 @@ HWND child(HWND parent,int id,const wchar_t* klass,const wchar_t* label,DWORD st
         reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),reinterpret_cast<HINSTANCE>(GetWindowLongPtrW(parent,GWLP_HINSTANCE)),nullptr);
 }
 constexpr UINT_PTR toggle_subclass_id=1;
+constexpr UINT_PTR slider_id=0x5E8;
+LRESULT CALLBACK slider_proc(HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR ref){
+ if(m==WM_NCDESTROY){RemoveWindowSubclass(h,slider_proc,id);return DefSubclassProc(h,m,w,l);}
+ if(m==WM_ERASEBKGND)return 1;
+ if(m==WM_MOUSEMOVE&&!(ref&2)){TRACKMOUSEEVENT e{sizeof(e),TME_LEAVE,h,0};if(TrackMouseEvent(&e)){SetWindowSubclass(h,slider_proc,id,ref|2);InvalidateRect(h,nullptr,FALSE);}}
+ if(m==WM_MOUSELEAVE&&(ref&2)){SetWindowSubclass(h,slider_proc,id,ref&~DWORD_PTR(2));InvalidateRect(h,nullptr,FALSE);}
+ if(m==WM_PAINT||m==WM_PRINTCLIENT){auto render=[&](HDC dc){NMCUSTOMDRAW d{};d.hdr.hwndFrom=h;d.dwDrawStage=CDDS_PREPAINT;d.hdc=dc;SliderStyle st{!(ref&1),(ref&4)!=0};paint_slider(d,effective_window_theme(inherited_dark(h).value_or(false)),st);};if(m==WM_PAINT){PaintScope p(h);render(p.dc());}else render(reinterpret_cast<HDC>(w));return 0;}
+ auto result=DefSubclassProc(h,m,w,l);if(m==WM_DPICHANGED_AFTERPARENT&&IsWindow(h))SendMessageW(h,TBM_SETTHUMBLENGTH,scale(18,GetDpiForWindow(h)),0);switch(m){case WM_ENABLE:case WM_SETFOCUS:case WM_KILLFOCUS:case WM_LBUTTONDOWN:case WM_LBUTTONUP:case WM_CAPTURECHANGED:case WM_KEYDOWN:case WM_KEYUP:case TBM_SETPOS:case WM_SIZE:case WM_DPICHANGED_AFTERPARENT:if(IsWindow(h))InvalidateRect(h,nullptr,FALSE);break;default:if(m==ledo_gdi_theme_changed()&&IsWindow(h))InvalidateRect(h,nullptr,FALSE);break;}return result;
+}
 void paint_toggle(HWND w,HDC dc,const ToggleStyle& style){
     if(!dc||!style.theme)return;RECT r{};GetClientRect(w,&r);auto dpi=GetDpiForWindow(w);if(!dpi)dpi=96;
     DrawContext c(dc,dpi,*style.theme);c.background(r);
@@ -42,8 +52,8 @@ HWND create_toggle(HWND parent,int id,const wchar_t* label,bool checked){
 }
 HWND create_slider(HWND parent,int id,int low,int high,int value){
     if(high<=low)return nullptr;INITCOMMONCONTROLSEX init{sizeof(init),ICC_BAR_CLASSES};if(!InitCommonControlsEx(&init))return nullptr;
-    auto w=child(parent,id,TRACKBAR_CLASSW,L"",TBS_HORZ|TBS_NOTICKS);
-    if(w){if(low>100){SendMessageW(w,TBM_SETRANGEMAX,FALSE,high);SendMessageW(w,TBM_SETRANGEMIN,FALSE,low);}else{SendMessageW(w,TBM_SETRANGEMIN,FALSE,low);SendMessageW(w,TBM_SETRANGEMAX,FALSE,high);}SendMessageW(w,TBM_SETPOS,TRUE,std::clamp(value,low,high));}return w;
+    auto w=child(parent,id,TRACKBAR_CLASSW,L"",TBS_HORZ|TBS_NOTICKS|TBS_FIXEDLENGTH);
+    if(w){if(low>100){SendMessageW(w,TBM_SETRANGEMAX,FALSE,high);SendMessageW(w,TBM_SETRANGEMIN,FALSE,low);}else{SendMessageW(w,TBM_SETRANGEMIN,FALSE,low);SendMessageW(w,TBM_SETRANGEMAX,FALSE,high);}SendMessageW(w,TBM_SETPOS,TRUE,std::clamp(value,low,high));SendMessageW(w,TBM_SETTHUMBLENGTH,scale(18,GetDpiForWindow(w)),0);if(!SetWindowSubclass(w,slider_proc,slider_id,0)){DestroyWindow(w);return nullptr;}}return w;
 }
 HWND create_dropdown(HWND parent,int id,const wchar_t* const* items,int count,int selected){
     return create_dropdown(parent,id,items,count,selected,dropdown_light_theme());
@@ -62,19 +72,14 @@ int dropdown_value(HWND w)noexcept{return w?static_cast<int>(SendMessageW(w,CB_G
 void set_dropdown(HWND w,int v)noexcept{if(w&&dropdown_value(w)!=v)SendMessageW(w,CB_SETCURSEL,v,0);}
 bool style_toggle(HWND w,ToggleStyle& s)noexcept{return w&&s.theme&&SetWindowSubclass(w,toggle_proc,toggle_subclass_id,reinterpret_cast<DWORD_PTR>(&s));}
 void unstyle_toggle(HWND w)noexcept{if(w){RemoveWindowSubclass(w,toggle_proc,toggle_subclass_id);InvalidateRect(w,nullptr,TRUE);}}
-LRESULT paint_slider(NMCUSTOMDRAW& d,const Theme& theme)noexcept{
-    if(d.dwDrawStage!=CDDS_PREPAINT)return CDRF_DODEFAULT;
-    HWND w=d.hdr.hwndFrom;RECT r{},thumb{},channel{};GetClientRect(w,&r);
-    SendMessageW(w,TBM_GETTHUMBRECT,0,reinterpret_cast<LPARAM>(&thumb));SendMessageW(w,TBM_GETCHANNELRECT,0,reinterpret_cast<LPARAM>(&channel));
-    if(channel.right<=channel.left||thumb.right<=thumb.left||thumb.bottom<=thumb.top)return CDRF_DODEFAULT;
-    DcState guard(d.hdc);if(!guard)return CDRF_DODEFAULT;
-    fill(d.hdc,r,theme.background);auto dpi=GetDpiForWindow(w);const int h=std::max(1,scale(2,dpi)),cy=(thumb.top+thumb.bottom)/2,cx=(thumb.left+thumb.right)/2;
-    const auto ink=IsWindowEnabled(w)?theme.accent:theme.muted;
-    RECT track{channel.left,cy-h,channel.right,cy+h};fill(d.hdc,track,theme.border);
-    track.right=std::clamp<int>(cx,track.left,track.right);if(track.right>track.left)fill(d.hdc,track,ink);
-    int rad=std::min<int>((thumb.right-thumb.left)/2,(thumb.bottom-thumb.top)/2);rad=std::max(1,std::min(rad,scale(7,dpi)));
-    SelectObject(d.hdc,GetStockObject(NULL_PEN));SelectObject(d.hdc,GetStockObject(DC_BRUSH));SetDCBrushColor(d.hdc,ink);Ellipse(d.hdc,cx-rad,cy-rad,cx+rad,cy+rad);
-    if(GetFocus()==w&&!(SendMessageW(w,WM_QUERYUISTATE,0,0)&UISF_HIDEFOCUS)){InflateRect(&r,-1,-1);DrawFocusRect(d.hdc,&r);}return CDRF_SKIPDEFAULT;
+bool set_slider_style(HWND h,const SliderStyle& style) noexcept {DWORD_PTR data=0;if(!h||!GetWindowSubclass(h,slider_proc,slider_id,&data))return false;if(!SetWindowSubclass(h,slider_proc,slider_id,(data&~DWORD_PTR(5))|(style.filled?0:1)|(style.on_surface?4:0)))return false;InvalidateRect(h,nullptr,FALSE);return true;}
+LRESULT paint_slider(NMCUSTOMDRAW& d,const Theme& theme)noexcept{return paint_slider(d,theme,{});}
+LRESULT paint_slider(NMCUSTOMDRAW& d,const Theme& theme,const SliderStyle& style)noexcept{
+ if(d.dwDrawStage!=CDDS_PREPAINT||!d.hdc)return CDRF_DODEFAULT;
+ HWND w=d.hdr.hwndFrom;RECT r{},thumb{},channel{};GetClientRect(w,&r);SendMessageW(w,TBM_GETTHUMBRECT,0,reinterpret_cast<LPARAM>(&thumb));SendMessageW(w,TBM_GETCHANNELRECT,0,reinterpret_cast<LPARAM>(&channel));
+ DcState guard(d.hdc);if(!guard)return CDRF_DODEFAULT;const auto bg=style.on_surface?theme.surface:theme.background;fill(d.hdc,r,bg);auto dpi=GetDpiForWindow(w);if(!dpi)dpi=96;const int cy=(thumb.top+thumb.bottom)/2,cx=(thumb.left+thumb.right)/2;
+ int rad=std::min<int>(scale(9,dpi),std::min<int>(cy,r.bottom-cy));const bool enabled=IsWindowEnabled(w)!=FALSE;const bool focus=GetFocus()==w&&!(SendMessageW(w,WM_QUERYUISTATE,0,0)&UISF_HIDEFOCUS);DWORD_PTR data=0;GetWindowSubclass(w,slider_proc,slider_id,&data);const auto ink=enabled?theme.accent:theme.muted;
+ smooth_controls::slider(d.hdc,channel.left,channel.right,cy,channel.left,cx,rad,std::max(1,scale(2,dpi)),bg,theme.border,ink,enabled?theme.surface:theme.disabled,enabled&&(data&2)?theme.accent:theme.border,false,style.filled,focus,GetCapture()==w);return CDRF_SKIPDEFAULT;
 }
 int popup_dropdown(HWND anchor,const wchar_t* const* items,int count,int selected)noexcept{
     if(!anchor||!items||count<1||count>4096)return 0;

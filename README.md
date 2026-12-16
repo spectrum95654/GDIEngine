@@ -1,4 +1,4 @@
-# LedoGDIEngine v0.8.6 — motor gráfico nativo
+# LedoGDIEngine v0.8.8 — motor gráfico nativo
 
 **By Abel Elias Ledo Amachi** · C++17 · Windows x64 (MSVC) · Win32/GDI + GlyphCanvas · biblioteca estática.
 
@@ -102,3 +102,11 @@ La v0.8.4 corrige la llamada a `sparkline` en Studio sin modificar la API ni el 
 La v0.8.5 incorpora una primera fase de consolidación (botones, matriz, curvas, RGB y listas de Studio). Véase `docs/CONSOLIDACION_v0.8.5.md` para el alcance real y pendientes.
 
 La v0.8.6 corrige la auditoría de Studio; véase `docs/CORRECCION_STUDIO_v0.8.6.md`.
+
+### v0.8.7
+
+Consolidación visual: encabezado de 32 px, sliders suavizados, progreso configurable, cuadrícula moderna, tarjetas de parámetros y notificaciones GDI. Véase [alcance y pendientes](docs/CONSOLIDACION_v0.8.7.md). La compilación y validación visual Win32 de esta revisión aún están pendientes.
+
+### v0.8.8
+
+Revisión iconográfica y catálogo compacto en español con comparación de tamaños. Véase [auditoría](docs/ICONOGRAFIA_v0.8.8.md).

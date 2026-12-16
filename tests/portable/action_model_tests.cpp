@@ -2,15 +2,17 @@
 #include <cassert>
 #include <cwchar>
 #include <initializer_list>
+#include "../../examples/catalogs/icon_catalog_layout.hpp"
 using namespace ledo_gdi;
 struct Point {int x,y;};
 struct GeometryProbe {
  int ops=0;
- void path(std::initializer_list<Point> p){assert(p.size()>=2);++ops;}
- void curve(int,int,std::initializer_list<Point> p){assert(p.size()>=3&&p.size()%3==0);++ops;}
- void rounded(int,int,int,int,int){++ops;}
- void line(int,int,int,int){++ops;}
- void circle(int,int,int){++ops;}
+ static void point(int x,int y){assert(x>=1&&x<=23&&y>=1&&y<=23);}
+ void path(std::initializer_list<Point> p){assert(p.size()>=2);for(auto v:p)point(v.x,v.y);++ops;}
+ void curve(int x,int y,std::initializer_list<Point> p){assert(p.size()>=3&&p.size()%3==0);point(x,y);for(auto v:p)point(v.x,v.y);++ops;}
+ void rounded(int x,int y,int a,int b,int r){point(x,y);point(a,b);assert(a>x&&b>y&&r>=0);++ops;}
+ void line(int x,int y,int a,int b){point(x,y);point(a,b);++ops;}
+ void circle(int x,int y,int r){point(x-r,y-r);point(x+r,y+r);++ops;}
 };
 int main(){
  using I=action_geometry::ActionIcon;using R=ActionRole;using S=ActionState;
@@ -21,6 +23,8 @@ int main(){
  assert(action_spec(Action::Import).icon==I::Import&&action_spec(Action::Export).icon==I::Export);
  assert(action_spec(Action::Save).icon==I::Save&&action_spec(Action::Refresh).icon==I::Refresh&&action_spec(Action::Delete).icon==I::Trash);
  for(int n=0;n<12;++n){auto spec=action_spec(static_cast<Action>(n));assert(std::wcslen(spec.label)>0);GeometryProbe p;action_geometry::action_glyph(p,spec.icon);assert(p.ops>0);}
+ for(unsigned i=1;i<=static_cast<unsigned>(I::Trash);++i){GeometryProbe p;action_geometry::action_glyph(p,static_cast<I>(i));assert(p.ops>0);}
+ for(bool compare:{false,true})for(unsigned n=0;n<=122;++n){auto cap=studio::icon_catalog::capacity(compare),pages=studio::icon_catalog::page_count(n,compare);assert(pages>=1&&pages*cap>=n);assert(pages==1||(pages-1)*cap<n);}
  assert(action_state(true,true,true)==S::Disabled&&action_state(false,true,true)==S::Pressed&&action_state(false,false,true)==S::Hover);
  for(bool dark:{false,true})for(R role:{R::Primary,R::Secondary,R::Danger}){
   auto a=action_palette(dark,role,S::Normal),b=action_palette(dark,role,S::Hover),c=action_palette(dark,role,S::Pressed),d=action_palette(dark,role,S::Disabled);
