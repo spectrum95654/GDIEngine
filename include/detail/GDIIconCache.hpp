@@ -3,14 +3,37 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <initializer_list>
 #include <new>
 #include <utility>
 namespace gdi_engine::detail {
 // UI-thread-owned, exact-size allocations. The budget counts coverage payload only.
 // Invalid/pending entries are never returned as hits.
-template<class Key> class IconCache {
+// Family + geometry parameters isolate different renderers, even when IDs coincide.
+enum class IconFamily : std::uint8_t { Basic, Module, Emblem, Cooling, RgbDevice, RgbLabel, Power, Profile, Osd, PredatorExtra, Action, List, Caption, UiDetail, Notice };
+struct IconKey {
+ IconFamily family{};unsigned variant=0;int grid=24,stroke=2;
+ constexpr bool operator==(const IconKey& o) const noexcept {return family==o.family&&variant==o.variant&&grid==o.grid&&stroke==o.stroke;}
+};
+// Color arguments are canonical 0x00RRGGBB. Exactly the existing 4x4 blend.
+class CoveragePalette {
+ std::array<std::uint32_t,17> colors_{};
+ std::uint32_t ink_=0,paper_=0;bool valid_=false;
 public:
- static constexpr int max_icon=256, slots=8;
+ const std::array<std::uint32_t,17>& get(std::uint32_t ink,std::uint32_t paper) noexcept {
+  if(valid_&&ink_==ink&&paper_==paper)return colors_;
+  ink_=ink;paper_=paper;valid_=true;
+  for(unsigned w=0;w<colors_.size();++w){std::uint32_t color=0;
+   for(unsigned shift:{0u,8u,16u})color|=((((ink>>shift)&255u)*w+((paper>>shift)&255u)*(16-w)+8)/16)<<shift;
+   colors_[w]=color;
+  }
+  return colors_;
+ }
+ void clear() noexcept {valid_=false;}
+};
+template<class Key,int Slots=8> class IconCache {
+public:
+ static constexpr int max_icon=256, slots=Slots;
  static constexpr std::size_t default_budget=128u*1024u;
  struct Entry {Key key{};int size=0;bool ready=false;std::uint64_t age=0;std::unique_ptr<std::uint8_t[]> coverage;};
 private:

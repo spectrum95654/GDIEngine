@@ -65,8 +65,7 @@ void paint_button_surface(HDC dc,RECT r,unsigned dpi,const Theme& t,HFONT font,c
 namespace {
 void color_button_check(HDC dc,RECT r,COLORREF ink,COLORREF paper,const void* selected) noexcept {
  if(!*static_cast<const bool*>(selected))return;
- GlyphCanvas c(dc,(r.left+r.right)/2,(r.top+r.bottom)/2,std::min(r.right-r.left,r.bottom-r.top),ink,paper);
- c.path({{5,12},{10,17},{19,7}});
+ detail::cached_geometry(dc,(r.left+r.right)/2,(r.top+r.bottom)/2,std::min(r.right-r.left,r.bottom-r.top),{detail::IconFamily::UiDetail,0},ink,paper,[](GlyphCanvas& c){c.path({{5,12},{10,17},{19,7}});});
 }
 }
 void paint_colored_button(HDC dc,RECT r,unsigned dpi,const Theme& theme,HFONT font,const wchar_t* label,const ActionLayout& layout,COLORREF color,ColorButtonStyle style,ControlVisual state) noexcept {
@@ -82,7 +81,7 @@ void paint_colored_button(HDC dc,RECT r,unsigned dpi,const Theme& theme,HFONT fo
  if(geometry.sample.w>0&&geometry.sample.h>0){auto sample=rect(geometry.sample);paint_rounded_frame(dc,sample,scale(style==ColorButtonStyle::Sample?4:2,dpi),colors.paper,color,mix_color(color,ink,15));}
 }
 namespace {struct BasicButtonIcon {Glyph glyph;IconWorkspace* workspace;};
-void basic_button_icon(HDC dc,RECT r,COLORREF ink,COLORREF paper,const void* ctx) noexcept {const auto& a=*static_cast<const BasicButtonIcon*>(ctx);draw(dc,(r.left+r.right)/2,(r.top+r.bottom)/2,r.right-r.left,a.glyph,ink,paper,a.workspace);}}
+void basic_button_icon(HDC dc,RECT r,COLORREF ink,COLORREF paper,const void* ctx) noexcept {const auto& a=*static_cast<const BasicButtonIcon*>(ctx);draw_ui_glyph(dc,(r.left+r.right)/2,(r.top+r.bottom)/2,r.right-r.left,a.glyph,ink,paper,a.workspace);}}
 void DrawContext::button(RECT r,const wchar_t* label,HFONT font,Glyph glyph,ButtonState state) const {
  const auto colors=control_colors(theme_,{state.disabled,false,state.pressed,state.focused,state.selected});
  BasicButtonIcon icon{glyph,workspace_};paint_button_surface(dc_,r,dpi_,theme_,font,label,ActionLayout{},colors,colors.ink,state.focused,basic_glyph_available(glyph)?basic_button_icon:nullptr,&icon);

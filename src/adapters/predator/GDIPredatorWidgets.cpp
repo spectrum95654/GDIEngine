@@ -18,7 +18,7 @@ int history_menu(HWND button,unsigned range,bool close_on_blur){
  auto cmd=popup_menu(button,rows,10,true);return cmd==100?-1:cmd>=1&&cmd<=8?static_cast<int>(history_ranges[cmd-1]):0;
 }
 void draw_close_button(const DRAWITEMSTRUCT& d,bool hovered){
- auto r=d.rcItem;const bool pressed=(d.itemState&ODS_SELECTED)!=0;const bool hot=pressed||hovered;const auto paper=pressed?RGB(249,201,205):hot?RGB(253,232,234):RGB(255,255,255);const auto ink=hot?RGB(209,52,56):ps::fg;ps::fill(d.hDC,r,ps::bg);InflateRect(&r,-ps::scale(d.hwndItem,5),-ps::scale(d.hwndItem,1));ps::rounded(d.hDC,r,ps::scale(d.hwndItem,16),paper,hot?ink:RGB(204,204,204));{GlyphCanvas c(d.hDC,(r.left+r.right)/2,(r.top+r.bottom)/2,ps::scale(d.hwndItem,24),ink,paper,48,3);caption_close_glyph(c,12,48);}if(keyboard_focus_visible(d))paint_focus_outline(d.hDC,r,window_dpi(d.hwndItem),ps::outline);
+ auto r=d.rcItem;const bool pressed=(d.itemState&ODS_SELECTED)!=0;const bool hot=pressed||hovered;const auto paper=pressed?RGB(249,201,205):hot?RGB(253,232,234):RGB(255,255,255);const auto ink=hot?RGB(209,52,56):ps::fg;ps::fill(d.hDC,r,ps::bg);InflateRect(&r,-ps::scale(d.hwndItem,5),-ps::scale(d.hwndItem,1));ps::rounded(d.hDC,r,ps::scale(d.hwndItem,16),paper,hot?ink:RGB(204,204,204));{detail::cached_geometry(d.hDC,(r.left+r.right)/2,(r.top+r.bottom)/2,ps::scale(d.hwndItem,24),{detail::IconFamily::Caption,10,48,3},ink,paper,[](GlyphCanvas& c){caption_close_glyph(c,12,48);});}if(keyboard_focus_visible(d))paint_focus_outline(d.hDC,r,window_dpi(d.hwndItem),ps::outline);
 }
 void draw_color_swatch(const DRAWITEMSTRUCT& d,COLORREF color,bool selected,const wchar_t* label){
  const auto dpi=window_dpi(d.hwndItem);auto t=control_theme_for_window(d.hwndItem);ActionLayout layout;layout.radius=6;

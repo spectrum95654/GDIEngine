@@ -4,7 +4,7 @@
 #include "GDIActionGeometry.hpp"
 namespace gdi_engine::detail {
 inline void paint_check(HDC dc,int x,int y,int size,COLORREF ink,COLORREF paper) noexcept {
- GlyphCanvas c(dc,x,y,size,ink,paper);action_geometry::action_glyph<action_geometry::ActionIcon::Check>(c);
+ cached_geometry(dc,x,y,size,{IconFamily::UiDetail,9},ink,paper,[](GlyphCanvas& c){action_geometry::action_glyph<action_geometry::ActionIcon::Check>(c);});
 }
 inline void paint_selection_box(HDC dc,int x,int y,int size,int state,const Theme& t,COLORREF bg,bool enabled=true,bool circular=false,bool focused=false) noexcept {
  if(size<=0)return;const bool on=state!=0;

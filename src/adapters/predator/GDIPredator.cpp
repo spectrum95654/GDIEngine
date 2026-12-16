@@ -314,47 +314,47 @@ case PredatorGlyph::PowerGpu: ps::power_icon(dc,cx,cy,size,2,paper,ink); break;
 #endif
 
 #if GDI_ENGINE_PREDATOR_ActionSave
-case PredatorGlyph::ActionSave: {GlyphCanvas c(dc,cx,cy,size,ink,paper);ps::action_glyph<ps::ActionIcon::Save>(c);} break;
+case PredatorGlyph::ActionSave: detail::cached_geometry(dc,cx,cy,size,{detail::IconFamily::PredatorExtra,static_cast<unsigned>(glyph)},ink,paper,[&](GlyphCanvas& c){ps::action_glyph<ps::ActionIcon::Save>(c);}); break;
 #endif
 
 #if GDI_ENGINE_PREDATOR_ActionReset
-case PredatorGlyph::ActionReset: {GlyphCanvas c(dc,cx,cy,size,ink,paper);ps::action_glyph<ps::ActionIcon::Reset>(c);} break;
+case PredatorGlyph::ActionReset: detail::cached_geometry(dc,cx,cy,size,{detail::IconFamily::PredatorExtra,static_cast<unsigned>(glyph)},ink,paper,[&](GlyphCanvas& c){ps::action_glyph<ps::ActionIcon::Reset>(c);}); break;
 #endif
 
 #if GDI_ENGINE_PREDATOR_ActionCheck
-case PredatorGlyph::ActionCheck: {GlyphCanvas c(dc,cx,cy,size,ink,paper);ps::action_glyph<ps::ActionIcon::Check>(c);} break;
+case PredatorGlyph::ActionCheck: detail::cached_geometry(dc,cx,cy,size,{detail::IconFamily::PredatorExtra,static_cast<unsigned>(glyph)},ink,paper,[&](GlyphCanvas& c){ps::action_glyph<ps::ActionIcon::Check>(c);}); break;
 #endif
 
 #if GDI_ENGINE_PREDATOR_ActionBattery
-case PredatorGlyph::ActionBattery: {GlyphCanvas c(dc,cx,cy,size,ink,paper);ps::action_glyph<ps::ActionIcon::Battery>(c);} break;
+case PredatorGlyph::ActionBattery: detail::cached_geometry(dc,cx,cy,size,{detail::IconFamily::PredatorExtra,static_cast<unsigned>(glyph)},ink,paper,[&](GlyphCanvas& c){ps::action_glyph<ps::ActionIcon::Battery>(c);}); break;
 #endif
 
 #if GDI_ENGINE_PREDATOR_ActionStop
-case PredatorGlyph::ActionStop: {GlyphCanvas c(dc,cx,cy,size,ink,paper);ps::action_glyph<ps::ActionIcon::Stop>(c);} break;
+case PredatorGlyph::ActionStop: detail::cached_geometry(dc,cx,cy,size,{detail::IconFamily::PredatorExtra,static_cast<unsigned>(glyph)},ink,paper,[&](GlyphCanvas& c){ps::action_glyph<ps::ActionIcon::Stop>(c);}); break;
 #endif
 
 #if GDI_ENGINE_PREDATOR_ActionCancel
-case PredatorGlyph::ActionCancel: {GlyphCanvas c(dc,cx,cy,size,ink,paper);ps::action_glyph<ps::ActionIcon::Cancel>(c);} break;
+case PredatorGlyph::ActionCancel: detail::cached_geometry(dc,cx,cy,size,{detail::IconFamily::PredatorExtra,static_cast<unsigned>(glyph)},ink,paper,[&](GlyphCanvas& c){ps::action_glyph<ps::ActionIcon::Cancel>(c);}); break;
 #endif
 
 #if GDI_ENGINE_PREDATOR_ActionExport
-case PredatorGlyph::ActionExport: {GlyphCanvas c(dc,cx,cy,size,ink,paper);ps::action_glyph<ps::ActionIcon::Export>(c);} break;
+case PredatorGlyph::ActionExport: detail::cached_geometry(dc,cx,cy,size,{detail::IconFamily::PredatorExtra,static_cast<unsigned>(glyph)},ink,paper,[&](GlyphCanvas& c){ps::action_glyph<ps::ActionIcon::Export>(c);}); break;
 #endif
 
 #if GDI_ENGINE_PREDATOR_ActionImport
-case PredatorGlyph::ActionImport: {GlyphCanvas c(dc,cx,cy,size,ink,paper);ps::action_glyph<ps::ActionIcon::Import>(c);} break;
+case PredatorGlyph::ActionImport: detail::cached_geometry(dc,cx,cy,size,{detail::IconFamily::PredatorExtra,static_cast<unsigned>(glyph)},ink,paper,[&](GlyphCanvas& c){ps::action_glyph<ps::ActionIcon::Import>(c);}); break;
 #endif
 
 #if GDI_ENGINE_PREDATOR_ActionRepeat
-case PredatorGlyph::ActionRepeat: {GlyphCanvas c(dc,cx,cy,size,ink,paper);ps::action_glyph<ps::ActionIcon::Repeat>(c);} break;
+case PredatorGlyph::ActionRepeat: detail::cached_geometry(dc,cx,cy,size,{detail::IconFamily::PredatorExtra,static_cast<unsigned>(glyph)},ink,paper,[&](GlyphCanvas& c){ps::action_glyph<ps::ActionIcon::Repeat>(c);}); break;
 #endif
 
 #if GDI_ENGINE_PREDATOR_ActionGear
-case PredatorGlyph::ActionGear: {GlyphCanvas c(dc,cx,cy,size,ink,paper);ps::action_glyph<ps::ActionIcon::Gear>(c);} break;
+case PredatorGlyph::ActionGear: detail::cached_geometry(dc,cx,cy,size,{detail::IconFamily::PredatorExtra,static_cast<unsigned>(glyph)},ink,paper,[&](GlyphCanvas& c){ps::action_glyph<ps::ActionIcon::Gear>(c);}); break;
 #endif
 
 #if GDI_ENGINE_PREDATOR_ActionInfo
-case PredatorGlyph::ActionInfo: {GlyphCanvas c(dc,cx,cy,size,ink,paper);ps::action_glyph<ps::ActionIcon::Info>(c);} break;
+case PredatorGlyph::ActionInfo: detail::cached_geometry(dc,cx,cy,size,{detail::IconFamily::PredatorExtra,static_cast<unsigned>(glyph)},ink,paper,[&](GlyphCanvas& c){ps::action_glyph<ps::ActionIcon::Info>(c);}); break;
 #endif
 
 #if GDI_ENGINE_PREDATOR_ProfileEco
@@ -434,31 +434,31 @@ case PredatorGlyph::ExtraEmblem: ps::emblem(dc,cx,cy,size,ink,paper); break;
 #endif
 
 #if GDI_ENGINE_PREDATOR_ExtraUsbPd
-case PredatorGlyph::ExtraUsbPd: {GlyphCanvas c(dc,cx,cy,size,ink,paper);c.rounded(4,8,20,16,8);c.line(12,16,12,22);c.line(8,12,16,12);} break;
+case PredatorGlyph::ExtraUsbPd: detail::cached_geometry(dc,cx,cy,size,{detail::IconFamily::PredatorExtra,static_cast<unsigned>(glyph)},ink,paper,[&](GlyphCanvas& c){c.rounded(4,8,20,16,8);c.line(12,16,12,22);c.line(8,12,16,12);}); break;
 #endif
 
 #if GDI_ENGINE_PREDATOR_ExtraAcPlug
-case PredatorGlyph::ExtraAcPlug: {GlyphCanvas c(dc,cx,cy,size,ink,paper);c.rounded(6,8,18,16,4);c.line(9,3,9,8);c.line(15,3,15,8);c.line(12,16,12,22);} break;
+case PredatorGlyph::ExtraAcPlug: detail::cached_geometry(dc,cx,cy,size,{detail::IconFamily::PredatorExtra,static_cast<unsigned>(glyph)},ink,paper,[&](GlyphCanvas& c){c.rounded(6,8,18,16,4);c.line(9,3,9,8);c.line(15,3,15,8);c.line(12,16,12,22);}); break;
 #endif
 
 #if GDI_ENGINE_PREDATOR_ExtraBatteryLevel
-case PredatorGlyph::ExtraBatteryLevel: {GlyphCanvas c(dc,cx,cy,size,ink,paper);technical_geometry::battery_level(c,battery_percent);} break;
+case PredatorGlyph::ExtraBatteryLevel: detail::cached_geometry(dc,cx,cy,size,{detail::IconFamily::PredatorExtra,1024u+(battery_percent<=100?battery_percent*14/100:0u)},ink,paper,[&](GlyphCanvas& c){technical_geometry::battery_level(c,battery_percent);}); break;
 #endif
 
 #if GDI_ENGINE_PREDATOR_ExtraClock
-case PredatorGlyph::ExtraClock: {GlyphCanvas c(dc,cx,cy,size,ink,paper);c.circle(12,12,9);c.path({{12,6},{12,12},{16,15}});} break;
+case PredatorGlyph::ExtraClock: detail::cached_geometry(dc,cx,cy,size,{detail::IconFamily::PredatorExtra,static_cast<unsigned>(glyph)},ink,paper,[&](GlyphCanvas& c){c.circle(12,12,9);c.path({{12,6},{12,12},{16,15}});}); break;
 #endif
 
 #if GDI_ENGINE_PREDATOR_ExtraChevronDown
-case PredatorGlyph::ExtraChevronDown: {GlyphCanvas c(dc,cx,cy,size,ink,paper);c.path({{4,8},{12,16},{20,8}});} break;
+case PredatorGlyph::ExtraChevronDown: detail::cached_geometry(dc,cx,cy,size,{detail::IconFamily::PredatorExtra,static_cast<unsigned>(glyph)},ink,paper,[&](GlyphCanvas& c){c.path({{4,8},{12,16},{20,8}});}); break;
 #endif
 
 #if GDI_ENGINE_PREDATOR_ExtraChevronUp
-case PredatorGlyph::ExtraChevronUp: {GlyphCanvas c(dc,cx,cy,size,ink,paper);c.path({{5,15},{12,8},{19,15}});} break;
+case PredatorGlyph::ExtraChevronUp: detail::cached_geometry(dc,cx,cy,size,{detail::IconFamily::PredatorExtra,static_cast<unsigned>(glyph)},ink,paper,[&](GlyphCanvas& c){c.path({{5,15},{12,8},{19,15}});}); break;
 #endif
 
 #if GDI_ENGINE_PREDATOR_ExtraClose
-case PredatorGlyph::ExtraClose: {GlyphCanvas c(dc,cx,cy,size,ink,paper);c.line(6,6,18,18);c.line(18,6,6,18);} break;
+case PredatorGlyph::ExtraClose: detail::cached_geometry(dc,cx,cy,size,{detail::IconFamily::PredatorExtra,static_cast<unsigned>(glyph)},ink,paper,[&](GlyphCanvas& c){c.line(6,6,18,18);c.line(18,6,6,18);}); break;
 #endif
  default:break;
  }

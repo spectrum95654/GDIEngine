@@ -47,6 +47,28 @@ int main(){
   fill(dc,{0,0,side,side},paper);draw_predator(dc,center,center,n,PredatorGlyph::PowerGpu,ink,paper);GdiFlush();
   for(int y=0;y<n;++y)for(int x=0;x<n;++x)assert(first[y*n+x]==(pixels[(low+y)*side+low+x]&0xffffffu));
  }
+ // Exercise specialized cache hits, recolor and family isolation against the direct path.
+ auto& shared=shared_icon_workspace();shared.clear();const auto budget=shared.cache_budget();
+ DibSurface reference;assert(reference.ensure(nullptr,side));
+ for(int n:{16,40,96})for(unsigned family=1;family<=2;++family){
+  const unsigned count=family==1?predators:lists;
+  for(unsigned i=0;i<count;++i){
+   shared.set_cache_budget(0);fill(reference.dc(),{0,0,side,side},RGB(34,45,56));render(reference.dc(),family,i,n,RGB(20,180,90),RGB(34,45,56));GdiFlush();
+   shared.set_cache_budget(budget);shared.clear();
+   fill(dc,{0,0,side,side},RGB(255,255,255));render(dc,family,i,n,RGB(0,0,0),RGB(255,255,255));
+   const auto before=shared.stats();fill(dc,{0,0,side,side},RGB(34,45,56));render(dc,family,i,n,RGB(20,180,90),RGB(34,45,56));GdiFlush();
+   for(int k=0;k<side*side;++k)assert((pixels[k]&0xffffffu)==(reference.bits()[k]&0xffffffu));
+   if(family==2&&i==static_cast<unsigned>(ListGlyph::CircleCheck)){assert(!before.misses&&!shared.stats().hits);}
+   else {assert(before.misses>0&&shared.stats().hits>=before.misses&&shared.stats().misses==before.misses);}
+   assert(shared.coverage_bytes()<=budget);
+  }
+ }
+ // Battery 100% and unknown must not alias; geometry is keyed by visible fill level.
+ shared.clear();draw_predator(dc,center,center,48,PredatorGlyph::ExtraBatteryLevel,RGB(0,0,0),RGB(255,255,255),100);GdiFlush();
+ draw_predator(dc,center,center,48,PredatorGlyph::ExtraBatteryLevel,RGB(0,0,0),RGB(255,255,255),101);GdiFlush();assert(shared.stats().misses==2);
+ shared.set_cache_budget(0);draw_predator(reference.dc(),center,center,48,PredatorGlyph::ExtraBatteryLevel,RGB(0,0,0),RGB(255,255,255),101);GdiFlush();
+ for(int y=40;y<88;++y)for(int x=40;x<88;++x)assert((pixels[y*side+x]&0xffffffu)==(reference.bits()[y*side+x]&0xffffffu));
+ shared.set_cache_budget(budget);shared.clear();reference.reset();assert(GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS)==objects);
  assert(Glyph::Monitor==Glyph::System&&Glyph::Ram==Glyph::Memory);assert(GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS)==objects);
  auto p=CreateWindowW(L"STATIC",L"test",WS_OVERLAPPEDWINDOW,0,0,500,400,nullptr,nullptr,GetModuleHandleW(nullptr),nullptr);assert(p);ThermalCurve first,second;auto curve=create_curve_editor(p,22,first,second);assert(curve);place(curve,0,0,400,300);SendMessageW(curve,WM_KEYDOWN,VK_RIGHT,0);SendMessageW(curve,WM_KEYDOWN,VK_UP,0);assert(get_curve_editor(curve,first,second)&&first.points[0].v==1);assert(set_curve_editor(curve,first,second,true));DestroyWindow(curve);DestroyWindow(p);
 }

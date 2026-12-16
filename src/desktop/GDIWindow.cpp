@@ -29,7 +29,7 @@ void WindowHeader::fonts(unsigned dpi) noexcept{
  dpi=std::clamp(dpi?dpi:96u,48u,768u);
  if(dpi==dpi_&&title_font_&&credits_font_)return;
  dpi_=dpi;title_font_.reset(create_font(dpi_,13,L"Segoe UI",FW_NORMAL));
- credits_font_.reset(create_font(dpi_,11,L"Segoe UI"));scratch_.reset();
+ credits_font_.reset(create_font(dpi_,11,L"Segoe UI"));
 }
 bool WindowHeader::create(HWND parent,const HeaderConfig& c) noexcept{
  if(hwnd_||!parent||c.count>header_max_buttons||(c.count&&!c.buttons))return false;
@@ -61,7 +61,7 @@ bool WindowHeader::create(HWND parent,const HeaderConfig& c) noexcept{
 }
 void WindowHeader::destroy() noexcept{
  if(hwnd_)DestroyWindow(hwnd_);
- hwnd_=nullptr;parent_=nullptr;hot_=nullptr;count_=0;children_.fill(nullptr);scratch_.reset();title_font_.reset();credits_font_.reset();
+ hwnd_=nullptr;parent_=nullptr;hot_=nullptr;count_=0;children_.fill(nullptr);title_font_.reset();credits_font_.reset();
 }
 void WindowHeader::place(int width,unsigned dpi) noexcept{
  if(!hwnd_)return;const unsigned previous=dpi_;fonts(dpi);
@@ -97,16 +97,17 @@ void WindowHeader::paint_button(const DRAWITEMSTRUCT& d) noexcept{
  if(!disabled&&(hot||down)){auto t=dark_?dark_theme():light_theme();ink=border=t.accent;paper=down?mix_color(t.selected,t.accent,18):t.selected;}
  if(b.command==HeaderCommand::Close&&!disabled&&(hot||down)){ink=border=RGB(209,52,56);paper=down?RGB(249,201,205):RGB(253,232,234);}
  const auto r=d.rcItem;const bool has_icon=b.paint_icon||b.command!=HeaderCommand::Action;
- struct IconContext {const HeaderButton* button;HWND parent;DibSurface* scratch;};
- IconContext context{&b,parent_,&scratch_};
+ struct IconContext {const HeaderButton* button;HWND parent;};
+ IconContext context{&b,parent_};
  auto paint_icon=+[](HDC dc,RECT a,COLORREF fg,COLORREF bg,const void* ptr) noexcept {
   const auto& c=*static_cast<const IconContext*>(ptr);const auto& button=*c.button;
   if(button.paint_icon){try{button.paint_icon(dc,a,fg,bg,button.context);}catch(...){}return;}
-  int n=a.right-a.left;GlyphCanvas g(dc,a.left+n/2,a.top+n/2,n,fg,bg,20,2,c.scratch);
+  int n=a.right-a.left;const bool restore=button.command==HeaderCommand::MaximizeRestore&&IsZoomed(c.parent);
+  detail::cached_geometry(dc,a.left+n/2,a.top+n/2,n,{detail::IconFamily::Caption,static_cast<unsigned>(button.command)*2u+unsigned(restore),20,2},fg,bg,[&](GlyphCanvas& g){
   switch(button.command){case HeaderCommand::Close:caption_close_glyph(g,2,20);break;
   case HeaderCommand::Minimize:g.line(3,10,17,10);break;
-  case HeaderCommand::MaximizeRestore:if(IsZoomed(c.parent)){g.path({{7,5},{7,2},{18,2},{18,13},{15,13}});g.path({{3,6},{15,6},{15,18},{3,18},{3,6}});}else g.path({{3,3},{17,3},{17,17},{3,17},{3,3}});break;
-  default:break;}
+  case HeaderCommand::MaximizeRestore:if(restore){g.path({{7,5},{7,2},{18,2},{18,13},{15,13}});g.path({{3,6},{15,6},{15,18},{3,18},{3,6}});}else g.path({{3,3},{17,3},{17,17},{3,17},{3,3}});break;
+  default:break;}});
  };
  ActionLayout layout;layout.icon_size=header_action_icon_size;layout.padding=b.show_text?4:1;layout.vertical_padding=1;layout.gap=header_gap;layout.radius=header_button_radius;
  auto t=effective_window_theme(dark_);ControlColors colors{paper,border,ink};
@@ -139,7 +140,7 @@ LRESULT CALLBACK WindowHeader::proc(HWND h,UINT m,WPARAM w,LPARAM l){
  case WM_LBUTTONDBLCLK:if(GetWindowLongPtrW(s->parent_,GWL_STYLE)&WS_MAXIMIZEBOX){PostMessageW(s->parent_,WM_SYSCOMMAND,IsZoomed(s->parent_)?SC_RESTORE:SC_MAXIMIZE,0);return 0;}break;
  case WM_RBUTTONUP:{POINT p{GET_X_LPARAM(l),GET_Y_LPARAM(l)};ClientToScreen(h,&p);auto parent=s->parent_;if(auto menu=GetSystemMenu(parent,FALSE)){auto cmd=TrackPopupMenu(menu,TPM_RETURNCMD|TPM_RIGHTBUTTON,p.x,p.y,0,parent,nullptr);if(cmd)PostMessageW(parent,WM_SYSCOMMAND,cmd,0);}return 0;}
 
- case WM_NCDESTROY:SetWindowLongPtrW(h,GWLP_USERDATA,0);s->hwnd_=nullptr;s->parent_=nullptr;s->hot_=nullptr;s->children_.fill(nullptr);s->count_=0;s->scratch_.reset();s->title_font_.reset();s->credits_font_.reset();break;
+ case WM_NCDESTROY:SetWindowLongPtrW(h,GWLP_USERDATA,0);s->hwnd_=nullptr;s->parent_=nullptr;s->hot_=nullptr;s->children_.fill(nullptr);s->count_=0;s->title_font_.reset();s->credits_font_.reset();break;
  }
  return DefWindowProcW(h,m,w,l);
 }

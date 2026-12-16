@@ -83,7 +83,8 @@ case ListGlyph::Info: return L"Info";
 }
 void draw_list_glyph(HDC dc, ListGlyph icon, RECT b, COLORREF color, COLORREF background){
  int s=static_cast<int>((std::min)(b.right-b.left,b.bottom-b.top));if(!dc||s<=0||s>256||!RectVisible(dc,&b)||!*list_glyph_name(icon))return;
- GlyphCanvas c(dc,b.left+(b.right-b.left-s)/2+s/2,b.top+(b.bottom-b.top-s)/2+s/2,s,color,background);
+ const int cx=b.left+(b.right-b.left-s)/2+s/2,cy=b.top+(b.bottom-b.top-s)/2+s/2;
+ auto geometry=[&](GlyphCanvas& c){
  auto p=[](int x,int y){return POINT{x,y};};
  auto line=[&](std::initializer_list<POINT> a){c.path(a);};
  auto ellipse=[&](int a,int top,int e,int f){c.circle((a+e)/2,(top+f)/2,(e-a)/2);};
@@ -167,5 +168,9 @@ case ListGlyph::Square:
  rect(3,3,21,21);if(icon==ListGlyph::Check)line({p(check_geometry::ax,check_geometry::ay),p(check_geometry::bx,check_geometry::by),p(check_geometry::cx,check_geometry::cy)});break;
 #endif
  }
+ };
+ // White foreground detail is not representable by a monochrome mask.
+ if(icon==ListGlyph::CircleCheck){GlyphCanvas c(dc,cx,cy,s,color,background);geometry(c);}
+ else detail::cached_geometry(dc,cx,cy,s,{detail::IconFamily::List,static_cast<unsigned>(icon)},color,background,geometry);
 }
 }

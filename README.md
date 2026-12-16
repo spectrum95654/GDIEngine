@@ -1,4 +1,4 @@
-# GDIEngine v0.8.29 — motor gráfico nativo
+# GDIEngine v0.8.30 — motor gráfico nativo
 
 **By Abel Elias Ledo Amachi** · C++17 · Windows x64 (MSVC) · Win32/GDI + GlyphCanvas · biblioteca estática.
 
@@ -148,3 +148,12 @@ La variante de zonas RGB completamente coloreadas reutiliza `paint_button_surfac
 - El supersampling de tamaños mayores a 32 px usa una DIB transitoria, no retenida. El repintado de máscaras de hasta 32 px utiliza 4 KiB de pila; tamaños superiores usan un único búfer de composición de 32 bits asignado al mayor tamaño solicitado desde la última liberación (hasta 256 KiB), aparte del presupuesto de cobertura. El scratch pequeño puede conservar hasta 64 KiB. No se añaden objetos GDI por máscara, hilos, temporizadores, decodificadores ni precarga.
 - La mezcla RGB en un hit usa una tabla local de 17 colores (0–16 muestras de cobertura) con la misma aritmética entera que la rasterización. El benchmark de PNG mantiene los seis iconos, dimensiones, colores, métodos y operaciones sin caché; ahora mide 100.000 repintados por método en las 35 combinaciones, incluidas las de más de 32 px, y exige cero fallos tras la población. Añade dos columnas de bytes de máscaras y composición. Comparar `us_per_op` para las antiguas filas de 2.000 operaciones de tamaños grandes.
 - Prueba portable de presupuesto, LRU, asignación exacta y liberación. Prueba Win32 ampliada para igualdad RGB, cambios de color, tamaños 34–256 px, liberación y recursos GDI. La aceleración real y la compilación MSVC deben verificarse en Windows. No se cambia el diseño de Studio ni se añade caché implícita a los iconos especializados que dibujan directamente con `GlyphCanvas` (por ejemplo, las tarjetas de PredatorNative).
+
+## v0.8.30 — caché compartida y composición
+
+- Las familias monocromáticas del motor comparten una caché perezosa por hilo de interfaz (32 entradas, presupuesto de máscaras de 128 KiB por workspace, sin precarga ni DC/DIB de supersampling retenida en la caché compartida). La API `shared_icon_workspace()` permite consultar estadísticas, ajustar el presupuesto o liberar memoria con `clear()`. Las aplicaciones pueden seguir proporcionando un workspace explícito. `draw(..., nullptr)` conserva su comportamiento sin caché para mediciones; `draw_ui_glyph` usa la compartida.
+- Clave por familia, variante, rejilla, trazo y tamaño físico; los colores se componen desde la misma cobertura. Las variantes dinámicas (batería, expandido, restaurar) no colisionan. Los iconos compuestos conservan sus capas y posiciones. CircleCheck (detalle blanco) conserva el camino directo. Los pintores externos pueden usar `draw_ui_glyph` o mantener su propia política.
+- Reutilización de la última tabla RGB de 17 niveles por workspace; reducción de las operaciones de composición también en rasterización fría. Se conserva 4×4 y el redondeo de los canales. Los 128 KiB limitan la cobertura, no metadatos ni el búfer BGRA reutilizable. El número de entradas sube de 8 a 32 para no expulsar inmediatamente iconos de distintas familias. No hay cambios de PNG, dependencias, controles o distribución.
+- Validación de claves, LRU, colores y presupuesto en pruebas portables; prueba Win32 de equivalencia de píxeles, variantes y aciertos de caché compartida. El rendimiento real y las pruebas Win32 deben verificarse en Windows.
+
+- El benchmark general de Studio añade `specialized_uncached` y `specialized_cache_warm`, con cinco iconos de navegación (40 px) y cinco perfiles (34 px), 2.000 cuadros por fase y tres DPI; exige 20.000 aciertos y cero fallos después del calentamiento. El benchmark PNG conserva el protocolo de v0.8.29.

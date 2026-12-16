@@ -28,10 +28,10 @@ namespace {
 constexpr unsigned basic_count=static_cast<unsigned>(Glyph::Count),predator_count=static_cast<unsigned>(PredatorGlyph::Count),list_count=static_cast<unsigned>(ListGlyph::Count),catalog_count=basic_count+predator_count+list_count+12;
 template<unsigned I> void catalog_button_icon(HDC dc,RECT r,COLORREF ink,COLORREF paper) noexcept {
  const int n=static_cast<int>(r.right-r.left),x=static_cast<int>(r.left)+n/2,y=static_cast<int>(r.top)+n/2;
- if constexpr(I<basic_count)draw(dc,x,y,n,static_cast<Glyph>(I),ink,paper);
+ if constexpr(I<basic_count)draw_ui_glyph(dc,x,y,n,static_cast<Glyph>(I),ink,paper);
  else if constexpr(I<basic_count+predator_count)draw_predator(dc,x,y,n,static_cast<PredatorGlyph>(I-basic_count),ink,paper,75);
  else if constexpr(I<basic_count+predator_count+list_count)draw_list_glyph(dc,static_cast<ListGlyph>(I-basic_count-predator_count),r,ink,paper);
- else {GlyphCanvas c(dc,x,y,n,ink,paper);action_geometry::action_glyph(c,action_spec(static_cast<Action>(I-basic_count-predator_count-list_count)).icon);}
+ else {const auto icon=action_spec(static_cast<Action>(I-basic_count-predator_count-list_count)).icon;detail::cached_geometry(dc,x,y,n,{detail::IconFamily::Action,static_cast<unsigned>(icon)},ink,paper,[&](GlyphCanvas& c){action_geometry::action_glyph(c,icon);});}
 }
 template<std::size_t... I> constexpr auto catalog_painters(std::index_sequence<I...>){return std::array<ActionIconPainter,sizeof...(I)>{&catalog_button_icon<static_cast<unsigned>(I)>...};}
 constexpr auto painters=catalog_painters(std::make_index_sequence<catalog_count>{});

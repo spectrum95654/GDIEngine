@@ -140,11 +140,9 @@ void geometry(GlyphCanvas& c,Glyph glyph) {
     default:break;
     }
 }
-void blit_mask(HDC dc,int cx,int cy,int size,const std::uint8_t* coverage,COLORREF ink,COLORREF paper,std::uint32_t* pixels){
-    // Coverage has only 17 possible levels (4x4 samples). Blend each level once.
-    std::array<std::uint32_t,17> palette;
-    const auto blend=[](unsigned a,unsigned b,unsigned w){return (a*w+b*(16-w)+8)/16;};
-    for(unsigned w=0;w<palette.size();++w)palette[w]=(blend(GetRValue(ink),GetRValue(paper),w)<<16)|(blend(GetGValue(ink),GetGValue(paper),w)<<8)|blend(GetBValue(ink),GetBValue(paper),w);
+void blit_mask(HDC dc,int cx,int cy,int size,const std::uint8_t* coverage,COLORREF ink,COLORREF paper,std::uint32_t* pixels,detail::CoveragePalette& colors){
+    const auto rgb=[](COLORREF c){return (std::uint32_t(GetRValue(c))<<16)|(std::uint32_t(GetGValue(c))<<8)|GetBValue(c);};
+    const auto& palette=colors.get(rgb(ink),rgb(paper));
     for(int i=0;i<size*size;++i)pixels[i]=palette[coverage[i]];
     BITMAPINFO bi{};bi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);bi.bmiHeader.biWidth=size;bi.bmiHeader.biHeight=-size;bi.bmiHeader.biPlanes=1;bi.bmiHeader.biBitCount=32;bi.bmiHeader.biCompression=BI_RGB;
     StretchDIBits(dc,cx-size/2,cy-size/2,size,size,0,0,size,size,pixels,&bi,DIB_RGB_COLORS,SRCCOPY);
@@ -265,24 +263,31 @@ case Glyph::Tree: return true;
 default:return false;}}
 const wchar_t* glyph_name(Glyph g) noexcept {switch(g){case Glyph::System:return L"System";case Glyph::Memory:return L"Memory";case Glyph::Graphics:return L"Graphics";case Glyph::Report:return L"Report";case Glyph::Refresh:return L"Refresh";case Glyph::Save:return L"Save";case Glyph::Search:return L"Search";case Glyph::Filter:return L"Filter";case Glyph::Copy:return L"Copy";case Glyph::Paste:return L"Paste";case Glyph::Add:return L"Add";case Glyph::Remove:return L"Remove";case Glyph::Delete:return L"Delete";case Glyph::Edit:return L"Edit";case Glyph::Folder:return L"Folder";case Glyph::FolderOpen:return L"FolderOpen";case Glyph::File:return L"File";case Glyph::FileAdd:return L"FileAdd";case Glyph::Wifi:return L"Wifi";case Glyph::Bluetooth:return L"Bluetooth";case Glyph::Ethernet:return L"Ethernet";case Glyph::Usb:return L"Usb";case Glyph::Drive:return L"Drive";case Glyph::Mouse:return L"Mouse";case Glyph::BarChart:return L"BarChart";case Glyph::HistoryChart:return L"HistoryChart";case Glyph::CurveEditor:return L"CurveEditor";case Glyph::Activity:return L"Activity";case Glyph::Temperature:return L"Temperature";case Glyph::Warning:return L"Warning";case Glyph::Error:return L"Error";case Glyph::Success:return L"Success";case Glyph::Pause:return L"Pause";case Glyph::Lock:return L"Lock";case Glyph::Unlock:return L"Unlock";case Glyph::Terminal:return L"Terminal";case Glyph::Tree:return L"Tree";default:return L"";}}
 GlyphCategory glyph_category(Glyph g) noexcept {switch(g){case Glyph::System:return GlyphCategory::Peripherals;case Glyph::Memory:return GlyphCategory::Hardware;case Glyph::Graphics:return GlyphCategory::Hardware;case Glyph::Report:return GlyphCategory::Navigation;case Glyph::Refresh:return GlyphCategory::Actions;case Glyph::Save:return GlyphCategory::Actions;case Glyph::Search:return GlyphCategory::Actions;case Glyph::Filter:return GlyphCategory::Actions;case Glyph::Copy:return GlyphCategory::Actions;case Glyph::Paste:return GlyphCategory::Actions;case Glyph::Add:return GlyphCategory::Actions;case Glyph::Remove:return GlyphCategory::Actions;case Glyph::Delete:return GlyphCategory::Actions;case Glyph::Edit:return GlyphCategory::Actions;case Glyph::Folder:return GlyphCategory::Navigation;case Glyph::FolderOpen:return GlyphCategory::Navigation;case Glyph::File:return GlyphCategory::Navigation;case Glyph::FileAdd:return GlyphCategory::Navigation;case Glyph::Wifi:return GlyphCategory::Connectivity;case Glyph::Bluetooth:return GlyphCategory::Connectivity;case Glyph::Ethernet:return GlyphCategory::Connectivity;case Glyph::Usb:return GlyphCategory::Connectivity;case Glyph::Drive:return GlyphCategory::Hardware;case Glyph::Mouse:return GlyphCategory::Peripherals;case Glyph::BarChart:return GlyphCategory::Charts;case Glyph::HistoryChart:return GlyphCategory::Charts;case Glyph::CurveEditor:return GlyphCategory::Charts;case Glyph::Activity:return GlyphCategory::Charts;case Glyph::Temperature:return GlyphCategory::Hardware;case Glyph::Warning:return GlyphCategory::States;case Glyph::Error:return GlyphCategory::States;case Glyph::Success:return GlyphCategory::States;case Glyph::Pause:return GlyphCategory::States;case Glyph::Lock:return GlyphCategory::Actions;case Glyph::Unlock:return GlyphCategory::Actions;case Glyph::Terminal:return GlyphCategory::Actions;case Glyph::Tree:return GlyphCategory::Navigation;default:return GlyphCategory::Actions;}}
-void draw(HDC dc,int cx,int cy,int size,Glyph glyph,COLORREF ink,COLORREF paper,IconWorkspace* workspace){
-    if(!dc||size<=0||size>256||!basic_glyph_available(glyph))return;
+IconWorkspace& shared_icon_workspace() noexcept {
+    thread_local IconWorkspace workspace(IconWorkspace::default_budget,false);
+    return workspace;
+}
+void detail::draw_geometry(HDC dc,int cx,int cy,int size,IconKey key,COLORREF ink,COLORREF paper,GeometryPainter painter,const void* context,IconWorkspace* workspace){
+    if(!dc||!painter||size<=0||size>256||key.grid<=0||key.stroke<=0)return;
     RECT bounds{cx-size/2,cy-size/2,cx-size/2+size,cy-size/2+size};
     if(!RectVisible(dc,&bounds))return;
-    if(!workspace||!workspace->can_cache(size)){GlyphCanvas c(dc,cx,cy,size,ink,paper);geometry(c,glyph);return;}
-    if(const auto* e=workspace->cache_.find(glyph,size)){
+    const auto direct=[&]{GlyphCanvas c(dc,cx,cy,size,ink,paper,key.grid,key.stroke);painter(c,context);};
+    if(!workspace||!workspace->can_cache(size)){direct();return;}
+    if(const auto* e=workspace->cache_.find(key,size)){
         std::array<std::uint32_t,32*32> small;
         auto* pixels=size<=32?small.data():workspace->composition(static_cast<std::size_t>(size)*size);
-        if(pixels){++workspace->stats_.hits;blit_mask(dc,cx,cy,size,e->coverage.get(),ink,paper,pixels);return;}
-        // Allocation failure must never prevent painting.
-        ++workspace->stats_.misses;GlyphCanvas c(dc,cx,cy,size,ink,paper);geometry(c,glyph);return;
+        if(pixels){++workspace->stats_.hits;blit_mask(dc,cx,cy,size,e->coverage.get(),ink,paper,pixels,workspace->palette_);return;}
+        ++workspace->stats_.misses;direct();return;
     }
     ++workspace->stats_.misses;
-    auto* e=workspace->cache_.prepare(glyph,size);
-    if(!e){GlyphCanvas c(dc,cx,cy,size,ink,paper);geometry(c,glyph);return;}
+    auto* e=workspace->cache_.prepare(key,size);
+    if(!e){direct();return;}
     bool success=false;
-    // Supersampling for large icons is transient (up to 4 MiB); keep only coverage.
-    {GlyphCanvas c(dc,cx,cy,size,ink,paper,24,2,size<=32?&workspace->scratch_:nullptr,e->coverage.get(),&success);geometry(c,glyph);}
+    {GlyphCanvas c(dc,cx,cy,size,ink,paper,key.grid,key.stroke,size<=32&&workspace->retain_scratch_?&workspace->scratch_:nullptr,e->coverage.get(),&success);painter(c,context);}
     if(success)workspace->cache_.commit(*e);else workspace->cache_.discard(*e);
+}
+void draw(HDC dc,int cx,int cy,int size,Glyph glyph,COLORREF ink,COLORREF paper,IconWorkspace* workspace){
+    if(!basic_glyph_available(glyph))return;
+    detail::draw_geometry(dc,cx,cy,size,{detail::IconFamily::Basic,static_cast<unsigned>(glyph)},ink,paper,[](GlyphCanvas& c,const void* g){geometry(c,*static_cast<const Glyph*>(g));},&glyph,workspace);
 }
 }

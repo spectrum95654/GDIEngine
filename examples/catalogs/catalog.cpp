@@ -26,10 +26,10 @@ unsigned collect(const State& s,unsigned (&ids)[128]){
 }
 const wchar_t* label(const State& s,unsigned i){return s.category_index<7?basic_names[i]:s.category_index==7?predator_names[i]:s.category_index==8?list_names[i]:action_spec(static_cast<Action>(i)).label;}
 void icon(const State& s,HDC dc,int x,int y,int size,unsigned i,COLORREF ink,COLORREF paper){
- if(s.category_index<7)draw(dc,x,y,size,static_cast<Glyph>(i),ink,paper);
+ if(s.category_index<7)draw_ui_glyph(dc,x,y,size,static_cast<Glyph>(i),ink,paper);
  else if(s.category_index==7)draw_predator(dc,x,y,size,static_cast<PredatorGlyph>(i),ink,paper,75);
  else if(s.category_index==8)draw_list_glyph(dc,static_cast<ListGlyph>(i),{x-size/2,y-size/2,x-size/2+size,y-size/2+size},ink,paper);
- else {GlyphCanvas c(dc,x,y,size,ink,paper);action_geometry::action_glyph(c,action_spec(static_cast<Action>(i)).icon);}
+ else {const auto icon=action_spec(static_cast<Action>(i)).icon;detail::cached_geometry(dc,x,y,size,{detail::IconFamily::Action,static_cast<unsigned>(icon)},ink,paper,[&](GlyphCanvas& c){action_geometry::action_glyph(c,icon);});}
 }
 void refresh(HWND h,State& s){unsigned ids[128]{};auto n=collect(s,ids);auto limit=studio::icon_catalog::page_count(n,s.compare);s.page=std::min(s.page,limit-1);EnableWindow(s.prev,s.page>0);EnableWindow(s.next,s.page+1<limit);InvalidateRect(h,nullptr,FALSE);}
 void layout(HWND h,State& s){auto d=GetDpiForWindow(h);auto p=[d](int x){return scale(x,d?d:96);};place(s.category,p(8),p(8),p(200),p(32));place(s.mode,p(214),p(8),p(166),p(32));place(s.picker,p(386),p(8),p(140),p(32));place(s.theme,p(532),p(8),p(160),p(32));place(s.prev,p(8),p(46),p(100),p(30));place(s.next,p(114),p(46),p(100),p(30));}

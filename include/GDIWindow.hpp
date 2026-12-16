@@ -37,7 +37,6 @@ class WindowHeader final {
  bool dark_=false;unsigned dpi_=96;int logical_height_=header_height;
  HeaderLayout layout_{};
  GdiOwner<HFONT> title_font_,credits_font_;
- DibSurface scratch_;
  static LRESULT CALLBACK proc(HWND,UINT,WPARAM,LPARAM);
  static LRESULT CALLBACK button_proc(HWND,UINT,WPARAM,LPARAM,UINT_PTR,DWORD_PTR);
  void fonts(unsigned dpi) noexcept;

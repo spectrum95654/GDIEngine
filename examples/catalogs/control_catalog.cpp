@@ -14,7 +14,7 @@ enum { theme_id=1,edit_id=2,spin_id=3,radio_a=4,radio_b=5,progress_id=6,tabs_id=
 struct State{bool dark=false;bool ascending=true;bool grid_ascending=true;int progress_mode=0;GdiOwner<HFONT> font;Theme theme=window_theme(false);ToggleStyle toggle_style{&theme,nullptr};};
 unsigned dpi(HWND h){auto d=GetDpiForWindow(h);return d?d:96;}
 HWND item(HWND h,int id){return GetDlgItem(h,id);}
-void icon(HDC dc,RECT r,COLORREF ink,COLORREF paper){const int n=std::min<int>(r.right-r.left,r.bottom-r.top);GlyphCanvas c(dc,(r.left+r.right)/2,(r.top+r.bottom)/2,n,ink,paper);c.circle(10,10,6);c.line(14,14,20,20);}
+void icon(HDC dc,RECT r,COLORREF ink,COLORREF paper){const int n=std::min<int>(r.right-r.left,r.bottom-r.top);detail::cached_geometry(dc,(r.left+r.right)/2,(r.top+r.bottom)/2,n,{detail::IconFamily::UiDetail,2},ink,paper,[](GlyphCanvas& c){c.circle(10,10,6);c.line(14,14,20,20);});}
 void layout(HWND h){auto d=dpi(h);auto p=[d](int n){return scale(n,d);};RECT r{};GetClientRect(h,&r);const int width=std::max(1,static_cast<int>(r.right)-p(24)),half=std::max(1,(width-p(12))/2),right=p(24)+half;
  auto at=[&](int id,int x,int y,int w,int ht){place(item(h,id),x,p(y),w,p(ht));};
  at(theme_id,p(12),12,half,30);at(menu_id,right,12,half,30);

@@ -11,7 +11,7 @@
 #include <array>
 namespace gdi_engine {
 // Owns a single memory DC and its selected 32-bit top-down DIB.
-// Used only on the UI thread. No global or thread-local allocations.
+// Used only on the owning UI thread.
 class DibSurface {
  HDC dc_{}; HBITMAP bitmap_{}; HGDIOBJ previous_{}; std::uint32_t* bits_{}; int side_{};
 public:
@@ -53,7 +53,7 @@ class GlyphCanvas {
  static constexpr int samples=4,max_size=256;
  bool buffered=false,white_stroke=false;
 public:
- // Scratch and coverage are optional; only the named-glyph dispatcher uses them.
+ // Scratch and coverage are optional; used by the common cached dispatcher.
  // Coverage buffer must have at least n*n bytes, with a distinct target DC.
  GlyphCanvas(HDC h,int x,int y,int n,COLORREF color,COLORREF background,int grid=24,int stroke=2,
             DibSurface* scratch=nullptr,std::uint8_t* coverage=nullptr,bool* success=nullptr)
@@ -78,12 +78,16 @@ public:
   if(saved)RestoreDC(dc,saved);
   if(!buffered||!painted)return;
   GdiFlush();
+  const auto rgb=[](COLORREF c){return (std::uint32_t(GetRValue(c))<<16)|(std::uint32_t(GetGValue(c))<<8)|GetBValue(c);};
+  detail::CoveragePalette monochrome;
+  const auto& palette=monochrome.get(rgb(ink),rgb(paper));
   const auto blend=[](unsigned a,unsigned b,unsigned weight,unsigned white){return (a*weight+255u*white+b*(samples*samples-weight-white)+samples*samples/2)/(samples*samples);};
   for(int y=0;y<size;++y)for(int x=0;x<size;++x){unsigned coverage=0,white=0;
-   if(white_stroke){for(int j=0;j<samples;++j)for(int i=0;i<samples;++i){const auto v=bits[(y*samples+j)*side+x*samples+i]&0xFFFFFFu;if(v==0xFF0000u)++white;else if(v)++coverage;}}
-   else{for(int j=0;j<samples;++j)for(int i=0;i<samples;++i)coverage+=((bits[(y*samples+j)*side+x*samples+i]&0xFFFFFFu)!=0)?1u:0u;}
+   const auto* base=bits+static_cast<std::size_t>(y*samples)*side+x*samples;
+   if(white_stroke){for(int j=0;j<samples;++j)for(int i=0;i<samples;++i){const auto v=base[j*side+i]&0xFFFFFFu;if(v==0xFF0000u)++white;else if(v)++coverage;}}
+   else{for(int j=0;j<samples;++j){const auto* row=base+j*side;coverage+=unsigned((row[0]&0xffffffu)!=0)+unsigned((row[1]&0xffffffu)!=0)+unsigned((row[2]&0xffffffu)!=0)+unsigned((row[3]&0xffffffu)!=0);}}
    if(coverage_out)coverage_out[y*size+x]=static_cast<std::uint8_t>(coverage);
-   bits[y*size+x]=(blend(GetRValue(ink),GetRValue(paper),coverage,white)<<16)|(blend(GetGValue(ink),GetGValue(paper),coverage,white)<<8)|blend(GetBValue(ink),GetBValue(paper),coverage,white);
+   bits[y*size+x]=white_stroke?((blend(GetRValue(ink),GetRValue(paper),coverage,white)<<16)|(blend(GetGValue(ink),GetGValue(paper),coverage,white)<<8)|blend(GetBValue(ink),GetBValue(paper),coverage,white)):palette[coverage];
   }
   BITMAPINFO bi{};bi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);bi.bmiHeader.biWidth=size;bi.bmiHeader.biHeight=-size;bi.bmiHeader.biPlanes=1;bi.bmiHeader.biBitCount=32;bi.bmiHeader.biCompression=BI_RGB;
   StretchDIBits(target,cx-size/2,cy-size/2,size,size,0,0,size,size,bits,&bi,DIB_RGB_COLORS,SRCCOPY);
@@ -106,25 +110,30 @@ enum class Glyph { System, Memory, Graphics, Report, Refresh, Save, Search, Filt
 enum class GlyphCategory { Hardware, Actions, Navigation, Connectivity, Peripherals, Charts, States };
 const wchar_t* glyph_name(Glyph) noexcept;
 GlyphCategory glyph_category(Glyph) noexcept;
-// Optional per-window cache for named basic glyphs. Color-independent masks,
+// Optional explicit workspace or shared UI-thread cache. Color-independent masks,
 // allocated on demand. No large supersampling DIB retained after a large miss.
+class IconWorkspace;
+namespace detail {
+using GeometryPainter=void(*)(GlyphCanvas&,const void*);
+void draw_geometry(HDC,int,int,int,IconKey,COLORREF,COLORREF,GeometryPainter,const void*,IconWorkspace*);
+}
 class IconWorkspace {
- using Cache=detail::IconCache<Glyph>;
+ using Cache=detail::IconCache<detail::IconKey,32>;
 public:
  static constexpr int max_icon=Cache::max_icon,slots=Cache::slots;
  static constexpr std::size_t default_budget=Cache::default_budget;
  struct Stats {std::uint64_t hits=0,misses=0;std::size_t coverage_bytes=0,composition_bytes=0;};
 private:
- DibSurface scratch_;Cache cache_;Stats stats_{};
+ DibSurface scratch_;Cache cache_;Stats stats_{};detail::CoveragePalette palette_;bool retain_scratch_=true;
  std::unique_ptr<std::uint32_t[]> pixels_;std::size_t pixel_capacity_=0;
- friend void draw(HDC,int,int,int,Glyph,COLORREF,COLORREF,IconWorkspace*);
+ friend void detail::draw_geometry(HDC,int,int,int,detail::IconKey,COLORREF,COLORREF,detail::GeometryPainter,const void*,IconWorkspace*);
  std::uint32_t* composition(std::size_t n) noexcept {
   if(n>pixel_capacity_){std::unique_ptr<std::uint32_t[]> p(new(std::nothrow) std::uint32_t[n]);if(!p)return nullptr;pixels_=std::move(p);pixel_capacity_=n;}
   return pixels_.get();
  }
 public:
- explicit IconWorkspace(std::size_t budget=default_budget) noexcept:cache_(budget){}
- void clear() noexcept {release_scratch();cache_.clear();stats_={};}
+ explicit IconWorkspace(std::size_t budget=default_budget,bool retain_scratch=true) noexcept:cache_(budget),retain_scratch_(retain_scratch){}
+ void clear() noexcept {release_scratch();cache_.clear();palette_.clear();stats_={};}
  void release_scratch() noexcept {scratch_.reset();pixels_.reset();pixel_capacity_=0;}
  void set_cache_budget(std::size_t bytes) noexcept {cache_.set_budget(bytes);release_scratch();}
  std::size_t cache_budget() const noexcept{return cache_.budget();}
@@ -133,8 +142,18 @@ public:
  bool can_cache(int size) const noexcept{return cache_.can_cache(size);}
  Stats stats() const noexcept{return {stats_.hits,stats_.misses,coverage_bytes(),composition_bytes()};}
 };
+// Lazily initialized on first GUI draw, shared by all monochrome icon families
+// on this thread. No retained GDI DC/bitmap; payload bounded by cache_budget().
+IconWorkspace& shared_icon_workspace() noexcept;
+namespace detail {
+template<class Painter> void cached_geometry(HDC dc,int cx,int cy,int size,IconKey key,COLORREF ink,COLORREF paper,const Painter& painter,IconWorkspace* workspace=nullptr) {
+ draw_geometry(dc,cx,cy,size,key,ink,paper,[](GlyphCanvas& c,const void* p){(*static_cast<const Painter*>(p))(c);},&painter,workspace?workspace:&shared_icon_workspace());
+}
+}
 bool basic_glyph_available(Glyph glyph) noexcept;
 void draw(HDC dc, int cx, int cy, int size, Glyph glyph, COLORREF ink, COLORREF paper,IconWorkspace* workspace=nullptr);
+// Explicit draw(...,nullptr) remains uncached for benchmarks and callers.
+inline void draw_ui_glyph(HDC dc,int cx,int cy,int size,Glyph glyph,COLORREF ink,COLORREF paper,IconWorkspace* workspace=nullptr){draw(dc,cx,cy,size,glyph,ink,paper,workspace?workspace:&shared_icon_workspace());}
 void fill(HDC dc, RECT r, COLORREF color);
 void rounded(HDC dc, RECT r, int diameter, COLORREF paper, COLORREF outline);
 }

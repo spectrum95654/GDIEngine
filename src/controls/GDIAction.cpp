@@ -80,7 +80,7 @@ struct PresentationPaint {const ActionPresentation* presentation;unsigned dpi;};
 void presentation_icon(HDC dc,RECT r,COLORREF ink,COLORREF paper,const void* context) noexcept {
  const auto& ctx=*static_cast<const PresentationPaint*>(context);const auto& p=*ctx.presentation;const int n=r.right-r.left;
  if(p.loading){paint_loading_indicator(dc,r,ctx.dpi,ink,paper,mix_color(paper,ink,22),p.loading_style,loading_phase(GetTickCount64(),p.loading_style));return;}
- if(p.painter)p.painter(dc,r,ink,paper);else if(p.custom_glyph==Glyph::Count){GlyphCanvas c(dc,r.left+n/2,r.top+n/2,n,ink,paper,24,2);draw_action(c,p.glyph);}else draw(dc,r.left+n/2,r.top+n/2,n,p.custom_glyph,ink,paper);
+ if(p.painter)p.painter(dc,r,ink,paper);else if(p.custom_glyph==Glyph::Count){detail::cached_geometry(dc,r.left+n/2,r.top+n/2,n,{detail::IconFamily::Action,static_cast<unsigned>(action_spec(p.glyph).icon)},ink,paper,[&](GlyphCanvas& c){draw_action(c,p.glyph);});}else draw_ui_glyph(dc,r.left+n/2,r.top+n/2,n,p.custom_glyph,ink,paper);
 }}
 void paint_action_button(const DRAWITEMSTRUCT& d,const Theme& t,HFONT font,ActionPresentation presentation) noexcept {
  const auto action=presentation.glyph;

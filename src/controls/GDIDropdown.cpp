@@ -40,7 +40,7 @@ void paint_anchor(HWND h,HDC dc,const State& s) noexcept {
  const int radius=px(h,standard_visual_metrics.button_radius);paint_focus_frame(dc,r,window_dpi(h),radius,t,colors.paper,colors.border,keyboard_focus_visible(h));
  const int area=px(h,28);RECT tr=r;tr.left+=px(h,10);tr.right-=area;label(dc,tr,s,s.selected,colors.ink);
  if(r.right<area)return;const int n=std::min({px(h,16),static_cast<int>(r.bottom),area});if(n<2)return;
- const int x=r.right-area/2,y=(r.top+r.bottom)/2;GlyphCanvas g(dc,x,y,n,colors.ink,colors.paper);if(s.popup)g.path({{6,15},{12,9},{18,15}});else g.path({{6,9},{12,15},{18,9}});
+ const int x=r.right-area/2,y=(r.top+r.bottom)/2;detail::cached_geometry(dc,x,y,n,{detail::IconFamily::UiDetail,s.popup?6u:7u},colors.ink,colors.paper,[&](GlyphCanvas& g){if(s.popup)g.path({{6,15},{12,9},{18,15}});else g.path({{6,9},{12,15},{18,9}});});
 }
 void paint_popup(HWND h,HDC dc,const Popup& p) noexcept {
  RECT r{};GetClientRect(h,&r);if(!dc)return;auto& s=*p.owner;auto t=palette(s);
