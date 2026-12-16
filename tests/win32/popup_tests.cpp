@@ -1,4 +1,5 @@
 #include "GDIPopup.hpp"
+#include "GDIDropdownModel.hpp"
 #include <cassert>
 #include "GDIResources.hpp"
 using namespace gdi_engine;
@@ -6,8 +7,9 @@ static void assert_rounded(HWND h){RECT r{};assert(GetClientRect(h,&r));GdiOwner
 
 namespace {
 constexpr UINT drive=WM_APP+1;
+RECT cascade_parent{};HWND cascade_parent_hwnd=nullptr;
 BOOL CALLBACK find_menu(HWND h,LPARAM l){if(is_action_popup(h)){*reinterpret_cast<HWND*>(l)=h;return FALSE;}return TRUE;}
-LRESULT CALLBACK parent_proc(HWND h,UINT m,WPARAM w,LPARAM l){if(m==drive){HWND menu=nullptr;EnumThreadWindows(GetCurrentThreadId(),find_menu,reinterpret_cast<LPARAM>(&menu));assert(menu);assert_rounded(menu);auto key=[&](WPARAM k){SendMessageW(menu,WM_KEYDOWN,k,0);};if(w==4){PostMessageW(h,drive,5,0);key(VK_RIGHT);}else if(w==5){auto active=GetFocus();assert(is_action_popup(active));assert_rounded(active);SendMessageW(active,WM_KEYDOWN,VK_RETURN,0);}else if(w==6){key(VK_SPACE);key(VK_DOWN);key(VK_SPACE);key(VK_ESCAPE);}else if(w==1){key(VK_RIGHT);key(VK_DOWN);key(VK_RETURN);}else if(w==2){key(VK_RIGHT);key(VK_LEFT);key(VK_DOWN);key(VK_RETURN);}else key(VK_ESCAPE);return 0;}return DefWindowProcW(h,m,w,l);}
+LRESULT CALLBACK parent_proc(HWND h,UINT m,WPARAM w,LPARAM l){if(m==drive){HWND menu=nullptr;EnumThreadWindows(GetCurrentThreadId(),find_menu,reinterpret_cast<LPARAM>(&menu));assert(menu);assert_rounded(menu);auto key=[&](WPARAM k){SendMessageW(menu,WM_KEYDOWN,k,0);};if(w==4){cascade_parent_hwnd=menu;assert(GetWindowRect(menu,&cascade_parent));PostMessageW(h,drive,5,0);key(VK_RIGHT);}else if(w==5){auto active=GetFocus();assert(is_action_popup(active));assert_rounded(active);RECT child{};assert(GetWindowRect(active,&child));MONITORINFO mi{sizeof(mi)};assert(GetMonitorInfoW(MonitorFromWindow(cascade_parent_hwnd,MONITOR_DEFAULTTONEAREST),&mi));auto metrics=popup_row_metrics(window_dpi(cascade_parent_hwnd));Box work{int(mi.rcWork.left),int(mi.rcWork.top),int(mi.rcWork.right-mi.rcWork.left),int(mi.rcWork.bottom-mi.rcWork.top)};Box parent{int(cascade_parent.left),int(cascade_parent.top),int(cascade_parent.right-cascade_parent.left),int(cascade_parent.bottom-cascade_parent.top)};Box row=parent;row.y+=metrics.inset;auto expected=popup_cascade_bounds(work,parent,row,int(child.right-child.left),int(child.bottom-child.top),popup_row_metrics(window_dpi(active)));assert(child.top==expected.y&&child.left==expected.x);SendMessageW(active,WM_KEYDOWN,VK_RETURN,0);}else if(w==6){key(VK_SPACE);key(VK_DOWN);key(VK_SPACE);key(VK_ESCAPE);}else if(w==1){key(VK_RIGHT);key(VK_DOWN);key(VK_RETURN);}else if(w==2){key(VK_RIGHT);key(VK_LEFT);key(VK_DOWN);key(VK_RETURN);}else key(VK_ESCAPE);return 0;}return DefWindowProcW(h,m,w,l);}
 }
 int main(){
  WNDCLASSW wc{};wc.lpfnWndProc=parent_proc;wc.hInstance=GetModuleHandleW(nullptr);wc.lpszClassName=L"GDI.PopupTest";assert(RegisterClassW(&wc));

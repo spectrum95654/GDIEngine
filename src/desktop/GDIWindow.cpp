@@ -131,7 +131,7 @@ LRESULT CALLBACK WindowHeader::proc(HWND h,UINT m,WPARAM w,LPARAM l){
  case WM_PAINT:{PaintScope paint(h);auto dc=paint.dc();if(!dc)return 0;const auto p=palette(s->dark_);fill(dc,paint.dirty(),p.bg);const auto theme=s->dark_?dark_theme():light_theme();DrawContext c(dc,s->dpi_,theme);const auto& r=s->layout_;
   const RECT ir=rect(r.icon);if(s->icon_&&r.icon.width&&RectVisible(dc,&ir))DrawIconEx(dc,r.icon.x,r.icon.y,s->icon_,r.icon.width,r.icon.height,0,nullptr,DI_NORMAL);
   c.text(rect(r.title),s->title_,s->title_font_.get(),p.text);
-  RECT rc{};GetClientRect(h,&rc);if(rc.bottom>0)fill(dc,{0,rc.bottom-1,rc.right,rc.bottom},p.border);return 0;}
+  return 0;}
  case WM_DRAWITEM:if(l){s->paint_button(*reinterpret_cast<const DRAWITEMSTRUCT*>(l));return TRUE;}break;
  case WM_COMMAND:if(HIWORD(w)==BN_CLICKED&&LOWORD(w)>0&&LOWORD(w)<=s->count_&&reinterpret_cast<HWND>(l)==s->children_[LOWORD(w)-1]){s->activate(LOWORD(w)-1);return 0;}break;
  case WM_NCHITTEST:if(frame_hit_code(s->parent_,{GET_X_LPARAM(l),GET_Y_LPARAM(l)})!=HTCLIENT)return HTTRANSPARENT;break;

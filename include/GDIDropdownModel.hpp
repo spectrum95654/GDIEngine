@@ -31,3 +31,48 @@ constexpr AnchoredPopupPlacement anchored_popup(Box work,Box anchor,int width,in
  return {{x,y,width,height},std::clamp(center-x,margin,width-margin),up};
 }
 }
+
+namespace gdi_engine {
+// Action-menu rows: a single set of physical metrics, shared by paint, hit-test
+// and cascading placement. The dropdown combo keeps its own existing geometry.
+struct PopupRowMetrics {
+ int row, inset, padding, glyph, gap, arrow_lane, scrollbar;
+};
+constexpr PopupRowMetrics popup_row_metrics(unsigned dpi) noexcept {
+ return {std::max(1,scale(28,dpi)),std::max(1,scale(3,dpi)),scale(10,dpi),scale(16,dpi),scale(8,dpi),scale(18,dpi),scale(14,dpi)};
+}
+constexpr DropdownExtent popup_menu_extent(int count,PopupRowMetrics m,int below,int above,int max_rows=16) noexcept {
+ const int extra=2*(m.inset-1);
+ auto e=dropdown_extent(count,m.row,std::max(0,below-extra),std::max(0,above-extra),max_rows);
+ if(e.rows)e.height+=extra;
+ return e;
+}
+constexpr Box popup_row_box(int width,int row,PopupRowMetrics m,bool scroll) noexcept {
+ return {m.inset,m.inset+row*m.row,std::max(0,width-2*m.inset-(scroll?m.scrollbar:0)),m.row};
+}
+constexpr int popup_hit_row(int x,int y,int width,int rows,PopupRowMetrics m,bool scroll) noexcept {
+ const auto b=popup_row_box(width,0,m,scroll);
+ if(x<b.x||x>=b.x+b.width||y<b.y||rows<=0)return -1;
+ const int row=(y-b.y)/m.row;
+ return row<rows?row:-1;
+}
+struct PopupRowContent {Box text{},check{},icon{},arrow{};};
+constexpr PopupRowContent popup_row_content(Box b,PopupRowMetrics m,bool checks,bool icons,bool arrows) noexcept {
+ PopupRowContent c;int x=b.x+std::min(m.padding,b.width),right=std::max(x,b.x+b.width-m.padding);
+ const int top=b.y+b.height/2-m.glyph/2;
+ auto lane=[&](Box& out){if(right-x>=m.glyph){out={x,top,m.glyph,m.glyph};x=std::min(right,x+m.glyph+m.gap);}else x=right;};
+ if(checks)lane(c.check);if(icons)lane(c.icon);
+ if(arrows){int w=std::min(m.arrow_lane,right-x);c.arrow={right-w,b.y,w,b.height};right=std::max(x,right-w-m.gap);}
+ c.text={x,b.y,std::max(0,right-x),b.height};return c;
+}
+constexpr int popup_content_overhead(PopupRowMetrics m,bool checks,bool icons,bool arrows) noexcept {
+ return 2*(m.inset+m.padding)+(checks?m.glyph+m.gap:0)+(icons?m.glyph+m.gap:0)+(arrows?m.arrow_lane+m.gap:0);
+}
+// Align the first child row with the active parent row, not the outer frame.
+constexpr Box popup_cascade_bounds(Box work,Box parent,Box active,int width,int height,PopupRowMetrics child) noexcept {
+ if(work.width<=0||work.height<=0||width<=0||height<=0)return {};
+ width=std::min(width,work.width);height=std::min(height,work.height);
+ int x=parent.x+parent.width+width<=work.x+work.width?parent.x+parent.width:parent.x-width;
+ return {std::clamp(x,work.x,work.x+work.width-width),std::clamp(active.y-child.inset,work.y,work.y+work.height-height),width,height};
+}
+}

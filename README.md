@@ -1,4 +1,4 @@
-# GDIEngine v0.8.25 — motor gráfico nativo
+# GDIEngine v0.8.27 — motor gráfico nativo
 
 **By Abel Elias Ledo Amachi** · C++17 · Windows x64 (MSVC) · Win32/GDI + GlyphCanvas · biblioteca estática.
 
@@ -123,3 +123,13 @@ La variante de zonas RGB completamente coloreadas reutiliza `paint_button_surfac
 - Renombrado de biblioteca, Studio, namespace, macros, cabeceras, CMake, recursos y workflows. Autor y emblema conservados. Migración incompatible a nivel de nombres: `LedoGDIEngine` → `GDIEngine`, `LedoGDIStudio` → `GDIStudio`, `ledo_gdi` → `gdi_engine`, `LEDO_GDI_` → `GDI_ENGINE_`, `LedoGDI*.hpp` → `GDI*.hpp`. Limpiar el directorio de compilación y retirar las rutas antiguas antes de integrar.
 - Referencia: PredatorNative v0.5.85, `apps/PredatorSettings/settings_model.hpp`, `thermal_panel.hpp`, `history_graph.hpp`, `profile_geometry.hpp`. La demostración térmica comparte un espacio de 586 × 386 px para curvas e historial (278 px de alto con opciones desplegadas), barra compacta CPU/GPU/reloj/vistas/ajustes y ocho intervalos. Los ajustes de Studio son demostrativos, no ejecutan control térmico de hardware.
 - Se conservan arquitectura gráfica, escalado DPI, compilación modular, workflows rápido y exhaustivo, y datos simulados.
+
+## v0.8.26 — encabezado sin separador
+
+- Se elimina la línea horizontal inferior del encabezado común (`WindowHeader`). El fondo temático ocupa toda su superficie; se mantienen altura, tipografía, iconos, botones, DPI y marco de la ventana. El cambio afecta a las aplicaciones que utilicen el encabezado común y recompilen con esta versión.
+
+## v0.8.27 — alineación de menús de acciones
+
+- Geometría común de filas: 28 px lógicos, margen exterior de 3 px, padding de 10 px, iconos de 16 px, separación de 8 px y carril de flecha de 18 px. Segoe UI normal de 13 px. Se reservan columnas de check, icono y flecha únicamente cuando el nivel las requiere.
+- El resaltado usa el marco suavizado existente, y las zonas interactivas coinciden con las filas pintadas. El submenú alinea su primera fila con la fila activa del padre; conserva apertura a la izquierda y ajuste a los límites del monitor.
+- Pruebas portables de geometría a 96–288 DPI y prueba Win32 de anclaje. Se conserva la altura de fila de los separadores, el modelo de navegación, la API y el sistema de temas.
