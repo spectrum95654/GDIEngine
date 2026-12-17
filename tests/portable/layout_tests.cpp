@@ -19,6 +19,19 @@ int main(){
     assert(visual_state({true,false,false,true})==VisualState::Selected);
     assert(visual_state({true,true,false,false})==VisualState::Pressed);
     assert(visual_state({true,true,true,true})==VisualState::Disabled);
+    for(unsigned dpi:{96u,120u,144u,192u}){
+        const int w=scale(200,dpi),h=scale(30,dpi);
+        const auto t=slider_track(w,h,0,w,h/2,dpi);
+        assert(t.radius==scale(9,dpi)&&t.left-t.radius>=1&&t.right+t.radius<w);
+        assert(t.y-t.radius>=1&&t.y+t.radius<h);
+        assert(slider_value_at(0,0,100,t.right-t.left)==0);
+        assert(slider_value_at(t.right-t.left,0,100,t.right-t.left)==100);
+        const auto safe=slider_track(w,h,t.left+2,t.right-2,h/2,dpi);
+        assert(safe.left==t.left+2&&safe.right==t.right-2);
+        const auto tiny=slider_track(12,12,0,12,0,dpi);
+        assert(tiny.radius>0&&tiny.left>=tiny.radius&&tiny.right+tiny.radius<12&&tiny.y>=tiny.radius);
+    }
+    assert(slider_track(3,3,0,3,1,96).radius==0);
     assert(slider_offset(50,0,100,200)==100);assert(slider_offset(-5,0,100,200)==0);
     assert(slider_offset(150,0,100,200)==200);assert(slider_offset(5,10,10,200)==0);
     assert(slider_offset(0,INT_MIN,INT_MAX,INT_MAX)==1073741824);

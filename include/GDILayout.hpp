@@ -16,6 +16,18 @@ enum class VisualState { Normal, Selected, Pressed, Disabled };
 constexpr VisualState visual_state(ButtonState s) noexcept {
     return s.disabled?VisualState::Disabled:s.pressed?VisualState::Pressed:s.selected?VisualState::Selected:VisualState::Normal;
 }
+// Track endpoints are thumb centres, not the edges of its visible circle.
+struct SliderTrack {int left=0,right=0,y=0,radius=0;};
+constexpr SliderTrack slider_track(int width,int height,int native_left,int native_right,int native_y,unsigned dpi) noexcept {
+    if(width<5||height<4)return {};
+    const int radius=std::min({scale(9,dpi),(width-3)/2,(height-2)/2});
+    if(radius<1)return {};
+    const int inset=radius+1,first=inset,last=width-inset;
+    if(last<=first)return {};
+    int left=std::clamp(native_left,first,last),right=std::clamp(native_right,first,last);
+    if(right<=left){left=first;right=last;}
+    return {left,right,std::clamp(native_y,inset,height-inset),radius};
+}
 constexpr int slider_offset(int value,int low,int high,int pixels) noexcept {
     if(high<=low||pixels<=0)return 0;
     const auto v=static_cast<std::int64_t>(std::clamp(value,low,high))-low;

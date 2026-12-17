@@ -34,7 +34,7 @@ void invalidate(State& s,int id) noexcept {InvalidateRect(GetDlgItem(s.dialog,id
 void validation(State& s,bool ok) noexcept {
  s.valid=ok;
  auto button=GetDlgItem(s.dialog,IDOK);if((IsWindowEnabled(button)!=FALSE)!=ok)EnableWindow(button,ok?TRUE:FALSE);
- auto error=GetDlgItem(s.dialog,GDI_ENGINE_IDC_PICK_ERROR);const wchar_t* message=ok?L"":L"HEX: 6 dígitos; RGB: 0 a 255.";wchar_t old[64]{};GetWindowTextW(error,old,64);if(lstrcmpW(old,message)!=0)SetWindowTextW(error,message);
+ auto error=GetDlgItem(s.dialog,GDI_ENGINE_IDC_PICK_ERROR);const wchar_t* message=ok?L"":L"HEX: 6 dígitos\nRGB: 0 a 255";wchar_t old[64]{};GetWindowTextW(error,old,64);if(lstrcmpW(old,message)!=0)SetWindowTextW(error,message);
 }
 void set_field_if_changed(HWND dialog,int id,const wchar_t* text) noexcept {
  wchar_t before[16]{};GetDlgItemTextW(dialog,id,before,16);
@@ -165,6 +165,39 @@ bool add_header(State& s) noexcept {
  place(ok,pos.x-aw,pos.y-bh,aw,bh);place(cancel,pos.x-aw-gap-cw,pos.y-bh,cw,bh);
  apply_theme(s,dark);return true;
 }
+// Preserve the outer size and footer anchors. Redistribute the available
+// space; compact label/field pairs do not consume independent group gaps.
+void layout_picker(HWND h) noexcept {
+ const auto dpi=window_dpi(h);const auto px=[&](int n){return scale(n,dpi);};
+ auto rect=[&](int id){RECT r{};GetWindowRect(GetDlgItem(h,id),&r);MapWindowPoints(nullptr,h,reinterpret_cast<POINT*>(&r),2);return r;};
+ auto height_of=[&](int id){auto r=rect(id);return int(r.bottom-r.top);};
+ auto move=[&](int id,int y,int height){auto r=rect(id);place(GetDlgItem(h,id),r.left,y,r.right-r.left,height);};
+ const auto spectrum=rect(GDI_ENGINE_IDC_PICK_SPECTRUM),footer=rect(IDOK),cancel=rect(IDCANCEL);
+ const int hue_label=height_of(GDI_ENGINE_IDC_PICK_HUE_LABEL),hue_bar=height_of(GDI_ENGINE_IDC_PICK_HUE);
+ const int preview=height_of(GDI_ENGINE_IDC_PICK_PREVIEW),hex_label=height_of(GDI_ENGINE_IDC_PICK_HEX_LABEL),hex=height_of(GDI_ENGINE_IDC_PICK_HEX);
+ const int rgb_label=std::max({height_of(GDI_ENGINE_IDC_PICK_RED_LABEL),height_of(GDI_ENGINE_IDC_PICK_GREEN_LABEL),height_of(GDI_ENGINE_IDC_PICK_BLUE_LABEL)});
+ const int rgb=std::max({height_of(GDI_ENGINE_IDC_PICK_RED),height_of(GDI_ENGINE_IDC_PICK_GREEN),height_of(GDI_ENGINE_IDC_PICK_BLUE)});
+ const int presets_label=height_of(GDI_ENGINE_IDC_PICK_PALETTE_LABEL),presets=2*px(24)+px(4);
+ const int preview_row=std::max(preview,hex_label+hex);
+ const int fixed=hue_label+hue_bar+preview_row+rgb_label+rgb+presets_label+presets;
+ const int available=std::min(footer.top,cancel.top)-px(12)-spectrum.top-fixed;
+ if(available<=0)return;
+ // Prefer 190 DIP and 8 DIP gaps, reducing gaps first if necessary.
+ const int gap=std::clamp((available-px(190))/4,0,px(8));
+ const int spectrum_height=std::min(px(190),available-4*gap);
+ if(spectrum_height<1)return;
+ int y=spectrum.top;move(GDI_ENGINE_IDC_PICK_SPECTRUM,y,spectrum_height);y+=spectrum_height+gap;
+ move(GDI_ENGINE_IDC_PICK_HUE_LABEL,y,hue_label);y+=hue_label;move(GDI_ENGINE_IDC_PICK_HUE,y,hue_bar);y+=hue_bar+gap;
+ move(GDI_ENGINE_IDC_PICK_PREVIEW,y+(preview_row-preview)/2,preview);
+ move(GDI_ENGINE_IDC_PICK_HEX_LABEL,y,hex_label);move(GDI_ENGINE_IDC_PICK_HEX,y+hex_label,hex);y+=preview_row+gap;
+ for(int i=0;i<3;++i){int label=GDI_ENGINE_IDC_PICK_RED_LABEL+i,id=GDI_ENGINE_IDC_PICK_RED+i;move(label,y,height_of(label));move(id,y+rgb_label,height_of(id));}y+=rgb_label+rgb+gap;
+ const int palette_top=std::min(footer.top,cancel.top)-px(12)-presets;
+ move(GDI_ENGINE_IDC_PICK_PALETTE_LABEL,palette_top-presets_label,presets_label);
+ move(GDI_ENGINE_IDC_PICK_PALETTE,palette_top,presets);
+ // Use the vacant area beside the footer buttons for validation text.
+ const int error_width=std::max(1,int(cancel.left-spectrum.left)-px(6));
+ place(GetDlgItem(h,GDI_ENGINE_IDC_PICK_ERROR),spectrum.left,cancel.top,error_width,cancel.bottom-cancel.top);
+}
 void dock_panel(State& s) noexcept {
  if(!s.dialog||!s.owner||s.dock==ColorPickerDock::Floating)return;
  RECT owner{},panel{};GetWindowRect(s.owner,&owner);GetWindowRect(s.dialog,&panel);MONITORINFO monitor{sizeof(monitor)};if(!GetMonitorInfoW(MonitorFromWindow(s.owner,MONITOR_DEFAULTTONEAREST),&monitor))return;
@@ -186,6 +219,7 @@ INT_PTR CALLBACK dialog_proc(HWND h,UINT msg,WPARAM w,LPARAM l) {
   if(!add_header(s)){finish(s,IDCANCEL);return TRUE;}
   {auto placeholder=GetDlgItem(h,GDI_ENGINE_IDC_PICK_PALETTE);RECT r{};if(!placeholder||!GetWindowRect(placeholder,&r)){finish(s,IDCANCEL);return TRUE;}MapWindowPoints(nullptr,h,reinterpret_cast<POINT*>(&r),2);auto prev=GetWindow(placeholder,GW_HWNDPREV);std::array<COLORREF,palette.size()> colors{};for(size_t i=0;i<colors.size();++i)colors[i]=native(unpack(palette[i]));DestroyWindow(placeholder);auto p=create_color_palette(h,GDI_ENGINE_IDC_PICK_PALETTE,colors.data(),static_cast<int>(colors.size()));if(!p){finish(s,IDCANCEL);return TRUE;}SetWindowPos(p,prev?prev:HWND_TOP,r.left,r.top,r.right-r.left,std::max<int>(r.bottom-r.top,scale(52,window_dpi(h))),SWP_NOACTIVATE);}
 
+  layout_picker(h);
   for(int id:{GDI_ENGINE_IDC_PICK_HEX,GDI_ENGINE_IDC_PICK_RED,GDI_ENGINE_IDC_PICK_GREEN,GDI_ENGINE_IDC_PICK_BLUE})if(!style_input(GetDlgItem(h,id))){finish(s,IDCANCEL);return TRUE;}
   SendDlgItemMessageW(h,GDI_ENGINE_IDC_PICK_HEX,EM_SETLIMITTEXT,7,0);
   for(int i=0;i<3;++i)SendDlgItemMessageW(h,GDI_ENGINE_IDC_PICK_RED+i,EM_SETLIMITTEXT,3,0);

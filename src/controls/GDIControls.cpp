@@ -14,12 +14,18 @@ HWND child(HWND parent,int id,const wchar_t* klass,const wchar_t* label,DWORD st
 }
 constexpr UINT_PTR toggle_subclass_id=1;
 constexpr UINT_PTR slider_id=0x5E8;
+SliderTrack track_geometry(HWND h) noexcept {
+ RECT client{},channel{},thumb{};GetClientRect(h,&client);
+ SendMessageW(h,TBM_GETCHANNELRECT,0,reinterpret_cast<LPARAM>(&channel));
+ SendMessageW(h,TBM_GETTHUMBRECT,0,reinterpret_cast<LPARAM>(&thumb));
+ return slider_track(client.right,client.bottom,channel.left,channel.right,(thumb.top+thumb.bottom)/2,window_dpi(h));
+}
 LRESULT CALLBACK slider_proc(HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR ref){
  if(m==WM_NCDESTROY){RemoveWindowSubclass(h,slider_proc,id);return DefSubclassProc(h,m,w,l);}
  if(m==WM_ERASEBKGND)return 1;
  // Native trackbar mouse painting can bypass WM_PAINT. Keep its range/position API,
  // but own the drag and never request the native redraw path during movement.
- auto move=[&](int x){RECT channel{};SendMessageW(h,TBM_GETCHANNELRECT,0,reinterpret_cast<LPARAM>(&channel));
+ auto move=[&](int x){const auto channel=track_geometry(h);
   const int lo=static_cast<int>(SendMessageW(h,TBM_GETRANGEMIN,0,0)),hi=static_cast<int>(SendMessageW(h,TBM_GETRANGEMAX,0,0));
   const int width=channel.right-channel.left;if(width<=0||hi<=lo)return;
   const int next=slider_value_at(x-static_cast<int>(channel.left),lo,hi,width);
@@ -109,13 +115,13 @@ bool set_slider_style(HWND h,const SliderStyle& style) noexcept {DWORD_PTR data=
 LRESULT paint_slider(NMCUSTOMDRAW& d,const Theme& theme)noexcept{return paint_slider(d,theme,{});}
 LRESULT paint_slider(NMCUSTOMDRAW& d,const Theme& theme,const SliderStyle& style)noexcept{
  if(d.dwDrawStage!=CDDS_PREPAINT||!d.hdc)return CDRF_DODEFAULT;
- HWND w=d.hdr.hwndFrom;RECT r{},thumb{},channel{};GetClientRect(w,&r);SendMessageW(w,TBM_GETTHUMBRECT,0,reinterpret_cast<LPARAM>(&thumb));SendMessageW(w,TBM_GETCHANNELRECT,0,reinterpret_cast<LPARAM>(&channel));
- DcState guard(d.hdc);if(!guard)return CDRF_DODEFAULT;const auto bg=style.on_surface?theme.surface:theme.background;fill(d.hdc,r,bg);auto dpi=window_dpi(w);const int cy=(thumb.top+thumb.bottom)/2;
+ HWND w=d.hdr.hwndFrom;RECT r{};GetClientRect(w,&r);const auto channel=track_geometry(w);
+ DcState guard(d.hdc);if(!guard)return CDRF_DODEFAULT;const auto bg=style.on_surface?theme.surface:theme.background;fill(d.hdc,r,bg);auto dpi=window_dpi(w);const int cy=channel.y;
  // The native thumb rectangle can lag TBM_SETPOS(FALSE). Use the same
  // channel and value mapping as the custom mouse handler instead.
  const int lo=static_cast<int>(SendMessageW(w,TBM_GETRANGEMIN,0,0)),hi=static_cast<int>(SendMessageW(w,TBM_GETRANGEMAX,0,0));
  const int cx=channel.left+slider_offset(slider_value(w),lo,hi,channel.right-channel.left);
- int rad=std::min<int>(scale(9,dpi),std::min<int>(cy,r.bottom-cy));const bool enabled=IsWindowEnabled(w)!=FALSE;const bool focus=keyboard_focus_visible(w);DWORD_PTR data=0;GetWindowSubclass(w,slider_proc,slider_id,&data);const auto ink=enabled?theme.accent:theme.muted;
+ const int rad=channel.radius;const bool enabled=IsWindowEnabled(w)!=FALSE;const bool focus=keyboard_focus_visible(w);DWORD_PTR data=0;GetWindowSubclass(w,slider_proc,slider_id,&data);const auto ink=enabled?theme.accent:theme.muted;
  smooth_controls::slider(d.hdc,channel.left,channel.right,cy,channel.left,cx,rad,std::max(1,scale(2,dpi)),bg,theme.border,ink,enabled?theme.surface:theme.disabled,enabled&&(data&2)?theme.accent:theme.border,false,style.filled,focus,GetCapture()==w);return CDRF_SKIPDEFAULT;
 }
 int popup_dropdown(HWND anchor,const wchar_t* const* items,int count,int selected)noexcept{

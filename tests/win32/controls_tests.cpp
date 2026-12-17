@@ -3,7 +3,7 @@
 #include "GDIStroke.hpp"
 #include <cassert>
 using namespace gdi_engine;
-namespace {int clicks=0,tracks=0;LRESULT CALLBACK proc(HWND w,UINT m,WPARAM p,LPARAM l){if(m==WM_COMMAND&&LOWORD(p)==1&&HIWORD(p)==BN_CLICKED)++clicks;if(m==WM_HSCROLL&&LOWORD(p)==TB_THUMBTRACK)++tracks;return DefWindowProcW(w,m,p,l);}}
+namespace {int clicks=0,tracks=0,ends=0;LRESULT CALLBACK proc(HWND w,UINT m,WPARAM p,LPARAM l){if(m==WM_COMMAND&&LOWORD(p)==1&&HIWORD(p)==BN_CLICKED)++clicks;if(m==WM_HSCROLL&&LOWORD(p)==TB_THUMBTRACK)++tracks;if(m==WM_HSCROLL&&LOWORD(p)==TB_ENDTRACK)++ends;return DefWindowProcW(w,m,p,l);}}
 int main(){
     WNDCLASSW wc{};wc.lpfnWndProc=proc;wc.hInstance=GetModuleHandleW(nullptr);wc.lpszClassName=L"GDI.ControlTests";assert(RegisterClassW(&wc));
     auto parent=CreateWindowW(wc.lpszClassName,L"test",WS_OVERLAPPEDWINDOW,0,0,500,400,nullptr,nullptr,wc.hInstance,nullptr);assert(parent);
@@ -38,7 +38,10 @@ int main(){
     for(int value:{-20,50,160,300,-20}){set_slider(slider,value);SendMessageW(slider,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(surface.dc()),PRF_CLIENT);GdiFlush();DibSurface clean;assert(clean.ensure(nullptr,400));SendMessageW(slider,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(clean.dc()),PRF_CLIENT);GdiFlush();for(int y=0;y<30;++y)for(int x=0;x<250;++x)assert(GetPixel(surface.dc(),x,y)==GetPixel(clean.dc(),x,y));}
     // Track live value immediately; painting is queued/coalesced until WM_PAINT.
     RECT channel{};SendMessageW(slider,TBM_GETCHANNELRECT,0,reinterpret_cast<LPARAM>(&channel));
-    const int left=channel.left,right=channel.right;
+    RECT thumb{},client{};GetClientRect(slider,&client);SendMessageW(slider,TBM_GETTHUMBRECT,0,reinterpret_cast<LPARAM>(&thumb));
+    const auto track=slider_track(client.right,client.bottom,channel.left,channel.right,(thumb.top+thumb.bottom)/2,window_dpi(slider));
+    const int left=track.left,right=track.right;
+    assert(left-track.radius>=1&&right+track.radius<client.right);
     assert(right>left+20);
     set_slider(slider,-20);UpdateWindow(slider);
     SendMessageW(slider,WM_LBUTTONDOWN,MK_LBUTTON,MAKELPARAM(left,15));
@@ -52,7 +55,7 @@ int main(){
     assert(slider_value(slider)==300&&GetCapture()==slider);
     assert(tracks==before_tracks+2);assert(GetUpdateRect(slider,nullptr,FALSE));UpdateWindow(slider);
     SendMessageW(slider,WM_LBUTTONUP,0,MAKELPARAM(right,15));
-    assert(GetCapture()!=slider);
+    assert(GetCapture()!=slider&&ends==1&&slider_value(slider)==300);
     assert(set_dropdown_theme(drop,theme));
     SendMessageW(drop,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(surface.dc()),PRF_CLIENT);
     GdiFlush();HIGHCONTRASTW hc{sizeof(hc)};if(SystemParametersInfoW(SPI_GETHIGHCONTRAST,sizeof(hc),&hc,0)&&!(hc.dwFlags&HCF_HIGHCONTRASTON))assert(GetPixel(surface.dc(),120,5)==theme.surface);
