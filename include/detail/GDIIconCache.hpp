@@ -11,6 +11,8 @@ namespace gdi_engine::detail {
 // Invalid/pending entries are never returned as hits.
 // Family + geometry parameters isolate different renderers, even when IDs coincide.
 enum class IconFamily : std::uint8_t { Basic, Module, Emblem, Cooling, RgbDevice, RgbLabel, Power, Profile, Osd, PredatorExtra, Action, List, Caption, UiDetail, Notice };
+inline constexpr int uniform_icon_scale=20;
+constexpr bool uniform_icon_stroke(IconFamily family) noexcept {return family!=IconFamily::Osd&&family!=IconFamily::Emblem;}
 struct IconKey {
  IconFamily family{};unsigned variant=0;int grid=24,stroke=2;
  constexpr bool operator==(const IconKey& o) const noexcept {return family==o.family&&variant==o.variant&&grid==o.grid&&stroke==o.stroke;}

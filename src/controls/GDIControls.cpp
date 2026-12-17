@@ -62,7 +62,19 @@ LRESULT CALLBACK toggle_proc(HWND w,UINT msg,WPARAM wp,LPARAM lp,UINT_PTR id,DWO
     case WM_ERASEBKGND:return 1;
     default:break;
     }
+    // Native BUTTON may paint synchronously during input/state changes, bypassing
+    // WM_PAINT. Suppress that intermediate native rendering, then queue our paint.
+    struct RedrawScope { HWND hwnd; RedrawScope* previous; };
+    static thread_local RedrawScope* active=nullptr;
+    bool state_message=false;
+    switch(msg){case BM_SETCHECK:case BM_SETSTATE:case BM_CLICK:case WM_LBUTTONDOWN:case WM_LBUTTONUP:case WM_LBUTTONDBLCLK:case WM_MOUSEMOVE:case WM_CAPTURECHANGED:case WM_CANCELMODE:case WM_KEYDOWN:case WM_KEYUP:case WM_SETFOCUS:case WM_KILLFOCUS:state_message=true;break;}
+    if(msg==WM_MOUSEMOVE&&GetCapture()!=w)state_message=false;
+    bool suppress=state_message&&(GetWindowLongPtrW(w,GWL_STYLE)&WS_VISIBLE)!=0;
+    for(auto* p=active;p;p=p->previous)if(p->hwnd==w)suppress=false;
+    RedrawScope scope{w,active};
+    if(suppress){active=&scope;DefWindowProcW(w,WM_SETREDRAW,FALSE,0);}
     auto result=DefSubclassProc(w,msg,wp,lp);
+    if(suppress){active=scope.previous;if(IsWindow(w)){DefWindowProcW(w,WM_SETREDRAW,TRUE,0);InvalidateRect(w,nullptr,FALSE);}}
     switch(msg){case BM_SETCHECK:case BM_SETSTATE:case BM_CLICK:case WM_LBUTTONUP:case WM_KEYUP:case WM_ENABLE:case WM_SETFOCUS:case WM_KILLFOCUS:case WM_UPDATEUISTATE:case WM_SETTEXT:case WM_SETFONT:case WM_SIZE:case WM_THEMECHANGED:
         if(IsWindow(w))InvalidateRect(w,nullptr,FALSE);break;default:if(msg==gdi_engine_theme_changed()&&IsWindow(w))InvalidateRect(w,nullptr,FALSE);break;}
     return result;

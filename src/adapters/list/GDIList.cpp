@@ -171,7 +171,7 @@ case ListGlyph::Square:
  }
  };
  // White foreground detail is not representable by a monochrome mask.
- if(icon==ListGlyph::CircleCheck){GlyphCanvas c(dc,cx,cy,s,color,background);geometry(c);}
+ if(icon==ListGlyph::CircleCheck){GlyphCanvas c(dc,cx,cy,s,color,background,24,2,nullptr,nullptr,nullptr,true);geometry(c);}
  else detail::cached_geometry(dc,cx,cy,s,{detail::IconFamily::List,static_cast<unsigned>(icon)},color,background,geometry);
 }
 }

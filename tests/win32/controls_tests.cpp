@@ -22,6 +22,18 @@ int main(){
       assert(GetPixel(surface.dc(),14,15)==t.accent&&GetPixel(surface.dc(),34,15)==RGB(255,255,255));
     }
     assert(set_slider_style(slider,{false,true}));SendMessageW(slider,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(surface.dc()),PRF_CLIENT);assert(set_slider_style(slider,{true,false}));SendMessageW(toggle,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(surface.dc()),PRF_CLIENT);GdiFlush();assert(GetPixel(surface.dc(),249,29)==theme.background);
+    // Both switch transitions must overwrite the previous knob completely.
+    for(const auto t:{light_theme(),dark_theme()}){
+      theme=t;
+      for(bool on:{true,false,true,false}){
+        set_toggle(toggle,on);assert(toggle_value(toggle)==on);
+        SendMessageW(toggle,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(surface.dc()),PRF_CLIENT);
+        DibSurface clean;assert(clean.ensure(nullptr,400));
+        SendMessageW(toggle,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(clean.dc()),PRF_CLIENT);GdiFlush();
+        for(int y=0;y<30;++y)for(int x=0;x<250;++x)assert(GetPixel(surface.dc(),x,y)==GetPixel(clean.dc(),x,y));
+      }
+    }
+    theme=dark_theme();
     // Reuse a dirty surface and compare with a fresh rendering at the same value.
     for(int value:{-20,50,160,300,-20}){set_slider(slider,value);SendMessageW(slider,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(surface.dc()),PRF_CLIENT);GdiFlush();DibSurface clean;assert(clean.ensure(nullptr,400));SendMessageW(slider,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(clean.dc()),PRF_CLIENT);GdiFlush();for(int y=0;y<30;++y)for(int x=0;x<250;++x)assert(GetPixel(surface.dc(),x,y)==GetPixel(clean.dc(),x,y));}
     // Track live value immediately; painting is queued/coalesced until WM_PAINT.

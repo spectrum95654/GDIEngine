@@ -1,4 +1,4 @@
-# GDIEngine v0.8.42 — motor gráfico nativo
+# GDIEngine v0.8.43 — motor gráfico nativo
 
 **By Abel Elias Ledo Amachi** · C++17 · Windows x64 (MSVC) · Win32/GDI + GlyphCanvas · biblioteca estática.
 
@@ -248,3 +248,9 @@ La variante de zonas RGB completamente coloreadas reutiliza `paint_button_surfac
 - Avisos del encabezado centrados cuando hay espacio.
 - Contorno de menús emergentes y tarjetas Predator; selector de color más compacto.
 - OSD sin cambios. Validación nativa Windows pendiente.
+
+## v0.8.43 — Uniformidad de iconos y repintado de switch
+
+- Trazo común de 1/20 del tamaño del icono, conservando las coordenadas originales mediante una escala lógica de 20. OSD y emblemas excluidos.
+- Supresión del dibujo nativo intermedio del botón switch durante cambios de estado; repintado local diferido.
+- Pruebas de regresión para transiciones del switch y exclusiones del trazo. Validación visual y compilación MSVC pendientes.

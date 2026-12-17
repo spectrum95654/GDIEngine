@@ -2,6 +2,10 @@
 #include <cassert>
 #include <type_traits>
 using Cache=gdi_engine::detail::IconCache<int>;
+using namespace gdi_engine::detail;
+static_assert(uniform_icon_scale==20);
+static_assert(uniform_icon_stroke(IconFamily::Basic)&&uniform_icon_stroke(IconFamily::Module));
+static_assert(!uniform_icon_stroke(IconFamily::Osd)&&!uniform_icon_stroke(IconFamily::Emblem));
 int main(){
  static_assert(!std::is_copy_constructible_v<Cache>);
  Cache c;assert(c.bytes()==0&&c.budget()==128*1024);

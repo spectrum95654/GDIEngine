@@ -58,21 +58,30 @@ class GlyphCanvas {
  COLORREF ink{},paper{};std::uint8_t* coverage_out{};bool* complete{};
  static constexpr int samples=4,max_size=256;
  bool white_stroke=false;
+ int coordinate_scale=1;
+ POINT scaled(POINT p) const noexcept {return {p.x*coordinate_scale,p.y*coordinate_scale};}
+ template<class F> void scaled_points(std::initializer_list<POINT> points,F f){
+  if(coordinate_scale==1){f(points.begin(),points.size());return;}
+  std::array<POINT,128> a{};if(points.size()>a.size())return;
+  std::transform(points.begin(),points.end(),a.begin(),[&](POINT p){return scaled(p);});f(a.data(),points.size());
+ }
 public:
  // Scratch and coverage are optional; used by the common cached dispatcher.
  // Coverage buffer must have at least n*n bytes, with a distinct target DC.
  GlyphCanvas(HDC h,int x,int y,int n,COLORREF color,COLORREF background,int grid=24,int stroke=2,
-            DibSurface* scratch=nullptr,std::uint8_t* coverage=nullptr,bool* success=nullptr)
+            DibSurface* scratch=nullptr,std::uint8_t* coverage=nullptr,bool* success=nullptr,bool uniform_stroke=false)
   :target(h),cx(x),cy(y),size(n),ink(color),paper(background),coverage_out(coverage),complete(success){
   if(complete)*complete=false;
   if(!h||n<=0||n>max_size||grid<=0||stroke<=0)return;
+  coordinate_scale=uniform_stroke?detail::uniform_icon_scale:1;
+  if(uniform_stroke)stroke=grid;
   side=n*samples;
   auto* surface=scratch?scratch:&local;
   if(!surface->ensure(h,side)||!GdiFlush())return;
   dc=surface->dc();bits=surface->bits();
   std::fill_n(bits,static_cast<std::size_t>(side)*side,0u);
   saved=SaveDC(dc);if(!saved)return;
-  SetMapMode(dc,MM_ANISOTROPIC);SetWindowExtEx(dc,grid,grid,nullptr);SetViewportExtEx(dc,side,side,nullptr);SetViewportOrgEx(dc,0,0,nullptr);
+  SetMapMode(dc,MM_ANISOTROPIC);SetWindowExtEx(dc,grid*coordinate_scale,grid*coordinate_scale,nullptr);SetViewportExtEx(dc,side,side,nullptr);SetViewportOrgEx(dc,0,0,nullptr);
   LOGBRUSH lb{BS_SOLID,RGB(255,255,255),0};
   pen.reset(ExtCreatePen(PS_GEOMETRIC|PS_SOLID|PS_ENDCAP_ROUND|PS_JOIN_ROUND,stroke,&lb,0,nullptr));
   if(!pen){RestoreDC(dc,saved);saved=0;return;}
@@ -102,16 +111,16 @@ public:
  }
  GlyphCanvas(const GlyphCanvas&)=delete;GlyphCanvas& operator=(const GlyphCanvas&)=delete;
  int size_pixels() const noexcept{return size;}
- void line(int x,int y,int a,int b){if(saved){MoveToEx(dc,x,y,nullptr);LineTo(dc,a,b);}}
- void path(std::initializer_list<POINT> p){if(saved)Polyline(dc,p.begin(),static_cast<int>(p.size()));}
- void curve(int x,int y,std::initializer_list<POINT> p){if(saved){MoveToEx(dc,x,y,nullptr);PolyBezierTo(dc,p.begin(),static_cast<DWORD>(p.size()));}}
- void circle(int x,int y,int r){if(saved)Ellipse(dc,x-r,y-r,x+r,y+r);}
- void solid(std::initializer_list<POINT> p){if(saved){int s=SaveDC(dc);if(!s)return;SelectObject(dc,GetStockObject(NULL_PEN));SelectObject(dc,GetStockObject(DC_BRUSH));SetDCBrushColor(dc,RGB(255,255,255));Polygon(dc,p.begin(),static_cast<int>(p.size()));RestoreDC(dc,s);}}
- void filled_circle(int x,int y,int r){if(saved){int s=SaveDC(dc);if(!s)return;SelectObject(dc,GetStockObject(NULL_PEN));SelectObject(dc,GetStockObject(DC_BRUSH));SetDCBrushColor(dc,RGB(255,255,255));Ellipse(dc,x-r,y-r,x+r,y+r);RestoreDC(dc,s);}}
+ void line(int x,int y,int a,int b){if(saved){MoveToEx(dc,x*coordinate_scale,y*coordinate_scale,nullptr);LineTo(dc,a*coordinate_scale,b*coordinate_scale);}}
+ void path(std::initializer_list<POINT> p){if(saved)scaled_points(p,[&](const POINT* a,size_t n){Polyline(dc,a,static_cast<int>(n));});}
+ void curve(int x,int y,std::initializer_list<POINT> p){if(saved){MoveToEx(dc,x*coordinate_scale,y*coordinate_scale,nullptr);scaled_points(p,[&](const POINT* a,size_t n){PolyBezierTo(dc,a,static_cast<DWORD>(n));});}}
+ void circle(int x,int y,int r){if(saved)Ellipse(dc,(x-r)*coordinate_scale,(y-r)*coordinate_scale,(x+r)*coordinate_scale,(y+r)*coordinate_scale);}
+ void solid(std::initializer_list<POINT> p){if(saved){int s=SaveDC(dc);if(!s)return;SelectObject(dc,GetStockObject(NULL_PEN));SelectObject(dc,GetStockObject(DC_BRUSH));SetDCBrushColor(dc,RGB(255,255,255));scaled_points(p,[&](const POINT* a,size_t n){Polygon(dc,a,static_cast<int>(n));});RestoreDC(dc,s);}}
+ void filled_circle(int x,int y,int r){if(saved){int s=SaveDC(dc);if(!s)return;SelectObject(dc,GetStockObject(NULL_PEN));SelectObject(dc,GetStockObject(DC_BRUSH));SetDCBrushColor(dc,RGB(255,255,255));Ellipse(dc,(x-r)*coordinate_scale,(y-r)*coordinate_scale,(x+r)*coordinate_scale,(y+r)*coordinate_scale);RestoreDC(dc,s);}}
  // White foreground detail, only for transient (non-monochrome-cache) icons.
- void white_path(std::initializer_list<POINT> points){if(!saved||coverage_out)return;DcState state(dc);if(!state)return;LOGBRUSH b{BS_SOLID,RGB(255,0,0),0};GdiOwner<HPEN> p(ExtCreatePen(PS_GEOMETRIC|PS_SOLID|PS_ENDCAP_ROUND|PS_JOIN_ROUND,2,&b,0,nullptr));if(p){auto old=SelectObject(dc,p.get());if(old&&old!=HGDI_ERROR){Polyline(dc,points.begin(),static_cast<int>(points.size()));SelectObject(dc,old);white_stroke=true;}}}
- void slash(){if(saved){int s=SaveDC(dc);if(!s)return;LOGBRUSH b{BS_SOLID,RGB(0,0,0),0};auto p=ExtCreatePen(PS_GEOMETRIC|PS_SOLID|PS_ENDCAP_ROUND|PS_JOIN_ROUND,8,&b,0,nullptr);if(p){SelectObject(dc,p);line(4,4,44,44);}RestoreDC(dc,s);if(p)DeleteObject(p);line(4,4,44,44);}}
- void rounded(int l,int t,int r,int b,int rad){if(saved)RoundRect(dc,l,t,r,b,rad,rad);}
+ void white_path(std::initializer_list<POINT> points){if(!saved||coverage_out)return;DcState state(dc);if(!state)return;LOGBRUSH b{BS_SOLID,RGB(255,0,0),0};GdiOwner<HPEN> p(ExtCreatePen(PS_GEOMETRIC|PS_SOLID|PS_ENDCAP_ROUND|PS_JOIN_ROUND,2*coordinate_scale,&b,0,nullptr));if(p){auto old=SelectObject(dc,p.get());if(old&&old!=HGDI_ERROR){scaled_points(points,[&](const POINT* a,size_t n){Polyline(dc,a,static_cast<int>(n));});SelectObject(dc,old);white_stroke=true;}}}
+ void slash(){if(saved){int s=SaveDC(dc);if(!s)return;LOGBRUSH b{BS_SOLID,RGB(0,0,0),0};auto p=ExtCreatePen(PS_GEOMETRIC|PS_SOLID|PS_ENDCAP_ROUND|PS_JOIN_ROUND,8*coordinate_scale,&b,0,nullptr);if(p){SelectObject(dc,p);line(4,4,44,44);}RestoreDC(dc,s);if(p)DeleteObject(p);line(4,4,44,44);}}
+ void rounded(int l,int t,int r,int b,int rad){if(saved)RoundRect(dc,l*coordinate_scale,t*coordinate_scale,r*coordinate_scale,b*coordinate_scale,rad*coordinate_scale,rad*coordinate_scale);}
 };
 enum class Glyph { System, Memory, Graphics, Report, Refresh, Save, Search, Filter, Copy, Paste, Add, Remove, Delete, Edit, Folder, FolderOpen, File, FileAdd, Wifi, Bluetooth, Ethernet, Usb, Drive, Mouse, BarChart, HistoryChart, CurveEditor, Activity, Temperature, Warning, Error, Success, Pause, Lock, Unlock, Terminal, Tree, Count, Monitor=System, Ram=Memory };
 enum class GlyphCategory { Hardware, Actions, Navigation, Connectivity, Peripherals, Charts, States };

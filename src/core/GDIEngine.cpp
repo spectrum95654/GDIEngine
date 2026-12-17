@@ -272,7 +272,8 @@ void detail::draw_geometry(HDC dc,int cx,int cy,int size,IconKey key,COLORREF in
     if(!dc||!painter||size<=0||size>256||key.grid<=0||key.stroke<=0)return;
     RECT bounds{cx-size/2,cy-size/2,cx-size/2+size,cy-size/2+size};
     if(!RectVisible(dc,&bounds))return;
-    const auto direct=[&]{GlyphCanvas c(dc,cx,cy,size,ink,paper,key.grid,key.stroke);painter(c,context);};
+    const bool uniform=uniform_icon_stroke(key.family);
+    const auto direct=[&]{GlyphCanvas c(dc,cx,cy,size,ink,paper,key.grid,key.stroke,nullptr,nullptr,nullptr,uniform);painter(c,context);};
     if(!workspace||!workspace->can_cache(size)){direct();return;}
     if(const auto* e=workspace->cache_.find(key,size)){
         // No alternate transfer backend: a failed GDI operation leaves the draw
@@ -285,7 +286,7 @@ void detail::draw_geometry(HDC dc,int cx,int cy,int size,IconKey key,COLORREF in
     auto* e=workspace->cache_.prepare(key,size);
     if(!e){direct();return;}
     bool success=false;
-    {GlyphCanvas c(dc,cx,cy,size,ink,paper,key.grid,key.stroke,size<=32&&workspace->retain_scratch_?&workspace->scratch_:nullptr,e->coverage.get(),&success);painter(c,context);}
+    {GlyphCanvas c(dc,cx,cy,size,ink,paper,key.grid,key.stroke,size<=32&&workspace->retain_scratch_?&workspace->scratch_:nullptr,e->coverage.get(),&success,uniform);painter(c,context);}
     if(success)workspace->cache_.commit(*e);else workspace->cache_.discard(*e);
 }
 void draw(HDC dc,int cx,int cy,int size,Glyph glyph,COLORREF ink,COLORREF paper,IconWorkspace* workspace){
