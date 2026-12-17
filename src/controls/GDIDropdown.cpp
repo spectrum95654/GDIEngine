@@ -70,7 +70,7 @@ int find_text(const State& s,int start,const wchar_t* text,bool exact) noexcept 
 void user_selection(State& s,int i) noexcept {if(!valid(s,i)||i==s.selected)return;auto h=s.hwnd;s.selected=i;redraw(s);notify(h,CBN_SELCHANGE);}
 LRESULT CALLBACK popup_proc(HWND h,UINT m,WPARAM w,LPARAM l){auto* p=popup(h);if(m==WM_NCCREATE){auto* s=static_cast<State*>(reinterpret_cast<CREATESTRUCTW*>(l)->lpCreateParams);p=new(std::nothrow) Popup{s};if(!p)return FALSE;SetWindowLongPtrW(h,GWLP_USERDATA,reinterpret_cast<LONG_PTR>(p));return TRUE;}if(!p)return DefWindowProcW(h,m,w,l);auto& s=*p->owner;
     switch(m){case WM_NCDESTROY:if(s.popup==h)s.popup=nullptr;SetWindowLongPtrW(h,GWLP_USERDATA,0);delete p;return DefWindowProcW(h,m,w,l);
-    case WM_ERASEBKGND:return 1;case WM_PAINT:{PaintScope ps(h);paint_popup(h,ps.dc(),*p);return 0;}
+    case WM_ERASEBKGND:return 1;case WM_PAINT:{PaintScope ps(h);paint_frame(h,ps.dc(),[&](HDC dc){paint_popup(h,dc,*p);});return 0;}
     case WM_ACTIVATE:if(LOWORD(w)==WA_INACTIVE)PostMessageW(h,dismiss_msg,0,0);return 0;
     case dismiss_msg:if(s.popup==h&&GetActiveWindow()!=h)close_popup(s);return 0;
     case WM_CANCELMODE:if(s.popup==h)close_popup(s);return 0;
@@ -83,7 +83,7 @@ LRESULT CALLBACK popup_proc(HWND h,UINT m,WPARAM w,LPARAM l){auto* p=popup(h);if
     }return DefWindowProcW(h,m,w,l);}
 LRESULT CALLBACK anchor_proc(HWND h,UINT m,WPARAM w,LPARAM l){auto* s=state(h);if(m==WM_NCCREATE){auto* theme=static_cast<const Theme*>(reinterpret_cast<CREATESTRUCTW*>(l)->lpCreateParams);s=new(std::nothrow) State;if(!s)return FALSE;s->hwnd=h;if(theme)s->theme=*theme;s->sorted=(reinterpret_cast<CREATESTRUCTW*>(l)->style&CBS_SORT)!=0;SetWindowLongPtrW(h,GWLP_USERDATA,reinterpret_cast<LONG_PTR>(s));return TRUE;}if(!s)return DefWindowProcW(h,m,w,l);if(m==gdi_engine_theme_changed()&&m){set_dropdown_theme(h,w?dark_theme():dropdown_light_theme());return 0;}int i=static_cast<int>(w);
     switch(m){case WM_NCDESTROY:if(s->popup){HWND p=s->popup;s->popup=nullptr;DestroyWindow(p);}SetWindowLongPtrW(h,GWLP_USERDATA,0);delete s;return DefWindowProcW(h,m,w,l);
-    case WM_PAINT:{PaintScope ps(h);paint_anchor(h,ps.dc(),*s);return 0;}case WM_PRINTCLIENT:paint_anchor(h,reinterpret_cast<HDC>(w),*s);return 0;case WM_ERASEBKGND:return 1;
+    case WM_PAINT:{PaintScope ps(h);paint_frame(h,ps.dc(),[&](HDC dc){paint_anchor(h,dc,*s);});return 0;}case WM_PRINTCLIENT:paint_anchor(h,reinterpret_cast<HDC>(w),*s);return 0;case WM_ERASEBKGND:return 1;
     case WM_SETFONT:s->font=reinterpret_cast<HFONT>(w);redraw(*s);return 0;case WM_GETFONT:return reinterpret_cast<LRESULT>(s->font);
     case WM_ENABLE:case WM_SHOWWINDOW:if(!w)s->hot=false;if(!w&&s->popup)close_popup(*s);if(IsWindow(h))InvalidateRect(h,nullptr,FALSE);return 0;
     case WM_CANCELMODE:if(s->popup)close_popup(*s);return 0;

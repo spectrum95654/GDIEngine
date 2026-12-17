@@ -2,8 +2,10 @@
 #include "GDILayout.hpp"
 #include <array>
 namespace gdi_engine {
-inline constexpr int header_height=32,header_icon_size=30,header_button_width=28,
- header_button_height=26,header_button_radius=6,header_action_icon_size=16,header_gap=2,header_margin=5;
+inline constexpr int header_height=28,header_icon_size=22,header_button_width=26,
+ header_button_height=24,header_button_radius=6,header_action_icon_size=14,header_gap=2,header_margin=5;
+inline constexpr int header_content_gap=2;
+constexpr int header_content_top(unsigned dpi,int logical_height=header_height) noexcept {return scale(logical_height,dpi)+scale(header_content_gap,dpi);}
 inline constexpr std::size_t header_max_buttons=12;
 struct HeaderLayout {
  Box icon{},title{},credits{};
@@ -16,7 +18,7 @@ struct HeaderLayout {
 inline HeaderLayout header_layout(int width,unsigned dpi,const int* widths,std::size_t count,bool has_icon=true,int logical_height=header_height) noexcept {
  HeaderLayout r{};dpi=std::clamp(dpi?dpi:96u,48u,768u);
  auto px=[dpi](int n){return scale(n,dpi);};
- r.height=px(std::clamp(logical_height,32,96));width=std::max(0,width);
+ r.height=px(std::clamp(logical_height,header_height,96));width=std::max(0,width);
  if(count>header_max_buttons||(!widths&&count))return r;
  const int margin=px(header_margin),gap=px(header_gap),bh=px(header_button_height),is=px(header_icon_size);
  const int y=(r.height-bh)/2;

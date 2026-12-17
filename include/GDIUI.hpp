@@ -27,8 +27,8 @@ constexpr COLORREF mix_color(COLORREF a,COLORREF b,unsigned weight) noexcept {
 constexpr ControlColors control_colors(const Theme& t,ControlVisual s) noexcept {
  if(s.disabled)return {t.disabled,t.border,t.muted};const bool marked=s.hot||s.pressed||s.selected;
  const bool hc=t.selected_text!=CLR_INVALID;
- return {s.pressed&&!hc?mix_color(t.selected,t.accent,18):marked?t.selected:t.surface,
-         s.focused||s.selected?t.accent:t.border,marked&&hc?t.selected_text:t.text};
+ return {hc&&marked?t.selected:s.pressed?mix_color(t.selected,t.accent,18):s.selected?t.selected:s.hot?mix_color(t.surface,t.text,6):t.surface,
+         s.focused||s.selected?t.accent:s.hot&&!hc?mix_color(t.border,t.text,12):t.border,marked&&hc?t.selected_text:t.text};
 }
 // Use the system palette in high contrast; status never depends on color alone.
 inline COLORREF progress_ink(const Theme& t,ProgressStatus status,bool enabled=true) noexcept {

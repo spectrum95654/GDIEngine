@@ -1,4 +1,4 @@
-# GDIEngine v0.8.35 — motor gráfico nativo
+# GDIEngine v0.8.36 — motor gráfico nativo
 
 **By Abel Elias Ledo Amachi** · C++17 · Windows x64 (MSVC) · Win32/GDI + GlyphCanvas · biblioteca estática.
 
@@ -196,3 +196,12 @@ La variante de zonas RGB completamente coloreadas reutiliza `paint_button_surfac
 - Pruebas nativas añadidas/actualizadas para alineación, notificaciones, invalidación y color del borde. Pendiente ejecutar Windows/MSVC y comprobar visualmente y con métricas de recursos; la composición alfa externa no se modifica.
 
 - Progreso y variantes: los 14 indicadores de GDIStudio reciben cambios de valor solo cuando varía el slider; no invalidan la página al cambiar valor, modo, estado o habilitación. Todas las formas usan el doble búfer existente `paint_frame` en `WM_PAINT`, con la misma lógica de animación y sin temporizadores nuevos. Prueba nativa de invalidación local y ausencia de repintado con valor repetido.
+
+## v0.8.36 — OSD y cabecera compacta
+
+- `TextToast::show_battery(reference, percent, charging)` y `show_als(reference, enabled)` reutilizan la ventana OSD existente. El anfitrión proporciona el estado real; Studio usa datos de demostración.
+- `FloatingNotice` invalida solo la barra cuando cambia un porcentaje visible y compone con `paint_frame`; conserva posición y apilamiento.
+- `HeaderConfig::tooltips` vale `false` por defecto; `set_gdi_engine_tooltip` sigue siendo una API de activación explícita.
+- Cabecera: 28 DIP, icono 22, botones 26×24, glifos 14, radio 6. `WindowHeader::content_top()` devuelve el origen de contenido de 30 DIP (28+2). Los anfitriones deben usar esta métrica, no un desplazamiento absoluto anterior.
+- La paleta común diferencia hover, selección, pulsación, foco y deshabilitado. Se mantiene el foco reforzado y el tratamiento de alto contraste.
+- Ver `docs/AUDITORIA_v0.8.36.md` para el alcance de auditoría y las verificaciones aún necesarias en Windows.

@@ -1,3 +1,4 @@
+#include "detail/GDITechnicalGeometry.hpp"
 #include "GDICheckGeometry.hpp"
 #include "GDIActionGeometry.hpp"
 #include "GDIList.hpp"
@@ -101,7 +102,7 @@ case ListGlyph::Refresh: action_geometry::action_glyph<action_geometry::ActionIc
 #endif
 
 #if GDI_ENGINE_LIST_Sun
-case ListGlyph::Sun: ellipse(7,7,17,17);for(int i=0;i<4;i++){const int a[][4]={{12,2,12,5},{12,19,12,22},{2,12,5,12},{19,12,22,12}};line({p(a[i][0],a[i][1]),p(a[i][2],a[i][3])});}line({p(4,4),p(6,6)});line({p(18,18),p(20,20)});line({p(4,20),p(6,18)});line({p(18,6),p(20,4)});break;
+case ListGlyph::Sun: technical_geometry::sun(c);break;
 #endif
 
 #if GDI_ENGINE_LIST_Moon

@@ -45,7 +45,7 @@ bool WindowHeader::create(HWND parent,const HeaderConfig& c) noexcept{
  if(!RegisterClassExW(&wc)&&GetLastError()!=ERROR_CLASS_ALREADY_EXISTS)return false;
  INITCOMMONCONTROLSEX ic{sizeof(ic),ICC_WIN95_CLASSES};if(!InitCommonControlsEx(&ic))return false;
  if(GetAncestor(parent,GA_ROOTOWNER)==parent&&!inherited_dark(parent)&&!set_window_theme(parent,c.dark))return false;
- logical_height_=std::clamp(c.logical_height,32,96);parent_=parent;title_=c.title?c.title:L"";credits_=c.credits?c.credits:L"";icon_=c.icon;dark_=inherited_dark(parent).value_or(c.dark);count_=c.count;
+ logical_height_=std::clamp(c.logical_height,header_height,96);tooltips_=c.tooltips;parent_=parent;title_=c.title?c.title:L"";credits_=c.credits?c.credits:L"";icon_=c.icon;dark_=inherited_dark(parent).value_or(c.dark);count_=c.count;
  for(std::size_t i=0;i<count_;++i)buttons_[i]=c.buttons[i];
  fonts(window_dpi(parent));RECT rc{};GetClientRect(parent,&rc);
  auto h=CreateWindowExW(WS_EX_CONTROLPARENT,header_class,L"",WS_CHILD|WS_CLIPCHILDREN,0,0,rc.right,height(),parent,nullptr,wc.hInstance,this);
@@ -54,7 +54,7 @@ bool WindowHeader::create(HWND parent,const HeaderConfig& c) noexcept{
   const auto& b=buttons_[i];auto child=CreateWindowExW(0,L"BUTTON",b.label,WS_CHILD|WS_TABSTOP|BS_OWNERDRAW,0,0,1,1,h,reinterpret_cast<HMENU>(static_cast<INT_PTR>(i+1)),wc.hInstance,nullptr);
   if(!child){destroy();return false;}children_[i]=child;
   if(!SetWindowSubclass(child,button_proc,1,reinterpret_cast<DWORD_PTR>(this))){destroy();return false;}
-  if(!set_gdi_engine_tooltip_theme(child,b.label,dark_)){destroy();return false;}
+  if(tooltips_&&!set_gdi_engine_tooltip_theme(child,b.label,dark_)){destroy();return false;}
   EnableWindow(child,b.enabled);
  }
  relayout();ShowWindow(h,SW_SHOWNA);return true;
@@ -76,11 +76,13 @@ void WindowHeader::relayout() noexcept{
  layout_=header_layout(rc.right,dpi_,widths.data(),count_,icon_!=nullptr,logical_height_);
  for(std::size_t i=0;i<count_;++i){if(!children_[i])continue;auto b=layout_.buttons[i];
   if(!b.width){if(hot_==children_[i])hover(nullptr);if(GetFocus()==children_[i])SetFocus(parent_);ShowWindow(children_[i],SW_HIDE);continue;}
+  RECT old{};const bool visible=(GetWindowLongPtrW(children_[i],GWL_STYLE)&WS_VISIBLE)!=0;
+  if(visible&&GetWindowRect(children_[i],&old)){MapWindowPoints(nullptr,hwnd_,reinterpret_cast<POINT*>(&old),2);if(old.left==b.x&&old.top==b.y&&old.right-old.left==b.width&&old.bottom-old.top==b.height)continue;}
   SetWindowPos(children_[i],nullptr,b.x,b.y,b.width,b.height,SWP_NOZORDER|SWP_NOACTIVATE|SWP_SHOWWINDOW);
  }
  InvalidateRect(hwnd_,nullptr,FALSE);
 }
-void WindowHeader::set_dark(bool dark) noexcept{if(dark_==dark)return;dark_=dark;if(hwnd_){InvalidateRect(hwnd_,nullptr,FALSE);for(std::size_t i=0;i<count_;++i){if(children_[i])set_gdi_engine_tooltip_theme(children_[i],buttons_[i].label,dark_);invalidate_button(i);}}}
+void WindowHeader::set_dark(bool dark) noexcept{if(dark_==dark)return;dark_=dark;if(hwnd_){InvalidateRect(hwnd_,nullptr,FALSE);for(std::size_t i=0;i<count_;++i){if(tooltips_&&children_[i])set_gdi_engine_tooltip_theme(children_[i],buttons_[i].label,dark_);invalidate_button(i);}}}
 void WindowHeader::set_enabled(std::size_t i,bool enabled) noexcept{if(i<count_){buttons_[i].enabled=enabled;if(children_[i])EnableWindow(children_[i],enabled);invalidate_button(i);}}
 void WindowHeader::invalidate_button(std::size_t i) noexcept{if(auto h=button(i))InvalidateRect(h,nullptr,FALSE);}
 void WindowHeader::hover(HWND child) noexcept{if(hot_==child)return;const auto prev=hot_;hot_=child;invalidate_transition(prev,hot_);}
@@ -93,8 +95,8 @@ LRESULT CALLBACK WindowHeader::button_proc(HWND h,UINT m,WPARAM w,LPARAM l,UINT_
 }
 void WindowHeader::paint_button(const DRAWITEMSTRUCT& d) noexcept{
  if(d.CtlID==0||d.CtlID>count_)return;const auto& b=buttons_[d.CtlID-1];auto p=palette(dark_);const bool disabled=(d.itemState&ODS_DISABLED)!=0,down=(d.itemState&ODS_SELECTED)!=0,hot=d.hwndItem==hot_;
- auto ink=disabled?p.muted:p.text, paper=disabled?p.bg:down?p.pressed:hot?p.hover:p.paper,border=p.border;
- if(!disabled&&(hot||down)){auto t=dark_?dark_theme():light_theme();ink=border=t.accent;paper=down?mix_color(t.selected,t.accent,18):t.selected;}
+ auto shared=control_colors(effective_window_theme(dark_),{disabled,hot,down,keyboard_focus_visible(d),false});
+ auto ink=shared.ink,paper=shared.paper,border=shared.border;
  if(b.command==HeaderCommand::Close&&!disabled&&(hot||down)){ink=border=RGB(209,52,56);paper=down?RGB(249,201,205):RGB(253,232,234);}
  const auto r=d.rcItem;const bool has_icon=b.paint_icon||b.command!=HeaderCommand::Action;
  struct IconContext {const HeaderButton* button;HWND parent;};
@@ -112,7 +114,7 @@ void WindowHeader::paint_button(const DRAWITEMSTRUCT& d) noexcept{
  ActionLayout layout;layout.icon_size=header_action_icon_size;layout.padding=b.show_text?4:1;layout.vertical_padding=1;layout.gap=header_gap;layout.radius=header_button_radius;
  auto t=effective_window_theme(dark_);ControlColors colors{paper,border,ink};
  if(t.selected_text!=CLR_INVALID)colors=control_colors(t,{disabled,hot,down,false,false});else t.background=p.bg;
- paint_button_surface(d.hDC,r,dpi_,t,credits_font_.get(),b.show_text?b.label:nullptr,layout,colors,colors.ink,keyboard_focus_visible(d),has_icon?paint_icon:nullptr,&context);
+ paint_button_surface(d.hDC,r,dpi_,t,title_font_.get(),b.show_text?b.label:nullptr,layout,colors,colors.ink,keyboard_focus_visible(d),has_icon?paint_icon:nullptr,&context);
 }
 void WindowHeader::activate(std::size_t i) noexcept{
  if(i>=count_||!buttons_[i].enabled)return;const auto b=buttons_[i];auto parent=parent_;

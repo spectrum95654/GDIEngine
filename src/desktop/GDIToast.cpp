@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cwchar>
 #include "detail/GDINoticeIcon.hpp"
+#include "detail/GDITechnicalGeometry.hpp"
 #include "GDISmoothControls.hpp"
 #include "GDIDropdownModel.hpp"
 namespace gdi_engine {
@@ -42,6 +43,35 @@ bool TextToast::show_impl(HWND reference,const wchar_t* msg,unsigned duration,Ic
  if(region_width_!=width||region_height_!=height||region_radius_!=radius){auto region=CreateRoundRectRgn(0,0,width+1,height+1,radius,radius);if(region){if(SetWindowRgn(hwnd_,region,FALSE)){region_width_=width;region_height_=height;region_radius_=radius;}else DeleteObject(region);}}
  deadline_=GetTickCount64()+duration;if(!SetTimer(hwnd_,expiry,duration,nullptr)){close();return false;}if(!IsWindowVisible(hwnd_))ShowWindow(hwnd_,SW_SHOWNOACTIVATE);return true;
 }
+namespace {
+// Preserve original OSD renderer and IDs. These two painters are independent of
+// optional Predator catalogues, and reuse the same transient TextToast window.
+void device_osd(HDC dc,RECT r,unsigned dpi,int state,bool battery) {
+ const bool dark=(state&0x200)!=0;auto t=effective_window_theme(dark);
+ const int percent=state&0x7f;const bool active=(state&0x100)!=0;
+ fill(dc,r,t.surface);auto p=[&](int n){return scale(n,dpi);};
+ const int cx=(r.left+r.right)/2,cy=r.top+p(48);
+ const int n=std::min({p(58),int(r.right-r.left),int(r.bottom-r.top)});
+ if(n>0){GlyphCanvas g(dc,cx,cy,n,t.text,t.surface);
+  if(battery){if(active)technical_geometry::battery_charge(g);else technical_geometry::battery_level(g,percent);}
+  else {technical_geometry::sun(g);if(!active)g.line(2,2,22,22);}
+ }
+ GdiOwner<HFONT> big(create_font(dpi,font_value)),small(create_font(dpi));DrawContext c(dc,dpi,t);
+ wchar_t value[16]{};if(battery)swprintf_s(value,16,L"%d%%",percent);
+ const UINT flags=DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX;
+ c.text({r.left,r.top+p(81),r.right,r.top+p(112)},battery?value:L"ALS",big.get(),t.text,flags);
+ c.text({r.left,r.top+p(113),r.right,r.bottom-p(8)},battery?(active?L"Cargando":L"Batería"):(active?L"Activado":L"Desactivado"),small.get(),t.text,flags);
+}
+void battery_osd(HDC dc,RECT r,unsigned dpi,int state){device_osd(dc,r,dpi,state,true);}
+void als_osd(HDC dc,RECT r,unsigned dpi,int state){device_osd(dc,r,dpi,state,false);}
+}
+bool TextToast::show_battery(HWND reference,int percent,bool charging,unsigned duration) noexcept {
+ if(percent<0||percent>100)return false;
+ return show_icon(reference,L"Batería",battery_osd,percent|(charging?0x100:0)|(inherited_dark(reference).value_or(false)?0x200:0),duration);
+}
+bool TextToast::show_als(HWND reference,bool enabled,unsigned duration) noexcept {
+ return show_icon(reference,L"ALS",als_osd,(enabled?0x100:0)|(inherited_dark(reference).value_or(false)?0x200:0),duration);
+}
 void TextToast::close() noexcept {if(hwnd_)DestroyWindow(hwnd_);}
 namespace {
 constexpr wchar_t notice_name[]=L"GDIEngine.FloatingNotice";
@@ -78,6 +108,13 @@ void FloatingNotice::layout() noexcept {
  auto region=CreateRoundRectRgn(0,top,r.right,bottom,p(16),p(16));if(region&&anchored){POINT pts[]={{arrow_x_-p(6),above_?bottom-1:top},{arrow_x_,above_?r.bottom-1:0},{arrow_x_+p(6),above_?bottom-1:top}};GdiOwner<HRGN> arrow(CreatePolygonRgn(pts,3,WINDING));if(arrow)CombineRgn(region,region,arrow.get(),RGN_OR);}
  if(region&&!SetWindowRgn(hwnd_,region,FALSE))DeleteObject(region);
 }
+RECT FloatingNotice::progress_bounds() const noexcept {
+ RECT r{};if(!hwnd_||!GetClientRect(hwnd_,&r))return r;
+ auto p=[&](int n){return scale(n,dpi_);};
+ const int tip=config_.position==NoticePosition::Anchored?p(7):0;
+ const int bottom=r.bottom-(above_?tip:0)-p(action_?42:12)-p(12);
+ return {p(14),bottom+p(3),r.right-p(14),bottom+p(9)};
+}
 void FloatingNotice::paint(HDC dc) noexcept {
  if(!dc)return;RECT r{};GetClientRect(hwnd_,&r);auto t=theme_for_window(owner_);auto p=[&](int n){return scale(n,dpi_);};DrawContext c(dc,dpi_,t);const bool anchored=config_.position==NoticePosition::Anchored;int tip=anchored?p(7):0,top=above_?0:tip,bottom_edge=r.bottom-(above_?tip:0);RECT body{0,top,r.right,bottom_edge};
  c.background(r);if(!smooth_controls::rounded_frame(dc,body,p(8),t.background,t.surface,t.border))rounded(dc,body,p(16),t.surface,t.border);
@@ -86,16 +123,18 @@ void FloatingNotice::paint(HDC dc) noexcept {
  c.text({p(44),top+p(7),r.right-p(42),top+p(36)},title_,title_font_.get(),t.text);
  int bottom=bottom_edge-p(action_?42:12);if(config_.progress>=0)bottom-=p(12);
  c.text({p(14),top+p(40),r.right-p(14),bottom},message_,font_.get(),t.text,DT_LEFT|DT_WORDBREAK|DT_NOPREFIX|DT_END_ELLIPSIS);
- if(config_.progress>=0){auto color=t;color.background=t.surface;DrawContext bar(dc,dpi_,color);bar.progress({p(14),bottom+p(3),r.right-p(14),bottom+p(9)},config_.progress,0,100);}
+ if(config_.progress>=0){auto color=t;color.background=t.surface;DrawContext bar(dc,dpi_,color);bar.progress(progress_bounds(),config_.progress,0,100);}
 }
 LRESULT CALLBACK FloatingNotice::proc(HWND h,UINT m,WPARAM w,LPARAM l){
  auto s=reinterpret_cast<FloatingNotice*>(GetWindowLongPtrW(h,GWLP_USERDATA));if(m==WM_NCCREATE){s=static_cast<FloatingNotice*>(reinterpret_cast<CREATESTRUCTW*>(l)->lpCreateParams);s->hwnd_=h;SetWindowLongPtrW(h,GWLP_USERDATA,reinterpret_cast<LONG_PTR>(s));}if(!s)return DefWindowProcW(h,m,w,l);
- switch(m){case WM_ERASEBKGND:return 1;case WM_PAINT:{PaintScope paint(h);s->paint(paint.dc());return 0;}case WM_PRINTCLIENT:s->paint(reinterpret_cast<HDC>(w));return 0;
+ switch(m){case WM_ERASEBKGND:return 1;case WM_PAINT:{PaintScope paint(h);const auto dirty=paint.dirty(),bar=s->progress_bounds();
+  const bool only_bar=s->config_.progress>=0&&dirty.right>dirty.left&&dirty.bottom>dirty.top&&dirty.left>=bar.left&&dirty.top>=bar.top&&dirty.right<=bar.right&&dirty.bottom<=bar.bottom;
+  paint_frame(h,paint.dc(),[&](HDC dc){if(only_bar){auto t=theme_for_window(s->owner_);t.background=t.surface;DrawContext c(dc,s->dpi_,t);c.progress(bar,s->config_.progress,0,100);}else s->paint(dc);});return 0;}case WM_PRINTCLIENT:s->paint(reinterpret_cast<HDC>(w));return 0;
  case WM_ACTIVATE:if(LOWORD(w)==WA_INACTIVE&&!s->closing_&&s->config_.position==NoticePosition::Anchored){POINT pt{};RECT anchor{};GetCursorPos(&pt);if(!GetWindowRect(s->config_.anchor,&anchor)||!PtInRect(&anchor,pt)||!(GetKeyState(VK_LBUTTON)&0x8000))s->close();return 0;}break;
  case WM_KEYDOWN:if(w==VK_ESCAPE&&s->config_.position==NoticePosition::Anchored){auto a=s->config_.anchor;s->close();if(IsWindow(a))SetFocus(a);return 0;}break;
  case WM_TIMER:if(w==1)s->close();return 0;case WM_CLOSE:s->close();return 0;
  case WM_COMMAND:if(HIWORD(w)==BN_CLICKED){if(LOWORD(w)==1)s->close();else if(LOWORD(w)==2){auto action=s->config_.on_action;auto context=s->config_.context;s->close();if(action)action(context);}return 0;}break;
- case WM_DRAWITEM:if(l){auto& item=*reinterpret_cast<DRAWITEMSTRUCT*>(l);auto t=theme_for_window(s->owner_);auto r=item.rcItem;auto d=s->dpi_;bool down=(item.itemState&ODS_SELECTED)!=0,focus=keyboard_focus_visible(item);auto colors=control_colors(t,{false,false,down,focus,false});fill(item.hDC,r,t.surface);paint_focus_frame(item.hDC,r,d,scale(8,d),t,colors.paper,colors.border,focus);DrawContext c(item.hDC,d,t);if(item.CtlID==1){detail::cached_geometry(item.hDC,(r.left+r.right)/2,(r.top+r.bottom)/2,scale(16,d),{detail::IconFamily::UiDetail,8},colors.ink,colors.paper,[](GlyphCanvas& glyph){glyph.line(7,7,17,17);glyph.line(7,17,17,7);});}else c.text(r,s->action_text_,s->font_.get(),colors.ink,DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS|DT_NOPREFIX);return TRUE;}break;
+ case WM_DRAWITEM:if(l){auto& item=*reinterpret_cast<DRAWITEMSTRUCT*>(l);auto t=theme_for_window(s->owner_);auto r=item.rcItem;auto d=s->dpi_;bool down=(item.itemState&ODS_SELECTED)!=0,focus=keyboard_focus_visible(item);auto colors=control_colors(t,{(item.itemState&ODS_DISABLED)!=0,(item.itemState&ODS_HOTLIGHT)!=0,down,focus,false});fill(item.hDC,r,t.surface);paint_focus_frame(item.hDC,r,d,scale(8,d),t,colors.paper,colors.border,focus);DrawContext c(item.hDC,d,t);if(item.CtlID==1){detail::cached_geometry(item.hDC,(r.left+r.right)/2,(r.top+r.bottom)/2,scale(16,d),{detail::IconFamily::UiDetail,8},colors.ink,colors.paper,[](GlyphCanvas& glyph){glyph.line(7,7,17,17);glyph.line(7,17,17,7);});}else c.text(r,s->action_text_,s->font_.get(),colors.ink,DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS|DT_NOPREFIX);return TRUE;}break;
  case WM_NCDESTROY:KillTimer(h,1);SetWindowLongPtrW(h,GWLP_USERDATA,0);s->hwnd_=s->close_=s->action_=nullptr;s->font_.reset();s->title_font_.reset();s->owner_=nullptr;break;
  default:if(m==gdi_engine_theme_changed()&&m){InvalidateRect(h,nullptr,FALSE);if(s->close_)InvalidateRect(s->close_,nullptr,FALSE);if(s->action_)InvalidateRect(s->action_,nullptr,FALSE);return 0;}break;}
  return DefWindowProcW(h,m,w,l);
@@ -116,5 +155,6 @@ bool FloatingNotice::show(HWND owner,const FloatingNoticeConfig& cfg) noexcept {
  if(!close_||(cfg.action&&!action_)){close();return false;}layout();if(cfg.duration_ms&&!SetTimer(h,1,cfg.duration_ms,nullptr)){close();return false;}ShowWindow(h,(cfg.position==NoticePosition::OwnerCenter||cfg.position==NoticePosition::Anchored)?SW_SHOW:SW_SHOWNOACTIVATE);if(cfg.position==NoticePosition::Anchored&&IsWindow(h))SetFocus(h);return hwnd_!=nullptr;
 }
 void FloatingNotice::close() noexcept {if(closing_)return;closing_=true;if(hwnd_)DestroyWindow(hwnd_);font_.reset();title_font_.reset();owner_=nullptr;closing_=false;}
-void FloatingNotice::set_progress(int value) noexcept {value=std::clamp(value,-1,100);if(config_.progress==value)return;config_.progress=value;if(hwnd_)InvalidateRect(hwnd_,nullptr,FALSE);}
+void FloatingNotice::set_progress(int value) noexcept {value=std::clamp(value,-1,100);if(config_.progress==value)return;const bool visibility_changed=(config_.progress<0)!=(value<0);config_.progress=value;
+ if(hwnd_){if(visibility_changed)InvalidateRect(hwnd_,nullptr,FALSE);else{auto r=progress_bounds();if(r.right>r.left&&r.bottom>r.top)InvalidateRect(hwnd_,&r,FALSE);}}}
 }

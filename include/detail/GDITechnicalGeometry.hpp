@@ -14,6 +14,10 @@ template<class Draw> inline void usb(Draw& c) {
 template<class Draw> inline void bluetooth(Draw& c) {
  c.path({{6,6},{18,16},{12,21},{12,3},{18,8},{6,18}});
 }
+template<class Draw> inline void sun(Draw& c) {
+ c.circle(12,12,5);c.line(12,2,12,5);c.line(12,19,12,22);c.line(2,12,5,12);c.line(19,12,22,12);
+ c.line(4,4,6,6);c.line(18,18,20,20);c.line(4,20,6,18);c.line(18,6,20,4);
+}
 template<class Draw> inline void battery_body(Draw& c) {
  c.rounded(2,6,20,18,3);
  c.solid({{20,10},{22,10},{22,14},{20,14}});

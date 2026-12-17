@@ -18,6 +18,9 @@ public:
  // Null reference selects the primary monitor. Otherwise use the reference monitor.
  bool show(HWND reference,const wchar_t* message,unsigned duration_ms=1000) noexcept;
  bool show_icon(HWND reference,const wchar_t* label,IconPainter painter,int state,unsigned duration_ms=1000) noexcept;
+ // Caller supplies actual hardware state; no queries, polling or worker.
+ bool show_battery(HWND reference,int percent,bool charging,unsigned duration_ms=1500) noexcept;
+ bool show_als(HWND reference,bool enabled,unsigned duration_ms=1500) noexcept;
  void close() noexcept;
  bool visible()const noexcept{return hwnd_&&IsWindowVisible(hwnd_);}
 };
@@ -41,6 +44,7 @@ class FloatingNotice final {
  GdiOwner<HFONT> font_,title_font_;unsigned dpi_=96;int arrow_x_=0;bool above_=false,closing_=false;
  static LRESULT CALLBACK proc(HWND,UINT,WPARAM,LPARAM);
  void layout() noexcept;void paint(HDC) noexcept;
+ RECT progress_bounds() const noexcept;
 public:
  FloatingNotice()=default;~FloatingNotice(){close();}
  FloatingNotice(const FloatingNotice&)=delete;FloatingNotice& operator=(const FloatingNotice&)=delete;

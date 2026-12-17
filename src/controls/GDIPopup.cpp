@@ -50,7 +50,7 @@ void arrow(HDC dc,int x,int y,int size,COLORREF ink,bool left){DcState state(dc)
 LRESULT CALLBACK menu_proc(HWND h,UINT m,WPARAM w,LPARAM l){auto s=reinterpret_cast<Menu*>(GetWindowLongPtrW(h,GWLP_USERDATA));if(m==WM_NCCREATE){s=static_cast<Menu*>(reinterpret_cast<CREATESTRUCTW*>(l)->lpCreateParams);SetWindowLongPtrW(h,GWLP_USERDATA,reinterpret_cast<LONG_PTR>(s));return TRUE;}if(!s)return DefWindowProcW(h,m,w,l);
  if(m==gdi_engine_theme_changed()&&m){s->theme=effective_window_theme(w!=0);auto t=s->theme;t.background=t.surface;s->scroll.set_theme(t);InvalidateRect(h,nullptr,FALSE);return 0;}
  switch(m){case WM_ERASEBKGND:return 1;
- case WM_PAINT:{PaintScope p(h);auto dc=p.dc();if(!dc)return 0;RECT r{};GetClientRect(h,&r);detail::paint_popup_surface(dc,r,s->dpi,s->theme);DrawContext c(dc,s->dpi,s->theme);
+ case WM_PAINT:{PaintScope p(h);paint_frame(h,p.dc(),[&](HDC dc){RECT r{};GetClientRect(h,&r);detail::paint_popup_surface(dc,r,s->dpi,s->theme);DrawContext c(dc,s->dpi,s->theme);
   for(int j=0;j<s->rows&&s->level().first+j<count(*s);++j){int i=s->level().first+j;auto b=row_rect(h,*s,j);if(!RectVisible(dc,&b))continue;auto a=item(*s,i);bool is_back=s->depth&&i==0;
    if(!a.id&&!branch(a)&&!is_back){int y=(b.top+b.bottom)/2;fill(dc,{b.left+s->metrics.padding,y,b.right-s->metrics.padding,y+1},s->theme.border);continue;}
    auto colors=control_colors(s->theme,{!a.enabled,i==s->level().hot,false,false,false});auto paper=colors.paper,ink=colors.ink;if(i==s->level().hot)paint_rounded_frame(dc,b,scale(5,s->dpi),s->theme.surface,paper,paper);
@@ -62,7 +62,7 @@ LRESULT CALLBACK menu_proc(HWND h,UINT m,WPARAM w,LPARAM l){auto s=reinterpret_c
    if(a.icon&&g.icon.width){try{a.icon(dc,rect(g.icon),ink,paper);}catch(...){}}
    if(branch(a)&&g.arrow.width>=scale(10,s->dpi))arrow(dc,g.arrow.x+g.arrow.width/2,y,scale(4,s->dpi),ink,false);
    c.text(rect(g.text),a.text,s->font.get(),ink);
-  }return 0;}
+  }});return 0;}
  case WM_MOUSEMOVE:case WM_LBUTTONUP:{RECT r{};GetClientRect(h,&r);int row=popup_hit_row(GET_X_LPARAM(l),GET_Y_LPARAM(l),r.right,s->rows,s->metrics,s->scroll.visible());if(row>=0){int i=s->level().first+row;if(valid(*s,i)){if(m==WM_LBUTTONUP)activate(h,*s,i);else select(h,*s,i);}}return 0;}
  case WM_MOUSEWHEEL:if(s->scroll.hwnd())s->scroll.wheel(GET_WHEEL_DELTA_WPARAM(w));return 0;
  case WM_NOTIFY:{auto n=reinterpret_cast<ScrollNotification*>(l);if(n&&n->hdr.hwndFrom==s->scroll.hwnd()&&n->hdr.code==GDI_ENGINE_SCROLL_CHANGED){s->level().first=n->position;InvalidateRect(h,nullptr,FALSE);return 0;}break;}

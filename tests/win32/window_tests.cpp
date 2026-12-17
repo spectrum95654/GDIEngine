@@ -1,7 +1,7 @@
 #include "GDIWindow.hpp"
 #include <cassert>
 using namespace gdi_engine;
-static_assert(header_height==32&&header_icon_size==30&&header_button_width==28&&header_button_height==26&&header_button_radius==6&&header_action_icon_size==16&&header_gap==2);
+static_assert(header_height==28&&header_icon_size==22&&header_button_width==26&&header_button_height==24&&header_button_radius==6&&header_action_icon_size==14&&header_gap==2);
 namespace {
 unsigned clicked=0;LRESULT CALLBACK host_proc(HWND h,UINT m,WPARAM w,LPARAM l){
  if(m==WM_COMMAND&&HIWORD(w)==BN_CLICKED&&LOWORD(w)==123){++clicked;return 0;}
@@ -15,14 +15,14 @@ int main(){
  auto h=CreateWindowW(wc.lpszClassName,L"Test",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,0,0,600,300,nullptr,nullptr,wc.hInstance,nullptr);assert(h);
  HeaderButton actions[]={{123,L"Actualizar",HeaderCommand::Action,draw_test},{0,L"Cerrar",HeaderCommand::Close}};
  WindowHeader header;HeaderConfig cfg{L"PredatorNative x64",L"By Abel Elias Ledo Amachi",LoadIconW(nullptr,IDI_APPLICATION),false,actions,2};
- assert(header.create(h,cfg));header.place(500,96);assert(header.height()==32);
- RECT r{};assert(GetClientRect(header.hwnd(),&r)&&r.bottom==32);
+ assert(header.create(h,cfg));header.place(500,96);assert(header.height()==28&&header.content_top()==30);
+ RECT r{};assert(GetClientRect(header.hwnd(),&r)&&r.bottom==28);
  assert(header.button(0)&&header.button(1));
  for(unsigned i=0;i<2;++i)assert(GetClientRect(header.button(i),&r)&&r.right==scale(header_button_width,96)&&r.bottom==scale(header_button_height,96));
  SendMessageW(header.button(0),BM_CLICK,0,0);assert(clicked==1);
  header.set_enabled(0,false);assert(!IsWindowEnabled(header.button(0)));header.set_enabled(0,true);assert(IsWindowEnabled(header.button(0)));
  header.place(100,96);assert(!(GetWindowLongPtrW(header.button(0),GWL_STYLE)&WS_VISIBLE));assert(GetWindowLongPtrW(header.button(1),GWL_STYLE)&WS_VISIBLE);
- header.place(500,144);assert(header.height()==48);
+ header.place(500,144);assert(header.height()==42&&header.content_top()==45);
  for(unsigned i=0;i<2;++i)assert(GetClientRect(header.button(i),&r)&&r.right==scale(header_button_width,144)&&r.bottom==scale(header_button_height,144));
  header.set_dark(true);header.set_dark(false);
  // Exercise paint into an offscreen DC, independent of monitor visibility.

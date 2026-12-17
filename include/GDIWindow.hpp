@@ -25,6 +25,7 @@ struct HeaderConfig {
  const HeaderButton* buttons=nullptr;
  std::size_t count=0;
  int logical_height=header_height;
+ bool tooltips=false; // Explicit opt-in; labels remain accessible.
 };
 // One instance per visible top-level window, UI thread only. The owning instance
 // must outlive its HWND. Native child BUTTONs retain focus, Tab, Space and BN_CLICKED.
@@ -34,7 +35,7 @@ class WindowHeader final {
  std::array<HeaderButton,header_max_buttons> buttons_{};
  std::size_t count_=0;
  const wchar_t* title_=L"";const wchar_t* credits_=L"";HICON icon_{};
- bool dark_=false;unsigned dpi_=96;int logical_height_=header_height;
+ bool dark_=false,tooltips_=false;unsigned dpi_=96;int logical_height_=header_height;
  HeaderLayout layout_{};
  GdiOwner<HFONT> title_font_,credits_font_;
  static LRESULT CALLBACK proc(HWND,UINT,WPARAM,LPARAM);
@@ -57,6 +58,7 @@ public:
  void set_enabled(std::size_t index,bool enabled) noexcept;
  void invalidate_button(std::size_t index) noexcept;
  int height()const noexcept{return scale(logical_height_,dpi_);}
+ int content_top()const noexcept{return header_content_top(dpi_,logical_height_);}
 };
 // Optional top-level frame integration. Use WS_OVERLAPPEDWINDOW or selected
 // standard system styles; call first from WndProc, after state creation.
