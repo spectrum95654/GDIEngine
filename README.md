@@ -1,4 +1,4 @@
-# GDIEngine v0.8.38 — motor gráfico nativo
+# GDIEngine v0.8.39 — motor gráfico nativo
 
 **By Abel Elias Ledo Amachi** · C++17 · Windows x64 (MSVC) · Win32/GDI + GlyphCanvas · biblioteca estática.
 
@@ -220,3 +220,9 @@ La variante de zonas RGB completamente coloreadas reutiliza `paint_button_surfac
 - Nombre, estado, porcentaje y OSD genérico de texto: Segoe UI Regular de 14 DIP. Se reutiliza una sola fuente por repintado de OSD. Las bandas de texto se desplazan por debajo de los iconos para impedir solapamientos. Los demás componentes mantienen sus tamaños anteriores.
 - Sin modificaciones de las APIs, temporización, temas, lógica de teclas ni redimensionamiento. No se cambian los trazados originales. Pruebas portátiles de métricas, márgenes y separación a 96/120/144/192 DPI.
 - Validación local: 25 pruebas portátiles C++17 con GCC. Compilación/validación visual con MSVC/Windows aún pendiente.
+
+## v0.8.39 — Compatibilidad de encabezados Win32/RPC
+
+- Se renombra el búfer local `small` de `GDISmoothControls.hpp` para evitar su expansión a `char` cuando el consumidor incluye RPC/COM previamente (MSVC C2187).
+- La prueba rápida Win32 incluye RPC antes de los encabezados públicos del motor para detectar regresiones. Sin cambios de API, geometría, temporización, renderizado ni binarios de PredatorNative.
+- El consumidor PredatorNative v0.5.92 obtiene esta corrección al volver a configurar contra la rama main.

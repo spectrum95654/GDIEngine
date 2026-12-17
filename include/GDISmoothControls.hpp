@@ -25,8 +25,8 @@ inline bool segment(double x,double y,double ax,double ay,double bx,double by,do
 }
 template<class Paint> inline bool raster(HDC dc,int x,int y,int w,int h,Paint paint) noexcept {
  if(!dc||w<=0||h<=0||w>256||h>256)return false;
- std::array<std::uint32_t,1024> small;std::unique_ptr<std::uint32_t[]> large;const auto count=static_cast<size_t>(w)*h;
- auto* pixels=small.data();if(count>small.size()){large.reset(new(std::nothrow) std::uint32_t[count]);if(!large)return false;pixels=large.get();}
+ std::array<std::uint32_t,1024> stack_pixels;std::unique_ptr<std::uint32_t[]> large;const auto count=static_cast<size_t>(w)*h;
+ auto* pixels=stack_pixels.data();if(count>stack_pixels.size()){large.reset(new(std::nothrow) std::uint32_t[count]);if(!large)return false;pixels=large.get();}
  constexpr int samples=4,total=samples*samples;
  for(int j=0;j<h;++j)for(int i=0;i<w;++i){unsigned r=0,g=0,b=0;
   for(int sy=0;sy<samples;++sy)for(int sx=0;sx<samples;++sx){const auto c=paint(i+(sx+0.5)/samples,j+(sy+0.5)/samples);r+=GetRValue(c);g+=GetGValue(c);b+=GetBValue(c);}

@@ -1,3 +1,12 @@
+// Public headers must work in clients that include the Windows RPC declarations first.
+#include <windows.h>
+#include <rpc.h>
+#include <rpcndr.h>
+#ifndef small
+#define small char
+#endif
+#include "GDISmoothControls.hpp"
+#include "GDIRoundedCheckbox.hpp"
 #include "GDIUI.hpp"
 #include "GDIResources.hpp"
 #include <cassert>
