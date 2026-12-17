@@ -10,7 +10,10 @@ InputValidation input_validation(HWND edit) noexcept;
 void paint_validation_message(HDC dc,RECT bounds,unsigned dpi,const Theme& theme,HFONT font,InputValidation state,const wchar_t* message) noexcept;
 // EDIT with built-in search glyph; EN_CHANGE remains a host notification.
 HWND create_search_input(HWND parent,int id,const wchar_t* text=L"") noexcept;
+enum class InputAlignment {Left,Center,Right};
 HWND create_input(HWND parent,int id,const wchar_t* text,bool numeric=false) noexcept;
+// Alignment is opt-in; ordinary text/numeric inputs retain their previous alignment.
+HWND create_input(HWND parent,int id,const wchar_t* text,bool numeric,InputAlignment alignment) noexcept;
 bool read_numeric_input(HWND edit,int minimum,int maximum,int& value) noexcept;
 void set_numeric_input(HWND edit,int value) noexcept;
 // Optional GDI-painted stepper (no native UpDown) with range validation; the host places both HWNDs.

@@ -3,7 +3,7 @@
 #include "GDIStroke.hpp"
 #include <cassert>
 using namespace gdi_engine;
-namespace {int clicks=0;LRESULT CALLBACK proc(HWND w,UINT m,WPARAM p,LPARAM l){if(m==WM_COMMAND&&LOWORD(p)==1&&HIWORD(p)==BN_CLICKED)++clicks;return DefWindowProcW(w,m,p,l);}}
+namespace {int clicks=0,tracks=0;LRESULT CALLBACK proc(HWND w,UINT m,WPARAM p,LPARAM l){if(m==WM_COMMAND&&LOWORD(p)==1&&HIWORD(p)==BN_CLICKED)++clicks;if(m==WM_HSCROLL&&LOWORD(p)==TB_THUMBTRACK)++tracks;return DefWindowProcW(w,m,p,l);}}
 int main(){
     WNDCLASSW wc{};wc.lpfnWndProc=proc;wc.hInstance=GetModuleHandleW(nullptr);wc.lpszClassName=L"GDI.ControlTests";assert(RegisterClassW(&wc));
     auto parent=CreateWindowW(wc.lpszClassName,L"test",WS_OVERLAPPEDWINDOW,0,0,500,400,nullptr,nullptr,wc.hInstance,nullptr);assert(parent);
@@ -17,19 +17,21 @@ int main(){
     DibSurface surface;assert(surface.ensure(nullptr,400));assert(set_slider_style(slider,{false,true}));SendMessageW(slider,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(surface.dc()),PRF_CLIENT);assert(set_slider_style(slider,{true,false}));SendMessageW(toggle,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(surface.dc()),PRF_CLIENT);GdiFlush();assert(GetPixel(surface.dc(),249,29)==theme.background);
     // Reuse a dirty surface and compare with a fresh rendering at the same value.
     for(int value:{-20,50,160,300,-20}){set_slider(slider,value);SendMessageW(slider,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(surface.dc()),PRF_CLIENT);GdiFlush();DibSurface clean;assert(clean.ensure(nullptr,400));SendMessageW(slider,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(clean.dc()),PRF_CLIENT);GdiFlush();for(int y=0;y<30;++y)for(int x=0;x<250;++x)assert(GetPixel(surface.dc(),x,y)==GetPixel(clean.dc(),x,y));}
-    // Track the live value and frame before releasing mouse capture.
+    // Track live value immediately; painting is queued/coalesced until WM_PAINT.
     RECT channel{};SendMessageW(slider,TBM_GETCHANNELRECT,0,reinterpret_cast<LPARAM>(&channel));
     const int left=channel.left,right=channel.right;
     assert(right>left+20);
     set_slider(slider,-20);UpdateWindow(slider);
     SendMessageW(slider,WM_LBUTTONDOWN,MK_LBUTTON,MAKELPARAM(left,15));
     assert(GetCapture()==slider);
+    ValidateRect(parent,nullptr);UpdateWindow(slider);const int before_tracks=tracks;
     SendMessageW(slider,WM_MOUSEMOVE,MK_LBUTTON,MAKELPARAM((left+right)/2,15));
     assert(slider_value(slider)>-20&&slider_value(slider)<300);
-    assert(!GetUpdateRect(slider,nullptr,FALSE));
+    assert(tracks==before_tracks+1);assert(GetUpdateRect(slider,nullptr,FALSE));assert(!GetUpdateRect(parent,nullptr,FALSE));UpdateWindow(slider);
+    SendMessageW(slider,WM_MOUSEMOVE,MK_LBUTTON,MAKELPARAM((left+right)/2,15));assert(tracks==before_tracks+1);assert(!GetUpdateRect(slider,nullptr,FALSE));
     SendMessageW(slider,WM_MOUSEMOVE,MK_LBUTTON,MAKELPARAM(right,15));
     assert(slider_value(slider)==300&&GetCapture()==slider);
-    assert(!GetUpdateRect(slider,nullptr,FALSE));
+    assert(tracks==before_tracks+2);assert(GetUpdateRect(slider,nullptr,FALSE));UpdateWindow(slider);
     SendMessageW(slider,WM_LBUTTONUP,0,MAKELPARAM(right,15));
     assert(GetCapture()!=slider);
     assert(set_dropdown_theme(drop,theme));

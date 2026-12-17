@@ -33,15 +33,19 @@ COLORREF native(LedColor c) noexcept {return RGB(c.r,c.g,c.b);}
 void invalidate(State& s,int id) noexcept {InvalidateRect(GetDlgItem(s.dialog,id),nullptr,FALSE);}
 void validation(State& s,bool ok) noexcept {
  s.valid=ok;
- EnableWindow(GetDlgItem(s.dialog,IDOK),ok?TRUE:FALSE);
- SetDlgItemTextW(s.dialog,GDI_ENGINE_IDC_PICK_ERROR,ok?L"":L"HEX: 6 dígitos; RGB: 0 a 255.");
+ auto button=GetDlgItem(s.dialog,IDOK);if((IsWindowEnabled(button)!=FALSE)!=ok)EnableWindow(button,ok?TRUE:FALSE);
+ auto error=GetDlgItem(s.dialog,GDI_ENGINE_IDC_PICK_ERROR);const wchar_t* message=ok?L"":L"HEX: 6 dígitos; RGB: 0 a 255.";wchar_t old[64]{};GetWindowTextW(error,old,64);if(lstrcmpW(old,message)!=0)SetWindowTextW(error,message);
+}
+void set_field_if_changed(HWND dialog,int id,const wchar_t* text) noexcept {
+ wchar_t before[16]{};GetDlgItemTextW(dialog,id,before,16);
+ if(lstrcmpW(before,text)!=0)SetDlgItemTextW(dialog,id,text);
 }
 void sync(State& s,int source=0) noexcept {
  s.updating=true;
  wchar_t b[8]{};
- if(source!=GDI_ENGINE_IDC_PICK_HEX){swprintf_s(b,L"%02X%02X%02X",unsigned(s.color.r),unsigned(s.color.g),unsigned(s.color.b));SetDlgItemTextW(s.dialog,GDI_ENGINE_IDC_PICK_HEX,b);}
+ if(source!=GDI_ENGINE_IDC_PICK_HEX){swprintf_s(b,L"%02X%02X%02X",unsigned(s.color.r),unsigned(s.color.g),unsigned(s.color.b));set_field_if_changed(s.dialog,GDI_ENGINE_IDC_PICK_HEX,b);}
  const unsigned values[]={s.color.r,s.color.g,s.color.b};
- for(int i=0;i<3;++i)if(source!=GDI_ENGINE_IDC_PICK_RED+i)SetDlgItemInt(s.dialog,GDI_ENGINE_IDC_PICK_RED+i,values[i],FALSE);
+ for(int i=0;i<3;++i)if(source!=GDI_ENGINE_IDC_PICK_RED+i){swprintf_s(b,L"%u",values[i]);set_field_if_changed(s.dialog,GDI_ENGINE_IDC_PICK_RED+i,b);}
  s.updating=false;
  validation(s,true);
  set_palette_color(GetDlgItem(s.dialog,GDI_ENGINE_IDC_PICK_PALETTE),native(s.color));
@@ -65,7 +69,7 @@ void changed(State& s,int id) noexcept {
  auto r=component(field(s.dialog,GDI_ENGINE_IDC_PICK_RED,b));auto g=component(field(s.dialog,GDI_ENGINE_IDC_PICK_GREEN,b));auto bl=component(field(s.dialog,GDI_ENGINE_IDC_PICK_BLUE,b));
  if(r&&g&&bl){s.color={static_cast<unsigned char>(*r),static_cast<unsigned char>(*g),static_cast<unsigned char>(*bl)};s.value=hsv(s.color,s.value.h);
   // Preserve all RGB edits (including caret); update only HEX and preview.
-  s.updating=true;swprintf_s(b,L"%02X%02X%02X",*r,*g,*bl);SetDlgItemTextW(s.dialog,GDI_ENGINE_IDC_PICK_HEX,b);s.updating=false;validation(s,true);set_palette_color(GetDlgItem(s.dialog,GDI_ENGINE_IDC_PICK_PALETTE),native(s.color));
+  s.updating=true;swprintf_s(b,L"%02X%02X%02X",*r,*g,*bl);set_field_if_changed(s.dialog,GDI_ENGINE_IDC_PICK_HEX,b);s.updating=false;validation(s,true);set_palette_color(GetDlgItem(s.dialog,GDI_ENGINE_IDC_PICK_PALETTE),native(s.color));
   for(int i:{GDI_ENGINE_IDC_PICK_SPECTRUM,GDI_ENGINE_IDC_PICK_HUE,GDI_ENGINE_IDC_PICK_PREVIEW})invalidate(s,i);
  }else validation(s,false);
 }

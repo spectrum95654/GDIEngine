@@ -55,7 +55,7 @@ LRESULT CALLBACK progress_proc(HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,DWORD
  switch(m){
  case WM_NCDESTROY:stop_progress(h,*s);RemoveWindowSubclass(h,progress_proc,id);delete s;return DefSubclassProc(h,m,w,l);
  case WM_ERASEBKGND:return 1;
- case WM_PAINT:{sync_progress(h,*s);if(loading_animation_active(h))s->phase=loading_phase(GetTickCount64(),progress_style(*s));PaintScope p(h);paint_progress(h,p.dc(),*s);return 0;}
+ case WM_PAINT:{sync_progress(h,*s);if(loading_animation_active(h))s->phase=loading_phase(GetTickCount64(),progress_style(*s));PaintScope p(h);paint_frame(h,p.dc(),[&](HDC dc){paint_progress(h,dc,*s);});return 0;}
  case WM_PRINTCLIENT:paint_progress(h,reinterpret_cast<HDC>(w),*s);return 0;
 
  case WM_SHOWWINDOW:if(!w)stop_progress(h,*s);break;

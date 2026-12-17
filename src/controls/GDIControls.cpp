@@ -23,7 +23,7 @@ LRESULT CALLBACK slider_proc(HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,DWORD_P
   const int lo=static_cast<int>(SendMessageW(h,TBM_GETRANGEMIN,0,0)),hi=static_cast<int>(SendMessageW(h,TBM_GETRANGEMAX,0,0));
   const int width=channel.right-channel.left;if(width<=0||hi<=lo)return;
   const int next=slider_value_at(x-static_cast<int>(channel.left),lo,hi,width);
-  if(next!=static_cast<int>(SendMessageW(h,TBM_GETPOS,0,0))){SendMessageW(h,TBM_SETPOS,FALSE,next);UpdateWindow(h);if(!IsWindow(h))return;SendMessageW(GetParent(h),WM_HSCROLL,MAKEWPARAM(TB_THUMBTRACK,next),reinterpret_cast<LPARAM>(h));}
+  if(next!=static_cast<int>(SendMessageW(h,TBM_GETPOS,0,0))){SendMessageW(h,TBM_SETPOS,FALSE,next);if(!IsWindow(h))return;SendMessageW(GetParent(h),WM_HSCROLL,MAKEWPARAM(TB_THUMBTRACK,next),reinterpret_cast<LPARAM>(h));}
  };
  if((m==WM_LBUTTONDOWN||m==WM_LBUTTONDBLCLK)&&IsWindowEnabled(h)){SetFocus(h);if(!IsWindow(h))return 0;SetCapture(h);if(GetCapture()==h){InvalidateRect(h,nullptr,FALSE);move(GET_X_LPARAM(l));}return 0;}
  if(m==WM_MOUSEMOVE&&GetCapture()==h){move(GET_X_LPARAM(l));return 0;}

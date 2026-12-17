@@ -33,7 +33,7 @@ void move_drag(HWND h,Editor& s,int x,int y){auto p=plot(h);if(s.drag<0||!p.vali
 void cancel_drag(HWND h,Editor& s){if(s.drag>=0){active(s)=s.before;s.drag=-1;s.changed=false;InvalidateRect(h,nullptr,FALSE);}if(GetCapture()==h)ReleaseCapture();}
 LRESULT CALLBACK curve_proc(HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR data){auto& s=*reinterpret_cast<Editor*>(data);switch(m){
  case WM_NCDESTROY:RemoveWindowSubclass(h,curve_proc,id);delete &s;return DefSubclassProc(h,m,w,l);
- case WM_ERASEBKGND:return 1;case WM_PAINT:{PaintScope p(h);paint_editor(h,p.dc(),s);return 0;}case WM_PRINTCLIENT:paint_editor(h,reinterpret_cast<HDC>(w),s);return 0;
+ case WM_ERASEBKGND:return 1;case WM_PAINT:{PaintScope p(h);paint_frame(h,p.dc(),[&](HDC dc){paint_editor(h,dc,s);});return 0;}case WM_PRINTCLIENT:paint_editor(h,reinterpret_cast<HDC>(w),s);return 0;
  case WM_GETFONT:return reinterpret_cast<LRESULT>(s.font);case WM_SETFONT:s.font=reinterpret_cast<HFONT>(w);InvalidateRect(h,nullptr,FALSE);return 0;
  case WM_GETDLGCODE:return DLGC_WANTARROWS|DLGC_WANTCHARS;
  case WM_LBUTTONDOWN:if(s.editable&&IsWindowEnabled(h)){SetFocus(h);if(editor(h)!=&s)return 0;auto p=plot(h);int hit=p.hit(active(s),GET_X_LPARAM(l),GET_Y_LPARAM(l),scale(12,window_dpi(h)));s.selected=hit;if(hit>=0){SetCapture(h);if(GetCapture()==h){s.before=active(s);s.drag=hit;s.changed=false;}}InvalidateRect(h,nullptr,FALSE);}return 0;

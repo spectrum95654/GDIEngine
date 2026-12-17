@@ -15,7 +15,11 @@ inline bool shape_popup(HWND h,int w,int ht,unsigned dpi) noexcept {
 // Keep the native window region for clipping/hit testing. Smooth the interior
 // edge using the same frame renderer as controls; no host-color assumption.
 // The external region remains binary (per-pixel desktop alpha is not provided).
+inline constexpr COLORREF popup_edge_color(const Theme& t) noexcept {
+ return t.selected_text!=CLR_INVALID?t.text:mix_color(t.border,t.text,popup_border_contrast);
+}
 inline void paint_popup_surface(HDC dc,RECT r,unsigned dpi,const Theme& t) noexcept {
- paint_rounded_frame(dc,r,scale(popup_radius,dpi),t.border,t.surface,t.border,std::max(1,scale(popup_border,dpi)));
+ // Preserve the already validated corner geometry; reinforce only the one-pixel edge.
+ paint_rounded_frame(dc,r,scale(popup_radius,dpi),t.border,t.surface,popup_edge_color(t),std::max(1,scale(popup_border,dpi)));
 }
 }

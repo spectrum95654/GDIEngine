@@ -1,4 +1,4 @@
-# GDIEngine v0.8.34 — motor gráfico nativo
+# GDIEngine v0.8.35 — motor gráfico nativo
 
 **By Abel Elias Ledo Amachi** · C++17 · Windows x64 (MSVC) · Win32/GDI + GlyphCanvas · biblioteca estática.
 
@@ -187,3 +187,12 @@ La variante de zonas RGB completamente coloreadas reutiliza `paint_button_surfac
 - Márgenes de popup: 4 px más borde de 1 px, escalados por DPI; pintura, hit-test y scroll alineados. El marco reutiliza el renderizador suavizado de controles. La región exterior Win32 sigue siendo binaria: la composición alfa con el escritorio queda pendiente.
 - Sexta tarjeta Predator (Térmico, índice 5), sin renumerar las cinco anteriores. GDIStudio muestra las seis tarjetas.
 - Pruebas portátiles de tipografía y geometría de popup. Pendiente validar en Windows x64, auditar el resto de controles, temas, DPI, recursos y OSD; no constituye cierre de los puntos 31–44.
+
+## v0.8.35 — repintado localizado y refinamiento de matrices y menús
+
+- 45: arrastre de sliders simple y doble con notificación en vivo y repintado encolado, sin `UpdateWindow` por movimiento. GDIStudio invalida solo las zonas dependientes y reutiliza `paint_frame` para tarjetas, RGB y telemetría. Progreso y rango no repintan toda la página. Curvas reutilizan el búfer existente; RGB evita reescribir campos/validación sin cambio.
+- 59: `create_input(..., InputAlignment::Center)` permite centrado optativo; la matriz de configuración lo aplica a sus 20 campos. Se conserva el API anterior, stepper, navegación y centrado vertical existentes.
+- 34/60: borde común de popup reforzado con mezcla del 28 % hacia el color de texto del tema; alto contraste usa texto del sistema. Se mantienen radio, padding, clipping y suavizado de 0.8.34.
+- Pruebas nativas añadidas/actualizadas para alineación, notificaciones, invalidación y color del borde. Pendiente ejecutar Windows/MSVC y comprobar visualmente y con métricas de recursos; la composición alfa externa no se modifica.
+
+- Progreso y variantes: los 14 indicadores de GDIStudio reciben cambios de valor solo cuando varía el slider; no invalidan la página al cambiar valor, modo, estado o habilitación. Todas las formas usan el doble búfer existente `paint_frame` en `WM_PAINT`, con la misma lógica de animación y sin temporizadores nuevos. Prueba nativa de invalidación local y ausencia de repintado con valor repetido.
