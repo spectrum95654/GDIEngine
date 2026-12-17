@@ -44,7 +44,7 @@ inline COLORREF progress_contrast(COLORREF c) noexcept {
     return 299u*GetRValue(c)+587u*GetGValue(c)+114u*GetBValue(c)>=145000u?RGB(0,0,0):RGB(255,255,255);
 }
 inline unsigned window_dpi(HWND h) noexcept {const auto dpi=GetDpiForWindow(h);return dpi?dpi:96u;}
-HFONT create_font(unsigned dpi,int logical_size,const wchar_t* face,int weight=FW_NORMAL) noexcept;
+HFONT create_font(unsigned dpi,int logical_size=standard_visual_metrics.text_size,const wchar_t* face=default_font_face,int weight=font_regular_weight) noexcept;
 void place(HWND control,int x,int y,int width,int height) noexcept;
 // Invalidates only the two changed child HWNDs, never the entire parent.
 inline void invalidate_transition(HWND previous,HWND current) noexcept {

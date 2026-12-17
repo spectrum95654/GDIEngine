@@ -35,7 +35,7 @@ constexpr ActionPalette action_palette(bool dark,ActionRole role,ActionState sta
  if(role==ActionRole::Danger){auto danger=dark?0xF08084u:0xD13438u;return {dark?(down?0x653235u:hot?0x50282Bu:0x252525u):(down?0xF9C9CDu:hot?0xFDE8EAu:0xFFFFFFu),hot||down?danger:edge,danger};}
  return {dark?(down?0x454545u:hot?0x353535u:0x252525u):(down?0xDDDDDDu:hot?0xEAEAEAu:0xFFFFFFu),edge,ink};
 }
-inline constexpr int action_height=standard_visual_metrics.control_height,action_min_width=100,action_radius=standard_visual_metrics.button_radius,action_icon_size=standard_visual_metrics.icon_size,action_gap=standard_visual_metrics.gap,action_padding=10,action_button_gap=8,action_font_size=12;
+inline constexpr int action_height=standard_visual_metrics.control_height,action_min_width=100,action_radius=standard_visual_metrics.button_radius,action_icon_size=standard_visual_metrics.icon_size,action_gap=standard_visual_metrics.gap,action_padding=10,action_button_gap=8,action_font_size=standard_visual_metrics.text_size;
 inline int action_width(int text_pixels,unsigned dpi) noexcept {
  auto width=static_cast<std::int64_t>(std::max(0,text_pixels))+scale(action_icon_size,dpi)+scale(action_gap,dpi)+2LL*scale(action_padding,dpi);
  return std::max(scale(action_min_width,dpi),static_cast<int>(std::min<std::int64_t>(width,INT32_MAX)));

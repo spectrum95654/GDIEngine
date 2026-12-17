@@ -152,7 +152,7 @@ bool add_header(State& s) noexcept {
  HeaderButton close{0,L"Cerrar",HeaderCommand::Close};if(s.show_header&&!s.header.create(h,{L"Elegir color",L"HSV / RGB / HEX",nullptr,dark,&close,1}))return false;
  RECT r{};GetClientRect(h,&r);s.header.place(r.right,dpi);
  // Resource footer retains the original right/bottom anchors, but uses common metrics.
- s.action_font.reset(create_font(dpi,action_font_size,L"Segoe UI"));
+ s.action_font.reset(create_font(dpi,action_font_size));
  const auto ok=GetDlgItem(h,IDOK),cancel=GetDlgItem(h,IDCANCEL);if(!ok||!cancel||!track_action_hover(ok)||!track_action_hover(cancel))return false;
  RECT b{};GetWindowRect(ok,&b);POINT pos{b.right,b.bottom};ScreenToClient(h,&pos);
  auto dc=GetDC(h);int aw=measure_action_button(dc,s.action_font.get(),L"Aceptar",dpi),cw=measure_action_button(dc,s.action_font.get(),L"Cancelar",dpi);if(dc)ReleaseDC(h,dc);

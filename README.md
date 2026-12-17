@@ -1,4 +1,4 @@
-# GDIEngine v0.8.33 — motor gráfico nativo
+# GDIEngine v0.8.34 — motor gráfico nativo
 
 **By Abel Elias Ledo Amachi** · C++17 · Windows x64 (MSVC) · Win32/GDI + GlyphCanvas · biblioteca estática.
 
@@ -180,3 +180,10 @@ La variante de zonas RGB completamente coloreadas reutiliza `paint_button_surfac
 ## v0.8.33 — tamaño automático de FloatingNotice
 
 `FloatingNoticeConfig::auto_width` y `auto_height` son optativos e independientes (false por defecto). Se miden los textos copiados con las fuentes de dibujo y DPI del propietario una vez al abrir; se incluyen icono, cierre, márgenes y espacio de acción/progreso. El ancho automático parte de 220 DIP y se limita a 800 DIP y al área de trabajo; la altura se adapta al texto envuelto, hasta 600 DIP y el área disponible. En espacios reducidos o textos muy largos se conserva el recorte existente. GDIStudio usa ambas opciones en Acerca de. Las dimensiones manuales y TextToast/OSD conservan su comportamiento.
+
+## v0.8.34 — integración PredatorNative, etapa 1
+
+- Métricas tipográficas compartidas: Segoe UI Regular 12 px; títulos 14 px, créditos 11 px y valores 22 px. Los consumidores pueden seguir pasando fuentes propias mediante las API existentes.
+- Márgenes de popup: 4 px más borde de 1 px, escalados por DPI; pintura, hit-test y scroll alineados. El marco reutiliza el renderizador suavizado de controles. La región exterior Win32 sigue siendo binaria: la composición alfa con el escritorio queda pendiente.
+- Sexta tarjeta Predator (Térmico, índice 5), sin renumerar las cinco anteriores. GDIStudio muestra las seis tarjetas.
+- Pruebas portátiles de tipografía y geometría de popup. Pendiente validar en Windows x64, auditar el resto de controles, temas, DPI, recursos y OSD; no constituye cierre de los puntos 31–44.

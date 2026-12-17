@@ -74,6 +74,7 @@ void draw_color_swatch(const DRAWITEMSTRUCT& item,COLORREF color,bool selected,c
 HBITMAP create_menu_bitmap(PredatorGlyph glyph,int size,COLORREF ink,COLORREF paper);
 void draw_osd_surface(HDC dc,RECT bounds,unsigned dpi,int state);
 void draw_profile_tile(const DRAWITEMSTRUCT& item,int profile,bool active);
+// Module indices 0–4 remain unchanged; 5 = Thermal.
 void draw_module_tile(const DRAWITEMSTRUCT& item,int module,bool active);
 void draw_rgb_aux_preview(HDC dc,RECT bounds,unsigned dpi,int device,COLORREF color);
 void draw_rgb_preview(HDC dc,RECT bounds,const std::array<COLORREF,4>& colors,int selected_zone=-1);

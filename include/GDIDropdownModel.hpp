@@ -1,5 +1,6 @@
 #pragma once
 #include "GDILayout.hpp"
+#include "GDIVisualMetrics.hpp"
 namespace gdi_engine {
 struct DropdownExtent { int rows=0, height=0; bool above=false; };
 // Distances to monitor work-area edges; two physical-pixel borders.
@@ -10,6 +11,12 @@ constexpr DropdownExtent dropdown_extent(int count,int row,int below,int above,i
     bool up=b<desired&&a>b;
     int n=std::min(desired,up?a:b);
     return {n,n?n*row+2:0,up};
+}
+constexpr int popup_content_inset(unsigned dpi) noexcept {return std::max(1,scale(popup_border,dpi))+scale(popup_padding,dpi);}
+constexpr DropdownExtent padded_dropdown_extent(int count,int row,int below,int above,int inset,int max_rows=8) noexcept {
+ const int extra=2*std::max(0,inset-1);
+ auto e=dropdown_extent(count,row,std::max(0,below-extra),std::max(0,above-extra),max_rows);
+ if(e.rows)e.height+=extra;return e;
 }
 constexpr int dropdown_reveal(int first,int selected,int count,int rows) noexcept {
     int limit=std::max(0,std::max(0,count)-std::max(0,rows));first=std::clamp(first,0,limit);
@@ -39,13 +46,10 @@ struct PopupRowMetrics {
  int row, inset, padding, glyph, gap, arrow_lane, scrollbar;
 };
 constexpr PopupRowMetrics popup_row_metrics(unsigned dpi) noexcept {
- return {std::max(1,scale(28,dpi)),std::max(1,scale(3,dpi)),scale(10,dpi),scale(16,dpi),scale(8,dpi),scale(18,dpi),scale(14,dpi)};
+ return {std::max(1,scale(popup_menu_row_height,dpi)),popup_content_inset(dpi),scale(10,dpi),scale(16,dpi),scale(8,dpi),scale(18,dpi),scale(14,dpi)};
 }
 constexpr DropdownExtent popup_menu_extent(int count,PopupRowMetrics m,int below,int above,int max_rows=16) noexcept {
- const int extra=2*(m.inset-1);
- auto e=dropdown_extent(count,m.row,std::max(0,below-extra),std::max(0,above-extra),max_rows);
- if(e.rows)e.height+=extra;
- return e;
+ return padded_dropdown_extent(count,m.row,below,above,m.inset,max_rows);
 }
 constexpr Box popup_row_box(int width,int row,PopupRowMetrics m,bool scroll) noexcept {
  return {m.inset,m.inset+row*m.row,std::max(0,width-2*m.inset-(scroll?m.scrollbar:0)),m.row};

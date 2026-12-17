@@ -44,26 +44,26 @@ void paint_anchor(HWND h,HDC dc,const State& s) noexcept {
 }
 void paint_popup(HWND h,HDC dc,const Popup& p) noexcept {
  RECT r{};GetClientRect(h,&r);if(!dc)return;auto& s=*p.owner;auto t=palette(s);
- auto frame=r;fill(dc,r,t.surface);InflateRect(&r,-1,-1);if(p.scroll.visible())r.right-=scale(14,p.dpi);
- for(int j=0;j<p.rows;++j){int i=p.first+j;if(!valid(s,i))break;RECT row{r.left+2,r.top+j*p.row,r.right-2,r.top+(j+1)*p.row};if(!RectVisible(dc,&row))continue;
+ detail::paint_popup_surface(dc,r,p.dpi,t);const int inset=popup_content_inset(p.dpi);InflateRect(&r,-inset,-inset);if(p.scroll.visible())r.right-=scale(14,p.dpi);
+ for(int j=0;j<p.rows;++j){int i=p.first+j;if(!valid(s,i))break;RECT row{r.left,r.top+j*p.row,r.right,r.top+(j+1)*p.row};if(!RectVisible(dc,&row))continue;
   auto paper=i==p.highlight?t.selected:t.surface;auto ink=i==p.highlight&&t.selected_text!=CLR_INVALID?t.selected_text:t.text;
-  if(i==p.highlight)rounded(dc,row,scale(2*standard_visual_metrics.button_radius,p.dpi),paper,paper);
+  if(i==p.highlight)paint_rounded_frame(dc,row,scale(popup_radius,p.dpi),t.surface,paper,paper);
   if(i==s.selected)detail::paint_check(dc,row.left+scale(12,p.dpi),(row.top+row.bottom)/2,scale(16,p.dpi),t.selected_text!=CLR_INVALID?ink:t.accent,paper);
   row.left+=scale(28,p.dpi);row.right-=scale(4,p.dpi);label(dc,row,s,i,ink);
  }
- detail::paint_popup_outline(dc,frame,p.dpi,t);
+
 }
 void redraw(State& s) noexcept {InvalidateRect(s.hwnd,nullptr,FALSE);if(s.popup)InvalidateRect(s.popup,nullptr,FALSE);}
 void close_popup(State& s,bool commit=false,bool restore=false,int index=-1) noexcept {HWND a=s.hwnd,p=s.popup;if(!p)return;const int old=s.selected;if(commit&&valid(s,index))s.selected=index;bool changed=old!=s.selected;s.popup=nullptr;DestroyWindow(p);if(!IsWindow(a))return;InvalidateRect(a,nullptr,FALSE);if(restore&&IsWindowEnabled(a))SetFocus(a);if(!IsWindow(a))return; if(changed)notify(a,CBN_SELCHANGE);if(IsWindow(a))notify(a,commit?CBN_SELENDOK:CBN_SELENDCANCEL);if(IsWindow(a))notify(a,CBN_CLOSEUP);}
-void highlight(HWND h,Popup& p,int i,bool reveal) noexcept {if(!valid(*p.owner,i))return;int old=p.highlight;p.highlight=i;int first=p.first;if(reveal)p.first=p.scroll.set_position(dropdown_reveal(p.first,i,count(*p.owner),p.rows));if(first!=p.first)InvalidateRect(h,nullptr,FALSE);else if(old!=i){RECT r{};GetClientRect(h,&r);if(p.scroll.visible())r.right-=scale(14,p.dpi);for(int n:{old,i})if(n>=p.first&&n-p.first<p.rows){RECT a{1,1+(n-p.first)*p.row,r.right-1,1+(n-p.first+1)*p.row};InvalidateRect(h,&a,FALSE);}}}
+void highlight(HWND h,Popup& p,int i,bool reveal) noexcept {if(!valid(*p.owner,i))return;int old=p.highlight;p.highlight=i;int first=p.first;if(reveal)p.first=p.scroll.set_position(dropdown_reveal(p.first,i,count(*p.owner),p.rows));if(first!=p.first)InvalidateRect(h,nullptr,FALSE);else if(old!=i){RECT r{};GetClientRect(h,&r);if(p.scroll.visible())r.right-=scale(14,p.dpi);for(int n:{old,i})if(n>=p.first&&n-p.first<p.rows){const int inset=popup_content_inset(p.dpi);RECT a{inset,inset+(n-p.first)*p.row,r.right-inset,inset+(n-p.first+1)*p.row};InvalidateRect(h,&a,FALSE);}}}
 bool register_class(const wchar_t* name,WNDPROC proc) noexcept {WNDCLASSEXW w{};w.cbSize=sizeof(w);w.lpfnWndProc=proc;w.hInstance=GetModuleHandleW(nullptr);w.hCursor=LoadCursorW(nullptr,IDC_ARROW);w.lpszClassName=name;return RegisterClassExW(&w)||GetLastError()==ERROR_CLASS_ALREADY_EXISTS;}
-void open_popup(State& s) noexcept {if(s.popup||!IsWindowEnabled(s.hwnd)||!count(s))return;auto a=s.hwnd;RECT r{};GetWindowRect(a,&r);MONITORINFO mi{sizeof(mi)};if(!GetMonitorInfoW(MonitorFromWindow(a,MONITOR_DEFAULTTONEAREST),&mi))return;auto d=window_dpi(a);int row=std::max(1,scale(26,d));auto extent=dropdown_extent(count(s),row,mi.rcWork.bottom-r.bottom,r.top-mi.rcWork.top);if(!extent.rows)return;int width=std::min<int>(std::max<int>(r.right-r.left,scale(60,d)),mi.rcWork.right-mi.rcWork.left);int x=std::clamp<int>(r.left,mi.rcWork.left,mi.rcWork.right-width);int y=extent.above?r.top-extent.height:r.bottom;
+void open_popup(State& s) noexcept {if(s.popup||!IsWindowEnabled(s.hwnd)||!count(s))return;auto a=s.hwnd;RECT r{};GetWindowRect(a,&r);MONITORINFO mi{sizeof(mi)};if(!GetMonitorInfoW(MonitorFromWindow(a,MONITOR_DEFAULTTONEAREST),&mi))return;auto d=window_dpi(a);int row=std::max(1,scale(dropdown_row_height,d));const int inset=popup_content_inset(d);auto extent=padded_dropdown_extent(count(s),row,mi.rcWork.bottom-r.bottom,r.top-mi.rcWork.top,inset);if(!extent.rows)return;int width=std::min<int>(std::max<int>(r.right-r.left,scale(60,d)),mi.rcWork.right-mi.rcWork.left);int x=std::clamp<int>(r.left,mi.rcWork.left,mi.rcWork.right-width);int y=extent.above?r.top-extent.height:r.bottom;
     if(!register_class(popup_class,popup_proc))return;
     // The window owns its popup data from WM_NCCREATE to WM_NCDESTROY.
     auto p=CreateWindowExW(WS_EX_TOOLWINDOW,popup_class,L"Options",WS_POPUP|WS_CLIPCHILDREN,x,y,width,extent.height,GetAncestor(a,GA_ROOT),nullptr,GetModuleHandleW(nullptr),&s);if(!p)return;
     detail::shape_popup(p,width,extent.height,d);
     auto* q=popup(p);q->rows=extent.rows;q->row=row;q->dpi=d;q->highlight=valid(s,s.selected)?s.selected:0;
-    if(count(s)>q->rows){if(!q->scroll.create(p,scroll_id,Axis::Vertical,scroll_palette(s),false,false)){DestroyWindow(p);return;}q->scroll.place(width-1-scale(14,d),1,extent.height-2,d);q->scroll.set_range(count(s),q->rows,1);q->first=q->scroll.set_position(dropdown_reveal(0,q->highlight,count(s),q->rows));}
+    if(count(s)>q->rows){if(!q->scroll.create(p,scroll_id,Axis::Vertical,scroll_palette(s),false,false)){DestroyWindow(p);return;}q->scroll.place(width-inset-scale(14,d),inset,extent.height-2*inset,d);q->scroll.set_range(count(s),q->rows,1);q->first=q->scroll.set_position(dropdown_reveal(0,q->highlight,count(s),q->rows));}
     s.popup=p;notify(a,CBN_DROPDOWN);if(!IsWindow(a)||!IsWindow(p)||state(a)->popup!=p)return;ShowWindow(p,SW_SHOW);SetFocus(p);InvalidateRect(a,nullptr,FALSE);
 }
 int find_text(const State& s,int start,const wchar_t* text,bool exact) noexcept {if(!text||!count(s))return CB_ERR;int n=count(s);if(start< -1||start>=n)start=-1;auto len=wcslen(text);if(len>INT_MAX)return CB_ERR;for(int j=1;j<=n;++j){int i=(start+j)%n;auto& t=s.items[i].text;if((!exact||t.size()==len)&&t.size()>=len&&(!len||CompareStringOrdinal(t.c_str(),static_cast<int>(len),text,static_cast<int>(len),TRUE)==CSTR_EQUAL))return i;}return CB_ERR;}
@@ -76,7 +76,7 @@ LRESULT CALLBACK popup_proc(HWND h,UINT m,WPARAM w,LPARAM l){auto* p=popup(h);if
     case WM_CANCELMODE:if(s.popup==h)close_popup(s);return 0;
     case WM_NOTIFY:{auto* n=reinterpret_cast<ScrollNotification*>(l);if(n&&n->hdr.hwndFrom==p->scroll.hwnd()&&n->hdr.code==GDI_ENGINE_SCROLL_CHANGED){p->first=n->position;InvalidateRect(h,nullptr,FALSE);return 0;}break;}
     case WM_MOUSEWHEEL:p->scroll.wheel(GET_WHEEL_DELTA_WPARAM(w));return 0;
-    case WM_MOUSEMOVE:case WM_LBUTTONUP:{RECT r{};GetClientRect(h,&r);int x=GET_X_LPARAM(l),y=GET_Y_LPARAM(l);if(p->scroll.visible())r.right-=scale(14,p->dpi);if(x>=1&&x<r.right-1&&y>=1&&y<r.bottom-1){int i=p->first+(y-1)/p->row;if(valid(s,i)){if(m==WM_LBUTTONUP){close_popup(s,true,true,i);return 0;}highlight(h,*p,i,false);}}return 0;}
+    case WM_MOUSEMOVE:case WM_LBUTTONUP:{RECT r{};GetClientRect(h,&r);int x=GET_X_LPARAM(l),y=GET_Y_LPARAM(l);if(p->scroll.visible())r.right-=scale(14,p->dpi);const int inset=popup_content_inset(p->dpi);if(x>=inset&&x<r.right-inset&&y>=inset&&y<r.bottom-inset){int i=p->first+(y-inset)/p->row;if(valid(s,i)){if(m==WM_LBUTTONUP){close_popup(s,true,true,i);return 0;}highlight(h,*p,i,false);}}return 0;}
     case WM_GETDLGCODE:return DLGC_WANTALLKEYS;
     case WM_KEYDOWN:case WM_SYSKEYDOWN:{int i=p->highlight;switch(w){case VK_ESCAPE:case VK_F4:close_popup(s,false,true);return 0;case VK_RETURN:case VK_SPACE:close_popup(s,true,true,i);return 0;case VK_TAB:{auto a=s.hwnd;auto next=GetNextDlgTabItem(GetParent(a),a,(GetKeyState(VK_SHIFT)&0x8000)!=0);close_popup(s,false,true);if(next&&IsWindow(next)&&IsWindow(a))SetFocus(next);return 0;}case VK_UP:if(m==WM_SYSKEYDOWN){close_popup(s,false,true);return 0;}--i;break;case VK_DOWN:if(m==WM_SYSKEYDOWN){close_popup(s,false,true);return 0;}++i;break;case VK_HOME:i=0;break;case VK_END:i=count(s)-1;break;case VK_PRIOR:i-=p->rows;break;case VK_NEXT:i+=p->rows;break;default:return DefWindowProcW(h,m,w,l);}highlight(h,*p,std::clamp(i,0,count(s)-1),true);return 0;}
     case WM_CHAR:if(w>=32&&w<=0xffff){wchar_t text[]={static_cast<wchar_t>(w),0};int i=find_text(s,p->highlight,text,false);if(i!=CB_ERR)highlight(h,*p,i,true);return 0;}break;
@@ -107,12 +107,12 @@ LRESULT CALLBACK anchor_proc(HWND h,UINT m,WPARAM w,LPARAM l){auto* s=state(h);i
     case CB_DELETESTRING:if(!valid(*s,i)||s->popup)return CB_ERR;s->items.erase(s->items.begin()+i);if(s->selected==i)s->selected=-1;else if(s->selected>i)--s->selected;redraw(*s);return count(*s);
     case CB_RESETCONTENT:if(s->popup)return CB_ERR;s->items.clear();s->selected=-1;redraw(*s);return 0;
     case CB_GETDROPPEDSTATE:return s->popup!=nullptr;case CB_SHOWDROPDOWN:if(w){open_popup(*s);return IsWindow(h)&&state(h)->popup?TRUE:FALSE;}close_popup(*s);return TRUE;
-    case CB_GETITEMHEIGHT:return px(h,i==-1?25:26);
+    case CB_GETITEMHEIGHT:return px(h,i==-1?dropdown_anchor_height-2:dropdown_row_height);
     case WM_GETTEXTLENGTH:return valid(*s,s->selected)?static_cast<LRESULT>(s->items[s->selected].text.size()):0;
     case WM_GETTEXT:if(!w||!l)return 0;{auto* out=reinterpret_cast<wchar_t*>(l);const wchar_t* text=valid(*s,s->selected)?s->items[s->selected].text.c_str():L"";auto n=std::min<std::size_t>(w-1,wcslen(text));std::wmemcpy(out,text,n);out[n]=0;return static_cast<LRESULT>(n);}
     }return DefWindowProcW(h,m,w,l);}
 }
-HWND create_rounded_dropdown(HWND parent,int id,const Theme& theme,DWORD style) noexcept {if(!parent||id<=0||!register_class(dropdown_class_name,anchor_proc))return nullptr;const auto mode=inherited_dark(parent);auto effective=mode?(*mode?dark_theme():dropdown_light_theme()):theme;return CreateWindowExW(0,dropdown_class_name,L"",WS_CHILD|(style&(WS_VISIBLE|WS_TABSTOP|WS_DISABLED|WS_GROUP|CBS_SORT)),0,0,1,px(parent,27),parent,reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),GetModuleHandleW(nullptr),&effective);}
+HWND create_rounded_dropdown(HWND parent,int id,const Theme& theme,DWORD style) noexcept {if(!parent||id<=0||!register_class(dropdown_class_name,anchor_proc))return nullptr;const auto mode=inherited_dark(parent);auto effective=mode?(*mode?dark_theme():dropdown_light_theme()):theme;return CreateWindowExW(0,dropdown_class_name,L"",WS_CHILD|(style&(WS_VISIBLE|WS_TABSTOP|WS_DISABLED|WS_GROUP|CBS_SORT)),0,0,1,px(parent,dropdown_anchor_height),parent,reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),GetModuleHandleW(nullptr),&effective);}
 bool is_rounded_dropdown(HWND h) noexcept {wchar_t cls[64]{};return h&&GetClassNameW(h,cls,64)&&lstrcmpW(cls,dropdown_class_name)==0;}
 bool is_dropdown_popup(HWND h) noexcept {wchar_t cls[64]{};return h&&GetClassNameW(h,cls,64)&&lstrcmpW(cls,popup_class)==0;}
 bool set_dropdown_theme(HWND h,const Theme& theme) noexcept {if(!is_rounded_dropdown(h))return false;auto* s=state(h);if(!s)return false;s->theme=theme;if(s->popup){auto* p=popup(s->popup);if(p)p->scroll.set_theme(scroll_palette(*s));}redraw(*s);return true;}

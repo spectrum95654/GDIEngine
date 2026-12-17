@@ -1,5 +1,6 @@
 // Derived from AJ159APEXControl v0.1.18 NativeUi.cpp; generalized for DPI.
 #include "GDIDesktop.hpp"
+#include "GDIUI.hpp"
 #include <dwmapi.h>
 namespace gdi_engine {
 namespace {
@@ -11,15 +12,8 @@ BOOL CALLBACK apply_font(HWND child, LPARAM param) noexcept {
 }
 }
 WindowFonts::WindowFonts(unsigned dpi) noexcept {
- NONCLIENTMETRICSW m{};m.cbSize=sizeof(m);
- if(!dpi)dpi=96;
- if(!SystemParametersInfoForDpi(SPI_GETNONCLIENTMETRICS,sizeof(m),&m,0,dpi)){
-  if(!SystemParametersInfoW(SPI_GETNONCLIENTMETRICS,sizeof(m),&m,0))return;
-  const auto system_dpi=GetDpiForSystem();
-  m.lfMessageFont.lfHeight=MulDiv(m.lfMessageFont.lfHeight,dpi,system_dpi?system_dpi:96);
- }
- normal_.reset(CreateFontIndirectW(&m.lfMessageFont));
- m.lfMessageFont.lfWeight=FW_SEMIBOLD;heading_.reset(CreateFontIndirectW(&m.lfMessageFont));
+ normal_.reset(create_font(dpi?dpi:96));
+ heading_.reset(create_font(dpi?dpi:96,font_title));
 }
 void WindowFonts::apply(HWND w,HWND heading,HWND monospace)const noexcept {
  if(!w)return;

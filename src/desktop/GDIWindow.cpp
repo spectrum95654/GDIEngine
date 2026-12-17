@@ -28,8 +28,8 @@ int frame_hit_code(HWND h,POINT p) noexcept{
 void WindowHeader::fonts(unsigned dpi) noexcept{
  dpi=std::clamp(dpi?dpi:96u,48u,768u);
  if(dpi==dpi_&&title_font_&&credits_font_)return;
- dpi_=dpi;title_font_.reset(create_font(dpi_,13,L"Segoe UI",FW_NORMAL));
- credits_font_.reset(create_font(dpi_,11,L"Segoe UI"));
+ dpi_=dpi;title_font_.reset(create_font(dpi_));
+ credits_font_.reset(create_font(dpi_,font_credit));
 }
 bool WindowHeader::create(HWND parent,const HeaderConfig& c) noexcept{
  if(hwnd_||!parent||c.count>header_max_buttons||(c.count&&!c.buttons))return false;
