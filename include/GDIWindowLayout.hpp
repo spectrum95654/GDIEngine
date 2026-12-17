@@ -36,8 +36,10 @@ inline HeaderLayout header_layout(int width,unsigned dpi,const int* widths,std::
  int tw=std::max(0,right-left-gap);
  // Status is optional, and is discarded before title/caption buttons on narrow windows.
  // Width is physical, including its glyph; preserve a usable title region.
- const int sw=std::min(std::max(0,status_width),tw-px(100)-px(8));
- if(sw>=px(66)){r.status={left+tw-sw,0,sw,r.height};tw-=sw+px(8);}
+ const int center=width/2;
+ const int half=std::max(0,std::min(center-left-px(100)-px(8),right-gap-center));
+ const int sw=std::min(std::max(0,status_width),2*half);
+ if(sw>=px(66)){r.status={center-sw/2,0,sw,r.height};tw=r.status.x-left-px(8);}
  r.title={left,0,tw,r.height};r.credits={};
  return r;
 }

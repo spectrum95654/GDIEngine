@@ -33,7 +33,7 @@ int main(){
   const auto old=header_layout(w,d,widths,4);
   const auto r=header_layout(w,d,widths,4,true,header_height,scale(145,d));
   assert(old.buttons==r.buttons&&old.icon==r.icon&&old.height==r.height);
-  if(r.status.width){assert(r.title.width>=scale(100,d));assert(r.title.x+r.title.width<=r.status.x);assert(r.status.x+r.status.width<=w);for(auto b:r.buttons)if(b.width)assert(r.status.x+r.status.width<=b.x);}
+  if(r.status.width){assert(std::abs(2*r.status.x+r.status.width-w)<=2);assert(r.title.width>=scale(100,d));assert(r.title.x+r.title.width<=r.status.x);assert(r.status.x+r.status.width<=w);for(auto b:r.buttons)if(b.width)assert(r.status.x+r.status.width<=b.x);}
   else assert(old.title==r.title);
  }
  auto visible_status=header_layout(618,96,widths,4,true,header_height,140);assert(visible_status.status.width==140);

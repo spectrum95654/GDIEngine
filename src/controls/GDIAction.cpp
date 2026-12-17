@@ -89,12 +89,12 @@ void paint_action_button(const DRAWITEMSTRUCT& d,const Theme& t,HFONT font,Actio
  DWORD_PTR hot=0;GetWindowSubclass(d.hwndItem,hover_proc,hover_id,&hot);
  const bool dark=GetRValue(t.background)<128;
  const auto state=action_state((d.itemState&ODS_DISABLED)!=0,(d.itemState&ODS_SELECTED)!=0,hot!=0||(d.itemState&ODS_HOTLIGHT)!=0);
- const auto p=action_palette(dark,presentation.role,state);const auto paper=native(p.paper),ink=native(p.ink);const auto default_icon_ink=presentation.role==ActionRole::Primary&&state!=ActionState::Disabled?native(p.border):ink;
+ const auto p=presentation.selected?selected_action_palette(dark,state):action_palette(dark,presentation.role,state);const auto paper=native(p.paper),ink=native(p.ink);const auto default_icon_ink=presentation.role==ActionRole::Primary&&state!=ActionState::Disabled?native(p.border):ink;
  const auto icon_ink=presentation.icon_color!=CLR_INVALID&&state!=ActionState::Disabled?presentation.icon_color:default_icon_ink;
  wchar_t text[256]{};if(presentation.show_text)GetWindowTextW(d.hwndItem,text,256);
  const bool available=presentation.loading||(presentation.show_icon&&(presentation.painter||(presentation.custom_glyph==Glyph::Count?action_available(action):basic_glyph_available(presentation.custom_glyph))));
  const bool focused=keyboard_focus_visible(d);
- const auto colors=t.selected_text!=CLR_INVALID?control_colors(t,{state==ActionState::Disabled,state==ActionState::Hover,state==ActionState::Pressed,focused,false}):ControlColors{paper,native(p.border),ink};
+ const auto colors=t.selected_text!=CLR_INVALID?control_colors(t,{state==ActionState::Disabled,state==ActionState::Hover,state==ActionState::Pressed,focused,presentation.selected}):ControlColors{paper,native(p.border),ink};
  PresentationPaint context{&presentation,dpi};
  auto host=t;host.background=control_background(d.hwndItem,t.background);
  if(presentation.sample_color!=CLR_INVALID){paint_colored_button(d.hDC,r,dpi,host,font,text,presentation.layout,presentation.sample_color,presentation.color_style,{state==ActionState::Disabled,state==ActionState::Hover,state==ActionState::Pressed,focused,presentation.selected});return;}

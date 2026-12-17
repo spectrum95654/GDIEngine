@@ -35,6 +35,11 @@ constexpr ActionPalette action_palette(bool dark,ActionRole role,ActionState sta
  if(role==ActionRole::Danger){auto danger=dark?0xF08084u:0xD13438u;return {dark?(down?0x653235u:hot?0x50282Bu:0x252525u):(down?0xF9C9CDu:hot?0xFDE8EAu:0xFFFFFFu),hot||down?danger:edge,danger};}
  return {dark?(down?0x454545u:hot?0x353535u:0x252525u):(down?0xDDDDDDu:hot?0xEAEAEAu:0xFFFFFFu),edge,ink};
 }
+// Persistent selection is independent of the transient mouse press.
+constexpr ActionPalette selected_action_palette(bool dark,ActionState state) noexcept {
+ if(state==ActionState::Disabled)return action_palette(dark,ActionRole::Secondary,state);
+ return {dark?(state==ActionState::Pressed?0x234B68u:state==ActionState::Hover?0x20445Fu:0x173B54u):(state==ActionState::Pressed?0xC7E2F8u:state==ActionState::Hover?0xD5E9FAu:0xE1F0FCu),dark?0x60B8F4u:0x0078D4u,dark?0x60B8F4u:0x0078D4u};
+}
 inline constexpr int action_height=standard_visual_metrics.control_height,action_min_width=100,action_radius=standard_visual_metrics.button_radius,action_icon_size=standard_visual_metrics.icon_size,action_gap=standard_visual_metrics.gap,action_padding=10,action_button_gap=8,action_font_size=standard_visual_metrics.text_size;
 inline int action_width(int text_pixels,unsigned dpi) noexcept {
  auto width=static_cast<std::int64_t>(std::max(0,text_pixels))+scale(action_icon_size,dpi)+scale(action_gap,dpi)+2LL*scale(action_padding,dpi);

@@ -16,7 +16,7 @@ inline bool shape_popup(HWND h,int w,int ht,unsigned dpi) noexcept {
 // edge using the same frame renderer as controls; no host-color assumption.
 // The external region remains binary (per-pixel desktop alpha is not provided).
 inline constexpr COLORREF popup_edge_color(const Theme& t) noexcept {
- return t.selected_text!=CLR_INVALID?t.text:mix_color(t.border,t.text,popup_border_contrast);
+ return t.selected_text!=CLR_INVALID?t.text:(GetRValue(t.background)<128?RGB(98,98,98):RGB(166,166,166));
 }
 inline void paint_popup_surface(HDC dc,RECT r,unsigned dpi,const Theme& t) noexcept {
  // Preserve the already validated corner geometry; reinforce only the one-pixel edge.

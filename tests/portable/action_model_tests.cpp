@@ -32,6 +32,9 @@ int main(){
   assert(a.paper!=b.paper&&b.paper!=c.paper&&c.paper!=d.paper);
   assert(d.ink!=a.ink);
  }
+ assert(selected_action_palette(false,S::Normal).paper==0xE1F0FC);
+ assert(selected_action_palette(true,S::Normal).ink==0x60B8F4);
+ assert(selected_action_palette(false,S::Disabled).ink==action_palette(false,R::Secondary,S::Disabled).ink);
  assert(action_palette(false,R::Primary,S::Normal).paper==0xE1EFFC);
  assert(action_palette(true,R::Primary,S::Normal).paper==0x243B50);
  for(unsigned dpi:{96u,120u,144u,168u,192u,240u,288u}){

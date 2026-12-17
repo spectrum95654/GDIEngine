@@ -41,6 +41,7 @@ inline void paint_predator_active_card(HDC dc,RECT bounds,unsigned dpi,const The
  card.source=data.source_name?data.source_name:source;card.level=battery;card.metrics={{{L"CPU · PL1",data.pl1},{L"CPU · PL2",data.pl2},{L"GPU · límite ref.",data.gpu_reference}}};
  card.icon=predator_active_card_icon;card.icon_context=&data;
  const auto divider=theme.background==RGB(255,255,255)&&theme.selected==RGB(231,242,251)?RGB(189,212,229):CLR_INVALID;
- paint_active_card(dc,bounds,dpi,theme,font,value_font,battery_font,card,divider);
+ auto visual=theme;if(visual.selected_text==CLR_INVALID){const bool dark=GetRValue(visual.background)<128;visual.selected=dark?RGB(32,32,32):RGB(255,255,255);visual.accent=dark?RGB(96,184,244):RGB(0,120,212);}
+ paint_active_card(dc,bounds,dpi,visual,font,value_font,battery_font,card,divider);
 }
 }
