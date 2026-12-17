@@ -37,13 +37,17 @@ void ScrollBar::refresh_visibility() noexcept {
     if(show!=((GetWindowLongPtrW(hwnd_,GWL_STYLE)&WS_VISIBLE)!=0))ShowWindow(hwnd_,show?SW_SHOWNA:SW_HIDE);
 }
 void ScrollBar::place(int x,int y,int len,unsigned dpi) noexcept {
-    if(!hwnd_)return;dpi_=std::clamp(dpi?dpi:96u,48u,768u);len=std::max(0,len);int cross=scale(14,dpi_);
-    const int width=axis_==Axis::Vertical?cross:len,height=axis_==Axis::Vertical?len:cross;RECT old{};GetWindowRect(hwnd_,&old);MapWindowPoints(nullptr,GetParent(hwnd_),reinterpret_cast<POINT*>(&old),2);if(old.left!=x||old.top!=y||old.right-old.left!=width||old.bottom-old.top!=height)SetWindowPos(hwnd_,nullptr,x,y,width,height,SWP_NOZORDER|SWP_NOACTIVATE);
-    refresh_visibility();InvalidateRect(hwnd_,nullptr,FALSE);
+    if(!hwnd_)return;const unsigned previous=dpi_;dpi_=std::clamp(dpi?dpi:96u,48u,768u);len=std::max(0,len);int cross=scale(14,dpi_);
+    const int width=axis_==Axis::Vertical?cross:len,height=axis_==Axis::Vertical?len:cross;RECT old{};GetWindowRect(hwnd_,&old);MapWindowPoints(nullptr,GetParent(hwnd_),reinterpret_cast<POINT*>(&old),2);
+    const bool resized=old.right-old.left!=width||old.bottom-old.top!=height;
+    if(resized||old.left!=x||old.top!=y)SetWindowPos(hwnd_,nullptr,x,y,width,height,SWP_NOZORDER|SWP_NOACTIVATE);
+    refresh_visibility();if(resized||previous!=dpi_)InvalidateRect(hwnd_,nullptr,FALSE);
 }
 void ScrollBar::set_theme(const Theme& theme) noexcept{theme_=theme;if(hwnd_)InvalidateRect(hwnd_,nullptr,FALSE);}
 int ScrollBar::set_range(int content,int viewport,int line) noexcept {
-    cancel_drag();model_.range(content,viewport,line);refresh_visibility();if(hwnd_)InvalidateRect(hwnd_,nullptr,FALSE);return position();
+    content=std::max(0,content);viewport=std::max(0,viewport);line=std::max(1,line);
+    if(content==model_.content()&&viewport==model_.viewport()&&line==line_)return position();
+    cancel_drag();line_=line;model_.range(content,viewport,line);refresh_visibility();if(hwnd_)InvalidateRect(hwnd_,nullptr,FALSE);return position();
 }
 int ScrollBar::set_position(int position) noexcept {if(model_.set(position)&&hwnd_)InvalidateRect(hwnd_,nullptr,FALSE);return this->position();}
 void ScrollBar::changed(bool change) noexcept {

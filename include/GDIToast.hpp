@@ -1,6 +1,7 @@
 #pragma once
 #include <windows.h>
 #include "GDITheme.hpp"
+#include "GDIOsdModel.hpp"
 namespace gdi_engine {
 // Optional temporary OSD. UI-thread only; callback must not throw or destroy the OSD.
 // No resident worker. The expiry timer exists only while the OSD is visible.
@@ -19,6 +20,8 @@ public:
  bool show(HWND reference,const wchar_t* message,unsigned duration_ms=1000) noexcept;
  bool show_icon(HWND reference,const wchar_t* label,IconPainter painter,int state,unsigned duration_ms=1000) noexcept;
  // Caller supplies actual hardware state; no queries, polling or worker.
+ bool show_osd(HWND reference,OsdState state,int percent=0,unsigned duration_ms=1500) noexcept;
+ bool show_scroll_lock(HWND reference,bool enabled,unsigned duration_ms=1500) noexcept;
  bool show_battery(HWND reference,int percent,bool charging,unsigned duration_ms=1500) noexcept;
  bool show_als(HWND reference,bool enabled,unsigned duration_ms=1500) noexcept;
  void close() noexcept;

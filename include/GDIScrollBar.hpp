@@ -10,7 +10,7 @@ void paint_scrollbar(HDC dc,RECT bounds,const Theme& theme,Axis axis,unsigned dp
                      ScrollThumb thumb,bool hot=false,bool dragging=false,bool focused=false) noexcept;
 class ScrollBar {
     HWND hwnd_=nullptr; Axis axis_=Axis::Vertical; unsigned dpi_=96;
-    Theme theme_{}; ScrollModel model_{}; bool hot_=false,dragging_=false,keyboard_focus_=true,follow_theme_=true;int grab_=0;
+    Theme theme_{}; ScrollModel model_{}; bool hot_=false,dragging_=false,keyboard_focus_=true,follow_theme_=true;int grab_=0,line_=1;
     static LRESULT CALLBACK proc(HWND,UINT,WPARAM,LPARAM);
     int length()const noexcept;
     int minimum()const noexcept;

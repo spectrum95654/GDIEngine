@@ -46,6 +46,30 @@ inline COLORREF progress_contrast(COLORREF c) noexcept {
 inline unsigned window_dpi(HWND h) noexcept {const auto dpi=GetDpiForWindow(h);return dpi?dpi:96u;}
 HFONT create_font(unsigned dpi,int logical_size=standard_visual_metrics.text_size,const wchar_t* face=default_font_face,int weight=font_regular_weight) noexcept;
 void place(HWND control,int x,int y,int width,int height) noexcept;
+// Use only while processing interactive WM_SIZE. Positions remain synchronous;
+// painting is left to the normal update queue rather than MoveWindow's immediate
+// UpdateWindow. Nested layouts inherit the scope on the UI thread.
+class LiveLayoutScope final {
+ bool active_;
+public:
+ explicit LiveLayoutScope(bool active=true) noexcept;
+ ~LiveLayoutScope();
+ LiveLayoutScope(const LiveLayoutScope&)=delete;LiveLayoutScope& operator=(const LiveLayoutScope&)=delete;
+};
+// Independent siblings only: the caller must commit before reading their new
+// bounds. No redraw suppression; newly exposed areas retain normal invalidation.
+class ChildLayoutBatch final {
+ struct Entry {HWND hwnd{};int x{},y{},width{},height{};UINT flags{};};
+ HWND parent_{};Entry entries_[32]{};unsigned count_{};
+ void push(Entry entry) noexcept;
+public:
+ explicit ChildLayoutBatch(HWND parent) noexcept:parent_(parent){}
+ ~ChildLayoutBatch(){commit();}
+ ChildLayoutBatch(const ChildLayoutBatch&)=delete;ChildLayoutBatch& operator=(const ChildLayoutBatch&)=delete;
+ void set(HWND child,int x,int y,int width,int height,bool visible=true) noexcept;
+ void hide(HWND child) noexcept;
+ void commit() noexcept;
+};
 // Invalidates only the two changed child HWNDs, never the entire parent.
 inline void invalidate_transition(HWND previous,HWND current) noexcept {
     if(previous==current)return;

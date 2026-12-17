@@ -1,0 +1,45 @@
+#include "GDIOsdModel.hpp"
+#include "GDIProfileGeometry.hpp"
+#include <cassert>
+#include <cwchar>
+#include <initializer_list>
+using namespace gdi_engine;
+namespace {
+struct Point {int x,y;};
+struct Recorder {
+ unsigned lines=0,paths=0,curves=0,rects=0,circles=0,solid_shapes=0,slashes=0;
+ void line(int,int,int,int){++lines;}
+ void path(std::initializer_list<Point> p){assert(p.size()>=2);++paths;}
+ void curve(int,int,std::initializer_list<Point> p){assert(p.size()%3==0);++curves;}
+ void rounded(int,int,int,int,int){++rects;}
+ void circle(int,int,int){++circles;}
+ void solid(std::initializer_list<Point> p){assert(p.size()>=3);++solid_shapes;}
+ void slash(){++slashes;}
+};
+}
+int main(){
+ static_assert(osd_state_count==19&&static_cast<unsigned>(OsdState::ScrollOn)==17);
+ static_assert(static_cast<unsigned>(OsdState::Turbo)==0&&static_cast<unsigned>(OsdState::TouchpadOn)==12);
+ static_assert(static_cast<unsigned>(OsdState::Battery)==13&&static_cast<unsigned>(OsdState::AlsOff)==16);
+ static_assert(osd_width==156&&osd_height==156&&osd_radius==7);
+ static_assert(osd_name_size==14&&osd_state_size==12&&osd_value_size==22);
+ for(unsigned i=0;i<osd_state_count;++i){
+  const auto s=static_cast<OsdState>(i);assert(valid_osd_value(s,85));
+  const auto p=osd_presentation(s);assert(*p.name);
+  assert((*p.subtitle!=0)==(i>=5));assert(p.numeric==(i==13||i==14));
+  assert(osd_uses_predator_geometry(s)==(i<13||i>=17));
+  if(i<13){Recorder r;predator_geometry::osd(r,static_cast<int>(i));assert(r.lines+r.paths+r.curves+r.rects>0);}
+ }
+ for(auto s:{OsdState::Battery,OsdState::BatteryCharging}){
+  assert(valid_osd_value(s,0)&&valid_osd_value(s,100));
+  assert(!valid_osd_value(s,-1)&&!valid_osd_value(s,101));
+ }
+ assert(!valid_osd(OsdState::Count)&&!valid_osd_value(static_cast<OsdState>(255),0));
+ assert(std::wcscmp(osd_presentation(OsdState::ScrollOn).subtitle,L"Activado")==0);
+ assert(std::wcscmp(osd_presentation(OsdState::ScrollOff).subtitle,L"Desactivado")==0);
+ Recorder on,off;predator_geometry::scroll_lock_osd(on,true);predator_geometry::scroll_lock_osd(off,false);
+ assert(on.rects==1&&off.rects==1&&on.curves==1&&off.curves==1&&on.paths==1&&off.paths==1);
+ assert(on.lines==off.lines+1);
+ // Existing lock geometry still differs only by its original closing segment.
+ for(int i:{5,7}){Recorder a,b;predator_geometry::osd(a,i);predator_geometry::osd(b,i+1);assert(a.lines==b.lines+1&&a.paths==b.paths&&a.curves==b.curves&&a.rects==b.rects);}
+}

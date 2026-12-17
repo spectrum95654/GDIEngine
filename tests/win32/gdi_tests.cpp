@@ -131,6 +131,14 @@ int main(){
      paint_frame(host,dc,painter);GdiFlush();auto count=GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS);
      for(int i=0;i<100;++i)paint_frame(host,dc,painter);
      GdiFlush();assert(GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS)==count);}
-    assert(GetPixel(dc,15,15)==RGB(20,40,60)&&GetPixel(dc,5,5)==RGB(1,2,3));DestroyWindow(host);
+    assert(GetPixel(dc,15,15)==RGB(20,40,60)&&GetPixel(dc,5,5)==RGB(1,2,3));
+    // Huge client, tiny dirty rectangle: backing storage and coordinate mapping
+    // depend on the dirty region, not on the entire window.
+    SetWindowPos(host,nullptr,0,0,2560,1600,SWP_NOMOVE|SWP_NOZORDER|SWP_NOACTIVATE);
+    fill(dc,{0,0,400,300},RGB(1,2,3));
+    {DcState guard(dc);assert(guard);IntersectClipRect(dc,200,150,220,170);
+     paint_frame(host,dc,[&](HDC dst){RECT clip{};assert(GetClipBox(dst,&clip)!=ERROR);assert(clip.left==200&&clip.top==150&&clip.right==220&&clip.bottom==170);fill(dst,{200,150,220,170},RGB(9,10,11));});}
+    GdiFlush();assert(GetPixel(dc,210,160)==RGB(9,10,11)&&GetPixel(dc,199,149)==RGB(1,2,3));
+    DestroyWindow(host);
     SelectObject(dc,old);DeleteObject(f);DeleteObject(bm);DeleteDC(dc);
 }

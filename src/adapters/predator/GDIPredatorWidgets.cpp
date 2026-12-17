@@ -2,6 +2,7 @@
 #include "GDIPopup.hpp"
 #include "GDICaptionGlyph.hpp"
 #include "GDIPredator.hpp"
+#include "GDIOsd.hpp"
 #include "PredatorGeometry.hpp"
 #include "GDIHistory.hpp"
 #include "GDIColorPaletteModel.hpp"
@@ -33,7 +34,10 @@ void draw_rgb_preview(HDC dc,RECT rc,const std::array<COLORREF,4>& colors,int se
 HBITMAP create_menu_bitmap(PredatorGlyph glyph,int size,COLORREF ink,COLORREF paper){
  if(size<=0||size>256)return nullptr;BITMAPINFO bi{};bi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);bi.bmiHeader.biWidth=size;bi.bmiHeader.biHeight=-size;bi.bmiHeader.biPlanes=1;bi.bmiHeader.biBitCount=32;bi.bmiHeader.biCompression=BI_RGB;void* bits=nullptr;auto dc=CreateCompatibleDC(nullptr);if(!dc)return nullptr;GdiOwner<HBITMAP> bitmap(CreateDIBSection(dc,&bi,DIB_RGB_COLORS,&bits,nullptr,0));if(!bitmap||!bits){DeleteDC(dc);return nullptr;}auto old=SelectObject(dc,bitmap.get());if(!old||old==HGDI_ERROR){DeleteDC(dc);return nullptr;}fill(dc,{0,0,size,size},paper);draw_predator(dc,size/2,size/2,size,glyph,ink,paper);GdiFlush();SelectObject(dc,old);DeleteDC(dc);return bitmap.release();
 }
-void draw_osd_surface(HDC dc,RECT r,unsigned dpi,int state){if(state<0||state>=13||!dc)return;const auto paper=RGB(30,30,30);fill(dc,r,paper);int n=std::min({scale(92,dpi),static_cast<int>(r.right-r.left),static_cast<int>(r.bottom-r.top)});ps::osd_icon(dc,(r.left+r.right)/2,(r.top+r.bottom)/2,n,state,RGB(255,255,255),paper);}
+void draw_osd_surface(HDC dc,RECT r,unsigned dpi,int state){
+ // Legacy painter callback has no owner/theme parameter. Preserve its dark default.
+ if(state>=0&&state<13)paint_osd(dc,r,dpi,static_cast<OsdState>(state),0,true);
+}
 namespace {
 struct TileIcon {int index;bool profile;};
 void tile_icon(HDC dc,RECT r,COLORREF ink,COLORREF paper,const void* context) noexcept {const auto& data=*static_cast<const TileIcon*>(context);int n=r.right-r.left;int x=r.left+n/2,y=r.top+n/2;if(data.profile)ps::profile_icon(dc,x,y,n,data.index,ink,paper);else if(data.index==5)draw_predator(dc,x,y,n,PredatorGlyph::CoolingThermal,ink,paper);else ps::module_icon(dc,x,y,n,data.index,ink,paper);}

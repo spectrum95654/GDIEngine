@@ -1,4 +1,4 @@
-# GDIEngine v0.8.36 — motor gráfico nativo
+# GDIEngine v0.8.37 — motor gráfico nativo
 
 **By Abel Elias Ledo Amachi** · C++17 · Windows x64 (MSVC) · Win32/GDI + GlyphCanvas · biblioteca estática.
 
@@ -205,3 +205,11 @@ La variante de zonas RGB completamente coloreadas reutiliza `paint_button_surfac
 - Cabecera: 28 DIP, icono 22, botones 26×24, glifos 14, radio 6. `WindowHeader::content_top()` devuelve el origen de contenido de 30 DIP (28+2). Los anfitriones deben usar esta métrica, no un desplazamiento absoluto anterior.
 - La paleta común diferencia hover, selección, pulsación, foco y deshabilitado. Se mantiene el foco reforzado y el tratamiento de alto contraste.
 - Ver `docs/AUDITORIA_v0.8.36.md` para el alcance de auditoría y las verificaciones aún necesarias en Windows.
+
+## v0.8.37 — OSD unificados y redimensionamiento interactivo
+
+- `GDIOsdModel.hpp` conserva los identificadores originales 0–12, batería/ALS 13–16 y añade Bloq Despl 17–18. `GDIOsd.hpp` dibuja los 19 estados, en ambos temas, con la misma paleta, marco y métricas. Nombres de 14 DIP, estados de 12 DIP, solo números de 22 DIP; Segoe UI Regular, superficie 156×156 DIP y reborde de 1 DIP.
+- `TextToast::show_osd(owner, OsdState::Eco, 0, 1000)` muestra un estado con el tema del propietario. `show_battery`, `show_als` y `show_scroll_lock(owner, enabled)` usan ese mismo pintor; si no hay propietario con tema explícito, se usa claro. El código de la aplicación aporta los estados reales; GDIEngine no consulta hardware ni teclado. Se conserva `show_icon` para callbacks externos. El callback histórico `draw_osd_surface` mantiene su tema oscuro predeterminado (no recibe HWND); para heredar el tema y añadir Despl, utilizar `show_osd`.
+- `LiveLayoutScope`: activar en el anfitrión mientras procesa `WM_SIZE` entre `WM_ENTERSIZEMOVE` y `WM_EXITSIZEMOVE`. Los controles siguen cambiando tamaño inmediatamente pero se evita el `UpdateWindow` implícito de `MoveWindow(..., TRUE)`. `ChildLayoutBatch` agrupa hermanos independientes y omite geometrías/visibilidad que no cambian; hacer `commit()` antes de consultar los nuevos rectángulos. No deshabilita el redibujo. GDIStudio lo utiliza en el encabezado y la navegación.
+- `paint_frame` compone la zona sucia conservando coordenadas y el clip del destino. Superficie temporal de máximo 4 194 304 píxeles (aprox. 16 MiB a 32 bits en el peor caso, no retenida); si no se puede reservar o excede el límite utiliza dibujo directo. No se añade un bitmap permanente de ventana.
+- Ver `docs/AUDITORIA_v0.8.37.md` para resultados y validación pendiente en Windows x64.

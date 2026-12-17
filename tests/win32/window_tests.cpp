@@ -24,6 +24,15 @@ int main(){
  header.place(100,96);assert(!(GetWindowLongPtrW(header.button(0),GWL_STYLE)&WS_VISIBLE));assert(GetWindowLongPtrW(header.button(1),GWL_STYLE)&WS_VISIBLE);
  header.place(500,144);assert(header.height()==42&&header.content_top()==45);
  for(unsigned i=0;i<2;++i)assert(GetClientRect(header.button(i),&r)&&r.right==scale(header_button_width,144)&&r.bottom==scale(header_button_height,144));
+ // Group independent sibling moves and hide/show without changing their Z order.
+ {auto a=CreateWindowW(L"STATIC",L"A",WS_CHILD,0,0,1,1,h,nullptr,wc.hInstance,nullptr);
+  auto b=CreateWindowW(L"STATIC",L"B",WS_CHILD,0,0,1,1,h,nullptr,wc.hInstance,nullptr);assert(a&&b);
+  {LiveLayoutScope live;ChildLayoutBatch batch(h);batch.set(a,10,70,100,30);batch.set(b,120,70,120,30);batch.commit();place(b,130,75,130,31);}
+  RECT ar{},br{};GetClientRect(a,&ar);GetClientRect(b,&br);assert(ar.right==100&&ar.bottom==30&&br.right==130&&br.bottom==31);
+  assert((GetWindowLongPtrW(a,GWL_STYLE)&WS_VISIBLE)&&(GetWindowLongPtrW(b,GWL_STYLE)&WS_VISIBLE));
+  {ChildLayoutBatch batch(h);batch.hide(a);batch.set(b,130,75,130,31);batch.commit();}
+  assert(!(GetWindowLongPtrW(a,GWL_STYLE)&WS_VISIBLE)&&(GetWindowLongPtrW(b,GWL_STYLE)&WS_VISIBLE));DestroyWindow(a);DestroyWindow(b);
+ }
  header.set_dark(true);header.set_dark(false);
  // Exercise paint into an offscreen DC, independent of monitor visibility.
  auto dc=CreateCompatibleDC(nullptr);assert(dc);auto bmp=CreateBitmap(80,80,1,32,nullptr);assert(bmp);auto old=SelectObject(dc,bmp);assert(old&&old!=HGDI_ERROR);

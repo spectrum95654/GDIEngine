@@ -3,6 +3,7 @@
 #include "GDIColorPaletteModel.hpp"
 namespace gdi_engine {
 namespace {
+thread_local unsigned live_layout_depth=0;
 bool valid(RECT r){return r.right>r.left&&r.bottom>r.top;}
 bool visible(HDC dc,RECT r){return valid(r)&&RectVisible(dc,&r)!=FALSE;}
 void disk(HDC dc,int x,int y,int radius,COLORREF color){
@@ -15,10 +16,45 @@ void disk(HDC dc,int x,int y,int radius,COLORREF color){
 HFONT create_font(unsigned dpi,int logical_size,const wchar_t* face,int weight) noexcept {
     return CreateFontW(-scale(logical_size,dpi),0,0,0,weight,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH,face);
 }
+LiveLayoutScope::LiveLayoutScope(bool active) noexcept:active_(active){if(active_)++live_layout_depth;}
+LiveLayoutScope::~LiveLayoutScope(){if(active_)--live_layout_depth;}
 void place(HWND control,int x,int y,int width,int height) noexcept {
     if(!control)return;width=std::max(1,width);height=std::max(1,height);
-    if(GetWindowLongPtrW(control,GWL_STYLE)&WS_CHILD){RECT r{};auto parent=GetParent(control);if(parent&&GetWindowRect(control,&r)){MapWindowPoints(nullptr,parent,reinterpret_cast<POINT*>(&r),2);if(r.left==x&&r.top==y&&r.right-r.left==width&&r.bottom-r.top==height)return;}}
+    if(GetWindowLongPtrW(control,GWL_STYLE)&WS_CHILD){RECT r{};auto parent=GetParent(control);if(parent&&GetWindowRect(control,&r)){MapWindowPoints(nullptr,parent,reinterpret_cast<POINT*>(&r),2);if(r.left==x&&r.top==y&&r.right-r.left==width&&r.bottom-r.top==height)return;}
+     if(live_layout_depth){SetWindowPos(control,nullptr,x,y,width,height,SWP_NOZORDER|SWP_NOACTIVATE);return;}}
     MoveWindow(control,x,y,width,height,TRUE);
+}
+void ChildLayoutBatch::push(Entry e) noexcept {
+ if(count_==32)commit();entries_[count_++]=e;
+}
+void ChildLayoutBatch::set(HWND child,int x,int y,int width,int height,bool visible) noexcept {
+ if(!child||GetParent(child)!=parent_)return;
+ if(!visible){hide(child);return;}
+ width=std::max(1,width);height=std::max(1,height);
+ UINT flags=SWP_NOZORDER|SWP_NOACTIVATE;
+ RECT old{};if(GetWindowRect(child,&old)){
+  MapWindowPoints(nullptr,parent_,reinterpret_cast<POINT*>(&old),2);
+  if(old.left==x&&old.top==y)flags|=SWP_NOMOVE;
+  if(old.right-old.left==width&&old.bottom-old.top==height)flags|=SWP_NOSIZE;
+ }
+ if(!(GetWindowLongPtrW(child,GWL_STYLE)&WS_VISIBLE))flags|=SWP_SHOWWINDOW;
+ if((flags&(SWP_NOMOVE|SWP_NOSIZE|SWP_SHOWWINDOW))==(SWP_NOMOVE|SWP_NOSIZE))return;
+ push({child,x,y,width,height,flags});
+}
+void ChildLayoutBatch::hide(HWND child) noexcept {
+ if(child&&GetParent(child)==parent_&&(GetWindowLongPtrW(child,GWL_STYLE)&WS_VISIBLE))
+  push({child,0,0,0,0,SWP_NOZORDER|SWP_NOACTIVATE|SWP_NOMOVE|SWP_NOSIZE|SWP_HIDEWINDOW});
+}
+void ChildLayoutBatch::commit() noexcept {
+ if(!count_)return;
+ // DeferWindowPos abandons its own HDWP on failure. Retain the original
+ // operations so the entire set can be applied individually in that case.
+ auto batch=BeginDeferWindowPos(static_cast<int>(count_));
+ for(unsigned i=0;batch&&i<count_;++i){const auto& e=entries_[i];batch=DeferWindowPos(batch,e.hwnd,nullptr,e.x,e.y,e.width,e.height,e.flags);}
+ if(!batch||!EndDeferWindowPos(batch)){
+  for(unsigned i=0;i<count_;++i){const auto& e=entries_[i];if(IsWindow(e.hwnd)&&GetParent(e.hwnd)==parent_)SetWindowPos(e.hwnd,nullptr,e.x,e.y,e.width,e.height,e.flags);}
+ }
+ count_=0;
 }
 void DrawContext::background(RECT r) const {if(visible(dc_,r))fill(dc_,r,theme_.background);}
 void paint_rounded_frame(HDC dc,RECT r,int radius,COLORREF background,COLORREF face,COLORREF edge,int stroke) noexcept {

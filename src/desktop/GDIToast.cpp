@@ -2,6 +2,7 @@
 #include "GDIToast.hpp"
 #include "GDIResources.hpp"
 #include "GDIOsdPosition.hpp"
+#include "GDIOsd.hpp"
 #include <algorithm>
 #include <cwchar>
 #include "detail/GDINoticeIcon.hpp"
@@ -18,18 +19,24 @@ LRESULT CALLBACK TextToast::proc(HWND w,UINT m,WPARAM wp,LPARAM lp){
  case WM_NCHITTEST:return HTTRANSPARENT;
  case WM_MOUSEACTIVATE:return MA_NOACTIVATE;
  case WM_ERASEBKGND:return 1;
- case WM_PAINT:{PaintScope paint(w);if(!paint.dc())return 0;RECT r{};GetClientRect(w,&r);auto dc=paint.dc();if(self&&self->painter_){self->painter_(dc,r,GetDpiForWindow(w),self->state_);return 0;}SetDCBrushColor(dc,RGB(30,30,30));FillRect(dc,&r,static_cast<HBRUSH>(GetStockObject(DC_BRUSH)));SetBkMode(dc,TRANSPARENT);SetTextColor(dc,RGB(245,245,245));auto old=SelectObject(dc,GetStockObject(DEFAULT_GUI_FONT));wchar_t text[256]{};GetWindowTextW(w,text,256);InflateRect(&r,-10,-4);DrawTextW(dc,text,-1,&r,DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS|DT_NOPREFIX);if(old)SelectObject(dc,old);return 0;}
+ case WM_PAINT:{PaintScope paint(w);if(!paint.dc())return 0;RECT r{};GetClientRect(w,&r);paint_frame(w,paint.dc(),[&](HDC dc){
+  if(self&&self->painter_){self->painter_(dc,r,window_dpi(w),self->state_);return;}
+  auto dpi=window_dpi(w);auto t=effective_window_theme(self&&self->state_!=0);
+  paint_rounded_frame(dc,r,scale(osd_radius,dpi),t.background,t.surface,t.border);
+  GdiOwner<HFONT> font(create_font(dpi,osd_state_size));wchar_t text[256]{};GetWindowTextW(w,text,256);
+  InflateRect(&r,-scale(10,dpi),-scale(4,dpi));DrawContext(dc,dpi,t).text(r,text,font.get(),t.text,DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS|DT_NOPREFIX);
+ });return 0;}
  case WM_NCDESTROY:KillTimer(w,expiry);if(self&&self->hwnd_==w){self->hwnd_=nullptr;self->region_width_=self->region_height_=self->region_radius_=0;}SetWindowLongPtrW(w,GWLP_USERDATA,0);break;
  }
  return DefWindowProcW(w,m,wp,lp);
 }
-bool TextToast::show(HWND reference,const wchar_t* msg,unsigned duration) noexcept {return show_impl(reference,msg,duration,nullptr,0);}
+bool TextToast::show(HWND reference,const wchar_t* msg,unsigned duration) noexcept {return show_impl(reference,msg,duration,nullptr,inherited_dark(reference).value_or(false)?1:0);}
 bool TextToast::show_icon(HWND reference,const wchar_t* label,IconPainter painter,int state,unsigned duration) noexcept {return painter&&show_impl(reference,label,duration,painter,state);}
 bool TextToast::show_impl(HWND reference,const wchar_t* msg,unsigned duration,IconPainter painter,int state) noexcept {
  if(!msg||!*msg||duration==0||duration>60000)return false;
  MONITORINFO mi{};mi.cbSize=sizeof(mi);auto monitor=reference?MonitorFromWindow(reference,MONITOR_DEFAULTTOPRIMARY):MonitorFromPoint(POINT{0,0},MONITOR_DEFAULTTOPRIMARY);if(!GetMonitorInfoW(monitor,&mi))return false;
  const auto dpi=reference?GetDpiForWindow(reference):GetDpiForSystem();const auto px=[&](int n){return MulDiv(n,dpi?dpi:96,96);};
- const auto bounds=osd_bounds(mi.rcMonitor.left,mi.rcMonitor.top,mi.rcMonitor.right-mi.rcMonitor.left,mi.rcMonitor.bottom-mi.rcMonitor.top,px(painter?156:240),px(painter?156:48));
+ const auto bounds=osd_bounds(mi.rcMonitor.left,mi.rcMonitor.top,mi.rcMonitor.right-mi.rcMonitor.left,mi.rcMonitor.bottom-mi.rcMonitor.top,px(painter?osd_width:240),px(painter?osd_height:48));
  const auto x=bounds.x,y=bounds.y,width=bounds.width,height=bounds.height;if(width<=0||height<=0)return false;
  const bool visual_change=painter_!=painter||state_!=state;painter_=painter;state_=state;
  wchar_t text[256]{};lstrcpynW(text,msg,256);
@@ -39,38 +46,29 @@ bool TextToast::show_impl(HWND reference,const wchar_t* msg,unsigned duration,Ic
  }else{wchar_t current[256]{};GetWindowTextW(hwnd_,current,256);if(std::wcscmp(current,text)!=0){SetWindowTextW(hwnd_,text);InvalidateRect(hwnd_,nullptr,FALSE);}else if(visual_change)InvalidateRect(hwnd_,nullptr,FALSE);}
  RECT before{};if(GetWindowRect(hwnd_,&before)&&(before.left!=x||before.top!=y||before.right-before.left!=width||before.bottom-before.top!=height))SetWindowPos(hwnd_,nullptr,x,y,width,height,SWP_NOZORDER|SWP_NOACTIVATE);
  // Update region only when dimensions differ or a new window has no region.
- const int radius=px(14);
+ const int radius=px(2*osd_radius);
  if(region_width_!=width||region_height_!=height||region_radius_!=radius){auto region=CreateRoundRectRgn(0,0,width+1,height+1,radius,radius);if(region){if(SetWindowRgn(hwnd_,region,FALSE)){region_width_=width;region_height_=height;region_radius_=radius;}else DeleteObject(region);}}
  deadline_=GetTickCount64()+duration;if(!SetTimer(hwnd_,expiry,duration,nullptr)){close();return false;}if(!IsWindowVisible(hwnd_))ShowWindow(hwnd_,SW_SHOWNOACTIVATE);return true;
 }
 namespace {
-// Preserve original OSD renderer and IDs. These two painters are independent of
-// optional Predator catalogues, and reuse the same transient TextToast window.
-void device_osd(HDC dc,RECT r,unsigned dpi,int state,bool battery) {
- const bool dark=(state&0x200)!=0;auto t=effective_window_theme(dark);
- const int percent=state&0x7f;const bool active=(state&0x100)!=0;
- fill(dc,r,t.surface);auto p=[&](int n){return scale(n,dpi);};
- const int cx=(r.left+r.right)/2,cy=r.top+p(48);
- const int n=std::min({p(58),int(r.right-r.left),int(r.bottom-r.top)});
- if(n>0){GlyphCanvas g(dc,cx,cy,n,t.text,t.surface);
-  if(battery){if(active)technical_geometry::battery_charge(g);else technical_geometry::battery_level(g,percent);}
-  else {technical_geometry::sun(g);if(!active)g.line(2,2,22,22);}
- }
- GdiOwner<HFONT> big(create_font(dpi,font_value)),small(create_font(dpi));DrawContext c(dc,dpi,t);
- wchar_t value[16]{};if(battery)swprintf_s(value,16,L"%d%%",percent);
- const UINT flags=DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX;
- c.text({r.left,r.top+p(81),r.right,r.top+p(112)},battery?value:L"ALS",big.get(),t.text,flags);
- c.text({r.left,r.top+p(113),r.right,r.bottom-p(8)},battery?(active?L"Cargando":L"Batería"):(active?L"Activado":L"Desactivado"),small.get(),t.text,flags);
+void common_osd(HDC dc,RECT r,unsigned dpi,int data) {
+ const auto state=static_cast<OsdState>(data&31);const int percent=(data>>5)&127;
+ paint_osd(dc,r,dpi,state,percent,(data&0x1000)!=0);
 }
-void battery_osd(HDC dc,RECT r,unsigned dpi,int state){device_osd(dc,r,dpi,state,true);}
-void als_osd(HDC dc,RECT r,unsigned dpi,int state){device_osd(dc,r,dpi,state,false);}
+}
+bool TextToast::show_osd(HWND reference,OsdState state,int percent,unsigned duration) noexcept {
+ if(!valid_osd_value(state,percent))return false;
+ const int data=static_cast<int>(state)|((battery_osd_state(state)?percent:0)<<5)|(inherited_dark(reference).value_or(false)?0x1000:0);
+ return show_icon(reference,osd_presentation(state).name,common_osd,data,duration);
 }
 bool TextToast::show_battery(HWND reference,int percent,bool charging,unsigned duration) noexcept {
- if(percent<0||percent>100)return false;
- return show_icon(reference,L"Batería",battery_osd,percent|(charging?0x100:0)|(inherited_dark(reference).value_or(false)?0x200:0),duration);
+ return show_osd(reference,charging?OsdState::BatteryCharging:OsdState::Battery,percent,duration);
 }
 bool TextToast::show_als(HWND reference,bool enabled,unsigned duration) noexcept {
- return show_icon(reference,L"ALS",als_osd,(enabled?0x100:0)|(inherited_dark(reference).value_or(false)?0x200:0),duration);
+ return show_osd(reference,enabled?OsdState::AlsOn:OsdState::AlsOff,0,duration);
+}
+bool TextToast::show_scroll_lock(HWND reference,bool enabled,unsigned duration) noexcept {
+ return show_osd(reference,enabled?OsdState::ScrollOn:OsdState::ScrollOff,0,duration);
 }
 void TextToast::close() noexcept {if(hwnd_)DestroyWindow(hwnd_);}
 namespace {

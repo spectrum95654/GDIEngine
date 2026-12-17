@@ -74,12 +74,12 @@ void WindowHeader::relayout() noexcept{
  if(!hwnd_)return;RECT rc{};GetClientRect(hwnd_,&rc);
  std::array<int,header_max_buttons> widths{};for(std::size_t i=0;i<count_;++i)widths[i]=buttons_[i].logical_width;
  layout_=header_layout(rc.right,dpi_,widths.data(),count_,icon_!=nullptr,logical_height_);
+ ChildLayoutBatch batch(hwnd_);
  for(std::size_t i=0;i<count_;++i){if(!children_[i])continue;auto b=layout_.buttons[i];
-  if(!b.width){if(hot_==children_[i])hover(nullptr);if(GetFocus()==children_[i])SetFocus(parent_);ShowWindow(children_[i],SW_HIDE);continue;}
-  RECT old{};const bool visible=(GetWindowLongPtrW(children_[i],GWL_STYLE)&WS_VISIBLE)!=0;
-  if(visible&&GetWindowRect(children_[i],&old)){MapWindowPoints(nullptr,hwnd_,reinterpret_cast<POINT*>(&old),2);if(old.left==b.x&&old.top==b.y&&old.right-old.left==b.width&&old.bottom-old.top==b.height)continue;}
-  SetWindowPos(children_[i],nullptr,b.x,b.y,b.width,b.height,SWP_NOZORDER|SWP_NOACTIVATE|SWP_SHOWWINDOW);
+  if(!b.width){if(hot_==children_[i])hover(nullptr);if(GetFocus()==children_[i])SetFocus(parent_);batch.hide(children_[i]);continue;}
+  batch.set(children_[i],b.x,b.y,b.width,b.height);
  }
+ batch.commit();
  InvalidateRect(hwnd_,nullptr,FALSE);
 }
 void WindowHeader::set_dark(bool dark) noexcept{if(dark_==dark)return;dark_=dark;if(hwnd_){InvalidateRect(hwnd_,nullptr,FALSE);for(std::size_t i=0;i<count_;++i){if(tooltips_&&children_[i])set_gdi_engine_tooltip_theme(children_[i],buttons_[i].label,dark_);invalidate_button(i);}}}
@@ -131,10 +131,10 @@ LRESULT CALLBACK WindowHeader::proc(HWND h,UINT m,WPARAM w,LPARAM l){
  switch(m){
  case WM_SIZE:s->relayout();return 0;
  case WM_ERASEBKGND:return 1;
- case WM_PAINT:{PaintScope paint(h);auto dc=paint.dc();if(!dc)return 0;const auto p=palette(s->dark_);fill(dc,paint.dirty(),p.bg);const auto theme=s->dark_?dark_theme():light_theme();DrawContext c(dc,s->dpi_,theme);const auto& r=s->layout_;
+ case WM_PAINT:{PaintScope paint(h);if(!paint.dc())return 0;paint_frame(h,paint.dc(),[&](HDC dc){const auto p=palette(s->dark_);fill(dc,paint.dirty(),p.bg);const auto theme=s->dark_?dark_theme():light_theme();DrawContext c(dc,s->dpi_,theme);const auto& r=s->layout_;
   const RECT ir=rect(r.icon);if(s->icon_&&r.icon.width&&RectVisible(dc,&ir))DrawIconEx(dc,r.icon.x,r.icon.y,s->icon_,r.icon.width,r.icon.height,0,nullptr,DI_NORMAL);
   c.text(rect(r.title),s->title_,s->title_font_.get(),p.text);
-  return 0;}
+  });return 0;}
  case WM_DRAWITEM:if(l){s->paint_button(*reinterpret_cast<const DRAWITEMSTRUCT*>(l));return TRUE;}break;
  case WM_COMMAND:if(HIWORD(w)==BN_CLICKED&&LOWORD(w)>0&&LOWORD(w)<=s->count_&&reinterpret_cast<HWND>(l)==s->children_[LOWORD(w)-1]){s->activate(LOWORD(w)-1);return 0;}break;
  case WM_NCHITTEST:if(frame_hit_code(s->parent_,{GET_X_LPARAM(l),GET_Y_LPARAM(l)})!=HTCLIENT)return HTTRANSPARENT;break;

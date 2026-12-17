@@ -72,6 +72,7 @@ void draw_color_swatch(const DRAWITEMSTRUCT& item,COLORREF color,bool selected,c
 // Schematic RGB preview; supplied colors are already brightness-adjusted by host.
 // Caller owns returned HBITMAP (DeleteObject after menu destruction).
 HBITMAP create_menu_bitmap(PredatorGlyph glyph,int size,COLORREF ink,COLORREF paper);
+// Legacy dark-default callback; use TextToast::show_osd for owner theme and all 19 states.
 void draw_osd_surface(HDC dc,RECT bounds,unsigned dpi,int state);
 void draw_profile_tile(const DRAWITEMSTRUCT& item,int profile,bool active);
 // Module indices 0–4 remain unchanged; 5 = Thermal.

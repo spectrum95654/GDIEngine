@@ -43,7 +43,7 @@ LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){auto s=reinterpret_cast<S
  case WM_HSCROLL:if(reinterpret_cast<HWND>(l)==item(h,slider_id)){const int value=slider_value(item(h,slider_id));SendMessageW(item(h,progress_id),PBM_SETPOS,value,0);if(s->progress_mode!=3)SendMessageW(item(h,ring_id),PBM_SETPOS,value,0);}return 0;
  case WM_NOTIFY:if(l){auto n=reinterpret_cast<NMHDR*>(l);if(n->idFrom==grid_id&&n->code==GDI_ENGINE_GRID_SORT){auto g=reinterpret_cast<GridNotification*>(l);if(g->column==0){s->grid_ascending=g->ascending;grid_set_sort(item(h,grid_id),g->column,g->ascending);}return 0;}if(n->hwndFrom==item(h,slider_id)&&n->code==NM_CUSTOMDRAW)return paint_slider(*reinterpret_cast<NMCUSTOMDRAW*>(l),s->theme);if(n->idFrom==table_id&&n->code==GDI_ENGINE_GRID_SORT){auto g=reinterpret_cast<GridNotification*>(l);if(g->column==0){s->ascending=g->ascending;grid_set_sort(item(h,table_id),0,s->ascending);InvalidateRect(item(h,table_id),nullptr,FALSE);}}}return 0;
  case WM_CONTEXTMENU:{POINT pt{GET_X_LPARAM(l),GET_Y_LPARAM(l)};if(pt.x==-1&&pt.y==-1){pt={12,42};ClientToScreen(h,&pt);}actions(h,&pt);return 0;}
- case WM_SIZE:layout(h);return 0;
+ case WM_SIZE:layout(h);InvalidateRect(h,nullptr,FALSE);return 0;
  case WM_DPICHANGED_AFTERPARENT:case WM_DPICHANGED:{auto r=reinterpret_cast<RECT*>(l);if(m==WM_DPICHANGED&&r)SetWindowPos(h,nullptr,r->left,r->top,r->right-r->left,r->bottom-r->top,SWP_NOZORDER|SWP_NOACTIVATE);fonts(h,*s);layout(h);InvalidateRect(h,nullptr,FALSE);return 0;}
  case WM_GETMINMAXINFO:{auto mm=reinterpret_cast<MINMAXINFO*>(l);mm->ptMinTrackSize.x=scale(440,dpi(h));mm->ptMinTrackSize.y=scale(675,dpi(h));return 0;}
  case WM_ERASEBKGND:return 1;

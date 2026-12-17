@@ -24,19 +24,29 @@ public:
     PaintScope(const PaintScope&)=delete;PaintScope& operator=(const PaintScope&)=delete;
     HDC dc()const noexcept{return dc_;}RECT dirty()const noexcept{return ps_.rcPaint;}
 };
-// Compose the complete frame offscreen; preserve destination clipping. No retained bitmap.
+// Compose the dirty bounding box offscreen; preserve client coordinates and
+// destination clipping. No retained bitmap. A full 2560x1600 paint still fits
+// the bounded temporary surface; small changes allocate only their dirty area.
 template<class Painter> void paint_frame(HWND h,HDC dc,Painter painter) noexcept {
-    if(!dc)return;RECT r{};GetClientRect(h,&r);if(r.right<=0||r.bottom<=0)return;
-    if(r.right>4096||r.bottom>4096||static_cast<long long>(r.right)*r.bottom>1048576){painter(dc);return;}
+    if(!dc)return;RECT r{},dirty{};GetClientRect(h,&r);if(r.right<=0||r.bottom<=0)return;
+    const int region=GetClipBox(dc,&dirty);if(region==NULLREGION)return;
+    if(region==ERROR)dirty=r;
+    if(!IntersectRect(&dirty,&dirty,&r))return;
+    const int width=dirty.right-dirty.left,height=dirty.bottom-dirty.top;
+    if(width>4096||height>4096||static_cast<long long>(width)*height>4194304){painter(dc);return;}
     HDC mem=CreateCompatibleDC(dc);if(!mem){painter(dc);return;}
-    GdiOwner<HBITMAP> bitmap(CreateCompatibleBitmap(dc,r.right,r.bottom));
+    GdiOwner<HBITMAP> bitmap(CreateCompatibleBitmap(dc,width,height));
     if(!bitmap){DeleteDC(mem);painter(dc);return;}
     auto old=SelectObject(mem,bitmap.get());if(!old||old==HGDI_ERROR){DeleteDC(mem);painter(dc);return;}
+    if(!SetViewportOrgEx(mem,-dirty.left,-dirty.top,nullptr)){
+     SelectObject(mem,old);DeleteDC(mem);painter(dc);return;
+    }
+    IntersectClipRect(mem,dirty.left,dirty.top,dirty.right,dirty.bottom);
+    // Seed the buffer for painters that intentionally leave some pixels alone.
+    // The destination DC's clip remains authoritative for the final transfer.
+    BitBlt(mem,dirty.left,dirty.top,width,height,dc,dirty.left,dirty.top,SRCCOPY);
     painter(mem);
-    RECT dirty{};const int region=GetClipBox(dc,&dirty);
-    if(region==ERROR)dirty=r;
-    if(region!=NULLREGION&&IntersectRect(&dirty,&dirty,&r))
-        BitBlt(dc,dirty.left,dirty.top,dirty.right-dirty.left,dirty.bottom-dirty.top,mem,dirty.left,dirty.top,SRCCOPY);
+    BitBlt(dc,dirty.left,dirty.top,width,height,mem,dirty.left,dirty.top,SRCCOPY);
     SelectObject(mem,old);DeleteDC(mem);
 }
 class MenuOwner {
