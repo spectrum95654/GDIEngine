@@ -9,9 +9,10 @@ namespace gdi_engine {
 namespace {
 constexpr wchar_t header_class[]=L"GDIEngine.WindowHeader.052";
 struct Palette {COLORREF bg,paper,border,text,muted,hover,pressed,focus;};
-constexpr Palette palette(bool dark) noexcept {
+Palette palette(HWND header,bool dark) noexcept {
  const auto t=window_theme(dark);
- return {t.background,t.surface,t.border,t.text,t.muted,
+ // Respect the explicitly painted container background; the control faces stay themed.
+ return {control_background(header,t.background),t.surface,t.border,t.text,t.muted,
          dark?RGB(48,48,48):RGB(235,235,235),
          dark?RGB(57,57,57):RGB(222,222,222),t.accent};
 }
@@ -106,7 +107,7 @@ LRESULT CALLBACK WindowHeader::button_proc(HWND h,UINT m,WPARAM w,LPARAM l,UINT_
  return DefSubclassProc(h,m,w,l);
 }
 void WindowHeader::paint_button(const DRAWITEMSTRUCT& d) noexcept{
- if(d.CtlID==0||d.CtlID>count_)return;const auto& b=buttons_[d.CtlID-1];auto p=palette(dark_);const bool disabled=(d.itemState&ODS_DISABLED)!=0,down=(d.itemState&ODS_SELECTED)!=0,hot=d.hwndItem==hot_;
+ if(d.CtlID==0||d.CtlID>count_)return;const auto& b=buttons_[d.CtlID-1];auto p=palette(hwnd_,dark_);const bool disabled=(d.itemState&ODS_DISABLED)!=0,down=(d.itemState&ODS_SELECTED)!=0,hot=d.hwndItem==hot_;
  auto shared=control_colors(effective_window_theme(dark_),{disabled,hot,down,keyboard_focus_visible(d),false});
  auto ink=shared.ink,paper=shared.paper,border=shared.border;
  if(b.command==HeaderCommand::Close&&!disabled&&(hot||down)){ink=border=RGB(209,52,56);paper=down?RGB(249,201,205):RGB(253,232,234);}
@@ -143,7 +144,7 @@ LRESULT CALLBACK WindowHeader::proc(HWND h,UINT m,WPARAM w,LPARAM l){
  switch(m){
  case WM_SIZE:s->relayout();return 0;
  case WM_ERASEBKGND:return 1;
- case WM_PAINT:{PaintScope paint(h);if(!paint.dc())return 0;paint_frame(h,paint.dc(),[&](HDC dc){const auto p=palette(s->dark_);fill(dc,paint.dirty(),p.bg);const auto theme=s->dark_?dark_theme():light_theme();DrawContext c(dc,s->dpi_,theme);const auto& r=s->layout_;
+ case WM_PAINT:{PaintScope paint(h);if(!paint.dc())return 0;paint_frame(h,paint.dc(),[&](HDC dc){const auto p=palette(h,s->dark_);fill(dc,paint.dirty(),p.bg);const auto theme=s->dark_?dark_theme():light_theme();DrawContext c(dc,s->dpi_,theme);const auto& r=s->layout_;
   const RECT ir=rect(r.icon);if(s->icon_&&r.icon.width&&RectVisible(dc,&ir))DrawIconEx(dc,r.icon.x,r.icon.y,s->icon_,r.icon.width,r.icon.height,0,nullptr,DI_NORMAL);
   c.text(rect(r.title),s->title_,s->title_font_.get(),p.text);
   if(r.status.width&&s->status_text_[0]){

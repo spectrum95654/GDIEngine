@@ -1,4 +1,4 @@
-# GDIEngine v0.8.39 — motor gráfico nativo
+# GDIEngine v0.8.41 — motor gráfico nativo
 
 **By Abel Elias Ledo Amachi** · C++17 · Windows x64 (MSVC) · Win32/GDI + GlyphCanvas · biblioteca estática.
 
@@ -236,3 +236,8 @@ La variante de zonas RGB completamente coloreadas reutiliza `paint_button_surfac
 - `ColorPickerPanel::update_color(color)` reutiliza el mismo HWND lateral, sincroniza HEX/RGB/HSV y descarta la edición no aceptada sin invocar el callback ni reubicar el panel. Studio lo demuestra al cambiar zona con el selector abierto. La aplicación conserva su responsabilidad de seleccionar el destino y decidir cuándo aceptar. `open()`, `close()` y el selector modal mantienen su semántica.
 - Ya existían el encabezado compacto, fuentes Regular, `create_log_view` con selección/copia, progresos, selector lateral, `LiveLayoutScope` y `ChildLayoutBatch`. No se duplican. El rediseño del instalador y el cambio de uso del selector en PredatorNative pertenecen a esa aplicación.
 - Validación: 25/25 pruebas portátiles C++17 (GCC). Se añadieron comprobaciones Win32 de pintura, estado del encabezado, geometría de filas y estabilidad del HWND del selector; MSVC/GDI y validación visual en Windows pendientes. Ver [auditoría](docs/AUDITORIA_v0.8.40.md).
+
+## v0.8.41 — Fondo de contenedor en encabezado
+
+- WindowHeader respeta el fondo explícito del contenedor establecido mediante `set_container_background` en la pintura del encabezado y esquinas de sus botones. Sin cambiar la paleta por defecto, colores de los botones, tema oscuro ni aplicación sin override. Se añade prueba Win32 de esquinas y restauración del fondo.
+- 25/25 pruebas portables existentes; verificación visual/Win32 pendiente.

@@ -1,4 +1,5 @@
 #include "GDIWindow.hpp"
+#include "GDITheme.hpp"
 #include <cassert>
 using namespace gdi_engine;
 static_assert(header_height==28&&header_icon_size==22&&header_button_width==26&&header_button_height==24&&header_button_radius==6&&header_action_icon_size==14&&header_gap==2);
@@ -42,6 +43,21 @@ int main(){
  auto dc=CreateCompatibleDC(nullptr);assert(dc);auto bmp=CreateBitmap(80,80,1,32,nullptr);assert(bmp);auto old=SelectObject(dc,bmp);assert(old&&old!=HGDI_ERROR);
  DRAWITEMSTRUCT di{};di.CtlID=2;di.CtlType=ODT_BUTTON;di.hwndItem=header.button(1);di.hDC=dc;assert(GetClientRect(header.button(1),&di.rcItem));
  SendMessageW(header.hwnd(),WM_DRAWITEM,2,reinterpret_cast<LPARAM>(&di));
+ // Header corners use the explicit host background, not the generic window palette.
+ if(effective_window_theme(false).selected_text==CLR_INVALID){
+  const auto fallback=window_theme(false).background;
+  assert(GetPixel(dc,0,0)==fallback);
+  assert(set_container_background(h,RGB(255,255,255)));
+  assert(control_background(header.hwnd(),fallback)==RGB(255,255,255));
+  SendMessageW(header.hwnd(),WM_DRAWITEM,2,reinterpret_cast<LPARAM>(&di));
+  assert(GetPixel(dc,0,0)==RGB(255,255,255));
+  assert(set_container_background(h,RGB(25,25,25)));header.set_dark(true);
+  SendMessageW(header.hwnd(),WM_DRAWITEM,2,reinterpret_cast<LPARAM>(&di));
+  assert(GetPixel(dc,0,0)==RGB(25,25,25));
+  assert(set_container_background(h,CLR_INVALID));header.set_dark(false);
+  SendMessageW(header.hwnd(),WM_DRAWITEM,2,reinterpret_cast<LPARAM>(&di));
+  assert(GetPixel(dc,0,0)==fallback);
+ }
  const auto before=GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS);
  for(int i=0;i<100;++i){di.itemState=(i%2)?ODS_SELECTED:0;SendMessageW(header.hwnd(),WM_DRAWITEM,2,reinterpret_cast<LPARAM>(&di));}
  assert(GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS)<=before+2);
