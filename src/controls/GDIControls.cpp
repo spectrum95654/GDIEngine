@@ -38,9 +38,16 @@ LRESULT CALLBACK slider_proc(HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,DWORD_P
 void paint_toggle(HWND w,HDC dc,const ToggleStyle& style){
     if(!dc||!style.theme)return;RECT r{};GetClientRect(w,&r);auto dpi=window_dpi(w);
     DrawContext c(dc,dpi,*style.theme);c.background(r);
-    const int h=std::min<int>(r.bottom,scale(22,dpi)),width=scale(42,dpi),top=(r.bottom-h)/2;
-    if(r.right>=width&&h>0){bool on=toggle_value(w),enabled=IsWindowEnabled(w)!=FALSE;auto t=*style.theme;if(keyboard_focus_visible(w)){auto track=on?t.accent:t.muted;auto edge=on?t.text:t.accent;if(!smooth_controls::toggle(dc,{0,top,width,top+h},on,t.background,track,RGB(255,255,255),edge,std::max(1,scale(2,dpi))))c.toggle({0,top,width,top+h},on,enabled);}else c.toggle({0,top,width,top+h},on,enabled);}
     wchar_t label[256]{};GetWindowTextW(w,label,static_cast<int>(std::size(label)));
+    const int width=std::min<int>(r.right,scale(switch_width,dpi));
+    const auto track=toggle_track_box({0,0,*label?width:int(r.right),int(r.bottom)},dpi);
+    if(track.width){RECT box{track.x,track.y,track.x+track.width,track.y+track.height};
+      const bool on=toggle_value(w),enabled=IsWindowEnabled(w)!=FALSE;const auto t=*style.theme;
+      if(keyboard_focus_visible(w)){
+        const auto ink=on?t.accent:t.muted;const auto edge=on?t.text:t.accent;
+        if(!smooth_controls::toggle(dc,box,on,t.background,ink,RGB(255,255,255),edge,std::max(1,scale(2,dpi))))c.toggle(box,on,enabled);
+      }else c.toggle(box,on,enabled);
+    }
     RECT text=r;text.left=width+scale(8,dpi);
     auto font=style.font?style.font:reinterpret_cast<HFONT>(SendMessageW(w,WM_GETFONT,0,0));
     c.text(text,label,font,IsWindowEnabled(w)?style.theme->text:style.theme->muted);
@@ -50,7 +57,7 @@ LRESULT CALLBACK toggle_proc(HWND w,UINT msg,WPARAM wp,LPARAM lp,UINT_PTR id,DWO
     auto theme=control_theme_for_window(w);const ToggleStyle fallback{&theme,nullptr};const auto* style=ref?reinterpret_cast<const ToggleStyle*>(ref):&fallback;
     switch(msg){
     case WM_NCDESTROY:RemoveWindowSubclass(w,toggle_proc,id);return DefSubclassProc(w,msg,wp,lp);
-    case WM_PAINT:{PaintScope paint(w);paint_toggle(w,paint.dc(),*style);return 0;}
+    case WM_PAINT:{PaintScope paint(w);paint_frame(w,paint.dc(),[&](HDC dc){paint_toggle(w,dc,*style);});return 0;}
     case WM_PRINTCLIENT:paint_toggle(w,reinterpret_cast<HDC>(wp),*style);return 0;
     case WM_ERASEBKGND:return 1;
     default:break;

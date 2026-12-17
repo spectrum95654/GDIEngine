@@ -4,6 +4,13 @@
 #include <climits>
 using namespace gdi_engine;
 int main(){
+    static_assert(switch_width==40 && switch_height==20);
+    assert((toggle_track_box({0,0,48,30},96)==Box{4,5,40,20}));
+    assert((toggle_track_box({10,20,60,40},144)==Box{10,25,60,30}));
+    assert((toggle_track_box({0,0,30,28},96)==Box{0,6,30,15}));
+    assert(toggle_track_box({0,0,5,20},96)==Box{});
+    for(unsigned d:{96u,120u,144u,192u}){auto b=toggle_track_box({0,0,scale(58,d),scale(34,d)},d);assert(b.width==scale(switch_width,d)&&b.height==scale(switch_height,d));}
+
     for(unsigned d:{96u,120u,144u,192u}){FormMatrixLayout f{{10,20,scale(586,d),scale(264,d)},d};auto a=f.cell(0,0),b=f.cell(0,1),c=f.cell(0,0,2),last=f.cell(7,3);assert(a.width>0&&a.x+a.width<b.x&&c.x==a.x&&c.x+c.width==b.x+b.width&&last.x+last.width==10+f.bounds.width);assert(f.cell(0,3,2).width==0&&f.cell(-1,0).width==0);}
     assert(scale(20,96)==20);assert(scale(20,144)==30);assert(scale(20,192)==40);
     assert(scale(1,144)==2);assert(scale(-1,144)==-2);assert(scale(20,0)==20);

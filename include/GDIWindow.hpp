@@ -37,6 +37,7 @@ class WindowHeader final {
  const wchar_t* title_=L"";const wchar_t* credits_=L"";HICON icon_{};
  bool dark_=false,tooltips_=false;unsigned dpi_=96;int logical_height_=header_height;
  HeaderLayout layout_{};
+ std::array<wchar_t,128> status_text_{};NoticeKind status_kind_=NoticeKind::Info;
  GdiOwner<HFONT> title_font_,credits_font_;
  static LRESULT CALLBACK proc(HWND,UINT,WPARAM,LPARAM);
  static LRESULT CALLBACK button_proc(HWND,UINT,WPARAM,LPARAM,UINT_PTR,DWORD_PTR);
@@ -57,6 +58,9 @@ public:
  void set_dark(bool dark) noexcept;
  void set_enabled(std::size_t index,bool enabled) noexcept;
  void invalidate_button(std::size_t index) noexcept;
+ // Optional non-interactive notice. The text is copied; nullptr/empty removes it.
+ // Updates only the header, without timers, child HWNDs or changing the caption buttons.
+ void set_status(NoticeKind kind,const wchar_t* text) noexcept;
  int height()const noexcept{return scale(logical_height_,dpi_);}
  int content_top()const noexcept{return header_content_top(dpi_,logical_height_);}
 };

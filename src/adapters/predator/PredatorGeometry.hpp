@@ -31,8 +31,10 @@ inline void emblem(HDC dc,int cx,int cy,int size,COLORREF ink,COLORREF paper){
  });
 }
 inline void cooling_icon(HDC dc,int cx,int cy,int size,int index,COLORREF ink,COLORREF paper){
- if(index==1){module_icon(dc,cx-size/4,cy,size/2,1,ink,paper);cached_geometry(dc,cx+size/4,cy,size/2,{IconFamily::Cooling,1},ink,paper,[](GlyphCanvas& c){c.path({{4,10},{12,2},{20,10}});c.line(12,2,12,22);});return;}
- cached_geometry(dc,cx,cy,size,{IconFamily::Cooling,static_cast<unsigned>(index),24,2},ink,paper,[&](GlyphCanvas& c){
+ if(index==1){const int fan=size*3/5,arrow=size-fan,left=cx-size/2;
+  module_icon(dc,left+fan/2,cy,fan,1,ink,paper);
+  cached_geometry(dc,left+fan+arrow/2,cy,arrow,{IconFamily::Cooling,1},ink,paper,[](GlyphCanvas& c){c.path({{4,10},{12,2},{20,10}});c.line(12,2,12,22);});return;}
+ cached_geometry(dc,cx,cy,size,{IconFamily::Cooling,static_cast<unsigned>(index),24,index==3&&size>=24?1:2},ink,paper,[&](GlyphCanvas& c){
  if(index==0){c.curve(3,10,{{3,2},{13,1},{19,5}});c.path({{22,2},{22,8},{16,8}});c.line(19,5,22,8);c.curve(21,14,{{21,22},{11,23},{5,19}});c.path({{2,22},{2,16},{8,16}});c.line(5,19,2,16);}
  else if(index==2){for(int i=0;i<3;++i){int y=5+7*i,x=i==0?8:i==1?16:10;c.line(2,y,x-3,y);c.line(x+3,y,22,y);c.circle(x,y,3);}}
  else{c.rounded(5,2,11,17,6);c.circle(8,18,5);c.line(8,7,8,18);c.filled_circle(8,18,2);c.path({{15,20},{18,14},{21,15},{23,7}});}
@@ -56,7 +58,7 @@ inline void rgb_label_icon(HDC dc,int cx,int cy,int size,unsigned kind,COLORREF 
  });
 }
 inline void power_icon(HDC dc,int cx,int cy,int size,int index,COLORREF paper,COLORREF ink=fg){
- if(index>=2){cached_geometry(dc,cx,cy,size,{IconFamily::Power,2},ink,paper,[](GlyphCanvas& c){technical_geometry::gpu(c);});return;}
+ if(index>=2){cached_geometry(dc,cx,cy,size,{IconFamily::Power,2,24,size>=24?1:2},ink,paper,[](GlyphCanvas& c){technical_geometry::gpu(c);});return;}
  cached_geometry(dc,cx,cy,size,{IconFamily::Power,static_cast<unsigned>(index),40,2},ink,paper,[&](GlyphCanvas& c){
  c.rounded(8,8,32,32,6);for(int p:{13,20,27}){c.line(p,3,p,8);c.line(p,32,p,37);c.line(3,p,8,p);c.line(32,p,37,p);}
  if(index==0)c.path({{12,22},{16,22},{19,15},{23,25},{26,18},{29,18}});else c.solid({{22,12},{14,22},{20,22},{17,29},{27,18},{21,18}});

@@ -123,8 +123,11 @@ void DrawContext::button(RECT r,const wchar_t* label,HFONT font,Glyph glyph,Butt
  BasicButtonIcon icon{glyph,workspace_};paint_button_surface(dc_,r,dpi_,theme_,font,label,ActionLayout{},colors,colors.ink,state.focused,basic_glyph_available(glyph)?basic_button_icon:nullptr,&icon);
 }
 void DrawContext::toggle(RECT r,bool on,bool enabled) const {
+    const auto track=toggle_track_box({int(r.left),int(r.top),int(r.right-r.left),int(r.bottom-r.top)},dpi_);
+    if(!track.width)return;
+    r={track.x,track.y,track.x+track.width,track.y+track.height};
     if(!visible(dc_,r))return;
-    const int h=r.bottom-r.top,w=r.right-r.left;if(w<h||h<4)return;
+    const int h=track.height;
     const auto color=!enabled?theme_.border:on?theme_.accent:theme_.muted;
     if(smooth_controls::toggle(dc_,r,on,theme_.background,color,RGB(255,255,255)))return;
     rounded(dc_,r,h,color,color);

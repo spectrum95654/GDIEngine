@@ -1,13 +1,14 @@
 #include "GDIDropdownModel.hpp"
 #include <cassert>
 using namespace gdi_engine;
+static_assert(dropdown_row_height==20 && popup_menu_row_height==20 && dropdown_anchor_height==27);
 static_assert(standard_visual_metrics.text_size==12 && font_regular_weight==400 && font_title==14 && font_credit==11 && font_value==22);
-int main(){for(unsigned dpi:{96,120,144,168,192,240,288}){int row=scale(26,dpi);auto a=dropdown_extent(3,row,row*8+2,0);assert(a.rows==3&&a.height==3*row+2&&!a.above);a=dropdown_extent(80,row,row*2+2,row*8+2);assert(a.rows==8&&a.above);a=dropdown_extent(80,row,row*3+2,row*2+2);assert(a.rows==3&&!a.above);assert(dropdown_extent(0,row,999,999).rows==0);assert(dropdown_extent(4,row,1,1).rows==0);}assert(dropdown_reveal(0,79,80,8)==72);assert(dropdown_reveal(72,0,80,8)==0);assert(dropdown_reveal(999,5,5,8)==0);assert(dropdown_reveal(3,5,10,4)==3);assert(dropdown_reveal(3,9,10,4)==6); auto popup=anchored_popup({0,0,800,600},{700,20,28,26},270,160,16);assert(!popup.above&&popup.bounds.y==46&&popup.bounds.x==530&&popup.arrow_x==184);
+int main(){for(unsigned dpi:{96,120,144,168,192,240,288}){int row=scale(dropdown_row_height,dpi);auto a=dropdown_extent(3,row,row*8+2,0);assert(a.rows==3&&a.height==3*row+2&&!a.above);a=dropdown_extent(80,row,row*2+2,row*8+2);assert(a.rows==8&&a.above);a=dropdown_extent(80,row,row*3+2,row*2+2);assert(a.rows==3&&!a.above);assert(dropdown_extent(0,row,999,999).rows==0);assert(dropdown_extent(4,row,1,1).rows==0);}assert(dropdown_reveal(0,79,80,8)==72);assert(dropdown_reveal(72,0,80,8)==0);assert(dropdown_reveal(999,5,5,8)==0);assert(dropdown_reveal(3,5,10,4)==3);assert(dropdown_reveal(3,9,10,4)==6); auto popup=anchored_popup({0,0,800,600},{700,20,28,26},270,160,16);assert(!popup.above&&popup.bounds.y==46&&popup.bounds.x==530&&popup.arrow_x==184);
  popup=anchored_popup({-800,0,800,600},{-45,550,28,26},270,160,16);assert(popup.above&&popup.bounds.y==390&&popup.bounds.x==-270&&popup.arrow_x==239);
  popup=anchored_popup({0,0,100,90},{0,30,28,26},500,500,16);assert(popup.bounds.width==100&&popup.bounds.height==90&&popup.bounds.y==0);
  for(unsigned dpi:{96,120,144,168,192,240,288}){
   const int inset=popup_content_inset(dpi);assert(inset==scale(4,dpi)+std::max(1,scale(1,dpi)));int row=scale(dropdown_row_height,dpi);auto padded=padded_dropdown_extent(3,row,3*row+2*inset,0,inset);assert(padded.rows==3&&padded.height==3*row+2*inset&&!padded.above);assert(padded_dropdown_extent(3,row,3*row+2*inset-1,0,inset).rows==2);assert(padded_dropdown_extent(3,row,0,3*row+2*inset,inset).above);
-  auto m=popup_row_metrics(dpi);auto e=popup_menu_extent(3,m,1000,0);assert(e.rows==3&&e.height==3*m.row+2*m.inset);
+  auto m=popup_row_metrics(dpi);assert(m.row==row);auto e=popup_menu_extent(3,m,1000,0);assert(e.rows==3&&e.height==3*m.row+2*m.inset);
   int width=scale(180,dpi);auto b=popup_row_box(width,1,m,false);assert(b.y==m.inset+m.row&&b.x==m.inset&&b.width==width-2*m.inset);
   assert(popup_hit_row(b.x,b.y,width,3,m,false)==1);assert(popup_hit_row(b.x,b.y+b.height-1,width,3,m,false)==1);
   assert(popup_hit_row(b.x,m.inset-1,width,3,m,false)==-1);assert(popup_hit_row(b.x,e.height-m.inset,width,3,m,false)==-1);

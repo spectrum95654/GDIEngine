@@ -29,6 +29,14 @@ int main(){
  assert(header_layout(500,96,nullptr,2).buttons[0].width==0);
  assert(header_layout(500,96,widths,header_max_buttons+1).buttons[0].width==0);
  assert(header_layout(500,0,widths,4).height==28);
+ for(unsigned d:{96u,120u,144u,192u})for(int w=0;w<1200;w+=3){
+  const auto old=header_layout(w,d,widths,4);
+  const auto r=header_layout(w,d,widths,4,true,header_height,scale(145,d));
+  assert(old.buttons==r.buttons&&old.icon==r.icon&&old.height==r.height);
+  if(r.status.width){assert(r.title.width>=scale(100,d));assert(r.title.x+r.title.width<=r.status.x);assert(r.status.x+r.status.width<=w);for(auto b:r.buttons)if(b.width)assert(r.status.x+r.status.width<=b.x);}
+  else assert(old.title==r.title);
+ }
+ auto visible_status=header_layout(618,96,widths,4,true,header_height,140);assert(visible_status.status.width==140);
  auto tall=header_layout(500,96,widths,4,true,44);assert(tall.height==44&&tall.icon.y==11&&tall.buttons[0].y==10);
  assert(frame_hit(0,0,500,300,5)==FrameHit::TopLeft);
  assert(frame_hit(499,299,500,300,5)==FrameHit::BottomRight);

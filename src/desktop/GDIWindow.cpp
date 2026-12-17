@@ -2,6 +2,7 @@
 #include "GDIWindow.hpp"
 #include "GDITheme.hpp"
 #include "GDICaptionGlyph.hpp"
+#include "detail/GDINoticeIcon.hpp"
 #include <dwmapi.h>
 #include <windowsx.h>
 namespace gdi_engine {
@@ -61,7 +62,7 @@ bool WindowHeader::create(HWND parent,const HeaderConfig& c) noexcept{
 }
 void WindowHeader::destroy() noexcept{
  if(hwnd_)DestroyWindow(hwnd_);
- hwnd_=nullptr;parent_=nullptr;hot_=nullptr;count_=0;children_.fill(nullptr);title_font_.reset();credits_font_.reset();
+ hwnd_=nullptr;parent_=nullptr;hot_=nullptr;count_=0;children_.fill(nullptr);title_font_.reset();credits_font_.reset();status_text_.fill(0);
 }
 void WindowHeader::place(int width,unsigned dpi) noexcept{
  if(!hwnd_)return;const unsigned previous=dpi_;fonts(dpi);
@@ -73,7 +74,12 @@ void WindowHeader::place(int width,unsigned dpi) noexcept{
 void WindowHeader::relayout() noexcept{
  if(!hwnd_)return;RECT rc{};GetClientRect(hwnd_,&rc);
  std::array<int,header_max_buttons> widths{};for(std::size_t i=0;i<count_;++i)widths[i]=buttons_[i].logical_width;
- layout_=header_layout(rc.right,dpi_,widths.data(),count_,icon_!=nullptr,logical_height_);
+ int status_width=0;
+ if(status_text_[0]){
+  SIZE extent{};if(auto dc=GetDC(hwnd_)){{DcState guard(dc);if(guard){if(title_font_)SelectObject(dc,title_font_.get());GetTextExtentPoint32W(dc,status_text_.data(),lstrlenW(status_text_.data()),&extent);}}ReleaseDC(hwnd_,dc);}
+  status_width=std::clamp(int(extent.cx)+scale(24,dpi_),scale(66,dpi_),scale(240,dpi_));
+ }
+ layout_=header_layout(rc.right,dpi_,widths.data(),count_,icon_!=nullptr,logical_height_,status_width);
  ChildLayoutBatch batch(hwnd_);
  for(std::size_t i=0;i<count_;++i){if(!children_[i])continue;auto b=layout_.buttons[i];
   if(!b.width){if(hot_==children_[i])hover(nullptr);if(GetFocus()==children_[i])SetFocus(parent_);batch.hide(children_[i]);continue;}
@@ -85,6 +91,12 @@ void WindowHeader::relayout() noexcept{
 void WindowHeader::set_dark(bool dark) noexcept{if(dark_==dark)return;dark_=dark;if(hwnd_){InvalidateRect(hwnd_,nullptr,FALSE);for(std::size_t i=0;i<count_;++i){if(tooltips_&&children_[i])set_gdi_engine_tooltip_theme(children_[i],buttons_[i].label,dark_);invalidate_button(i);}}}
 void WindowHeader::set_enabled(std::size_t i,bool enabled) noexcept{if(i<count_){buttons_[i].enabled=enabled;if(children_[i])EnableWindow(children_[i],enabled);invalidate_button(i);}}
 void WindowHeader::invalidate_button(std::size_t i) noexcept{if(auto h=button(i))InvalidateRect(h,nullptr,FALSE);}
+void WindowHeader::set_status(NoticeKind kind,const wchar_t* text) noexcept {
+ if(!hwnd_)return;
+ std::array<wchar_t,128> next{};if(text)for(std::size_t i=0;i+1<next.size()&&text[i];++i)next[i]=text[i];
+ if(next==status_text_&&kind==status_kind_)return;
+ status_text_=next;status_kind_=kind;relayout();
+}
 void WindowHeader::hover(HWND child) noexcept{if(hot_==child)return;const auto prev=hot_;hot_=child;invalidate_transition(prev,hot_);}
 LRESULT CALLBACK WindowHeader::button_proc(HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR data){
  auto* s=reinterpret_cast<WindowHeader*>(data);
@@ -134,6 +146,12 @@ LRESULT CALLBACK WindowHeader::proc(HWND h,UINT m,WPARAM w,LPARAM l){
  case WM_PAINT:{PaintScope paint(h);if(!paint.dc())return 0;paint_frame(h,paint.dc(),[&](HDC dc){const auto p=palette(s->dark_);fill(dc,paint.dirty(),p.bg);const auto theme=s->dark_?dark_theme():light_theme();DrawContext c(dc,s->dpi_,theme);const auto& r=s->layout_;
   const RECT ir=rect(r.icon);if(s->icon_&&r.icon.width&&RectVisible(dc,&ir))DrawIconEx(dc,r.icon.x,r.icon.y,s->icon_,r.icon.width,r.icon.height,0,nullptr,DI_NORMAL);
   c.text(rect(r.title),s->title_,s->title_font_.get(),p.text);
+  if(r.status.width&&s->status_text_[0]){
+   auto tr=rect(r.status);const int n=scale(16,s->dpi_),y=(tr.top+tr.bottom-n)/2;
+   auto t=effective_window_theme(s->dark_);auto ink=notice_ink(t,s->status_kind_);
+   detail::notice_icon(dc,{tr.left,y,tr.left+n,y+n},s->status_kind_,ink,p.bg);
+   tr.left+=n+scale(5,s->dpi_);c.text(tr,s->status_text_.data(),s->title_font_.get(),p.text);
+  }
   });return 0;}
  case WM_DRAWITEM:if(l){s->paint_button(*reinterpret_cast<const DRAWITEMSTRUCT*>(l));return TRUE;}break;
  case WM_COMMAND:if(HIWORD(w)==BN_CLICKED&&LOWORD(w)>0&&LOWORD(w)<=s->count_&&reinterpret_cast<HWND>(l)==s->children_[LOWORD(w)-1]){s->activate(LOWORD(w)-1);return 0;}break;
@@ -142,7 +160,7 @@ LRESULT CALLBACK WindowHeader::proc(HWND h,UINT m,WPARAM w,LPARAM l){
  case WM_LBUTTONDBLCLK:if(GetWindowLongPtrW(s->parent_,GWL_STYLE)&WS_MAXIMIZEBOX){PostMessageW(s->parent_,WM_SYSCOMMAND,IsZoomed(s->parent_)?SC_RESTORE:SC_MAXIMIZE,0);return 0;}break;
  case WM_RBUTTONUP:{POINT p{GET_X_LPARAM(l),GET_Y_LPARAM(l)};ClientToScreen(h,&p);auto parent=s->parent_;if(auto menu=GetSystemMenu(parent,FALSE)){auto cmd=TrackPopupMenu(menu,TPM_RETURNCMD|TPM_RIGHTBUTTON,p.x,p.y,0,parent,nullptr);if(cmd)PostMessageW(parent,WM_SYSCOMMAND,cmd,0);}return 0;}
 
- case WM_NCDESTROY:SetWindowLongPtrW(h,GWLP_USERDATA,0);s->hwnd_=nullptr;s->parent_=nullptr;s->hot_=nullptr;s->children_.fill(nullptr);s->count_=0;s->title_font_.reset();s->credits_font_.reset();break;
+ case WM_NCDESTROY:SetWindowLongPtrW(h,GWLP_USERDATA,0);s->hwnd_=nullptr;s->parent_=nullptr;s->hot_=nullptr;s->children_.fill(nullptr);s->count_=0;s->title_font_.reset();s->credits_font_.reset();s->status_text_.fill(0);break;
  }
  return DefWindowProcW(h,m,w,l);
 }

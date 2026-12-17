@@ -229,4 +229,11 @@ bool ColorPickerPanel::open(HWND owner,color_model::LedColor initial,ColorPicker
 void ColorPickerPanel::close() noexcept {auto s=static_cast<State*>(state_);state_=nullptr;if(s){if(s->dialog)DestroyWindow(s->dialog);delete s;}}
 HWND ColorPickerPanel::hwnd() const noexcept {auto s=static_cast<State*>(state_);return s?s->dialog:nullptr;}
 void ColorPickerPanel::reposition() noexcept {if(auto s=static_cast<State*>(state_))dock_panel(*s);}
+bool ColorPickerPanel::update_color(color_model::LedColor initial) noexcept {
+ auto s=static_cast<State*>(state_);
+ if(!s||!s->dialog||!s->initialized||GetWindowThreadProcessId(s->dialog,nullptr)!=GetCurrentThreadId())return false;
+ // Retain the HWND, palette, cached spectrum storage, footer and current theme.
+ // Always sync fields: a valid but unfinished user edit may use the same color.
+ s->color=initial;s->value=hsv(initial);sync(*s);return true;
+}
 }

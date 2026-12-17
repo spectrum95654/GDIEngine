@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <cstddef>
 #include <limits>
+#include "GDIVisualMetrics.hpp"
 namespace gdi_engine {
 // Logical 96-DPI units; no allocations or platform dependency.
 constexpr int scale(int logical, unsigned dpi) noexcept {
@@ -31,6 +32,14 @@ constexpr int slider_value_at(int offset,int low,int high,int pixels) noexcept {
 namespace gdi_engine {
 struct Box {int x=0,y=0,width=0,height=0;};
 constexpr bool operator==(Box a,Box b)noexcept{return a.x==b.x&&a.y==b.y&&a.width==b.width&&a.height==b.height;}
+// The visible switch track is 40 x 20 DIP; callers own the larger hit target.
+inline constexpr Box toggle_track_box(Box area,unsigned dpi) noexcept {
+ if(area.width<=0||area.height<=0)return {};
+ const int h=std::min({area.height,area.width/2,scale(switch_height,dpi)});
+ if(h<4)return {};
+ const int w=std::min(area.width, h*2);
+ return {area.x+(area.width-w)/2,area.y+(area.height-h)/2,w,h};
+}
 struct LayoutItem {int logical_extent=0;unsigned weight=0;};
 enum class Axis {Horizontal,Vertical};
 // Bounds are physical pixels; fixed extents and gaps are 96-DPI logical units.

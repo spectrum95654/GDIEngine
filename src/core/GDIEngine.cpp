@@ -290,6 +290,6 @@ void detail::draw_geometry(HDC dc,int cx,int cy,int size,IconKey key,COLORREF in
 }
 void draw(HDC dc,int cx,int cy,int size,Glyph glyph,COLORREF ink,COLORREF paper,IconWorkspace* workspace){
     if(!basic_glyph_available(glyph))return;
-    detail::draw_geometry(dc,cx,cy,size,{detail::IconFamily::Basic,static_cast<unsigned>(glyph)},ink,paper,[](GlyphCanvas& c,const void* g){geometry(c,*static_cast<const Glyph*>(g));},&glyph,workspace);
+    detail::draw_geometry(dc,cx,cy,size,{detail::IconFamily::Basic,static_cast<unsigned>(glyph),24,glyph==Glyph::Graphics&&size>=24?1:2},ink,paper,[](GlyphCanvas& c,const void* g){geometry(c,*static_cast<const Glyph*>(g));},&glyph,workspace);
 }
 }

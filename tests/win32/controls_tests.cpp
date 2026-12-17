@@ -14,7 +14,14 @@ int main(){
     assert(dropdown_value(drop)==1);set_dropdown(drop,2);assert(dropdown_value(drop)==2);
     auto theme=dark_theme();ToggleStyle style{&theme,nullptr};assert(style_toggle(toggle,style));
     HWND controls[]={toggle,slider,drop};Box b[]={{10,10,250,30},{10,50,250,30},{10,90,250,180}};apply_layout(parent,controls,b,3);
-    DibSurface surface;assert(surface.ensure(nullptr,400));assert(set_slider_style(slider,{false,true}));SendMessageW(slider,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(surface.dc()),PRF_CLIENT);assert(set_slider_style(slider,{true,false}));SendMessageW(toggle,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(surface.dc()),PRF_CLIENT);GdiFlush();assert(GetPixel(surface.dc(),249,29)==theme.background);
+    DibSurface surface;assert(surface.ensure(nullptr,400));
+    // The owner-drawn path used by PredatorNative must also respect the same 40x20 track.
+    for(const auto t:{light_theme(),dark_theme()}){
+      DrawContext c(surface.dc(),96,t);c.background({0,0,48,30});c.toggle({0,0,48,30},true);
+      GdiFlush();assert(GetPixel(surface.dc(),0,15)==t.background&&GetPixel(surface.dc(),47,15)==t.background);
+      assert(GetPixel(surface.dc(),14,15)==t.accent&&GetPixel(surface.dc(),34,15)==RGB(255,255,255));
+    }
+    assert(set_slider_style(slider,{false,true}));SendMessageW(slider,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(surface.dc()),PRF_CLIENT);assert(set_slider_style(slider,{true,false}));SendMessageW(toggle,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(surface.dc()),PRF_CLIENT);GdiFlush();assert(GetPixel(surface.dc(),249,29)==theme.background);
     // Reuse a dirty surface and compare with a fresh rendering at the same value.
     for(int value:{-20,50,160,300,-20}){set_slider(slider,value);SendMessageW(slider,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(surface.dc()),PRF_CLIENT);GdiFlush();DibSurface clean;assert(clean.ensure(nullptr,400));SendMessageW(slider,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(clean.dc()),PRF_CLIENT);GdiFlush();for(int y=0;y<30;++y)for(int x=0;x<250;++x)assert(GetPixel(surface.dc(),x,y)==GetPixel(clean.dc(),x,y));}
     // Track live value immediately; painting is queued/coalesced until WM_PAINT.

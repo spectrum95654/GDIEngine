@@ -19,6 +19,10 @@ int main(){
  RECT r{};assert(GetClientRect(header.hwnd(),&r)&&r.bottom==28);
  assert(header.button(0)&&header.button(1));
  for(unsigned i=0;i<2;++i)assert(GetClientRect(header.button(i),&r)&&r.right==scale(header_button_width,96)&&r.bottom==scale(header_button_height,96));
+ const auto first_button=header.button(0),close_button=header.button(1);
+ header.set_status(NoticeKind::Success,L"Perfil aplicado");assert(header.button(0)==first_button&&header.button(1)==close_button);
+ ValidateRect(header.hwnd(),nullptr);header.set_status(NoticeKind::Success,L"Perfil aplicado");assert(!GetUpdateRect(header.hwnd(),nullptr,FALSE));
+ header.set_status(NoticeKind::Error,L"Error de lectura");header.set_status(NoticeKind::Info,nullptr);
  SendMessageW(header.button(0),BM_CLICK,0,0);assert(clicked==1);
  header.set_enabled(0,false);assert(!IsWindowEnabled(header.button(0)));header.set_enabled(0,true);assert(IsWindowEnabled(header.button(0)));
  header.place(100,96);assert(!(GetWindowLongPtrW(header.button(0),GWL_STYLE)&WS_VISIBLE));assert(GetWindowLongPtrW(header.button(1),GWL_STYLE)&WS_VISIBLE);

@@ -17,5 +17,8 @@ public:
  void close() noexcept;
  HWND hwnd() const noexcept;
  void reposition() noexcept;
+ // Retarget the displayed color without destroying/repositioning the popup.
+ // Discards unaccepted edits; keeps callback/context; does not accept a color.
+ bool update_color(color_model::LedColor initial) noexcept;
 };
 }

@@ -11,11 +11,12 @@ struct HeaderLayout {
  Box icon{},title{},credits{};
  std::array<Box,header_max_buttons> buttons{};
  int height=0;
+ Box status{};
 };
 // Physical width, optional logical button widths in visual order, rightmost action
 // has priority. If the host is too narrow, omit actions from the left, never overlap.
 // At extreme widths omit icon/text before the rightmost action; host can enforce a minimum width.
-inline HeaderLayout header_layout(int width,unsigned dpi,const int* widths,std::size_t count,bool has_icon=true,int logical_height=header_height) noexcept {
+inline HeaderLayout header_layout(int width,unsigned dpi,const int* widths,std::size_t count,bool has_icon=true,int logical_height=header_height,int status_width=0) noexcept {
  HeaderLayout r{};dpi=std::clamp(dpi?dpi:96u,48u,768u);
  auto px=[dpi](int n){return scale(n,dpi);};
  r.height=px(std::clamp(logical_height,header_height,96));width=std::max(0,width);
@@ -32,7 +33,11 @@ inline HeaderLayout header_layout(int width,unsigned dpi,const int* widths,std::
  }
  int left=margin;
  if(has_icon&&right-left>=is+px(20)){r.icon={left,(r.height-is)/2,is,is};left+=is+px(8);}
- const int tw=std::max(0,right-left-gap);
+ int tw=std::max(0,right-left-gap);
+ // Status is optional, and is discarded before title/caption buttons on narrow windows.
+ // Width is physical, including its glyph; preserve a usable title region.
+ const int sw=std::min(std::max(0,status_width),tw-px(100)-px(8));
+ if(sw>=px(66)){r.status={left+tw-sw,0,sw,r.height};tw-=sw+px(8);}
  r.title={left,0,tw,r.height};r.credits={};
  return r;
 }
