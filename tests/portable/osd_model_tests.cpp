@@ -1,4 +1,5 @@
 #include "GDIOsdModel.hpp"
+#include "GDILayout.hpp"
 #include "GDIProfileGeometry.hpp"
 #include <cassert>
 #include <cwchar>
@@ -22,7 +23,20 @@ int main(){
  static_assert(static_cast<unsigned>(OsdState::Turbo)==0&&static_cast<unsigned>(OsdState::TouchpadOn)==12);
  static_assert(static_cast<unsigned>(OsdState::Battery)==13&&static_cast<unsigned>(OsdState::AlsOff)==16);
  static_assert(osd_width==156&&osd_height==156&&osd_radius==7);
- static_assert(osd_name_size==14&&osd_state_size==12&&osd_value_size==22);
+ static_assert(osd_text_size==14&&osd_name_size==14&&osd_state_size==14&&osd_value_size==14);
+ static_assert(standard_visual_metrics.text_size==12&&font_value==22); // Other UI is unchanged.
+ static_assert(osd_original_icon_size==96&&osd_device_icon_size==80&&osd_icon_center_y==55);
+ static_assert(osd_icon_center_y-osd_original_icon_size/2==7);
+ static_assert(osd_icon_center_y-osd_device_icon_size/2==15);
+ static_assert(osd_icon_center_y+osd_original_icon_size/2<osd_main_top);
+ static_assert(osd_main_bottom<osd_secondary_top&&osd_secondary_bottom<int(osd_height));
+ static_assert(osd_icon_center_y+osd_original_icon_size/2<osd_single_top&&osd_single_bottom<int(osd_height));
+ for(unsigned dpi:{96u,120u,144u,192u}){
+  assert(scale(osd_main_top,dpi)>scale(osd_icon_center_y,dpi)+scale(osd_original_icon_size,dpi)/2);
+  assert(scale(osd_main_bottom,dpi)<scale(osd_secondary_top,dpi));
+  assert(scale(osd_secondary_bottom,dpi)<scale(osd_height,dpi));
+  assert(scale(osd_main_bottom-osd_main_top,dpi)>=scale(osd_text_size,dpi));
+ }
  for(unsigned i=0;i<osd_state_count;++i){
   const auto s=static_cast<OsdState>(i);assert(valid_osd_value(s,85));
   const auto p=osd_presentation(s);assert(*p.name);

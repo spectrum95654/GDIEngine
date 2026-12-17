@@ -36,13 +36,13 @@ inline void paint_osd(HDC dc,RECT r,unsigned dpi,OsdState state,int percent,bool
  const auto data=osd_presentation(state);
  wchar_t number[16]{};if(data.numeric)swprintf_s(number,16,L"%d%%",percent);
  const auto text_dpi=static_cast<unsigned>(std::max(1,MulDiv(size,96,osd_width)));
- GdiOwner<HFONT> main_font(create_font(text_dpi,data.numeric?osd_value_size:osd_name_size));
- GdiOwner<HFONT> sub_font;if(*data.subtitle)sub_font.reset(create_font(text_dpi,osd_state_size));
+ // The same regular font is used for both rows, including percentages.
+ GdiOwner<HFONT> font(create_font(text_dpi,osd_text_size));
  const UINT flags=DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX|DT_END_ELLIPSIS;
  const int inset=std::max(1,p(5));
  DrawContext c(dc,text_dpi,t);
- const RECT main_rect{r.left+inset,top+p(*data.subtitle?81:90),r.right-inset,top+p(*data.subtitle?112:131)};
- c.text(main_rect,data.numeric?number:data.name,main_font.get(),t.text,flags);
- if(*data.subtitle)c.text({r.left+inset,top+p(113),r.right-inset,top+p(148)},data.subtitle,sub_font.get(),t.text,flags);
+ const RECT main_rect{r.left+inset,top+p(*data.subtitle?osd_main_top:osd_single_top),r.right-inset,top+p(*data.subtitle?osd_main_bottom:osd_single_bottom)};
+ c.text(main_rect,data.numeric?number:data.name,font.get(),t.text,flags);
+ if(*data.subtitle)c.text({r.left+inset,top+p(osd_secondary_top),r.right-inset,top+p(osd_secondary_bottom)},data.subtitle,font.get(),t.text,flags);
 }
 }

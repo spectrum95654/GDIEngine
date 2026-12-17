@@ -10,8 +10,16 @@ enum class OsdState : unsigned {
 };
 inline constexpr unsigned osd_state_count=static_cast<unsigned>(OsdState::Count);
 inline constexpr unsigned osd_width=156,osd_height=156,osd_radius=7;
-inline constexpr int osd_icon_center_y=48,osd_original_icon_size=70,osd_device_icon_size=58;
-inline constexpr int osd_name_size=font_title,osd_state_size=font_secondary,osd_value_size=font_value;
+// Approved OSD-only metrics; native icon coordinate grids and strokes are unchanged.
+inline constexpr int osd_icon_center_y=55,osd_original_icon_size=96,osd_device_icon_size=80;
+inline constexpr int osd_text_size=font_title;
+// Preserve the public metric names, all using the single OSD font size.
+inline constexpr int osd_name_size=osd_text_size,osd_state_size=osd_text_size,osd_value_size=osd_text_size;
+// Separate centered text bands below the icons. One-line profiles are centered
+// inside the combined text area; other states use two regular-weight lines.
+inline constexpr int osd_main_top=107,osd_main_bottom=124;
+inline constexpr int osd_secondary_top=127,osd_secondary_bottom=144;
+inline constexpr int osd_single_top=116,osd_single_bottom=136;
 struct OsdPresentation {const wchar_t* name;const wchar_t* subtitle;bool numeric;};
 constexpr bool valid_osd(OsdState s) noexcept {return static_cast<unsigned>(s)<osd_state_count;}
 constexpr bool battery_osd_state(OsdState s) noexcept {return s==OsdState::Battery||s==OsdState::BatteryCharging;}

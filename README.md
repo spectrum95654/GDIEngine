@@ -1,4 +1,4 @@
-# GDIEngine v0.8.37 — motor gráfico nativo
+# GDIEngine v0.8.38 — motor gráfico nativo
 
 **By Abel Elias Ledo Amachi** · C++17 · Windows x64 (MSVC) · Win32/GDI + GlyphCanvas · biblioteca estática.
 
@@ -213,3 +213,10 @@ La variante de zonas RGB completamente coloreadas reutiliza `paint_button_surfac
 - `LiveLayoutScope`: activar en el anfitrión mientras procesa `WM_SIZE` entre `WM_ENTERSIZEMOVE` y `WM_EXITSIZEMOVE`. Los controles siguen cambiando tamaño inmediatamente pero se evita el `UpdateWindow` implícito de `MoveWindow(..., TRUE)`. `ChildLayoutBatch` agrupa hermanos independientes y omite geometrías/visibilidad que no cambian; hacer `commit()` antes de consultar los nuevos rectángulos. No deshabilita el redibujo. GDIStudio lo utiliza en el encabezado y la navegación.
 - `paint_frame` compone la zona sucia conservando coordenadas y el clip del destino. Superficie temporal de máximo 4 194 304 píxeles (aprox. 16 MiB a 32 bits en el peor caso, no retenida); si no se puede reservar o excede el límite utiliza dibujo directo. No se añade un bitmap permanente de ventana.
 - Ver `docs/AUDITORIA_v0.8.37.md` para resultados y validación pendiente en Windows x64.
+
+## v0.8.38 — Ajuste de escala OSD
+
+- Se conservan los 19 estados, las geometrías originales y el recuadro de 156 × 156 DIP; iconos Predator/Despl de 96 DIP y batería/ALS de 80 DIP (proporción visual aprobada). Ambos centrados en y=55 DIP, sin deformación.
+- Nombre, estado, porcentaje y OSD genérico de texto: Segoe UI Regular de 14 DIP. Se reutiliza una sola fuente por repintado de OSD. Las bandas de texto se desplazan por debajo de los iconos para impedir solapamientos. Los demás componentes mantienen sus tamaños anteriores.
+- Sin modificaciones de las APIs, temporización, temas, lógica de teclas ni redimensionamiento. No se cambian los trazados originales. Pruebas portátiles de métricas, márgenes y separación a 96/120/144/192 DPI.
+- Validación local: 25 pruebas portátiles C++17 con GCC. Compilación/validación visual con MSVC/Windows aún pendiente.
