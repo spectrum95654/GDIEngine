@@ -1,4 +1,4 @@
-# GDIEngine v0.8.45 — motor gráfico nativo
+# GDIEngine v0.8.46 — motor gráfico nativo
 
 **By Abel Elias Ledo Amachi** · C++17 · Windows x64 (MSVC) · Win32/GDI + GlyphCanvas · biblioteca estática.
 
@@ -267,3 +267,7 @@ La variante de zonas RGB completamente coloreadas reutiliza `paint_button_surfac
 - Selector HSV: objetivo de 190 DIP, separación preferida de 8 DIP, paleta de dos filas y 12 DIP antes de las acciones. Se conservan dimensiones exteriores y botones; los espacios se adaptan al espacio disponible.
 - Slider Win32: geometría común para dibujo y ratón, recorrido limitado al área donde cabe el círculo completo. Se conserva `TB_THUMBTRACK` / `TB_ENDTRACK`, sin temporizadores ni cambios de comportamiento de los consumidores.
 - PredatorNative debe procesar `TB_THUMBTRACK` para aplicar brillo físico durante el arrastre; el motor ya emitía esa notificación.
+
+## v0.8.46 — Catálogo ampliado
+
+76 entradas básicas adicionales; misma geometría nativa y grosor uniforme. Ver [catálogo de nuevos iconos](docs/ACTUALIZACION_v0.8.46.md). Selección individual mediante `GDI_ENGINE_BASIC_GLYPHS`.

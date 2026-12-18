@@ -21,4 +21,11 @@ int studio::benchmark(std::ostream& out){bool failed=false;DibSurface target;if(
  shared.set_cache_budget(saved_budget);shared.clear();specialized(0);const auto before=shared.stats();
  measure(out,failed,"specialized_cache_warm",dpi,2000,specialized);const auto after=shared.stats();
  if(after.hits-before.hits!=20000||after.misses!=before.misses||after.coverage_bytes>saved_budget)failed=true;
- shared.clear();}measure(out,failed,"idle_harness",96,1,[](int){Sleep(1000);});return failed?2:0;}
+ shared.clear();
+ // Compare a complete walk of the old and expanded basic catalogues with equal pass counts.
+ for(unsigned count:{37u,static_cast<unsigned>(Glyph::Count)}){
+  IconWorkspace catalog_cache;const auto walk=[&](int i){for(unsigned j=0;j<count;++j){draw(dc,32,32,size,static_cast<Glyph>(j),i%2?RGB(0,100,180):RGB(40,40,40),RGB(255,255,255),&catalog_cache);}};
+  measure(out,failed,count==37?"catalog_37":"catalog_113",dpi,100,walk);
+  if(catalog_cache.coverage_bytes()>catalog_cache.cache_budget())failed=true;
+ }
+ }measure(out,failed,"idle_harness",96,1,[](int){Sleep(1000);});return failed?2:0;}

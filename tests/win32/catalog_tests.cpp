@@ -8,9 +8,10 @@
 using namespace gdi_engine;
 namespace {
 constexpr int side=128, center=64;
-constexpr int sizes[]={16,20,24,32,40,48,92};
+constexpr int sizes[]={14,16,18,20,24,32,40,48,92};
 constexpr unsigned basics=static_cast<unsigned>(Glyph::Count),predators=static_cast<unsigned>(PredatorGlyph::Count),lists=static_cast<unsigned>(ListGlyph::Count),actions=12;
-static_assert(basics==37&&predators==56&&lists==17&&basics+predators+lists+actions==122);
+static_assert(static_cast<unsigned>(Glyph::Tree)==36&&static_cast<unsigned>(Glyph::Crosshair)==37);
+static_assert(basics==113&&predators==56&&lists==17&&basics+predators+lists+actions==198);
 void render(HDC dc,unsigned family,unsigned i,int n,COLORREF ink,COLORREF paper){
  if(family==0){auto g=static_cast<Glyph>(i);assert(basic_glyph_available(g)&&*glyph_name(g));draw(dc,center,center,n,g,ink,paper);}
  else if(family==1){auto g=static_cast<PredatorGlyph>(i);assert(*predator_glyph_name(g));draw_predator(dc,center,center,n,g,ink,paper,75);}

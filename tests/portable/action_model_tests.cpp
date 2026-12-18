@@ -25,7 +25,7 @@ int main(){
  assert(action_spec(Action::Save).icon==I::Save&&action_spec(Action::Refresh).icon==I::Refresh&&action_spec(Action::Delete).icon==I::Trash);
  for(int n=0;n<12;++n){auto spec=action_spec(static_cast<Action>(n));assert(std::wcslen(spec.label)>0);GeometryProbe p;action_geometry::action_glyph(p,spec.icon);assert(p.ops>0);}
  for(unsigned i=1;i<=static_cast<unsigned>(I::Trash);++i){GeometryProbe p;action_geometry::action_glyph(p,static_cast<I>(i));assert(p.ops>0);}
- for(bool compare:{false,true})for(unsigned n=0;n<=122;++n){auto cap=studio::icon_catalog::capacity(compare),pages=studio::icon_catalog::page_count(n,compare);assert(pages>=1&&pages*cap>=n);assert(pages==1||(pages-1)*cap<n);}
+ for(bool compare:{false,true})for(unsigned n=0;n<=198;++n){auto cap=studio::icon_catalog::capacity(compare),pages=studio::icon_catalog::page_count(n,compare);assert(pages>=1&&pages*cap>=n);assert(pages==1||(pages-1)*cap<n);}
  assert(action_state(true,true,true)==S::Disabled&&action_state(false,true,true)==S::Pressed&&action_state(false,false,true)==S::Hover);
  for(bool dark:{false,true})for(R role:{R::Primary,R::Secondary,R::Danger}){
   auto a=action_palette(dark,role,S::Normal),b=action_palette(dark,role,S::Hover),c=action_palette(dark,role,S::Pressed),d=action_palette(dark,role,S::Disabled);
