@@ -5,8 +5,10 @@
 #include <commctrl.h>
 #include "GDIVisualMetrics.hpp"
 namespace gdi_engine {
-// HWNDs belong to the parent. Fonts are borrowed. The native checkbox and
-// trackbar own input, focus, accessibility and notification behavior.
+// HWNDs belong to the parent. Fonts are borrowed. Native controls retain
+// focus, accessibility and state. Slider drag, wheel and directional keys
+// share the GDI paint path and emit one WM_HSCROLL per changed position.
+// Wheel and arrows respect TBM_SETLINESIZE, Page Up/Down TBM_SETPAGESIZE.
 HWND create_toggle(HWND parent,int id,const wchar_t* label,bool checked=false);
 HWND create_slider(HWND parent,int id,int low,int high,int value);
 HWND create_dropdown(HWND parent,int id,const wchar_t* const* items,int count,int selected);

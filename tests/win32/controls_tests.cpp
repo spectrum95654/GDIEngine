@@ -2,8 +2,9 @@
 #include "GDIChart.hpp"
 #include "GDIStroke.hpp"
 #include <cassert>
+#include <windowsx.h>
 using namespace gdi_engine;
-namespace {int clicks=0,tracks=0,ends=0;LRESULT CALLBACK proc(HWND w,UINT m,WPARAM p,LPARAM l){if(m==WM_COMMAND&&LOWORD(p)==1&&HIWORD(p)==BN_CLICKED)++clicks;if(m==WM_HSCROLL&&LOWORD(p)==TB_THUMBTRACK)++tracks;if(m==WM_HSCROLL&&LOWORD(p)==TB_ENDTRACK)++ends;return DefWindowProcW(w,m,p,l);}}
+namespace {int clicks=0,tracks=0,ends=0,scrolls=0;unsigned last_scroll=0;LRESULT CALLBACK proc(HWND w,UINT m,WPARAM p,LPARAM l){if(m==WM_COMMAND&&LOWORD(p)==1&&HIWORD(p)==BN_CLICKED)++clicks;if(m==WM_HSCROLL){++scrolls;last_scroll=LOWORD(p);}if(m==WM_HSCROLL&&LOWORD(p)==TB_THUMBTRACK)++tracks;if(m==WM_HSCROLL&&LOWORD(p)==TB_ENDTRACK)++ends;return DefWindowProcW(w,m,p,l);}}
 int main(){
     WNDCLASSW wc{};wc.lpfnWndProc=proc;wc.hInstance=GetModuleHandleW(nullptr);wc.lpszClassName=L"GDI.ControlTests";assert(RegisterClassW(&wc));
     auto parent=CreateWindowW(wc.lpszClassName,L"test",WS_OVERLAPPEDWINDOW,0,0,500,400,nullptr,nullptr,wc.hInstance,nullptr);assert(parent);
@@ -56,6 +57,37 @@ int main(){
     assert(tracks==before_tracks+2);assert(GetUpdateRect(slider,nullptr,FALSE));UpdateWindow(slider);
     SendMessageW(slider,WM_LBUTTONUP,0,MAKELPARAM(right,15));
     assert(GetCapture()!=slider&&ends==1&&slider_value(slider)==300);
+    // Own wheel/key input without duplicate native notification or painting.
+    SendMessageW(slider,TBM_SETLINESIZE,0,3);SendMessageW(slider,TBM_SETPAGESIZE,0,11);
+    set_slider(slider,50);UpdateWindow(slider);ValidateRect(parent,nullptr);
+    const int before_input=scrolls;
+    auto wheel=[&](UINT message,int delta){SendMessageW(slider,message,MAKEWPARAM(0,static_cast<WORD>(delta)),0);};
+    auto key=[&](WPARAM k){SendMessageW(slider,WM_KEYDOWN,k,0);SendMessageW(slider,WM_KEYUP,k,0);};
+    wheel(WM_MOUSEWHEEL,60);assert(slider_value(slider)==50&&scrolls==before_input&&!GetUpdateRect(slider,nullptr,FALSE));
+    wheel(WM_MOUSEHWHEEL,60);assert(slider_value(slider)==50&&scrolls==before_input);
+    // Independent axes, and style updates must preserve pending wheel fractions.
+    assert(set_slider_style(slider,{false,true}));assert(set_slider_style(slider,{true,false}));UpdateWindow(slider);
+    wheel(WM_MOUSEWHEEL,60);assert(slider_value(slider)==53&&scrolls==before_input+1&&last_scroll==TB_LINEDOWN);
+    assert(GetUpdateRect(slider,nullptr,FALSE)&&!GetUpdateRect(parent,nullptr,FALSE));UpdateWindow(slider);
+    wheel(WM_MOUSEHWHEEL,60);assert(slider_value(slider)==56&&scrolls==before_input+2);
+    wheel(WM_MOUSEWHEEL,-240);assert(slider_value(slider)==50&&scrolls==before_input+3&&last_scroll==TB_LINEUP);
+    wheel(WM_MOUSEHWHEEL,-120);assert(slider_value(slider)==47&&scrolls==before_input+4);
+    key(VK_UP);key(VK_RIGHT);assert(slider_value(slider)==53&&scrolls==before_input+6);
+    key(VK_DOWN);key(VK_LEFT);assert(slider_value(slider)==47&&scrolls==before_input+8);
+    key(VK_PRIOR);assert(slider_value(slider)==58&&scrolls==before_input+9);
+    key(VK_NEXT);assert(slider_value(slider)==47&&scrolls==before_input+10);
+    key(VK_HOME);assert(slider_value(slider)==-20&&scrolls==before_input+11);
+    wheel(WM_MOUSEWHEEL,-120);key(VK_LEFT);assert(slider_value(slider)==-20&&scrolls==before_input+11);
+    key(VK_END);assert(slider_value(slider)==300&&scrolls==before_input+12);
+    wheel(WM_MOUSEWHEEL,120);key(VK_RIGHT);assert(slider_value(slider)==300&&scrolls==before_input+12);
+    wheel(WM_MOUSEWHEEL,-60);EnableWindow(slider,FALSE);wheel(WM_MOUSEWHEEL,-120);key(VK_LEFT);
+    assert(slider_value(slider)==300&&scrolls==before_input+12);EnableWindow(slider,TRUE);
+    wheel(WM_MOUSEWHEEL,-60);assert(slider_value(slider)==300&&scrolls==before_input+12);
+    wheel(WM_MOUSEWHEEL,-60);assert(slider_value(slider)==297&&scrolls==before_input+13);
+    // Dirty surface after wheel motion must equal a fresh full rendering.
+    SendMessageW(slider,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(surface.dc()),PRF_CLIENT);
+    {DibSurface fresh;assert(fresh.ensure(nullptr,400));SendMessageW(slider,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(fresh.dc()),PRF_CLIENT);GdiFlush();
+    for(int y=0;y<30;++y)for(int x=0;x<250;++x)assert(GetPixel(surface.dc(),x,y)==GetPixel(fresh.dc(),x,y));}
     assert(set_dropdown_theme(drop,theme));
     SendMessageW(drop,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(surface.dc()),PRF_CLIENT);
     GdiFlush();HIGHCONTRASTW hc{sizeof(hc)};if(SystemParametersInfoW(SPI_GETHIGHCONTRAST,sizeof(hc),&hc,0)&&!(hc.dwFlags&HCF_HIGHCONTRASTON))assert(GetPixel(surface.dc(),120,5)==theme.surface);

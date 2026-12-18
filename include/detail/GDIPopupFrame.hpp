@@ -1,12 +1,20 @@
 #pragma once
 #include "GDITheme.hpp"
+#include <climits>
 namespace gdi_engine::detail {
 inline int popup_diameter(unsigned dpi,int w,int h) noexcept {
  return std::max(1,std::min({scale(2*popup_radius,dpi),w,h}));
 }
 inline HRGN popup_region(int w,int h,unsigned dpi) noexcept {
  if(w<=0||h<=0)return nullptr;
- int d=popup_diameter(dpi,w,h);return CreateRoundRectRgn(0,0,w,h,d,d);
+ // GDI rounded regions omit the last right/bottom pixel with the unadjusted
+ // bounding rectangle. Include those pixels; clip to the client dimensions.
+ if(w>=INT_MAX||h>=INT_MAX)return nullptr;
+ int d=popup_diameter(dpi,w,h);
+ auto r=CreateRoundRectRgn(0,0,w+1,h+1,d,d);if(!r)return nullptr;
+ auto clip=CreateRectRgn(0,0,w,h);if(!clip){DeleteObject(r);return nullptr;}
+ const auto ok=CombineRgn(r,r,clip,RGN_AND);DeleteObject(clip);
+ if(ok==ERROR){DeleteObject(r);return nullptr;}return r;
 }
 inline bool shape_popup(HWND h,int w,int ht,unsigned dpi) noexcept {
  auto r=popup_region(w,ht,dpi);if(!r)return false;

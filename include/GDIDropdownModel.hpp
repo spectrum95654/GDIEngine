@@ -40,6 +40,20 @@ constexpr AnchoredPopupPlacement anchored_popup(Box work,Box anchor,int width,in
 }
 
 namespace gdi_engine {
+// Placement for a rectangular interactive panel. Dimensions and work area
+// are physical pixels; prefer one side without overlapping the anchor.
+constexpr Box popup_panel_bounds(Box work,Box anchor,int width,int height,int gap,bool right_align=true,bool prefer_above=false) noexcept {
+ if(!valid_layout_box(work)||!valid_layout_box(anchor)||work.width<=0||work.height<=0||width<=0||height<=0)return {};
+ width=std::min(width,work.width);height=std::min(height,work.height);gap=std::max(0,gap);
+ const auto top=static_cast<std::int64_t>(work.y),bottom=top+work.height;
+ const auto above=static_cast<std::int64_t>(anchor.y)-gap-top;
+ const auto below=bottom-(static_cast<std::int64_t>(anchor.y)+anchor.height+gap);
+ const bool up=prefer_above?(above>=height||above>=below):(below<height&&above>below);
+ const auto x=right_align?static_cast<std::int64_t>(anchor.x)+anchor.width-width:anchor.x;
+ const auto y=up?static_cast<std::int64_t>(anchor.y)-gap-height:static_cast<std::int64_t>(anchor.y)+anchor.height+gap;
+ return {static_cast<int>(std::clamp(x,static_cast<std::int64_t>(work.x),static_cast<std::int64_t>(work.x)+work.width-width)),
+         static_cast<int>(std::clamp(y,top,bottom-height)),width,height};
+}
 // Action-menu rows: a single set of physical metrics, shared by paint, hit-test
 // and cascading placement. The dropdown combo keeps its own existing geometry.
 struct PopupRowMetrics {

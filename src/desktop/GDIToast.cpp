@@ -1,5 +1,6 @@
 // Generalized from EliteHotkeys v0.2.40 Osd.cpp, by Abel Elias Ledo Amachi.
 #include "GDIToast.hpp"
+#include "detail/GDIPopupFrame.hpp"
 #include "GDIResources.hpp"
 #include "GDIOsdPosition.hpp"
 #include "GDIOsd.hpp"
@@ -103,7 +104,7 @@ bool measure_notice(HWND owner,HFONT titleFont,HFONT bodyFont,const wchar_t* tit
 void FloatingNotice::layout() noexcept {
  if(!hwnd_)return;RECT r{};GetClientRect(hwnd_,&r);auto p=[&](int n){return scale(n,dpi_);};const bool anchored=config_.position==NoticePosition::Anchored;int tip=anchored?p(7):0,top=above_?0:tip,bottom=r.bottom-(above_?tip:0);
  place(close_,r.right-p(34),top+p(4),p(30),p(28));if(action_)place(action_,r.right-p(126),bottom-p(36),p(116),p(28));
- auto region=CreateRoundRectRgn(0,top,r.right,bottom,p(16),p(16));if(region&&anchored){POINT pts[]={{arrow_x_-p(6),above_?bottom-1:top},{arrow_x_,above_?r.bottom-1:0},{arrow_x_+p(6),above_?bottom-1:top}};GdiOwner<HRGN> arrow(CreatePolygonRgn(pts,3,WINDING));if(arrow)CombineRgn(region,region,arrow.get(),RGN_OR);}
+ auto region=detail::popup_region(r.right,bottom-top,dpi_);if(region)OffsetRgn(region,0,top);if(region&&anchored){POINT pts[]={{arrow_x_-p(6),above_?bottom-1:top},{arrow_x_,above_?r.bottom-1:0},{arrow_x_+p(6),above_?bottom-1:top}};GdiOwner<HRGN> arrow(CreatePolygonRgn(pts,3,WINDING));if(arrow)CombineRgn(region,region,arrow.get(),RGN_OR);}
  if(region&&!SetWindowRgn(hwnd_,region,FALSE))DeleteObject(region);
 }
 RECT FloatingNotice::progress_bounds() const noexcept {
@@ -115,8 +116,8 @@ RECT FloatingNotice::progress_bounds() const noexcept {
 }
 void FloatingNotice::paint(HDC dc) noexcept {
  if(!dc)return;RECT r{};GetClientRect(hwnd_,&r);auto t=theme_for_window(owner_);auto p=[&](int n){return scale(n,dpi_);};DrawContext c(dc,dpi_,t);const bool anchored=config_.position==NoticePosition::Anchored;int tip=anchored?p(7):0,top=above_?0:tip,bottom_edge=r.bottom-(above_?tip:0);RECT body{0,top,r.right,bottom_edge};
- c.background(r);if(!smooth_controls::rounded_frame(dc,body,p(8),t.background,t.surface,t.border))rounded(dc,body,p(16),t.surface,t.border);
- if(anchored){DcState guard(dc);if(guard){SelectObject(dc,GetStockObject(DC_BRUSH));SelectObject(dc,GetStockObject(DC_PEN));SetDCBrushColor(dc,t.surface);SetDCPenColor(dc,t.border);int y=above_?bottom_edge-1:top;POINT pts[]={{arrow_x_-p(6),y},{arrow_x_,above_?r.bottom-1:0},{arrow_x_+p(6),y}};Polygon(dc,pts,3);fill(dc,{arrow_x_-p(6)+1,y,arrow_x_+p(6),y+1},t.surface);}}
+ c.background(r);detail::paint_popup_surface(dc,body,dpi_,t);
+ if(anchored){DcState guard(dc);if(guard){SelectObject(dc,GetStockObject(DC_BRUSH));SelectObject(dc,GetStockObject(DC_PEN));SetDCBrushColor(dc,t.surface);SetDCPenColor(dc,detail::popup_edge_color(t));int y=above_?bottom_edge-1:top;POINT pts[]={{arrow_x_-p(6),y},{arrow_x_,above_?r.bottom-1:0},{arrow_x_+p(6),y}};Polygon(dc,pts,3);fill(dc,{arrow_x_-p(6)+1,y,arrow_x_+p(6),y+1},t.surface);}}
  auto ink=notice_ink(t,config_.kind);if(config_.icon)DrawIconEx(dc,p(10),top+p(7),config_.icon,p(26),p(26),0,nullptr,DI_NORMAL);else detail::notice_icon(dc,{p(12),top+p(13),p(34),top+p(35)},config_.kind,ink,t.surface);
  c.text({p(44),top+p(7),r.right-p(42),top+p(36)},title_,title_font_.get(),t.text);
  int bottom=bottom_edge-p(action_?42:12);if(config_.progress>=0)bottom-=p(12);

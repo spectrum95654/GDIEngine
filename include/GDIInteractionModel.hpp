@@ -9,6 +9,20 @@ constexpr int stepped_value(int value,int minimum,int maximum,int step,int direc
     const auto next=static_cast<std::int64_t>(base)+(direction>0?static_cast<std::int64_t>(step):-static_cast<std::int64_t>(step));
     return static_cast<int>(std::clamp(next,static_cast<std::int64_t>(minimum),static_cast<std::int64_t>(maximum)));
 }
+// Accumulate precision-wheel deltas independently per axis. A full detent
+// is 120 units; opposite partial deltas cancel without changing the value.
+struct WheelStep { int steps=0,remainder=0; };
+constexpr WheelStep wheel_step(int remainder,int delta) noexcept {
+    const auto total=static_cast<std::int64_t>(std::clamp(remainder,-119,119))+delta;
+    return {static_cast<int>(total/120),static_cast<int>(total%120)};
+}
+// One line per detent, with a single saturating update for multi-detent events.
+constexpr int slider_steps(int value,int minimum,int maximum,int line,int steps) noexcept {
+    if(minimum>maximum||line<=0||steps==0)return value;
+    const auto next=static_cast<std::int64_t>(std::clamp(value,minimum,maximum))+
+        static_cast<std::int64_t>(line)*steps;
+    return static_cast<int>(std::clamp(next,static_cast<std::int64_t>(minimum),static_cast<std::int64_t>(maximum)));
+}
 // Return -1 if no selectable item; from -1, Up starts at the last row.
 template<class Valid> constexpr int menu_step(int count,int from,int direction,Valid valid) noexcept {
     if(count<=0||!direction)return -1;

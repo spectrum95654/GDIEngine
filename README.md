@@ -1,4 +1,4 @@
-# GDIEngine v0.8.44 — motor gráfico nativo
+# GDIEngine v0.8.45 — motor gráfico nativo
 
 **By Abel Elias Ledo Amachi** · C++17 · Windows x64 (MSVC) · Win32/GDI + GlyphCanvas · biblioteca estática.
 
@@ -254,6 +254,13 @@ La variante de zonas RGB completamente coloreadas reutiliza `paint_button_surfac
 - Trazo común de 1/20 del tamaño del icono, conservando las coordenadas originales mediante una escala lógica de 20. OSD y emblemas excluidos.
 - Supresión del dibujo nativo intermedio del botón switch durante cambios de estado; repintado local diferido.
 - Pruebas de regresión para transiciones del switch y exclusiones del trazo. Validación visual y compilación MSVC pendientes.
+
+## v0.8.45 — Entrada unificada del slider y borde de popups
+
+- Rueda vertical/horizontal y teclado: pintura GDI propia, sin renderizado intermedio del Trackbar. Rueda positiva, derecha y arriba incrementan; rueda negativa, izquierda y abajo decrementan. Se acumulan deltas parciales por eje y se respeta `TBM_SETLINESIZE`. Page Up/Down respetan `TBM_SETPAGESIZE`; Home/End llevan a los extremos. Un `WM_HSCROLL` por cambio efectivo, sin notificación redundante al alcanzar un límite.
+- Región de menús y ComboBox ajustada al último píxel derecho e inferior; avisos flotantes reutilizan el borde y la región comunes. Radio, padding y espesor se conservan.
+- Panel interactivo `show_popup_panel`: aloja controles nativos y callbacks de aplicación, reutiliza marco y región, se ajusta al monitor, conserva el foco al abrir un menú hijo y se cierra con Escape o al perder la activación. La aplicación conserva la lógica del contenido y scroll. No redimensiona la ventana anfitriona.
+- Sin nuevos timers, procesos o dependencias. Las pruebas de Windows están incluidas; la validación visual requiere Windows x64.
 
 ## v0.8.44 — Selector de colores y extremos del slider
 

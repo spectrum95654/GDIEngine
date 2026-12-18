@@ -11,6 +11,22 @@ int main(){
  assert(stepped_value(100,0,10,2,-1)==8);
  assert(stepped_value(3,10,0,1,1)==3);
  assert(stepped_value(3,0,10,0,1)==3);
+ // Precision wheel: partial input, reversals, multi-detent and saturation.
+ auto delta=wheel_step(0,30);assert(delta.steps==0&&delta.remainder==30);
+ delta=wheel_step(delta.remainder,89);assert(delta.steps==0&&delta.remainder==119);
+ delta=wheel_step(delta.remainder,1);assert(delta.steps==1&&delta.remainder==0);
+ delta=wheel_step(-90,-50);assert(delta.steps==-1&&delta.remainder==-20);
+ delta=wheel_step(delta.remainder,20);assert(delta.steps==0&&delta.remainder==0);
+ delta=wheel_step(60,-60);assert(delta.steps==0&&delta.remainder==0);
+ delta=wheel_step(20,350);assert(delta.steps==3&&delta.remainder==10);
+ delta=wheel_step(0,INT_MIN);assert(delta.remainder>-120&&delta.remainder<=0);
+ assert(slider_steps(50,0,100,1,1)==51);
+ assert(slider_steps(50,0,100,5,-2)==40);
+ assert(slider_steps(98,0,100,5,2)==100);
+ assert(slider_steps(2,0,100,5,-2)==0);
+ assert(slider_steps(INT_MAX,INT_MIN,INT_MAX,INT_MAX,INT_MAX)==INT_MAX);
+ assert(slider_steps(INT_MIN,INT_MIN,INT_MAX,INT_MAX,INT_MIN)==INT_MIN);
+ assert(slider_steps(0,INT_MIN,INT_MAX,INT_MAX,-2)==INT_MIN);
  auto valid=[](int i){return i==1||i==4;};
  assert(menu_step(5,-1,1,valid)==1);
  assert(menu_step(5,-1,-1,valid)==4);

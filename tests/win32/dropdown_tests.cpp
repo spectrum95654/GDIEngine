@@ -7,7 +7,9 @@
 #include <cassert>
 #include "GDIResources.hpp"
 using namespace gdi_engine;
-static void assert_rounded(HWND h){RECT r{};assert(GetClientRect(h,&r));GdiOwner<HRGN> region(CreateRectRgn(0,0,0,0));assert(region&&GetWindowRgn(h,region.get())!=ERROR);assert(!PtInRegion(region.get(),0,0));assert(!PtInRegion(region.get(),r.right-1,0));assert(!PtInRegion(region.get(),0,r.bottom-1));assert(!PtInRegion(region.get(),r.right-1,r.bottom-1));assert(PtInRegion(region.get(),r.right/2,r.bottom/2));}
+static void assert_rounded(HWND h){RECT r{};assert(GetClientRect(h,&r));GdiOwner<HRGN> region(CreateRectRgn(0,0,0,0));assert(region&&GetWindowRgn(h,region.get())!=ERROR);assert(!PtInRegion(region.get(),0,0));assert(!PtInRegion(region.get(),r.right-1,0));assert(!PtInRegion(region.get(),0,r.bottom-1));assert(!PtInRegion(region.get(),r.right-1,r.bottom-1));assert(PtInRegion(region.get(),r.right/2,r.bottom/2));
+ assert(PtInRegion(region.get(),r.right/2,0)&&PtInRegion(region.get(),r.right/2,r.bottom-1));
+ assert(PtInRegion(region.get(),0,r.bottom/2)&&PtInRegion(region.get(),r.right-1,r.bottom/2));}
 
 namespace {int changed=0;LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){if(m==WM_COMMAND&&HIWORD(w)==CBN_SELCHANGE)++changed;return DefWindowProcW(h,m,w,l);}
 HWND find_popup(HWND owner){for(HWND h=GetWindow(owner,GW_HWNDFIRST);h;h=GetWindow(h,GW_HWNDNEXT)){wchar_t name[64]{};GetClassNameW(h,name,64);if(GetWindow(h,GW_OWNER)==owner&&lstrcmpW(name,L"GDIEngine.DropdownPopup")==0)return h;}return nullptr;}}

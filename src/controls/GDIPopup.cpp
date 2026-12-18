@@ -88,6 +88,81 @@ unsigned popup_context_menu(HWND anchor,POINT screen,const PopupItem* items,int 
 unsigned popup_cascade(HWND anchor,const PopupItem* items,int count,bool align) noexcept {Cascade cascade;return popup_impl(anchor,items,count,align,nullptr,&cascade);}
 unsigned popup_context_cascade(HWND anchor,POINT screen,const PopupItem* items,int count) noexcept {Cascade cascade;return popup_impl(anchor,items,count,false,&screen,&cascade);}
 namespace {
+constexpr wchar_t panel_class[]=L"GDIEngine.InteractivePopup";
+struct PanelState {
+ const PopupPanelConfig& config;unsigned dpi;Theme theme;bool initialized=false,attempted=false,done=false,opening=true;
+};
+RECT panel_content(HWND h,unsigned dpi) noexcept {
+ RECT r{};GetClientRect(h,&r);const int inset=popup_content_inset(dpi);InflateRect(&r,-inset,-inset);return r;
+}
+// Owned nested menus/ComboBoxes are part of this panel's focus family.
+bool panel_family(HWND panel,HWND target) noexcept {
+ if(!target)return false;
+ if(target==panel||IsChild(panel,target))return true;
+ auto root=GetAncestor(target,GA_ROOT);
+ for(unsigned i=0;root&&i<32;++i,root=GetWindow(root,GW_OWNER))if(root==panel)return true;
+ return false;
+}
+void panel_dismiss(HWND h,PanelState& s) noexcept {
+ s.done=true;PostMessageW(h,WM_NULL,0,0); // wake a blocked nested GetMessage, no timer
+}
+void panel_paint(HWND h,HDC dc,PanelState& s) noexcept {
+ if(!dc)return;RECT r{};GetClientRect(h,&r);detail::paint_popup_surface(dc,r,s.dpi,s.theme);
+ if(s.initialized&&s.config.paint){auto content=panel_content(h,s.dpi);DcState clip(dc);if(clip&&content.right>content.left&&content.bottom>content.top){IntersectClipRect(dc,content.left,content.top,content.right,content.bottom);s.config.paint(dc,content,s.dpi,s.theme,s.config.context);}}
+}
+LRESULT CALLBACK panel_proc(HWND h,UINT m,WPARAM w,LPARAM l){
+ auto s=reinterpret_cast<PanelState*>(GetWindowLongPtrW(h,GWLP_USERDATA));
+ if(m==WM_NCCREATE){s=static_cast<PanelState*>(reinterpret_cast<CREATESTRUCTW*>(l)->lpCreateParams);SetWindowLongPtrW(h,GWLP_USERDATA,reinterpret_cast<LONG_PTR>(s));return TRUE;}
+ if(!s)return DefWindowProcW(h,m,w,l);
+ if(m==gdi_engine_theme_changed()&&m){s->theme=effective_window_theme(w!=0);set_container_background(h,s->theme.surface);InvalidateRect(h,nullptr,FALSE);}
+ switch(m){
+ case WM_ERASEBKGND:return 1;
+ case WM_PAINT:{PaintScope p(h);paint_frame(h,p.dc(),[&](HDC dc){panel_paint(h,dc,*s);});return 0;}
+ case WM_PRINTCLIENT:panel_paint(h,reinterpret_cast<HDC>(w),*s);return 0;
+ case WM_ACTIVATE:if(LOWORD(w)==WA_INACTIVE&&!s->opening&&!panel_family(h,reinterpret_cast<HWND>(l)))panel_dismiss(h,*s);break;
+ case WM_CLOSE:case WM_DPICHANGED:panel_dismiss(h,*s);return 0;
+ case WM_KEYDOWN:if(w==VK_ESCAPE){panel_dismiss(h,*s);return 0;}break;
+ case WM_DESTROY:s->initialized=false;if(s->attempted){s->attempted=false;if(s->config.destroy)s->config.destroy(h,s->config.context);}set_container_background(h,CLR_INVALID);break;
+ case WM_NCDESTROY:s->done=true;SetWindowLongPtrW(h,GWLP_USERDATA,0);return DefWindowProcW(h,m,w,l);
+ default:break;
+ }
+ LRESULT result=0;if(s->initialized&&s->config.message&&s->config.message(h,m,w,l,result,s->config.context))return result;
+ return DefWindowProcW(h,m,w,l);
+}
+}
+bool is_popup_panel(HWND h) noexcept {wchar_t cls[80]{};return h&&GetClassNameW(h,cls,80)&&lstrcmpW(cls,panel_class)==0;}
+bool show_popup_panel(HWND anchor,const PopupPanelConfig& cfg) noexcept {
+ if(!anchor||!IsWindow(anchor)||GetWindowThreadProcessId(anchor,nullptr)!=GetCurrentThreadId()||!cfg.initialize||cfg.width<16||cfg.height<16||cfg.width>4096||cfg.height>4096)return false;
+ const auto dpi=window_dpi(anchor);RECT a{};if(!GetWindowRect(anchor,&a))return false;
+ MONITORINFO mi{sizeof(mi)};if(!GetMonitorInfoW(MonitorFromWindow(anchor,MONITOR_DEFAULTTONEAREST),&mi))return false;
+ const auto b=popup_panel_bounds({int(mi.rcWork.left),int(mi.rcWork.top),int(mi.rcWork.right-mi.rcWork.left),int(mi.rcWork.bottom-mi.rcWork.top)},
+  {int(a.left),int(a.top),int(a.right-a.left),int(a.bottom-a.top)},scale(cfg.width,dpi),scale(cfg.height,dpi),scale(standard_visual_metrics.gap,dpi),cfg.right_align,cfg.prefer_above);
+ const int inset=popup_content_inset(dpi);if(b.width<=2*inset||b.height<=2*inset)return false;
+ WNDCLASSW wc{};wc.lpfnWndProc=panel_proc;wc.hInstance=GetModuleHandleW(nullptr);wc.hCursor=LoadCursorW(nullptr,IDC_ARROW);wc.lpszClassName=panel_class;
+ if(!RegisterClassW(&wc)&&GetLastError()!=ERROR_CLASS_ALREADY_EXISTS)return false;
+ auto owner=GetAncestor(anchor,GA_ROOT),old_focus=GetFocus();PanelState s{cfg,dpi,theme_for_window(anchor)};
+ auto h=CreateWindowExW(WS_EX_TOOLWINDOW|WS_EX_CONTROLPARENT,panel_class,cfg.title?cfg.title:L"",WS_POPUP|WS_CLIPCHILDREN,b.x,b.y,b.width,b.height,owner,nullptr,wc.hInstance,&s);if(!h)return false;
+ if(!detail::shape_popup(h,b.width,b.height,dpi)||!set_container_background(h,s.theme.surface)){DestroyWindow(h);return false;}
+ s.attempted=true;const bool initialized=cfg.initialize(h,panel_content(h,dpi),dpi,cfg.context);
+ if(!initialized||!IsWindow(h)||s.done){if(IsWindow(h))DestroyWindow(h);return false;}
+ s.initialized=true;ShowWindow(h,SW_SHOW);if(!IsWindow(h))return true;
+ if(auto first=GetNextDlgTabItem(h,nullptr,FALSE))SetFocus(first);else SetFocus(h);s.opening=false;
+ MSG msg{};while(!s.done&&IsWindow(h)&&IsWindow(anchor)){
+  const int rc=GetMessageW(&msg,nullptr,0,0);if(rc<=0){if(rc==0)PostQuitMessage(static_cast<int>(msg.wParam));break;}if(s.done||!IsWindow(h))break;
+  const bool own=panel_family(h,msg.hwnd);
+  const bool direct=msg.hwnd==h||IsChild(h,msg.hwnd);
+  // Escape/Tab in an asynchronously opened ComboBox belong to that popup,
+  // not to its containing panel. The child handles and restores its own focus.
+  if((msg.message==WM_KEYDOWN||msg.message==WM_SYSKEYDOWN)&&msg.wParam==VK_ESCAPE&&direct)break;
+  if(!own&&(msg.message==WM_LBUTTONDOWN||msg.message==WM_RBUTTONDOWN||msg.message==WM_MBUTTONDOWN||msg.message==WM_NCLBUTTONDOWN||msg.message==WM_NCRBUTTONDOWN))break;
+  update_focus_input(msg);if(!direct||!IsDialogMessageW(h,&msg)){TranslateMessage(&msg);DispatchMessageW(&msg);}
+  if(IsWindow(h)&&!panel_family(h,GetActiveWindow()))break;
+ }
+ s.opening=true;if(IsWindow(h))DestroyWindow(h);
+ if(IsWindow(owner)&&GetActiveWindow()==owner){auto target=IsWindow(old_focus)&&IsWindowEnabled(old_focus)?old_focus:anchor;if(IsWindow(target)&&IsWindowEnabled(target))SetFocus(target);}
+ return true;
+}
+namespace {
 constexpr UINT_PTR multi_id=0x5A3;
 struct Multi {std::vector<std::wstring> labels;std::vector<unsigned char> checked;bool open=false,hot=false;};
 LRESULT CALLBACK multi_proc(HWND,UINT,WPARAM,LPARAM,UINT_PTR,DWORD_PTR);

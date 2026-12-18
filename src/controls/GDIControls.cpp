@@ -5,6 +5,7 @@
 #include <memory>
 #include <windowsx.h>
 #include "GDISmoothControls.hpp"
+#include "GDIInteractionModel.hpp"
 namespace gdi_engine {
 namespace {
 HWND child(HWND parent,int id,const wchar_t* klass,const wchar_t* label,DWORD style){
@@ -14,6 +15,20 @@ HWND child(HWND parent,int id,const wchar_t* klass,const wchar_t* label,DWORD st
 }
 constexpr UINT_PTR toggle_subclass_id=1;
 constexpr UINT_PTR slider_id=0x5E8;
+// Low bits retain the existing filled/hover/surface flags. Store signed
+// wheel remainders in two disjoint bytes of the subclass data, no heap/timer.
+constexpr unsigned wheel_vertical_shift=8,wheel_horizontal_shift=16;
+constexpr int wheel_remainder(DWORD_PTR flags,unsigned shift) noexcept {
+ const auto byte=static_cast<unsigned>((flags>>shift)&0xff);
+ return byte&0x80?-static_cast<int>(byte&0x7f):static_cast<int>(byte);
+}
+constexpr DWORD_PTR with_wheel_remainder(DWORD_PTR flags,unsigned shift,int remainder) noexcept {
+ const auto byte=static_cast<DWORD_PTR>(remainder<0?0x80-remainder:remainder);
+ return (flags&~(DWORD_PTR(0xff)<<shift))|(byte<<shift);
+}
+constexpr bool slider_key(WPARAM w) noexcept {
+ switch(w){case VK_LEFT:case VK_RIGHT:case VK_UP:case VK_DOWN:case VK_PRIOR:case VK_NEXT:case VK_HOME:case VK_END:return true;default:return false;}
+}
 SliderTrack track_geometry(HWND h) noexcept {
  RECT client{},channel{},thumb{};GetClientRect(h,&client);
  SendMessageW(h,TBM_GETCHANNELRECT,0,reinterpret_cast<LPARAM>(&channel));
@@ -25,12 +40,48 @@ LRESULT CALLBACK slider_proc(HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,DWORD_P
  if(m==WM_ERASEBKGND)return 1;
  // Native trackbar mouse painting can bypass WM_PAINT. Keep its range/position API,
  // but own the drag and never request the native redraw path during movement.
- auto move=[&](int x){const auto channel=track_geometry(h);
+ // Keep all position updates on the same invalidation/notification path.
+ // Read TBM_GETPOS in the parent for signed or full-width values.
+ auto change=[&](int next,unsigned code){
+  if(next==static_cast<int>(SendMessageW(h,TBM_GETPOS,0,0)))return;
+  SendMessageW(h,TBM_SETPOS,FALSE,next);if(!IsWindow(h))return;
+  SendMessageW(GetParent(h),WM_HSCROLL,MAKEWPARAM(code,next),reinterpret_cast<LPARAM>(h));
+ };
+ if(m==WM_MOUSEWHEEL||m==WM_MOUSEHWHEEL){
+  if(!IsWindowEnabled(h))return 0;
+  const unsigned shift=m==WM_MOUSEWHEEL?wheel_vertical_shift:wheel_horizontal_shift;
+  const auto wheel=wheel_step(wheel_remainder(ref,shift),GET_WHEEL_DELTA_WPARAM(w));
+  if(!SetWindowSubclass(h,slider_proc,id,with_wheel_remainder(ref,shift,wheel.remainder)))return 0;
+  if(wheel.steps){
+   const int lo=static_cast<int>(SendMessageW(h,TBM_GETRANGEMIN,0,0)),hi=static_cast<int>(SendMessageW(h,TBM_GETRANGEMAX,0,0));
+   const int line=std::max(1,static_cast<int>(SendMessageW(h,TBM_GETLINESIZE,0,0)));
+   change(slider_steps(static_cast<int>(SendMessageW(h,TBM_GETPOS,0,0)),lo,hi,line,wheel.steps),wheel.steps>0?TB_LINEDOWN:TB_LINEUP);
+  }
+  return 0;
+ }
+ if(m==WM_GETDLGCODE&&l){const auto* msg=reinterpret_cast<const MSG*>(l);if((msg->message==WM_KEYDOWN||msg->message==WM_KEYUP)&&slider_key(msg->wParam))return DLGC_WANTMESSAGE|DLGC_WANTARROWS;}
+ if((m==WM_KEYDOWN||m==WM_KEYUP)&&slider_key(w)){
+  if(m==WM_KEYDOWN&&IsWindowEnabled(h)){
+   const int lo=static_cast<int>(SendMessageW(h,TBM_GETRANGEMIN,0,0)),hi=static_cast<int>(SendMessageW(h,TBM_GETRANGEMAX,0,0));
+   if(w==VK_HOME)change(lo,TB_TOP);
+   else if(w==VK_END)change(hi,TB_BOTTOM);
+   else {
+    const bool increase=w==VK_RIGHT||w==VK_UP||w==VK_PRIOR;
+    const bool page=w==VK_PRIOR||w==VK_NEXT;
+    const int step=std::max(1,static_cast<int>(SendMessageW(h,page?TBM_GETPAGESIZE:TBM_GETLINESIZE,0,0)));
+    change(slider_steps(static_cast<int>(SendMessageW(h,TBM_GETPOS,0,0)),lo,hi,step,increase?1:-1),page?(increase?TB_PAGEDOWN:TB_PAGEUP):(increase?TB_LINEDOWN:TB_LINEUP));
+   }
+  }
+  return 0;
+ }
+ if(m==WM_ENABLE&&!w)SetWindowSubclass(h,slider_proc,id,ref&DWORD_PTR(7));
+ auto move=[&](int x){if(!IsWindowEnabled(h))return;const auto channel=track_geometry(h);
   const int lo=static_cast<int>(SendMessageW(h,TBM_GETRANGEMIN,0,0)),hi=static_cast<int>(SendMessageW(h,TBM_GETRANGEMAX,0,0));
   const int width=channel.right-channel.left;if(width<=0||hi<=lo)return;
   const int next=slider_value_at(x-static_cast<int>(channel.left),lo,hi,width);
-  if(next!=static_cast<int>(SendMessageW(h,TBM_GETPOS,0,0))){SendMessageW(h,TBM_SETPOS,FALSE,next);if(!IsWindow(h))return;SendMessageW(GetParent(h),WM_HSCROLL,MAKEWPARAM(TB_THUMBTRACK,next),reinterpret_cast<LPARAM>(h));}
+  change(next,TB_THUMBTRACK);
  };
+ if((m==WM_LBUTTONDOWN||m==WM_LBUTTONDBLCLK)&&!IsWindowEnabled(h))return 0;
  if((m==WM_LBUTTONDOWN||m==WM_LBUTTONDBLCLK)&&IsWindowEnabled(h)){SetFocus(h);if(!IsWindow(h))return 0;SetCapture(h);if(GetCapture()==h){InvalidateRect(h,nullptr,FALSE);move(GET_X_LPARAM(l));}return 0;}
  if(m==WM_MOUSEMOVE&&GetCapture()==h){move(GET_X_LPARAM(l));return 0;}
  if(m==WM_LBUTTONUP&&GetCapture()==h){move(GET_X_LPARAM(l));if(IsWindow(h)){ReleaseCapture();if(IsWindow(h)){InvalidateRect(h,nullptr,FALSE);SendMessageW(GetParent(h),WM_HSCROLL,MAKEWPARAM(TB_ENDTRACK,0),reinterpret_cast<LPARAM>(h));}}return 0;}
