@@ -36,3 +36,11 @@ void heatmap_chart(HDC,RECT,unsigned,const Theme&,const double*,int rows,int col
 void stacked_chart(HDC,RECT,unsigned,const Theme&,const double*,int bars,int series,const COLORREF*,double maximum) noexcept;
 void histogram_chart(HDC,RECT,unsigned,const Theme&,const double*,std::size_t,double maximum,COLORREF=CLR_INVALID) noexcept;
 }
+
+#include "GDITechnicalModel.hpp"
+namespace gdi_engine {
+// Independent axes, borrowed XY points, no background work. Values outside axes are omitted.
+void scatter_chart(HDC,RECT,unsigned,const Theme&,const TechnicalPoint*,std::size_t,const TechnicalAxis&,const TechnicalAxis&,COLORREF=CLR_INVALID) noexcept;
+// x = radians clockwise from east; y = magnitude. Invalid points break the line.
+void polar_chart(HDC,RECT,unsigned,const Theme&,const TechnicalPoint*,std::size_t,const TechnicalAxis&,COLORREF=CLR_INVALID) noexcept;
+}

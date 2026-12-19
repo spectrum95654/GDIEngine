@@ -80,6 +80,7 @@ namespace detail {
 // paint gets a transient surface rather than overwriting its caller's pixels.
 struct PaintDibSlot {
     DibSurface surface;bool busy=false,trim_pending=false,trim_failed=false;
+    std::size_t limit=static_cast<std::size_t>(-1);
     void trim() noexcept {
         if(busy)trim_pending=true;
         else {trim_failed=!surface.reset_checked();trim_pending=trim_failed;}
@@ -101,6 +102,7 @@ public:
     bool acquire(PaintDibSlot& slot,HDC dc,int w,int h,std::size_t budget) noexcept {
         if(surface_||w<=0||h<=0||w>4096||h>4096||static_cast<long long>(w)*h>4194304)return false;
         const auto bytes=static_cast<std::size_t>(w)*h*4;
+        budget=budget<slot.limit?budget:slot.limit;
         if(!slot.busy&&slot.trim_pending)slot.trim();
         if(!slot.busy&&!slot.trim_failed&&bytes<=budget&&GetDeviceCaps(dc,TECHNOLOGY)==DT_RASDISPLAY){
             slot.busy=true;slot_=&slot;
@@ -108,7 +110,7 @@ public:
             const int cw=slot.surface.width()>w?slot.surface.width():w;
             const int ch=slot.surface.height()>h?slot.surface.height():h;
             const bool fits=static_cast<std::size_t>(cw)*ch*4<=budget;
-            if(slot.surface.ensure_rect_capacity(dc,fits?cw:w,fits?ch:h)){surface_=&slot.surface;return true;}
+            if((slot.surface.bytes()<=budget||slot.surface.reset_checked())&&slot.surface.ensure_rect_capacity(dc,fits?cw:w,fits?ch:h)){surface_=&slot.surface;return true;}
             slot.relinquish();slot_=nullptr;
         }
         if(!local_.ensure_rect(dc,w,h))return false;
@@ -124,6 +126,12 @@ inline void release_paint_surfaces() noexcept {
     for(auto* slot:{&detail::frame_dib_slot(),&detail::raster_dib_slot(),&detail::stroke_dib_slot()})
         slot->trim();
 }
+// Per UI thread retained-memory limits. Zero disables retention for that role;
+// transient surfaces remain available to preserve buffered rendering.
+struct PaintCacheLimits {std::size_t frame=detail::frame_dib_budget,raster=detail::raster_dib_budget,stroke=detail::stroke_dib_budget;};
+struct PaintCacheStats {std::size_t frame=0,raster=0,stroke=0;PaintCacheLimits limits{};unsigned busy=0;};
+inline PaintCacheStats paint_cache_stats() noexcept {auto& f=detail::frame_dib_slot();auto& r=detail::raster_dib_slot();auto& s=detail::stroke_dib_slot();return {f.surface.bytes(),r.surface.bytes(),s.surface.bytes(),{f.limit<detail::frame_dib_budget?f.limit:detail::frame_dib_budget,r.limit<detail::raster_dib_budget?r.limit:detail::raster_dib_budget,s.limit<detail::stroke_dib_budget?s.limit:detail::stroke_dib_budget},unsigned(f.busy)+unsigned(r.busy)+unsigned(s.busy)};}
+inline void set_paint_cache_limits(PaintCacheLimits limits) noexcept {auto set=[](detail::PaintDibSlot& slot,std::size_t limit,std::size_t maximum){slot.limit=limit<maximum?limit:maximum;if(slot.surface.bytes()>slot.limit)slot.trim();};set(detail::frame_dib_slot(),limits.frame,detail::frame_dib_budget);set(detail::raster_dib_slot(),limits.raster,detail::raster_dib_budget);set(detail::stroke_dib_slot(),limits.stroke,detail::stroke_dib_budget);}
 // Compose the dirty bounding box, preserving logical client coordinates and
 // destination clipping. Oversized paints use transient DIBs within the old
 // 16 MiB limit; unsupported DCs or resource failures paint directly.

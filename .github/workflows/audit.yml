@@ -38,6 +38,19 @@ jobs:
           $watch.Stop()
           "- Test full Release: $([math]::Round($watch.Elapsed.TotalSeconds, 2)) s" >> $env:GITHUB_STEP_SUMMARY
           exit $code
+      - name: Build generated Studio projects (basic and full catalogue)
+        shell: pwsh
+        run: |
+          & build/Release/gdi_engine_generate_projects.exe generated-projects
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($kind in @('basic','all')) {
+            cmake -S "generated-projects/$kind" -B "generated-projects/$kind/build" -G "Visual Studio 17 2022" -A x64 "-DGDI_ENGINE_SOURCE=$((Get-Location).Path)"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            cmake --build "generated-projects/$kind/build" --config Release --parallel 2
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $p = Start-Process -FilePath "generated-projects/$kind/build/Release/GDIApplication.exe" -ArgumentList '--smoke' -Wait -PassThru
+            if ($p.ExitCode -ne 0) { exit $p.ExitCode }
+          }
       - name: Compile full Debug
         shell: pwsh
         run: |

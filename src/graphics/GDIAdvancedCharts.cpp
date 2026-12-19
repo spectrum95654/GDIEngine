@@ -49,3 +49,16 @@ void heatmap_chart(HDC dc,RECT b,unsigned dpi,const Theme& t,const double* a,int
 void stacked_chart(HDC dc,RECT b,unsigned dpi,const Theme& t,const double* a,int bars,int series,const COLORREF* colors,double max) noexcept {if(!ok(dc,b)||!a||bars<1||bars>4096||series<1||series>64||!std::isfinite(max)||max<=0)return;DcState g(dc);if(!g)return;IntersectClipRect(dc,b.left,b.top,b.right,b.bottom);fill(dc,b,t.background);for(int i=0;i<bars;++i){LONG l=b.left+LONG(std::int64_t(b.right-b.left)*i/bars),r=b.left+LONG(std::int64_t(b.right-b.left)*(i+1)/bars);if(r<=l)continue;r-=std::min<LONG>(scale(2,dpi),r-l-1);double sum=0;for(int j=0;j<series;++j){double v=a[i*series+j];if(!std::isfinite(v)||v<=0)continue;auto bottom=b.bottom-LONG(std::lround(unit_ratio(sum,0,max)*(b.bottom-b.top)));sum=std::min(max,sum+v);auto top=b.bottom-LONG(std::lround(unit_ratio(sum,0,max)*(b.bottom-b.top)));if(bottom>top)fill(dc,{l,top,r,bottom},colors?colors[j]:t.accent);}}}
 void histogram_chart(HDC dc,RECT b,unsigned dpi,const Theme& t,const double* bins,std::size_t n,double max,COLORREF color) noexcept {if(n>4096)return;if(color==CLR_INVALID)color=t.accent;stacked_chart(dc,b,dpi,t,bins,static_cast<int>(n),1,&color,max);}
 }
+
+namespace gdi_engine {
+void scatter_chart(HDC dc,RECT b,unsigned dpi,const Theme& t,const TechnicalPoint* p,std::size_t n,const TechnicalAxis& x,const TechnicalAxis& y,COLORREF ink) noexcept {
+ if(!ok(dc,b)||!p||!x.valid()||!y.valid()||n>1000000)return;DcState guard(dc);if(!guard)return;IntersectClipRect(dc,b.left,b.top,b.right,b.bottom);fill(dc,b,t.background);int inset=std::max(2,scale(6,dpi));InflateRect(&b,-inset,-inset);if(b.right<=b.left||b.bottom<=b.top)return;
+ for(int i=0;i<=4;++i){LONG xx=b.left+(b.right-b.left-1)*i/4,yy=b.top+(b.bottom-b.top-1)*i/4;line(dc,{xx,b.top},{xx,b.bottom},t.border);line(dc,{b.left,yy},{b.right,yy},t.border);}
+ SmoothStroke points(dc,b,dpi,ink==CLR_INVALID?t.accent:ink,{4,true});Box box{int(b.left),int(b.top),int(b.right-b.left),int(b.bottom-b.top)};for(std::size_t i=0;i<n;++i){TechnicalPoint q;if(scatter_position(p[i],x,y,box,q))points.dot({q.x,q.y});}
+}
+void polar_chart(HDC dc,RECT b,unsigned dpi,const Theme& t,const TechnicalPoint* p,std::size_t n,const TechnicalAxis& radial,COLORREF ink) noexcept {
+ if(!ok(dc,b)||!p||!radial.valid()||n>1000000)return;DcState guard(dc);if(!guard)return;IntersectClipRect(dc,b.left,b.top,b.right,b.bottom);fill(dc,b,t.background);int inset=std::max(2,scale(6,dpi));InflateRect(&b,-inset,-inset);if(b.right<=b.left||b.bottom<=b.top)return;Box box{int(b.left),int(b.top),int(b.right-b.left),int(b.bottom-b.top)};TechnicalAxis normalized{0,1};TechnicalPoint center;polar_position(0,0,normalized,box,center);
+ {SmoothStroke grid(dc,b,dpi,t.border,{1,true});for(int level=1;level<=4;++level){for(int i=0;i<=96;++i){TechnicalPoint q;polar_position(2*technical_pi*i/96,level/4.,normalized,box,q);grid.point({q.x,q.y});}grid.gap();}for(int i=0;i<8;++i){TechnicalPoint q;polar_position(technical_pi*i/4,1,normalized,box,q);grid.point({center.x,center.y});grid.point({q.x,q.y});grid.gap();}}
+ SmoothStroke stroke(dc,b,dpi,ink==CLR_INVALID?t.accent:ink,{1.5,true});for(std::size_t i=0;i<n;++i){TechnicalPoint q;if(polar_position(p[i].x,p[i].y,radial,box,q))stroke.point({q.x,q.y});else stroke.gap();}
+}
+}

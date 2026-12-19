@@ -311,6 +311,15 @@ int main(){
         release_paint_surfaces();expect_gdi("idempotent trim",start);
     }
     expect_gdi("all scratch targets destroyed",native_clean);
+    // Lowering a cache budget must not free a borrowed HDC or disable buffering.
+    {
+        DibSurface target;assert(target.ensure_rect(nullptr,64,64));auto dst=target.dc();const auto start=gdi_count();
+        {detail::PaintDibLease lease;assert(lease.acquire(detail::frame_dib_slot(),dst,32,32,detail::frame_dib_budget));assert(paint_cache_stats().frame>=32u*32u*4u);set_paint_cache_limits({0,0,0});assert(paint_cache_stats().busy==1&&lease.surface().dc());}
+        assert(paint_cache_stats().frame==0);expect_gdi("budget trim",start);
+        paint_region(dst,{0,0,64,64},[](HDC dc){fill(dc,{0,0,64,64},RGB(18,40,66));});GdiFlush();assert(GetPixel(dst,32,32)==RGB(18,40,66));assert(paint_cache_stats().frame==0);expect_gdi("transient paint",start);
+        set_paint_cache_limits({});assert(paint_cache_stats().limits.frame==detail::frame_dib_budget);
+    }
+    expect_gdi("budget target destroyed",native_clean);
     // Check exact baseline after every explicit creation/destruction cycle.
     for(int i=0;i<100;++i){
         DibSurface scratch;assert(scratch.ensure_rect(nullptr,32,24));
