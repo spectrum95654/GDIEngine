@@ -24,6 +24,61 @@ void expect_gdi(const char* phase,DWORD expected) {
     std::fprintf(stderr,"GDI [%s]: expected=%lu actual=%lu delta=%ld\n",phase,static_cast<unsigned long>(expected),static_cast<unsigned long>(actual),static_cast<long>(actual)-static_cast<long>(expected));
     assert(actual==expected);
 }
+// Native reference: deliberately does not use DibSurface, PaintDibLease,
+// paint_region, DcState or GdiOwner. A one-time GDI initialization can only
+// change the engine baseline if the independent reference reproduces it.
+struct NativeDib {
+    HDC dc{}; HBITMAP bitmap{}; HGDIOBJ previous{};
+    NativeDib(int w,int h) {
+        dc=CreateCompatibleDC(nullptr);assert(dc);
+        BITMAPINFO bi{};bi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);
+        bi.bmiHeader.biWidth=w;bi.bmiHeader.biHeight=-h;
+        bi.bmiHeader.biPlanes=1;bi.bmiHeader.biBitCount=32;bi.bmiHeader.biCompression=BI_RGB;
+        void* bits=nullptr;bitmap=CreateDIBSection(dc,&bi,DIB_RGB_COLORS,&bits,nullptr,0);assert(bitmap&&bits);
+        previous=SelectObject(dc,bitmap);assert(previous&&previous!=HGDI_ERROR);
+    }
+    NativeDib(const NativeDib&)=delete;NativeDib& operator=(const NativeDib&)=delete;
+    ~NativeDib(){GdiFlush();assert(SelectObject(dc,previous)==bitmap);assert(DeleteDC(dc));assert(DeleteObject(bitmap));}
+};
+void native_fill(HDC dc,RECT r,COLORREF color){
+    const auto previous=SetDCBrushColor(dc,color);assert(previous!=CLR_INVALID);
+    assert(FillRect(dc,&r,static_cast<HBRUSH>(GetStockObject(DC_BRUSH))));
+    assert(SetDCBrushColor(dc,previous)!=CLR_INVALID);
+}
+void check_no_application_clip(HDC dc){
+    HRGN clip=CreateRectRgn(0,0,0,0);assert(clip);
+    assert(GetClipRgn(dc,clip)==0);assert(DeleteObject(clip));
+    RECT r{};assert(GetClipBox(dc,&r)==SIMPLEREGION);
+    assert(r.left==0&&r.top==0&&r.right==100&&r.bottom==80);
+}
+// Match the original clip selection, bounding-box composition and clipped
+// destination BitBlt with raw Win32 calls, including the GetClipRgn probe.
+void native_complex_clip_cycle(){
+    NativeDib target(100,80),scratch(36,36);
+    const auto dst=target.dc,mem=scratch.dc;
+    native_fill(dst,{0,0,100,80},RGB(1,2,3));
+    auto draw=[&]{
+        const int outer=SaveDC(dst);assert(outer);
+        HRGN a=CreateRectRgn(4,4,12,12),b=CreateRectRgn(30,30,40,40);assert(a&&b);
+        assert(CombineRgn(a,a,b,RGN_OR)==COMPLEXREGION);assert(SelectClipRgn(dst,a)==COMPLEXREGION);
+        RECT dirty{};assert(GetClipBox(dst,&dirty)==COMPLEXREGION);
+        assert(dirty.left==4&&dirty.top==4&&dirty.right==40&&dirty.bottom==40);
+        const int saved=SaveDC(mem);assert(saved);
+        assert(SetViewportOrgEx(mem,-dirty.left,-dirty.top,nullptr));
+        assert(IntersectClipRect(mem,dirty.left,dirty.top,dirty.right,dirty.bottom)==SIMPLEREGION);
+        assert(BitBlt(mem,4,4,36,36,dst,4,4,SRCCOPY));
+        native_fill(mem,{0,0,100,80},RGB(8,9,10));
+        assert(BitBlt(dst,4,4,36,36,mem,4,4,SRCCOPY));
+        assert(RestoreDC(mem,saved));
+        assert(DeleteObject(b));assert(DeleteObject(a));assert(RestoreDC(dst,outer));
+    };
+    draw();draw();const auto warm=gdi_count();
+    for(int i=0;i<100;++i)draw();
+    expect_gdi("native 100 complex clip paints",warm);
+    assert(GetPixel(dst,5,5)==RGB(8,9,10)&&GetPixel(dst,35,35)==RGB(8,9,10)&&GetPixel(dst,20,20)==RGB(1,2,3));
+    const auto before_probe=gdi_count();check_no_application_clip(dst);
+    std::fprintf(stderr,"GDI [native clip probe]: before=%lu after=%lu\n",static_cast<unsigned long>(before_probe),static_cast<unsigned long>(gdi_count()));
+}
 void trim_and_check(detail::PaintDibSlot& slot) {
     const auto dc=slot.surface.dc();assert(dc);
     assert(GetCurrentObject(dc,OBJ_BITMAP));
@@ -181,23 +236,34 @@ int main(){
         trim_and_check(detail::frame_dib_slot());expect_gdi("frame trim",start);
     }
     expect_gdi("frame target destroyed",clean);
-    // Disjoint clip: Win32 can keep internal region state in a live DC.
-    // Check the application clip, engine handles, and whole DC lifetime.
-    {
+    // Calibrate only against an independent native GDI reference. Never
+    // absorb an unexplained change from an engine-owned surface into baseline.
+    native_complex_clip_cycle();
+    const auto native_clean=gdi_count();
+    std::fprintf(stderr,"GDI [native first lifetime]: before=%lu after=%lu delta=%ld\n",static_cast<unsigned long>(clean),static_cast<unsigned long>(native_clean),static_cast<long>(native_clean)-static_cast<long>(clean));
+    // A persistent change must stabilize across complete native lifetimes.
+    // The exact warmed baseline is then required for every engine lifetime.
+    for(int cycle=0;cycle<3;++cycle){native_complex_clip_cycle();expect_gdi("native complex clip target destroyed",native_clean);}
+    for(int cycle=0;cycle<3;++cycle){
         DibSurface target;assert(target.ensure_rect(nullptr,100,80));auto dst=target.dc();
         fill(dst,{0,0,100,80},RGB(1,2,3));const auto start=gdi_count();
-        auto clip_paint=[&]{DcState guard(dst);assert(guard);GdiOwner<HRGN> a(CreateRectRgn(4,4,12,12)),b(CreateRectRgn(30,30,40,40));
-         assert(a&&b);assert(CombineRgn(a.get(),a.get(),b.get(),RGN_OR)==COMPLEXREGION);assert(SelectClipRgn(dst,a.get())==COMPLEXREGION);
-         paint_region(dst,{0,0,100,80},[](HDC out){fill(out,{0,0,100,80},RGB(8,9,10));});};
+        auto clip_paint=[&]{
+            const int saved=SaveDC(dst);assert(saved);
+            HRGN a=CreateRectRgn(4,4,12,12),b=CreateRectRgn(30,30,40,40);assert(a&&b);
+            assert(CombineRgn(a,a,b,RGN_OR)==COMPLEXREGION);assert(SelectClipRgn(dst,a)==COMPLEXREGION);
+            paint_region(dst,{0,0,100,80},[](HDC out){fill(out,{0,0,100,80},RGB(8,9,10));});
+            assert(DeleteObject(b));assert(DeleteObject(a));assert(RestoreDC(dst,saved));
+        };
         clip_paint();clip_paint();const auto warm=gdi_count();
         for(int i=0;i<100;++i)clip_paint();
         expect_gdi("100 complex clip paints",warm);
         GdiFlush();assert(GetPixel(dst,5,5)==RGB(8,9,10)&&GetPixel(dst,35,35)==RGB(8,9,10)&&GetPixel(dst,20,20)==RGB(1,2,3));
-        {GdiOwner<HRGN> clip(CreateRectRgn(0,0,0,0));assert(clip);assert(GetClipRgn(dst,clip.get())==0);}
+        const auto before_probe=gdi_count();check_no_application_clip(dst);
+        std::fprintf(stderr,"GDI [engine clip probe]: before=%lu after=%lu\n",static_cast<unsigned long>(before_probe),static_cast<unsigned long>(gdi_count()));
         trim_and_check(detail::frame_dib_slot());
         std::fprintf(stderr,"GDI [live clip target]: before=%lu after=%lu\n",static_cast<unsigned long>(start),static_cast<unsigned long>(gdi_count()));
+        assert(target.reset_checked());expect_gdi("complex clip target destroyed",native_clean);
     }
-    expect_gdi("complex clip target destroyed",clean);
     // A wider reused DIB must not change a smaller raster's row stride.
     {
         DibSurface target;assert(target.ensure_rect(nullptr,100,80));auto dst=target.dc();const auto start=gdi_count();
@@ -208,7 +274,7 @@ int main(){
         assert(detail::raster_dib_slot().surface.dc()==raster);expect_gdi("100 raster paints",start+2);
         trim_and_check(detail::raster_dib_slot());expect_gdi("raster trim",start);
     }
-    expect_gdi("raster target destroyed",clean);
+    expect_gdi("raster target destroyed",native_clean);
     // Trim during painting is deferred, never dropped or performed on a live HDC.
     {
         DibSurface target;assert(target.ensure_rect(nullptr,100,80));auto dst=target.dc();const auto start=gdi_count();
@@ -222,14 +288,14 @@ int main(){
         }
         release_paint_surfaces();expect_gdi("idempotent trim",start);
     }
-    expect_gdi("all scratch targets destroyed",clean);
+    expect_gdi("all scratch targets destroyed",native_clean);
     // Check exact baseline after every explicit creation/destruction cycle.
     for(int i=0;i<100;++i){
         DibSurface scratch;assert(scratch.ensure_rect(nullptr,32,24));
         assert(scratch.reset_checked());assert(!scratch.dc()&&!scratch.bits()&&scratch.bytes()==0);
-        assert(scratch.reset_checked());assert(gdi_count()==clean);
+        assert(scratch.reset_checked());assert(gdi_count()==native_clean);
     }
-    expect_gdi("100 create/reset cycles",clean);
+    expect_gdi("100 create/reset cycles",native_clean);
     DestroyWindow(host);
     SelectObject(dc,old);DeleteObject(f);DeleteObject(bm);DeleteDC(dc);
 }
