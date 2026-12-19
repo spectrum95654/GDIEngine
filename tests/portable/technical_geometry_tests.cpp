@@ -1,4 +1,6 @@
 #include "detail/GDITechnicalGeometry.hpp"
+#include "GDITechnicalModel.hpp"
+using namespace gdi_engine;
 #include <cassert>
 #include <initializer_list>
 using namespace gdi_engine::technical_geometry;
@@ -29,4 +31,4 @@ int main(){
   Recorder l{n},o{n};lock(l,true);lock(o,false);assert(l.strokes==o.strokes+1&&l.rectangles==o.rectangles);
   Recorder a{n},p{n},z{n};copy(a);paste(p);terminal(z);assert(a.rectangles==1&&p.rectangles==1&&z.rectangles==1);assert(p.strokes==(n>20?3:1));
  }
-}
+assert(calendar_weekday({2024,2,29})==3);assert(calendar_weekday({2026,12,19})==5);assert(calendar_weekday({2100,2,29})==-1);assert(compare_date(calendar_shift_day({2024,2,28},1),{2024,2,29})==0);assert(compare_date(calendar_shift_day({2024,3,1},-1),{2024,2,29})==0);assert(compare_date(calendar_shift_month({2024,1,31},1),{2024,2,29})==0);assert(compare_date(calendar_shift_day({1900,1,1},-7),{1900,1,1})==0);assert(compare_date(calendar_shift_day({2100,12,31},1),{2100,12,31})==0);}

@@ -1,8 +1,8 @@
 #include <windows.h>
 101 ICON "GDIStudio.ico"
 1 VERSIONINFO
- FILEVERSION 0,9,8,0
- PRODUCTVERSION 0,9,8,0
+ FILEVERSION 0,9,9,0
+ PRODUCTVERSION 0,9,9,0
  FILEFLAGSMASK 0x3fL
  FILEOS VOS_NT_WINDOWS32
  FILETYPE VFT_APP
@@ -13,11 +13,11 @@ BEGIN
   BEGIN
    VALUE "CompanyName", "Abel Elias Ledo Amachi\0"
    VALUE "FileDescription", "GDIStudio\0"
-   VALUE "FileVersion", "0.9.8\0"
+   VALUE "FileVersion", "0.9.9\0"
    VALUE "InternalName", "GDIStudio\0"
    VALUE "OriginalFilename", "GDIStudio.exe\0"
    VALUE "ProductName", "GDIEngine\0"
-   VALUE "ProductVersion", "0.9.8\0"
+   VALUE "ProductVersion", "0.9.9\0"
   END
  END
  BLOCK "VarFileInfo"

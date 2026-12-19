@@ -2,11 +2,20 @@
 #include "GDIVisualModels.hpp"
 namespace gdi_engine {
 struct DesignNode {unsigned id=0;int kind=0;Box bounds{};std::wstring text;int value=50;unsigned group=0,anchors=AnchorLeft|AnchorTop;int glyph=-1;};
-inline constexpr const wchar_t* design_kinds[]={L"Button",L"Toggle",L"Slider",L"Input",L"Progress",L"Label",L"Segmented",L"Radio",L"Dropdown",L"RangeSlider",L"Navigation",L"MultiSelect",L"Shortcut",L"SearchInput",L"PasswordInput",L"TagInput",L"Tabs",L"SplitButton",L"Toolbar",L"NumericInput",L"Expandable",L"ProgressRing",L"ProgressSemi",L"ProgressVertical",L"ProgressSegments",L"ColorPalette",L"Grid",L"CurveEditor",L"AreaChart",L"RingChart",L"PieChart",L"Gauge",L"GaugeSemi",L"Radar",L"Heatmap",L"StackedBars",L"Histogram",L"Sparkline",L"BarChart",L"HorizontalBars",L"SeriesChart",L"Loading",L"StatusBadge",L"CapacitySegments",L"EmptyState",L"Breadcrumb",L"Timeline",L"NotificationCenter",L"ComparisonBar",L"InfoCard",L"Card",L"TechnicalPanel",L"StateIndicator",L"Notice",L"ListRow",L"ListIcon",L"TreeView",L"PropertyGrid",L"RotaryKnob",L"ScatterChart",L"PolarChart",L"DatePicker",L"TimePicker"};
+inline constexpr const wchar_t* design_kinds[]={L"Button",L"Toggle",L"Slider",L"Input",L"Progress",L"Label",L"Segmented",L"Radio",L"Dropdown",L"RangeSlider",L"Navigation",L"MultiSelect",L"Shortcut",L"SearchInput",L"PasswordInput",L"TagInput",L"Tabs",L"SplitButton",L"Toolbar",L"NumericInput",L"Expandable",L"ProgressRing",L"ProgressSemi",L"ProgressVertical",L"ProgressSegments",L"ColorPalette",L"Grid",L"CurveEditor",L"AreaChart",L"RingChart",L"PieChart",L"Gauge",L"GaugeSemi",L"Radar",L"Heatmap",L"StackedBars",L"Histogram",L"Sparkline",L"BarChart",L"HorizontalBars",L"SeriesChart",L"Loading",L"StatusBadge",L"CapacitySegments",L"EmptyState",L"Breadcrumb",L"Timeline",L"NotificationCenter",L"ComparisonBar",L"InfoCard",L"Card",L"TechnicalPanel",L"StateIndicator",L"Notice",L"ListRow",L"ListIcon",L"TreeView",L"PropertyGrid",L"RotaryKnob",L"ScatterChart",L"PolarChart",L"DatePicker",L"TimePicker",L"CheckBox",L"GroupBox",L"SplitPanel",L"ScrollPanel",L"Accordion",L"Calendar",L"DateRange"};
 inline constexpr int design_kind_count=sizeof(design_kinds)/sizeof(design_kinds[0]);
 inline constexpr int design_group_size=7,design_group_count=(design_kind_count+design_group_size-1)/design_group_size;
-inline constexpr const wchar_t* design_groups[]={L"Controles básicos",L"Selección y navegación",L"Entradas y acciones",L"Progreso, color y datos",L"Gráficos I",L"Gráficos II",L"Estado e historial",L"Tarjetas y listas",L"Controles técnicos"};
+inline constexpr const wchar_t* design_groups[]={L"Controles básicos",L"Selección y navegación",L"Entradas y acciones",L"Progreso, color y datos",L"Gráficos I",L"Gráficos II",L"Estado e historial",L"Tarjetas y listas",L"Controles técnicos",L"Contenedores y fechas"};
 static_assert(sizeof(design_groups)/sizeof(design_groups[0])==design_group_count);
+// Shared native-resolution preview height, in DIP (not a scaled bitmap).
+inline constexpr int design_demo_height(int kind) noexcept {
+ if(kind>=64&&kind<=68)return 120;
+ if(kind==69)return 68;
+ if(kind==10||kind==21||kind==22||kind==23||kind==27||(kind>=28&&kind<=40)||kind==56||kind==57||kind==58||kind==59||kind==60)return 120;
+ if(kind==15||kind==20||kind==26||kind==44||kind==46||kind==47||kind==48||kind==49||kind==50||kind==51||kind==53||kind==54)return 104;
+ if(kind==41||kind==55)return 64;
+ return 32;
+}
 struct DesignDocument {
  std::vector<DesignNode> nodes;unsigned next=100;int width=400,height=300;
  bool valid(const DesignNode& n)const noexcept {return n.id>=100&&n.id<=65535&&n.kind>=0&&n.kind<design_kind_count&&n.bounds.x>=0&&n.bounds.y>=0&&n.bounds.width>=16&&n.bounds.height>=16&&std::int64_t(n.bounds.x)+n.bounds.width<=width&&std::int64_t(n.bounds.y)+n.bounds.height<=height&&n.text.size()<=512&&n.value>=0&&n.value<=100&&n.group<=65535&&n.anchors<=15&&n.glyph>=-1&&n.glyph<=1023;}

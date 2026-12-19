@@ -106,7 +106,7 @@ function(gdi_engine_windows_development)
   endif()
   if(GDI_ENGINE_BUILD_STUDIO)
     add_executable(GDIStudio WIN32
-      examples/studio/main.cpp examples/studio/advanced.cpp examples/studio/diagnostics.cpp examples/studio/components.cpp examples/studio/progress.cpp examples/studio/designer.cpp examples/studio/next_generation.cpp
+      examples/studio/main.cpp examples/studio/advanced.cpp examples/studio/diagnostics.cpp examples/studio/components.cpp examples/studio/progress.cpp examples/studio/designer.cpp examples/studio/next_generation.cpp examples/studio/catalog.cpp examples/studio/themes.cpp
       examples/catalogs/catalog.cpp examples/catalogs/control_catalog.cpp examples/catalogs/extra_catalog.cpp
       examples/demos/demo.cpp examples/demos/scrollbar_demo.cpp examples/demos/window_demo.cpp
       examples/studio/benchmark.cpp resources/GDIStudio.rc)

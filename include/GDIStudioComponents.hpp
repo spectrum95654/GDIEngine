@@ -4,6 +4,12 @@
 // with its own callbacks and data without changing the engine painters.
 #include "GDIStudioModel.hpp"
 #include "GDIComposite.hpp"
+#include "GDIControls.hpp"
+#include "GDIInput.hpp"
+#include "GDIAction.hpp"
+#include "GDIRoundedCheckbox.hpp"
+#include "GDIStudioContainers.hpp"
+#include "GDICalendar.hpp"
 #include "GDIWidgets.hpp"
 #include "GDIChart.hpp"
 #include "GDIColorPalette.hpp"
@@ -71,8 +77,23 @@ inline LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){auto* s=reinterpre
 inline HWND painted(HWND parent,int id,int kind,const wchar_t* text,int value) noexcept {try{State state{kind,value,text?text:L""};WNDCLASSW wc{};wc.lpfnWndProc=proc;wc.hInstance=GetModuleHandleW(nullptr);wc.hCursor=LoadCursorW(nullptr,IDC_ARROW);wc.lpszClassName=L"GDI.Design.Component";if(!RegisterClassW(&wc)&&GetLastError()!=ERROR_CLASS_ALREADY_EXISTS)return nullptr;return CreateWindowExW(WS_EX_CONTROLPARENT,wc.lpszClassName,text,WS_CHILD|WS_VISIBLE|WS_CLIPCHILDREN|WS_TABSTOP,0,0,1,1,parent,reinterpret_cast<HMENU>(INT_PTR(id)),wc.hInstance,&state);}catch(...){return nullptr;}}
 }
 inline HWND create_design_component(HWND parent,int id,int kind,const wchar_t* text,int value) noexcept {
- value=std::clamp(value,0,100);const wchar_t* labels[]={text,L"B",L"C"};
- switch(kind){case 14:case 20:return design_components::painted(parent,id,kind,text,value);
+ value=std::clamp(value,0,100);if(!text)text=L"";const wchar_t* labels[]={text,L"B",L"C"};
+ switch(kind){
+ case 0:return create_action_button(parent,id,text);
+ case 1:return create_toggle(parent,id,text,value>=50);
+ case 2:return create_slider(parent,id,0,100,value);
+ case 3:return create_input(parent,id,text);
+ case 4:return create_progress(parent,id,0,100,value);
+ case 5:return CreateWindowW(L"STATIC",text,WS_CHILD|WS_VISIBLE|SS_NOTIFY|SS_CENTERIMAGE,0,0,1,1,parent,reinterpret_cast<HMENU>(INT_PTR(id)),GetModuleHandleW(nullptr),nullptr);
+ case 6:return create_segmented(parent,id,labels,3,0);
+ case 7:return create_radio(parent,id,text,true,value>=50);
+ case 8:return create_dropdown(parent,id,labels,3,0);
+ case 9:return create_range_slider(parent,id,{0,100,value,100,1});
+ case 10:return create_navigation(parent,id,labels,3,0);
+ case 11:return create_multi_dropdown(parent,id,labels,3);
+ case 12:return create_shortcut_input(parent,id);
+ case 13:return create_search_input(parent,id,text);
+ case 14:case 20:return design_components::painted(parent,id,kind,text,value);
  case 15:{auto h=create_tag_input(parent,id);if(h&&text&&*text)tag_input_add(h,text);return h;}
  case 16:return create_tabs(parent,id,labels,3);
  case 17:{static const PopupItem items[]={{2,L"Opción A"},{3,L"Opción B"}};return create_split_button(parent,id,text,1,items,2);}
@@ -84,8 +105,22 @@ inline HWND create_design_component(HWND parent,int id,int kind,const wchar_t* t
  case 58:return create_rotary(parent,id,value);
  case 61:return create_date_picker(parent,id,{2026,12,std::clamp(value,1,31)});
  case 62:return create_time_picker(parent,id,{value%24,value%60});
+ case 63:{auto h=CreateWindowW(L"BUTTON",text,WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_AUTOCHECKBOX,0,0,1,1,parent,reinterpret_cast<HMENU>(INT_PTR(id)),GetModuleHandleW(nullptr),nullptr);if(h&&!rounded_checkbox::attach(h)){DestroyWindow(h);return nullptr;}if(h)SendMessageW(h,BM_SETCHECK,value>=50?BST_CHECKED:BST_UNCHECKED,0);return h;}
+ case 64:case 65:case 66:case 67:{auto type=static_cast<StudioContainer>(kind-64);auto h=create_studio_container(parent,id,type,text);if(!h)return nullptr;for(int i=0;i<2;++i){auto panel=studio_container_content(h,i);if(!panel)continue;int rows=kind==66?9:1;for(int row=0;row<rows;++row){auto label=CreateWindowW(L"STATIC",kind==66?L"Contenido desplazable":i?L"Panel B":L"Panel A",WS_CHILD|WS_VISIBLE|SS_CENTERIMAGE,0,0,1,1,panel,reinterpret_cast<HMENU>(INT_PTR(20+row)),GetModuleHandleW(nullptr),nullptr);if(!label){DestroyWindow(h);return nullptr;}auto d=window_dpi(h);place(label,scale(5,d),scale(4+row*26,d),scale(142,d),scale(24,d));}}return h;}
+ case 68:return create_calendar(parent,id,{2026,12,std::clamp(value,1,31)});
+ case 69:return create_date_range(parent,id,{2026,12,1},{2026,12,std::clamp(value,1,31)});
  case 27:return create_curve_editor(parent,id,ThermalCurve{},ThermalCurve{});
  default:return kind>=28&&kind<design_kind_count?design_components::painted(parent,id,kind,text,value):nullptr;
  }
 }
+// Live sample values only. Never reconstruct controls during slider movement.
+inline bool set_design_demo_value(HWND h,int kind,int value) noexcept {
+ if(!h||kind<0||kind>=design_kind_count)return false;value=std::clamp(value,0,100);
+ if(kind==2){set_slider(h,value);return true;}if(kind==1){set_toggle(h,value>=50);return true;}
+ if(kind==4||(kind>=21&&kind<=24)){SendMessageW(h,PBM_SETPOS,value,0);return true;}
+ if(kind==58)return set_rotary(h,value);
+ if((kind>=28&&kind<=55)||kind==59||kind==60){wchar_t cls[64]{};if(!GetClassNameW(h,cls,64)||wcscmp(cls,L"GDI.Design.Component")!=0)return false;auto s=reinterpret_cast<design_components::State*>(GetWindowLongPtrW(h,GWLP_USERDATA));if(!s||s->kind!=kind)return false;if(s->value!=value){s->value=value;InvalidateRect(h,nullptr,FALSE);}return true;}
+ return false;
+}
+
 }

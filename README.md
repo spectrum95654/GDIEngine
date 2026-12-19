@@ -1,4 +1,4 @@
-# GDIEngine v0.9.8 — motor gráfico nativo
+# GDIEngine v0.9.9 — motor gráfico nativo
 
 **By Abel Elias Ledo Amachi** · C++17 · Windows x64 (MSVC) · Win32/GDI + GlyphCanvas · biblioteca estática.
 
@@ -328,3 +328,11 @@ Compilación portátil: `cmake -S . -B build-portable -DGDI_ENGINE_PORTABLE_TEST
 - Exportación de proyectos C++ con CMake, GitHub Actions y configuración INI; auditoría de compilación de proyectos generados.
 - Presupuestos de caché DIB configurables dentro de los límites anteriores; estadísticas por rol.
 - [Cambios y uso](docs/ACTUALIZACION_v0.9.8.md) · [Auditoría de los 52 puntos, incluidos los requisitos pendientes](docs/AUDITORIA_v0.9.8_52_PUNTOS.md).
+
+## v0.9.9 — Catálogo completo y herramientas visibles
+
+- Inicio de Studio en una galería de 70 tipos y 10 categorías con muestras nativas interactivas y medición bajo demanda.
+- Casilla redondeada, cuatro contenedores reutilizando GDIEngine, calendario mensual e intervalo de fechas.
+- Diseñador con herramientas visibles y desplazamiento independiente del lienzo sin escalado de bitmap.
+- Editor de ocho colores semánticos con archivo de paleta y exportación C++.
+- [Cambios y limitaciones](docs/ACTUALIZACION_v0.9.9.md) · [Auditoría individual](docs/AUDITORIA_v0.9.9_52_PUNTOS.md).
