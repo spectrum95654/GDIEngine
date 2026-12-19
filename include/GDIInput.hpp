@@ -32,3 +32,16 @@ bool set_input_icon(HWND edit,InputIconPainter painter) noexcept;
 // Place edit and stepper inside a single rectangle in parent client pixels.
 bool place_numeric_stepper(HWND edit,RECT bounds) noexcept;
 }
+
+namespace gdi_engine {
+// Native EDIT password mode, caller places a separate show/hide action if desired.
+HWND create_password_input(HWND parent,int id,const wchar_t* text=L"") noexcept;
+bool set_password_visible(HWND,bool visible) noexcept;
+bool password_visible(HWND) noexcept;
+struct Shortcut {unsigned key=0,modifiers=0;}; // MOD_CONTROL/SHIFT/ALT/WIN; no system registration
+inline constexpr unsigned GDI_ENGINE_SHORTCUT_CHANGED=0x7103;
+HWND create_shortcut_input(HWND parent,int id,Shortcut initial={}) noexcept;
+bool get_shortcut(HWND,Shortcut&) noexcept;
+bool set_shortcut(HWND,Shortcut) noexcept;
+// TagInput reuses a styled edit, toolbar and popup in host layouts. Model owns text.
+}

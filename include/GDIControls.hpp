@@ -63,3 +63,12 @@ struct ToolbarItem {unsigned id=0;const wchar_t* label=nullptr;const wchar_t* to
 HWND create_toolbar(HWND parent,int id,const ToolbarItem* items,int count) noexcept;
 bool toolbar_enable(HWND toolbar,unsigned action,bool enabled) noexcept;
 }
+
+namespace gdi_engine {
+// Optional glyphs inside the existing native switch and segmented control.
+bool set_toggle_icons(HWND,Glyph on,Glyph off) noexcept;
+bool set_segment_icon(HWND,int,PopupIconPainter) noexcept;
+// Vertical navigation uses the existing segment model, keyboard and notification.
+HWND create_navigation(HWND parent,int id,const wchar_t* const* labels,int count,int selected=0) noexcept;
+bool set_navigation_compact(HWND,bool) noexcept;
+}

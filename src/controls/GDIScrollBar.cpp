@@ -26,7 +26,7 @@ bool ScrollBar::create(HWND parent,UINT id,Axis axis,const Theme& theme,bool key
     if(hwnd_||!parent||!id)return false;
     WNDCLASSEXW wc{};wc.cbSize=sizeof(wc);wc.lpfnWndProc=proc;wc.hInstance=GetModuleHandleW(nullptr);wc.hCursor=LoadCursorW(nullptr,IDC_ARROW);wc.lpszClassName=klass;
     if(!RegisterClassExW(&wc)&&GetLastError()!=ERROR_CLASS_ALREADY_EXISTS)return false;
-    axis_=axis;theme_=theme;follow_theme_=follow_theme;keyboard_focus_=keyboard_focus;if(follow_theme)if(auto mode=inherited_dark(parent))theme_=effective_window_theme(*mode);dpi_=GetDpiForWindow(parent);if(!dpi_)dpi_=96;
+    axis_=axis;theme_=theme;follow_theme_=follow_theme;keyboard_focus_=keyboard_focus;if(follow_theme)if(auto mode=inherited_dark(parent))theme_=theme_for_window(parent);dpi_=GetDpiForWindow(parent);if(!dpi_)dpi_=96;
     return CreateWindowExW(0,klass,axis==Axis::Vertical?L"Vertical scroll bar":L"Horizontal scroll bar",WS_CHILD|(keyboard_focus?WS_TABSTOP:0),0,0,0,0,parent,reinterpret_cast<HMENU>(static_cast<UINT_PTR>(id)),wc.hInstance,this)!=nullptr;
 }
 void ScrollBar::destroy() noexcept {if(hwnd_)DestroyWindow(hwnd_);hwnd_=nullptr;hot_=dragging_=false;}
@@ -67,7 +67,7 @@ LRESULT CALLBACK ScrollBar::proc(HWND h,UINT msg,WPARAM w,LPARAM l){
     auto* self=reinterpret_cast<ScrollBar*>(GetWindowLongPtrW(h,GWLP_USERDATA));
     if(msg==WM_NCCREATE){self=static_cast<ScrollBar*>(reinterpret_cast<CREATESTRUCTW*>(l)->lpCreateParams);SetWindowLongPtrW(h,GWLP_USERDATA,reinterpret_cast<LONG_PTR>(self));self->hwnd_=h;return TRUE;}
     if(!self)return DefWindowProcW(h,msg,w,l);
-    if(msg==gdi_engine_theme_changed()&&msg){if(self->follow_theme_)self->set_theme(effective_window_theme(w!=0));return 0;}
+    if(msg==gdi_engine_theme_changed()&&msg){if(self->follow_theme_)self->set_theme(theme_for_window(h));return 0;}
     auto point=[&](){return self->axis_==Axis::Vertical?GET_Y_LPARAM(l):GET_X_LPARAM(l);};
     switch(msg){
     case WM_NCDESTROY:self->hwnd_=nullptr;self->hot_=self->dragging_=false;SetWindowLongPtrW(h,GWLP_USERDATA,0);break;

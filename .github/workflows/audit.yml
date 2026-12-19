@@ -102,7 +102,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cmake --build full-smoke --config Release --target gdi_engine_selective_smoke --parallel 2
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          cmake -S . -B selective -G "Visual Studio 17 2022" -A x64 -DGDI_ENGINE_SELECTIVE_SMOKE=ON -DGDI_ENGINE_MODULES=NONE '-DGDI_ENGINE_BASIC_GLYPHS=System;Refresh;Crosshair;MicrophoneMute;ShieldCheck' -DGDI_ENGINE_PREDATOR_GLYPHS=NONE -DGDI_ENGINE_LIST_GLYPHS=NONE
+          cmake -S . -B selective -G "Visual Studio 17 2022" -A x64 -DGDI_ENGINE_SELECTIVE_SMOKE=ON -DGDI_ENGINE_MODULES=NONE '-DGDI_ENGINE_BASIC_GLYPHS=System;Refresh;Crosshair;MicrophoneMute;ShieldCheck;WifiOff;BluetoothOff;EthernetOff;MonitorOff;CameraOff;BellOff;PinOff;TaskbarHide' -DGDI_ENGINE_PREDATOR_GLYPHS=NONE -DGDI_ENGINE_LIST_GLYPHS=NONE
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cmake --build selective --config Release --target gdi_engine_selective_smoke --parallel 2
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -110,7 +110,7 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or $a -ne 'Selected core icons: 6') { throw 'Full catalogue smoke failed' }
           $b = & selective/Release/gdi_engine_selective_smoke.exe
           if ($LASTEXITCODE -ne 0 -or $b -ne 'Selected core icons: 2') { throw 'Selective catalogue smoke failed' }
-          @('build,exe_bytes', ('full,' + (Get-Item full-smoke/Release/gdi_engine_selective_smoke.exe).Length), ('selective_5,' + (Get-Item selective/Release/gdi_engine_selective_smoke.exe).Length)) | Set-Content selective-size.csv
+          @('build,exe_bytes', ('full,' + (Get-Item full-smoke/Release/gdi_engine_selective_smoke.exe).Length), ('selective_13,' + (Get-Item selective/Release/gdi_engine_selective_smoke.exe).Length)) | Set-Content selective-size.csv
       - name: Validate isolated window module
         shell: pwsh
         run: |

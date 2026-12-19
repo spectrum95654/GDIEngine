@@ -1,0 +1,10 @@
+GDI-DESIGN 1 480 340 7
+100 5 16 16 260 24 50 "Configuración general"
+101 1 16 52 216 32 100 "Modo automático"
+102 2 16 96 244 32 65 "Brillo"
+103 3 16 142 240 32 50 "Nombre del equipo"
+104 6 16 190 260 32 50 "Normal"
+105 4 16 238 260 32 65 "Progreso"
+106 0 324 284 132 36 50 "Aplicar"
+
+GDI-DOCK 2 180 230 140 1 1 1 0

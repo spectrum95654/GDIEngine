@@ -104,6 +104,13 @@ void paint_toggle(HWND w,HDC dc,const ToggleStyle& style){
         const auto ink=on?t.accent:t.muted;const auto edge=on?t.text:t.accent;
         if(!smooth_controls::toggle(dc,box,on,t.background,ink,RGB(255,255,255),edge,std::max(1,scale(2,dpi))))c.toggle(box,on,enabled);
       }else c.toggle(box,on,enabled);
+      const auto key=on?L"GDI.Toggle.OnIcon":L"GDI.Toggle.OffIcon";
+      const auto value=reinterpret_cast<ULONG_PTR>(GetPropW(w,key));
+      if(value&&value<=static_cast<ULONG_PTR>(Glyph::Count)){
+       const auto paper=!enabled?t.border:on?t.accent:t.muted;
+       const int n=std::max(1,track.height*3/5);
+       draw_ui_glyph(dc,on?box.left+track.height/2:box.right-track.height/2,(box.top+box.bottom)/2,n,static_cast<Glyph>(value-1),progress_contrast(paper),paper);
+      }
     }
     RECT text=r;text.left=width+scale(8,dpi);
     auto font=style.font?style.font:reinterpret_cast<HFONT>(SendMessageW(w,WM_GETFONT,0,0));
@@ -113,7 +120,7 @@ void paint_toggle(HWND w,HDC dc,const ToggleStyle& style){
 LRESULT CALLBACK toggle_proc(HWND w,UINT msg,WPARAM wp,LPARAM lp,UINT_PTR id,DWORD_PTR ref){
     auto theme=control_theme_for_window(w);const ToggleStyle fallback{&theme,nullptr};const auto* style=ref?reinterpret_cast<const ToggleStyle*>(ref):&fallback;
     switch(msg){
-    case WM_NCDESTROY:RemoveWindowSubclass(w,toggle_proc,id);return DefSubclassProc(w,msg,wp,lp);
+    case WM_NCDESTROY:RemovePropW(w,L"GDI.Toggle.OnIcon");RemovePropW(w,L"GDI.Toggle.OffIcon");RemoveWindowSubclass(w,toggle_proc,id);return DefSubclassProc(w,msg,wp,lp);
     case WM_PAINT:{PaintScope paint(w);paint_frame(w,paint.dc(),[&](HDC dc){paint_toggle(w,dc,*style);});return 0;}
     case WM_PRINTCLIENT:paint_toggle(w,reinterpret_cast<HDC>(wp),*style);return 0;
     case WM_ERASEBKGND:return 1;
@@ -190,4 +197,12 @@ void apply_layout(HWND parent,const HWND* controls,const Box* boxes,std::size_t 
     }
 }
 void invalidate_rect_transition(HWND hwnd,RECT a,RECT b)noexcept{if(!hwnd||EqualRect(&a,&b))return;if(a.right>a.left&&a.bottom>a.top)InvalidateRect(hwnd,&a,FALSE);if(b.right>b.left&&b.bottom>b.top)InvalidateRect(hwnd,&b,FALSE);}
+}
+
+namespace gdi_engine {
+bool set_toggle_icons(HWND h,Glyph on,Glyph off) noexcept {
+ DWORD_PTR ref=0;if(!h||GetWindowThreadProcessId(h,nullptr)!=GetCurrentThreadId()||!GetWindowSubclass(h,toggle_proc,toggle_subclass_id,&ref)||static_cast<unsigned>(on)>static_cast<unsigned>(Glyph::Count)||static_cast<unsigned>(off)>static_cast<unsigned>(Glyph::Count))return false;
+ auto set=[h](const wchar_t* name,Glyph glyph){if(glyph==Glyph::Count){RemovePropW(h,name);return true;}return SetPropW(h,name,reinterpret_cast<HANDLE>(static_cast<ULONG_PTR>(glyph)+1))!=FALSE;};
+ if(!set(L"GDI.Toggle.OnIcon",on)||!set(L"GDI.Toggle.OffIcon",off))return false;InvalidateRect(h,nullptr,FALSE);return true;
+}
 }

@@ -20,6 +20,17 @@ UINT gdi_engine_theme_changed() noexcept {static const UINT m=RegisterWindowMess
 Theme effective_window_theme(bool dark) noexcept {
  return detail::system_contrast_theme(window_theme(dark));
 }
+namespace {
+constexpr const wchar_t* palette_keys[]={L"GDI.Palette.Background",L"GDI.Palette.Surface",L"GDI.Palette.Border",L"GDI.Palette.Text",L"GDI.Palette.Muted",L"GDI.Palette.Accent",L"GDI.Palette.Selected",L"GDI.Palette.Disabled"};
+constexpr COLORREF Theme::* palette_members[]={&Theme::background,&Theme::surface,&Theme::border,&Theme::text,&Theme::muted,&Theme::accent,&Theme::selected,&Theme::disabled};
+void notify_palette(HWND r) noexcept {Change c{r,inherited_dark(r).value_or(false),gdi_engine_theme_changed()};if(inherited_dark(r))EnumThreadWindows(GetCurrentThreadId(),top,reinterpret_cast<LPARAM>(&c));RedrawWindow(r,nullptr,nullptr,RDW_INVALIDATE|RDW_ALLCHILDREN|RDW_FRAME);}
+}
+bool has_window_palette(HWND h) noexcept {auto r=root(h);return r&&GetPropW(r,palette_keys[0])!=nullptr;}
+Theme theme_for_window(HWND h) noexcept {auto t=window_theme(inherited_dark(h).value_or(false));auto r=root(h);if(r)for(std::size_t i=0;i<8;++i){auto v=reinterpret_cast<ULONG_PTR>(GetPropW(r,palette_keys[i]));if(v&&v<=0x1000000u)t.*palette_members[i]=static_cast<COLORREF>(v-1);}return detail::system_contrast_theme(t);}
+bool set_window_palette(HWND h,const Theme& t) noexcept {auto r=root(h);if(!r)return false;for(auto member:palette_members)if(t.*member>0xFFFFFFu)return false;HANDLE old[8]{};for(std::size_t i=0;i<8;++i)old[i]=GetPropW(r,palette_keys[i]);for(std::size_t i=0;i<8;++i){if(!SetPropW(r,palette_keys[i],reinterpret_cast<HANDLE>(static_cast<ULONG_PTR>(t.*palette_members[i])+1))){for(std::size_t j=0;j<i;++j){if(old[j])SetPropW(r,palette_keys[j],old[j]);else RemovePropW(r,palette_keys[j]);}return false;}}if(!inherited_dark(r))set_window_theme(r,false);notify_palette(r);return true;}
+bool clear_window_palette(HWND h) noexcept {auto r=root(h);if(!r)return false;for(auto key:palette_keys)RemovePropW(r,key);notify_palette(r);return true;}
+bool system_prefers_dark() noexcept {DWORD value=1,size=sizeof(value);return RegGetValueW(HKEY_CURRENT_USER,L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",L"AppsUseLightTheme",RRF_RT_REG_DWORD,nullptr,&value,&size)==ERROR_SUCCESS&&value==0;}
+bool sync_system_theme(HWND h) noexcept {return set_window_theme(h,system_prefers_dark());}
 COLORREF control_background(HWND h,COLORREF fallback) noexcept {
  if(!h||GetWindowThreadProcessId(h,nullptr)!=GetCurrentThreadId())return fallback;
  // A popup's desktop/owner background is not its own client background.

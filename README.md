@@ -1,8 +1,8 @@
-# GDIEngine v0.8.46 — motor gráfico nativo
+# GDIEngine v0.9.0 — motor gráfico nativo
 
 **By Abel Elias Ledo Amachi** · C++17 · Windows x64 (MSVC) · Win32/GDI + GlyphCanvas · biblioteca estática.
 
-Motor gráfico modular para aplicaciones nativas de configuración y administración de hardware. Mantiene los 23 módulos opcionales y la selección de iconos de v0.7.0. No incorpora exportación PNG, WIC, GDI+, Direct2D, DirectWrite, .NET, Electron ni WebView2. No añade servicios, procesos residentes ni polling permanente.
+Motor gráfico modular para aplicaciones nativas de configuración y administración de hardware. Mantiene la selección de iconos y los 23 módulos anteriores; v0.9.0 añade `composite`, `diagnostics` y `accessibility` (26 módulos opcionales). No incorpora exportación PNG, WIC, GDI+, Direct2D, DirectWrite, .NET, Electron ni WebView2. No añade servicios, procesos residentes ni polling permanente.
 
 La API está en desarrollo: se prioriza la arquitectura del motor sobre la compatibilidad binaria o de código fuente con consumidores antiguos. Recompilar los consumidores.
 
@@ -271,3 +271,17 @@ La variante de zonas RGB completamente coloreadas reutiliza `paint_button_surfac
 ## v0.8.46 — Catálogo ampliado
 
 76 entradas básicas adicionales; misma geometría nativa y grosor uniforme. Ver [catálogo de nuevos iconos](docs/ACTUALIZACION_v0.8.46.md). Selección individual mediante `GDI_ENGINE_BASIC_GLYPHS`.
+
+## v0.8.47 — Iconografía de sistema
+
+14 nuevas entradas `Glyph`, 127 básicas, 56 Predator y 17 de listas (200 entradas; 12 acciones semánticas adicionales). Mismo trazo uniforme y caché. [Detalle](docs/ACTUALIZACION_v0.8.47.md).
+
+## v0.9.0 — Ampliación de componentes y diseñador visual
+
+- [Nuevos componentes, gráficos y APIs](docs/ACTUALIZACION_v0.9.0.md).
+- [Guía del diseñador de interfaces](docs/DISENADOR_v0.9.0.md).
+- [Validación, compatibilidad y pendientes de Windows](docs/VALIDACION_v0.9.0.md).
+
+GDIStudio incorpora las páginas **Componentes v0.9** y **Diseñador visual**. La generación de código y los datos del diseñador no se enlazan automáticamente a las aplicaciones consumidoras.
+
+Compilación portátil: `cmake -S . -B build-portable -DGDI_ENGINE_PORTABLE_TESTS_ONLY=ON -DCMAKE_BUILD_TYPE=Release`. Compilación Windows: `cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DGDI_ENGINE_BUILD_STUDIO=ON -DGDI_ENGINE_TESTS=ON`.

@@ -20,3 +20,19 @@ void bar_chart(HDC dc,RECT bounds,unsigned dpi,const Theme& theme,HFONT font,con
 // No axes or background fill; preserves extrema and missing-data gaps.
 void sparkline(HDC dc,RECT bounds,unsigned dpi,const ChartSeriesView& series,int minimum,int maximum,StrokeStyle stroke={1,true}) noexcept;
 }
+
+#include "GDIVisualModels.hpp"
+namespace gdi_engine {
+struct ChartSlice {double value;COLORREF color;};
+// Borrowed data, caller owns interaction and viewport. All painters preserve DC state.
+void area_chart(HDC,RECT,unsigned,const Theme&,const ChartSeriesView&,int minimum,int maximum,const ChartViewport* viewport=nullptr) noexcept;
+void circular_chart(HDC,RECT,unsigned,const Theme&,const ChartSlice*,std::size_t,bool ring=true,double hole=.65) noexcept;
+void gauge_chart(HDC,RECT,unsigned,const Theme&,HFONT,double value,double minimum,double maximum,COLORREF ink=CLR_INVALID,bool semicircle=false) noexcept;
+void chart_inspection(HDC,RECT,unsigned,const Theme&,HFONT,const ChartSeriesView&,int minimum,int maximum,const ChartViewport&,std::size_t sample) noexcept;
+void chart_reference(HDC,RECT,unsigned,const Theme&,int value,int minimum,int maximum,COLORREF color=CLR_INVALID) noexcept;
+void radar_chart(HDC,RECT,unsigned,const Theme&,const double*,std::size_t,COLORREF=CLR_INVALID) noexcept;
+void heatmap_chart(HDC,RECT,unsigned,const Theme&,const double*,int rows,int columns,double minimum,double maximum,COLORREF cold,COLORREF hot) noexcept;
+// Row-major [bar][series]; non-negative values, common maximum. Histogram takes precomputed bins.
+void stacked_chart(HDC,RECT,unsigned,const Theme&,const double*,int bars,int series,const COLORREF*,double maximum) noexcept;
+void histogram_chart(HDC,RECT,unsigned,const Theme&,const double*,std::size_t,double maximum,COLORREF=CLR_INVALID) noexcept;
+}

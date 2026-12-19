@@ -91,3 +91,19 @@ void paint_technical_panel(HDC,RECT,unsigned,const Theme&,HFONT,const TechnicalR
 bool set_tab_icon(HWND,int,WidgetIconPainter) noexcept;
 bool set_tab_layout(HWND,bool vertical_icon,int logical_height=36) noexcept;
 }
+
+namespace gdi_engine {
+struct CapacitySegment {double value;COLORREF color;const wchar_t* label=nullptr;};
+void paint_status_badge(HDC,RECT,unsigned,const Theme&,HFONT,NoticeKind,const wchar_t*,Glyph icon=Glyph::Count) noexcept;
+void paint_segmented_capacity(HDC,RECT,unsigned,const Theme&,const CapacitySegment*,std::size_t,double total) noexcept;
+void paint_empty_state(HDC,RECT,unsigned,const Theme&,HFONT,Glyph,const wchar_t* title,const wchar_t* detail) noexcept;
+struct BreadcrumbItem {const wchar_t* text;};
+int breadcrumb_hit(HDC,RECT,unsigned,HFONT,const BreadcrumbItem*,int,POINT) noexcept;
+void paint_breadcrumb(HDC,RECT,unsigned,const Theme&,HFONT,const BreadcrumbItem*,int) noexcept;
+struct TimelineItem {const wchar_t* time;const wchar_t* text;NoticeKind kind=NoticeKind::Success;};
+void paint_timeline(HDC,RECT,unsigned,const Theme&,HFONT,const TimelineItem*,int) noexcept;
+struct NotificationItem {const wchar_t* title;const wchar_t* detail;NoticeKind kind=NoticeKind::Success;};
+int notification_hit(RECT,unsigned,int,POINT) noexcept;
+void paint_notification_center(HDC,RECT,unsigned,const Theme&,HFONT,const NotificationItem*,int) noexcept;
+void paint_comparison_bar(HDC,RECT,unsigned,const Theme&,HFONT,const wchar_t*,double,const wchar_t*,double,double maximum) noexcept;
+}

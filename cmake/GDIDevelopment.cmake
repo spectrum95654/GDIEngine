@@ -1,6 +1,6 @@
 # Development targets only: not linked into application consumers.
-set(GDI_ENGINE_PORTABLE_TESTS layout history color curve list osd_position osd_model window_layout scroll_model dropdown_model dialog_layout action_model interaction_model numeric_model grid_model advanced_model progress_model extra_model active_card_layout stroke_model technical_geometry loading_model palette_model icon_cache coverage_composition)
-set(GDI_ENGINE_WIN32_TESTS input popup tooltip widgets grid window action_gdi scrollbar theme desktop list_gdi catalog gdi dropdown controls extras active_card_gdi color_picker)
+set(GDI_ENGINE_PORTABLE_TESTS layout history color curve list osd_position osd_model window_layout scroll_model dropdown_model dialog_layout action_model interaction_model numeric_model grid_model advanced_model progress_model extra_model active_card_layout stroke_model technical_geometry loading_model palette_model icon_cache coverage_composition studio_model)
+set(GDI_ENGINE_WIN32_TESTS input popup tooltip widgets grid window action_gdi scrollbar theme desktop list_gdi catalog gdi dropdown controls extras active_card_gdi color_picker generation)
 option(GDI_ENGINE_SELECTIVE_SMOKE "Build selected catalogue executable" OFF)
 option(GDI_ENGINE_INTERACTION_SMOKE "Build interaction smoke tests" OFF)
 option(GDI_ENGINE_WINDOW_SMOKE "Build header smoke test" OFF)
@@ -90,7 +90,7 @@ function(gdi_engine_windows_development)
     gdi_engine_enable_color_picker(gdi_engine_color_picker_tests)
   endif()
   if(GDI_ENGINE_QUICK_TESTS AND NOT GDI_ENGINE_TESTS)
-    foreach(name window action_gdi gdi controls dropdown popup input widgets grid color_picker desktop)
+    foreach(name window action_gdi gdi controls dropdown popup input widgets grid color_picker desktop generation)
       gdi_engine_win32_test(${name})
       set_tests_properties(gdi_engine_${name} PROPERTIES TIMEOUT 30)
     endforeach()
@@ -98,11 +98,11 @@ function(gdi_engine_windows_development)
   endif()
   if(GDI_ENGINE_BUILD_STUDIO)
     add_executable(GDIStudio WIN32
-      examples/studio/main.cpp examples/studio/advanced.cpp examples/studio/diagnostics.cpp examples/studio/components.cpp examples/studio/progress.cpp
+      examples/studio/main.cpp examples/studio/advanced.cpp examples/studio/diagnostics.cpp examples/studio/components.cpp examples/studio/progress.cpp examples/studio/designer.cpp examples/studio/next_generation.cpp
       examples/catalogs/catalog.cpp examples/catalogs/control_catalog.cpp examples/catalogs/extra_catalog.cpp
       examples/demos/demo.cpp examples/demos/scrollbar_demo.cpp examples/demos/window_demo.cpp
       examples/studio/benchmark.cpp resources/GDIStudio.rc)
-    target_link_libraries(GDIStudio PRIVATE GDIEngine psapi shell32)
+    target_link_libraries(GDIStudio PRIVATE GDIEngine psapi shell32 comdlg32)
     target_include_directories(GDIStudio PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/resources")
     target_compile_options(GDIStudio PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/utf-8> $<$<COMPILE_LANGUAGE:CXX>:/W4> $<$<COMPILE_LANGUAGE:CXX>:/EHsc>)
     if(GDI_ENGINE_MSVC_JOBS GREATER 1)

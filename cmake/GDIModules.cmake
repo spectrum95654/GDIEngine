@@ -1,5 +1,6 @@
 # Keep module dependency resolution independent of Win32/MSVC for portable tests.
-set(GDI_ENGINE_KNOWN_MODULES controls chart predator_icons predator_widgets color_picker curve list_icons list_widgets fonts options panel toast tray window scrollbar dropdown dialog action_buttons popup input tooltip widgets grid)
+set(GDI_ENGINE_KNOWN_MODULES controls chart predator_icons predator_widgets color_picker curve list_icons list_widgets fonts options panel toast tray window scrollbar dropdown dialog action_buttons popup input tooltip widgets grid diagnostics accessibility composite)
+set(GDI_ENGINE_DEPS_composite controls input action_buttons list_icons)
 set(GDI_ENGINE_DEPS_dialog window scrollbar action_buttons)
 set(GDI_ENGINE_DEPS_color_picker window action_buttons input)
 set(GDI_ENGINE_DEPS_predator_widgets predator_icons dropdown popup input widgets)

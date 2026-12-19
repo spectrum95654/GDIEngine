@@ -35,7 +35,7 @@ Theme scroll_palette(const State& s) noexcept {auto t=palette(s);t.background=t.
 void notify(HWND h,UINT code) noexcept {if(IsWindow(h))SendMessageW(GetParent(h),WM_COMMAND,MAKEWPARAM(GetDlgCtrlID(h),code),reinterpret_cast<LPARAM>(h));}
 void label(HDC dc,RECT r,const State& s,int i,COLORREF ink) noexcept {if(!valid(s,i)||r.right<=r.left)return;DcState guard(dc);if(!guard)return;SelectObject(dc,s.font?s.font:GetStockObject(DEFAULT_GUI_FONT));SetBkMode(dc,TRANSPARENT);SetTextColor(dc,ink);DrawTextW(dc,s.items[i].text.c_str(),-1,&r,DT_LEFT|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX|DT_END_ELLIPSIS);}
 void paint_anchor(HWND h,HDC dc,const State& s) noexcept {
- RECT r{};GetClientRect(h,&r);if(!dc||r.right<=0||r.bottom<=0)return;auto t=palette(s);if(auto mode=inherited_dark(h))t.background=effective_window_theme(*mode).background;t.background=control_background(h,t.background);bool en=IsWindowEnabled(h)!=FALSE;
+ RECT r{};GetClientRect(h,&r);if(!dc||r.right<=0||r.bottom<=0)return;auto t=has_window_palette(h)?theme_for_window(h):palette(s);if(auto mode=inherited_dark(h))t.background=theme_for_window(h).background;t.background=control_background(h,t.background);bool en=IsWindowEnabled(h)!=FALSE;
  const bool active=en&&(GetFocus()==h||s.popup);auto colors=control_colors(t,{!en,en&&s.hot,false,active,en&&s.popup});
  const int radius=px(h,standard_visual_metrics.button_radius);paint_focus_frame(dc,r,window_dpi(h),radius,t,colors.paper,colors.border,keyboard_focus_visible(h));
  const int area=px(h,28);RECT tr=r;tr.left+=px(h,10);tr.right-=area;label(dc,tr,s,s.selected,colors.ink);
@@ -43,7 +43,7 @@ void paint_anchor(HWND h,HDC dc,const State& s) noexcept {
  const int x=r.right-area/2,y=(r.top+r.bottom)/2;detail::cached_geometry(dc,x,y,n,{detail::IconFamily::UiDetail,s.popup?6u:7u},colors.ink,colors.paper,[&](GlyphCanvas& g){if(s.popup)g.path({{6,15},{12,9},{18,15}});else g.path({{6,9},{12,15},{18,9}});});
 }
 void paint_popup(HWND h,HDC dc,const Popup& p) noexcept {
- RECT r{};GetClientRect(h,&r);if(!dc)return;auto& s=*p.owner;auto t=palette(s);
+ RECT r{};GetClientRect(h,&r);if(!dc)return;auto& s=*p.owner;auto t=has_window_palette(h)?theme_for_window(h):palette(s);
  detail::paint_popup_surface(dc,r,p.dpi,t);const int inset=popup_content_inset(p.dpi);InflateRect(&r,-inset,-inset);if(p.scroll.visible())r.right-=scale(14,p.dpi);
  for(int j=0;j<p.rows;++j){int i=p.first+j;if(!valid(s,i))break;RECT row{r.left,r.top+j*p.row,r.right,r.top+(j+1)*p.row};if(!RectVisible(dc,&row))continue;
   auto paper=i==p.highlight?t.selected:t.surface;auto ink=i==p.highlight&&t.selected_text!=CLR_INVALID?t.selected_text:t.text;

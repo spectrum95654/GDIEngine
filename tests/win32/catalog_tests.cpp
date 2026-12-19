@@ -11,9 +11,10 @@ constexpr int side=128, center=64;
 constexpr int sizes[]={14,16,18,20,24,32,40,48,92};
 constexpr unsigned basics=static_cast<unsigned>(Glyph::Count),predators=static_cast<unsigned>(PredatorGlyph::Count),lists=static_cast<unsigned>(ListGlyph::Count),actions=12;
 static_assert(static_cast<unsigned>(Glyph::Tree)==36&&static_cast<unsigned>(Glyph::Crosshair)==37);
-static_assert(basics==113&&predators==56&&lists==17&&basics+predators+lists+actions==198);
+static_assert(basics==127&&predators==56&&lists==17&&basics+predators+lists+actions==212);
+static_assert(static_cast<unsigned>(Glyph::Globe)==112&&static_cast<unsigned>(Glyph::WifiOff)==113&&static_cast<unsigned>(Glyph::PinOff)==126);
 void render(HDC dc,unsigned family,unsigned i,int n,COLORREF ink,COLORREF paper){
- if(family==0){auto g=static_cast<Glyph>(i);assert(basic_glyph_available(g)&&*glyph_name(g));draw(dc,center,center,n,g,ink,paper);}
+ if(family==0){auto g=static_cast<Glyph>(i);assert(basic_glyph_available(g)&&*glyph_name(g));draw_ui_glyph(dc,center,center,n,g,ink,paper);}
  else if(family==1){auto g=static_cast<PredatorGlyph>(i);assert(*predator_glyph_name(g));draw_predator(dc,center,center,n,g,ink,paper,75);}
  else if(family==2){auto g=static_cast<ListGlyph>(i);assert(*list_glyph_name(g));draw_list_glyph(dc,g,{center-n/2,center-n/2,center-n/2+n,center-n/2+n},ink,paper);}
  else{auto a=static_cast<Action>(i);assert(action_available(a)&&*action_spec(a).label);GlyphCanvas c(dc,center,center,n,ink,paper);action_geometry::action_glyph(c,action_spec(a).icon);}
@@ -36,7 +37,7 @@ int main(){
  audit(dc,pixels);audit(dc,pixels);const auto warm_objects=GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS);audit(dc,pixels);assert(GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS)==warm_objects);
  shared_icon_workspace().clear();const auto objects=GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS);
  // Ensure semantic counterparts cannot collapse to identical pixel masks at small sizes.
- for(int n:{16,20,24})for(auto pair:{std::array<Glyph,2>{Glyph::Lock,Glyph::Unlock},std::array<Glyph,2>{Glyph::Add,Glyph::Remove},std::array<Glyph,2>{Glyph::Copy,Glyph::Paste}}){
+ for(int n:{16,20,24})for(auto pair:{std::array<Glyph,2>{Glyph::Lock,Glyph::Unlock},std::array<Glyph,2>{Glyph::Add,Glyph::Remove},std::array<Glyph,2>{Glyph::Copy,Glyph::Paste},std::array<Glyph,2>{Glyph::Wifi,Glyph::WifiOff},std::array<Glyph,2>{Glyph::Bluetooth,Glyph::BluetoothOff},std::array<Glyph,2>{Glyph::Taskbar,Glyph::TaskbarHide},std::array<Glyph,2>{Glyph::Ethernet,Glyph::EthernetOff},std::array<Glyph,2>{Glyph::System,Glyph::MonitorOff},std::array<Glyph,2>{Glyph::Camera,Glyph::CameraOff},std::array<Glyph,2>{Glyph::Bell,Glyph::BellOff},std::array<Glyph,2>{Glyph::Pin,Glyph::PinOff}}){
   std::array<std::uint32_t,24*24> first{};fill(dc,{0,0,side,side},RGB(255,255,255));draw(dc,center,center,n,pair[0],RGB(0,0,0),RGB(255,255,255));GdiFlush();int low=center-n/2;for(int y=0;y<n;++y)for(int x=0;x<n;++x)first[y*n+x]=pixels[(low+y)*side+low+x]&0xffffffu;
   fill(dc,{0,0,side,side},RGB(255,255,255));draw(dc,center,center,n,pair[1],RGB(0,0,0),RGB(255,255,255));GdiFlush();bool different=false;for(int y=0;y<n;++y)for(int x=0;x<n;++x)if(first[y*n+x]!=(pixels[(low+y)*side+low+x]&0xffffffu))different=true;assert(different);
  }
@@ -52,9 +53,9 @@ int main(){
  // Exercise specialized cache hits, recolor and family isolation against the direct path.
  auto& shared=shared_icon_workspace();shared.clear();const auto budget=shared.cache_budget();
  DibSurface reference;assert(reference.ensure(nullptr,side));
- for(int n:{16,40,96})for(unsigned family=1;family<=2;++family){
-  const unsigned count=family==1?predators:lists;
-  for(unsigned i=0;i<count;++i){
+ for(int n:{16,40,96})for(unsigned family=0;family<=2;++family){
+  const unsigned count=family==0?basics:family==1?predators:lists;
+  for(unsigned i=family==0?113u:0u;i<count;++i){
    shared.set_cache_budget(0);fill(reference.dc(),{0,0,side,side},RGB(34,45,56));render(reference.dc(),family,i,n,RGB(20,180,90),RGB(34,45,56));GdiFlush();
    shared.set_cache_budget(budget);shared.clear();
    fill(dc,{0,0,side,side},RGB(255,255,255));render(dc,family,i,n,RGB(0,0,0),RGB(255,255,255));

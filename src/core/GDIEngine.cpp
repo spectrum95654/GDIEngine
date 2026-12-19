@@ -35,11 +35,29 @@ void package_outline(GlyphCanvas& c){c.path({{3,7},{12,2},{21,7},{21,17},{12,22}
 #if GDI_ENGINE_BASIC_User || GDI_ENGINE_BASIC_Users
 void user_outline(GlyphCanvas& c){c.circle(10,7,4);c.curve(2,21,{{2,10},{18,10},{18,21}});c.line(2,21,18,21);}
 #endif
+#if GDI_ENGINE_BASIC_System || GDI_ENGINE_BASIC_MonitorOff
+void monitor_outline(GlyphCanvas& c){c.rounded(3,3,21,16,3); c.line(12,16,12,21); c.line(7,21,17,21);}
+#endif
+#if GDI_ENGINE_BASIC_Wifi || GDI_ENGINE_BASIC_WifiOff
+void wifi_outline(GlyphCanvas& c){c.curve(2,8,{{7,2},{17,2},{22,8}});c.curve(5,12,{{9,8},{15,8},{19,12}});c.curve(8,16,{{10,14},{14,14},{16,16}});c.filled_circle(12,20,1);}
+#endif
+#if GDI_ENGINE_BASIC_Ethernet || GDI_ENGINE_BASIC_EthernetOff
+void ethernet_outline(GlyphCanvas& c){c.path({{3,5},{21,5},{21,16},{16,16},{16,20},{8,20},{8,16},{3,16},{3,5}});if(c.size_pixels()<=20){for(int x:{8,12,16})c.line(x,6,x,10);}else{for(int x:{7,10,13,16})c.line(x,6,x,10); }}
+#endif
+#if GDI_ENGINE_BASIC_Camera || GDI_ENGINE_BASIC_CameraOff
+void camera_outline(GlyphCanvas& c){c.path({{3,7},{7,7},{9,4},{15,4},{17,7},{21,7},{21,21},{3,21},{3,7}});c.circle(12,14,4);}
+#endif
+#if GDI_ENGINE_BASIC_Bell || GDI_ENGINE_BASIC_BellOff
+void bell_outline(GlyphCanvas& c){c.curve(6,10,{{6,6},{8,4},{12,4},{16,4},{18,6},{18,10}});c.path({{6,10},{6,15},{3,18},{21,18},{18,15},{18,10}});c.curve(10,21,{{11,23},{13,23},{14,21}});c.line(12,2,12,4);}
+#endif
+#if GDI_ENGINE_BASIC_Pin || GDI_ENGINE_BASIC_PinOff
+void pin_outline(GlyphCanvas& c){c.path({{8,3},{16,3},{15,5},{15,10},{19,14},{19,16},{5,16},{5,14},{9,10},{9,5},{8,3}});c.line(12,16,12,22);}
+#endif
 void geometry(GlyphCanvas& c,Glyph glyph) {
     switch(glyph) {
 #if GDI_ENGINE_BASIC_System
     case Glyph::System:
-        c.rounded(3,3,21,16,3); c.line(12,16,12,21); c.line(7,21,17,21); break;
+        monitor_outline(c); break;
 #endif
 #if GDI_ENGINE_BASIC_Memory
     case Glyph::Memory:
@@ -98,13 +116,13 @@ void geometry(GlyphCanvas& c,Glyph glyph) {
     case Glyph::FileAdd: file_outline(c);c.line(9,14,16,14);c.line(12,10,12,18); break;
 #endif
 #if GDI_ENGINE_BASIC_Wifi
-    case Glyph::Wifi: c.curve(2,8,{{7,2},{17,2},{22,8}});c.curve(5,12,{{9,8},{15,8},{19,12}});c.curve(8,16,{{10,14},{14,14},{16,16}});c.filled_circle(12,20,1); break;
+    case Glyph::Wifi: wifi_outline(c); break;
 #endif
 #if GDI_ENGINE_BASIC_Bluetooth
     case Glyph::Bluetooth: technical_geometry::bluetooth(c); break;
 #endif
 #if GDI_ENGINE_BASIC_Ethernet
-    case Glyph::Ethernet: c.path({{3,5},{21,5},{21,16},{16,16},{16,20},{8,20},{8,16},{3,16},{3,5}});if(c.size_pixels()<=20){for(int x:{8,12,16})c.line(x,6,x,10);}else{for(int x:{7,10,13,16})c.line(x,6,x,10); } break;
+    case Glyph::Ethernet: ethernet_outline(c); break;
 #endif
 #if GDI_ENGINE_BASIC_Usb
     case Glyph::Usb: technical_geometry::usb(c); break;
@@ -251,7 +269,7 @@ void geometry(GlyphCanvas& c,Glyph glyph) {
     case Glyph::Headphones: c.curve(3,13,{{3,0},{21,0},{21,13}});c.rounded(3,12,8,21,3);c.rounded(16,12,21,21,3); break;
 #endif
 #if GDI_ENGINE_BASIC_Camera
-    case Glyph::Camera: c.path({{3,7},{7,7},{9,4},{15,4},{17,7},{21,7},{21,21},{3,21},{3,7}});c.circle(12,14,4); break;
+    case Glyph::Camera: camera_outline(c); break;
 #endif
 #if GDI_ENGINE_BASIC_Webcam
     case Glyph::Webcam: c.circle(12,10,8);c.circle(12,10,3);c.line(12,18,12,21);c.line(6,21,18,21); break;
@@ -381,6 +399,48 @@ void geometry(GlyphCanvas& c,Glyph glyph) {
 #endif
 #if GDI_ENGINE_BASIC_Globe
     case Glyph::Globe: c.circle(12,12,10);c.curve(12,2,{{5,5},{5,19},{12,22},{19,19},{19,5},{12,2}});c.line(2,12,22,12); break;
+#endif
+#if GDI_ENGINE_BASIC_WifiOff
+    case Glyph::WifiOff: wifi_outline(c);c.line(3,3,21,21); break;
+#endif
+#if GDI_ENGINE_BASIC_BluetoothOff
+    case Glyph::BluetoothOff: technical_geometry::bluetooth(c);c.line(3,3,21,21); break;
+#endif
+#if GDI_ENGINE_BASIC_Taskbar
+    case Glyph::Taskbar: c.rounded(2,4,22,20,3);c.line(2,15,22,15);for(int x:{8,12,16})c.line(x,17,x,18); break;
+#endif
+#if GDI_ENGINE_BASIC_TaskbarHide
+    case Glyph::TaskbarHide: c.rounded(2,4,22,20,3);c.line(4,16,7,16);c.line(17,16,20,16);c.line(12,7,12,16);c.path({{9,13},{12,16},{15,13}}); break;
+#endif
+#if GDI_ENGINE_BASIC_Airplane
+    case Glyph::Airplane: c.path({{12,2},{14,5},{14,10},{22,15},{22,18},{14,15},{14,19},{17,21},{17,22},{12,21},{7,22},{7,21},{10,19},{10,15},{2,18},{2,15},{10,10},{10,5},{12,2}}); break;
+#endif
+#if GDI_ENGINE_BASIC_EthernetOff
+    case Glyph::EthernetOff: ethernet_outline(c);c.line(3,3,21,21); break;
+#endif
+#if GDI_ENGINE_BASIC_MonitorOff
+    case Glyph::MonitorOff: monitor_outline(c);c.line(3,3,21,21); break;
+#endif
+#if GDI_ENGINE_BASIC_DualMonitor
+    case Glyph::DualMonitor: c.path({{7,6},{7,3},{22,3},{22,14},{19,14}});c.rounded(2,8,18,19,3);c.line(10,19,10,22);c.line(6,22,14,22); break;
+#endif
+#if GDI_ENGINE_BASIC_Screenshot
+    case Glyph::Screenshot: c.path({{8,3},{3,3},{3,8}});c.path({{16,3},{21,3},{21,8}});c.path({{21,16},{21,21},{16,21}});c.path({{8,21},{3,21},{3,16}});c.path({{6,10},{9,10},{10,8},{14,8},{15,10},{18,10},{18,17},{6,17},{6,10}});c.circle(12,13,2); break;
+#endif
+#if GDI_ENGINE_BASIC_CameraOff
+    case Glyph::CameraOff: camera_outline(c);c.line(3,3,21,21); break;
+#endif
+#if GDI_ENGINE_BASIC_Bell
+    case Glyph::Bell: bell_outline(c); break;
+#endif
+#if GDI_ENGINE_BASIC_BellOff
+    case Glyph::BellOff: bell_outline(c);c.line(3,3,21,21); break;
+#endif
+#if GDI_ENGINE_BASIC_Pin
+    case Glyph::Pin: pin_outline(c); break;
+#endif
+#if GDI_ENGINE_BASIC_PinOff
+    case Glyph::PinOff: pin_outline(c);c.line(3,3,21,21); break;
 #endif
     default:break;
     }
@@ -733,9 +793,51 @@ case Glyph::Database: return true;
 #if GDI_ENGINE_BASIC_Globe
 case Glyph::Globe: return true;
 #endif
+#if GDI_ENGINE_BASIC_WifiOff
+case Glyph::WifiOff: return true;
+#endif
+#if GDI_ENGINE_BASIC_BluetoothOff
+case Glyph::BluetoothOff: return true;
+#endif
+#if GDI_ENGINE_BASIC_Taskbar
+case Glyph::Taskbar: return true;
+#endif
+#if GDI_ENGINE_BASIC_TaskbarHide
+case Glyph::TaskbarHide: return true;
+#endif
+#if GDI_ENGINE_BASIC_Airplane
+case Glyph::Airplane: return true;
+#endif
+#if GDI_ENGINE_BASIC_EthernetOff
+case Glyph::EthernetOff: return true;
+#endif
+#if GDI_ENGINE_BASIC_MonitorOff
+case Glyph::MonitorOff: return true;
+#endif
+#if GDI_ENGINE_BASIC_DualMonitor
+case Glyph::DualMonitor: return true;
+#endif
+#if GDI_ENGINE_BASIC_Screenshot
+case Glyph::Screenshot: return true;
+#endif
+#if GDI_ENGINE_BASIC_CameraOff
+case Glyph::CameraOff: return true;
+#endif
+#if GDI_ENGINE_BASIC_Bell
+case Glyph::Bell: return true;
+#endif
+#if GDI_ENGINE_BASIC_BellOff
+case Glyph::BellOff: return true;
+#endif
+#if GDI_ENGINE_BASIC_Pin
+case Glyph::Pin: return true;
+#endif
+#if GDI_ENGINE_BASIC_PinOff
+case Glyph::PinOff: return true;
+#endif
 default:return false;}}
-const wchar_t* glyph_name(Glyph g) noexcept {switch(g){case Glyph::System:return L"System";case Glyph::Memory:return L"Memory";case Glyph::Graphics:return L"Graphics";case Glyph::Report:return L"Report";case Glyph::Refresh:return L"Refresh";case Glyph::Save:return L"Save";case Glyph::Search:return L"Search";case Glyph::Filter:return L"Filter";case Glyph::Copy:return L"Copy";case Glyph::Paste:return L"Paste";case Glyph::Add:return L"Add";case Glyph::Remove:return L"Remove";case Glyph::Delete:return L"Delete";case Glyph::Edit:return L"Edit";case Glyph::Folder:return L"Folder";case Glyph::FolderOpen:return L"FolderOpen";case Glyph::File:return L"File";case Glyph::FileAdd:return L"FileAdd";case Glyph::Wifi:return L"Wifi";case Glyph::Bluetooth:return L"Bluetooth";case Glyph::Ethernet:return L"Ethernet";case Glyph::Usb:return L"Usb";case Glyph::Drive:return L"Drive";case Glyph::Mouse:return L"Mouse";case Glyph::BarChart:return L"BarChart";case Glyph::HistoryChart:return L"HistoryChart";case Glyph::CurveEditor:return L"CurveEditor";case Glyph::Activity:return L"Activity";case Glyph::Temperature:return L"Temperature";case Glyph::Warning:return L"Warning";case Glyph::Error:return L"Error";case Glyph::Success:return L"Success";case Glyph::Pause:return L"Pause";case Glyph::Lock:return L"Lock";case Glyph::Unlock:return L"Unlock";case Glyph::Terminal:return L"Terminal";case Glyph::Tree:return L"Tree";case Glyph::Crosshair:return L"Crosshair";case Glyph::LiftOff:return L"LiftOff";case Glyph::Radio:return L"Radio";case Glyph::Layers:return L"Layers";case Glyph::Palette:return L"Palette";case Glyph::Eraser:return L"Eraser";case Glyph::Undo:return L"Undo";case Glyph::Redo:return L"Redo";case Glyph::Film:return L"Film";case Glyph::Record:return L"Record";case Glyph::Play:return L"Play";case Glyph::Power:return L"Power";case Glyph::ChevronLeft:return L"ChevronLeft";case Glyph::ChevronRight:return L"ChevronRight";case Glyph::ArrowUp:return L"ArrowUp";case Glyph::ArrowDown:return L"ArrowDown";case Glyph::Volume:return L"Volume";case Glyph::VolumeMute:return L"VolumeMute";case Glyph::Microphone:return L"Microphone";case Glyph::MicrophoneMute:return L"MicrophoneMute";case Glyph::PreviousTrack:return L"PreviousTrack";case Glyph::NextTrack:return L"NextTrack";case Glyph::Image:return L"Image";case Glyph::Gamepad:return L"Gamepad";case Glyph::RotateRight:return L"RotateRight";case Glyph::FlipHorizontal:return L"FlipHorizontal";case Glyph::FlipVertical:return L"FlipVertical";case Glyph::Crop:return L"Crop";case Glyph::SSD:return L"SSD";case Glyph::Server:return L"Server";case Glyph::Printer:return L"Printer";case Glyph::Headphones:return L"Headphones";case Glyph::Camera:return L"Camera";case Glyph::Webcam:return L"Webcam";case Glyph::Smartphone:return L"Smartphone";case Glyph::MemoryCard:return L"MemoryCard";case Glyph::Shield:return L"Shield";case Glyph::ShieldCheck:return L"ShieldCheck";case Glyph::ShieldAlert:return L"ShieldAlert";case Glyph::Package:return L"Package";case Glyph::PackageCheck:return L"PackageCheck";case Glyph::User:return L"User";case Glyph::Users:return L"Users";case Glyph::Wrench:return L"Wrench";case Glyph::Brush:return L"Brush";case Glyph::Eyedropper:return L"Eyedropper";case Glyph::Fill:return L"Fill";case Glyph::Rectangle:return L"Rectangle";case Glyph::Ellipse:return L"Ellipse";case Glyph::Text:return L"Text";case Glyph::Move:return L"Move";case Glyph::Selection:return L"Selection";case Glyph::Home:return L"Home";case Glyph::Menu:return L"Menu";case Glyph::More:return L"More";case Glyph::Grid:return L"Grid";case Glyph::List:return L"List";case Glyph::Maximize:return L"Maximize";case Glyph::Minimize:return L"Minimize";case Glyph::ExternalLink:return L"ExternalLink";case Glyph::GitBranch:return L"GitBranch";case Glyph::GitCommit:return L"GitCommit";case Glyph::GitMerge:return L"GitMerge";case Glyph::PullRequest:return L"PullRequest";case Glyph::Code:return L"Code";case Glyph::Bug:return L"Bug";case Glyph::Tag:return L"Tag";case Glyph::Archive:return L"Archive";case Glyph::Humidity:return L"Humidity";case Glyph::Wind:return L"Wind";case Glyph::Rain:return L"Rain";case Glyph::Compass:return L"Compass";case Glyph::Gauge:return L"Gauge";case Glyph::Satellite:return L"Satellite";case Glyph::Database:return L"Database";case Glyph::Globe:return L"Globe";default:return L"";}}
-GlyphCategory glyph_category(Glyph g) noexcept {switch(g){case Glyph::System:return GlyphCategory::Peripherals;case Glyph::Memory:return GlyphCategory::Hardware;case Glyph::Graphics:return GlyphCategory::Hardware;case Glyph::Report:return GlyphCategory::Navigation;case Glyph::Refresh:return GlyphCategory::Actions;case Glyph::Save:return GlyphCategory::Actions;case Glyph::Search:return GlyphCategory::Actions;case Glyph::Filter:return GlyphCategory::Actions;case Glyph::Copy:return GlyphCategory::Actions;case Glyph::Paste:return GlyphCategory::Actions;case Glyph::Add:return GlyphCategory::Actions;case Glyph::Remove:return GlyphCategory::Actions;case Glyph::Delete:return GlyphCategory::Actions;case Glyph::Edit:return GlyphCategory::Actions;case Glyph::Folder:return GlyphCategory::Navigation;case Glyph::FolderOpen:return GlyphCategory::Navigation;case Glyph::File:return GlyphCategory::Navigation;case Glyph::FileAdd:return GlyphCategory::Navigation;case Glyph::Wifi:return GlyphCategory::Connectivity;case Glyph::Bluetooth:return GlyphCategory::Connectivity;case Glyph::Ethernet:return GlyphCategory::Connectivity;case Glyph::Usb:return GlyphCategory::Connectivity;case Glyph::Drive:return GlyphCategory::Hardware;case Glyph::Mouse:return GlyphCategory::Peripherals;case Glyph::BarChart:return GlyphCategory::Charts;case Glyph::HistoryChart:return GlyphCategory::Charts;case Glyph::CurveEditor:return GlyphCategory::Charts;case Glyph::Activity:return GlyphCategory::Charts;case Glyph::Temperature:return GlyphCategory::Hardware;case Glyph::Warning:return GlyphCategory::States;case Glyph::Error:return GlyphCategory::States;case Glyph::Success:return GlyphCategory::States;case Glyph::Pause:return GlyphCategory::States;case Glyph::Lock:return GlyphCategory::Actions;case Glyph::Unlock:return GlyphCategory::Actions;case Glyph::Terminal:return GlyphCategory::Actions;case Glyph::Tree:return GlyphCategory::Navigation;case Glyph::Crosshair:return GlyphCategory::Peripherals;case Glyph::LiftOff:return GlyphCategory::Peripherals;case Glyph::Radio:return GlyphCategory::Connectivity;case Glyph::Layers:return GlyphCategory::Navigation;case Glyph::Palette:return GlyphCategory::Actions;case Glyph::Eraser:return GlyphCategory::Actions;case Glyph::Undo:return GlyphCategory::Actions;case Glyph::Redo:return GlyphCategory::Actions;case Glyph::Film:return GlyphCategory::Peripherals;case Glyph::Record:return GlyphCategory::Actions;case Glyph::Play:return GlyphCategory::Actions;case Glyph::Power:return GlyphCategory::Actions;case Glyph::ChevronLeft:return GlyphCategory::Navigation;case Glyph::ChevronRight:return GlyphCategory::Navigation;case Glyph::ArrowUp:return GlyphCategory::Navigation;case Glyph::ArrowDown:return GlyphCategory::Navigation;case Glyph::Volume:return GlyphCategory::Peripherals;case Glyph::VolumeMute:return GlyphCategory::Peripherals;case Glyph::Microphone:return GlyphCategory::Peripherals;case Glyph::MicrophoneMute:return GlyphCategory::Peripherals;case Glyph::PreviousTrack:return GlyphCategory::Actions;case Glyph::NextTrack:return GlyphCategory::Actions;case Glyph::Image:return GlyphCategory::Navigation;case Glyph::Gamepad:return GlyphCategory::Peripherals;case Glyph::RotateRight:return GlyphCategory::Actions;case Glyph::FlipHorizontal:return GlyphCategory::Actions;case Glyph::FlipVertical:return GlyphCategory::Actions;case Glyph::Crop:return GlyphCategory::Actions;case Glyph::SSD:return GlyphCategory::Hardware;case Glyph::Server:return GlyphCategory::Hardware;case Glyph::Printer:return GlyphCategory::Peripherals;case Glyph::Headphones:return GlyphCategory::Peripherals;case Glyph::Camera:return GlyphCategory::Peripherals;case Glyph::Webcam:return GlyphCategory::Peripherals;case Glyph::Smartphone:return GlyphCategory::Peripherals;case Glyph::MemoryCard:return GlyphCategory::Hardware;case Glyph::Shield:return GlyphCategory::States;case Glyph::ShieldCheck:return GlyphCategory::States;case Glyph::ShieldAlert:return GlyphCategory::States;case Glyph::Package:return GlyphCategory::Navigation;case Glyph::PackageCheck:return GlyphCategory::States;case Glyph::User:return GlyphCategory::Peripherals;case Glyph::Users:return GlyphCategory::Peripherals;case Glyph::Wrench:return GlyphCategory::Actions;case Glyph::Brush:return GlyphCategory::Actions;case Glyph::Eyedropper:return GlyphCategory::Actions;case Glyph::Fill:return GlyphCategory::Actions;case Glyph::Rectangle:return GlyphCategory::Actions;case Glyph::Ellipse:return GlyphCategory::Actions;case Glyph::Text:return GlyphCategory::Actions;case Glyph::Move:return GlyphCategory::Actions;case Glyph::Selection:return GlyphCategory::Actions;case Glyph::Home:return GlyphCategory::Navigation;case Glyph::Menu:return GlyphCategory::Navigation;case Glyph::More:return GlyphCategory::Navigation;case Glyph::Grid:return GlyphCategory::Navigation;case Glyph::List:return GlyphCategory::Navigation;case Glyph::Maximize:return GlyphCategory::Navigation;case Glyph::Minimize:return GlyphCategory::Navigation;case Glyph::ExternalLink:return GlyphCategory::Navigation;case Glyph::GitBranch:return GlyphCategory::Navigation;case Glyph::GitCommit:return GlyphCategory::Navigation;case Glyph::GitMerge:return GlyphCategory::Navigation;case Glyph::PullRequest:return GlyphCategory::Navigation;case Glyph::Code:return GlyphCategory::Navigation;case Glyph::Bug:return GlyphCategory::States;case Glyph::Tag:return GlyphCategory::Navigation;case Glyph::Archive:return GlyphCategory::Navigation;case Glyph::Humidity:return GlyphCategory::Hardware;case Glyph::Wind:return GlyphCategory::Hardware;case Glyph::Rain:return GlyphCategory::Hardware;case Glyph::Compass:return GlyphCategory::Hardware;case Glyph::Gauge:return GlyphCategory::Charts;case Glyph::Satellite:return GlyphCategory::Connectivity;case Glyph::Database:return GlyphCategory::Hardware;case Glyph::Globe:return GlyphCategory::Connectivity;default:return GlyphCategory::Actions;}}
+const wchar_t* glyph_name(Glyph g) noexcept {switch(g){case Glyph::System:return L"System";case Glyph::Memory:return L"Memory";case Glyph::Graphics:return L"Graphics";case Glyph::Report:return L"Report";case Glyph::Refresh:return L"Refresh";case Glyph::Save:return L"Save";case Glyph::Search:return L"Search";case Glyph::Filter:return L"Filter";case Glyph::Copy:return L"Copy";case Glyph::Paste:return L"Paste";case Glyph::Add:return L"Add";case Glyph::Remove:return L"Remove";case Glyph::Delete:return L"Delete";case Glyph::Edit:return L"Edit";case Glyph::Folder:return L"Folder";case Glyph::FolderOpen:return L"FolderOpen";case Glyph::File:return L"File";case Glyph::FileAdd:return L"FileAdd";case Glyph::Wifi:return L"Wifi";case Glyph::Bluetooth:return L"Bluetooth";case Glyph::Ethernet:return L"Ethernet";case Glyph::Usb:return L"Usb";case Glyph::Drive:return L"Drive";case Glyph::Mouse:return L"Mouse";case Glyph::BarChart:return L"BarChart";case Glyph::HistoryChart:return L"HistoryChart";case Glyph::CurveEditor:return L"CurveEditor";case Glyph::Activity:return L"Activity";case Glyph::Temperature:return L"Temperature";case Glyph::Warning:return L"Warning";case Glyph::Error:return L"Error";case Glyph::Success:return L"Success";case Glyph::Pause:return L"Pause";case Glyph::Lock:return L"Lock";case Glyph::Unlock:return L"Unlock";case Glyph::Terminal:return L"Terminal";case Glyph::Tree:return L"Tree";case Glyph::Crosshair:return L"Crosshair";case Glyph::LiftOff:return L"LiftOff";case Glyph::Radio:return L"Radio";case Glyph::Layers:return L"Layers";case Glyph::Palette:return L"Palette";case Glyph::Eraser:return L"Eraser";case Glyph::Undo:return L"Undo";case Glyph::Redo:return L"Redo";case Glyph::Film:return L"Film";case Glyph::Record:return L"Record";case Glyph::Play:return L"Play";case Glyph::Power:return L"Power";case Glyph::ChevronLeft:return L"ChevronLeft";case Glyph::ChevronRight:return L"ChevronRight";case Glyph::ArrowUp:return L"ArrowUp";case Glyph::ArrowDown:return L"ArrowDown";case Glyph::Volume:return L"Volume";case Glyph::VolumeMute:return L"VolumeMute";case Glyph::Microphone:return L"Microphone";case Glyph::MicrophoneMute:return L"MicrophoneMute";case Glyph::PreviousTrack:return L"PreviousTrack";case Glyph::NextTrack:return L"NextTrack";case Glyph::Image:return L"Image";case Glyph::Gamepad:return L"Gamepad";case Glyph::RotateRight:return L"RotateRight";case Glyph::FlipHorizontal:return L"FlipHorizontal";case Glyph::FlipVertical:return L"FlipVertical";case Glyph::Crop:return L"Crop";case Glyph::SSD:return L"SSD";case Glyph::Server:return L"Server";case Glyph::Printer:return L"Printer";case Glyph::Headphones:return L"Headphones";case Glyph::Camera:return L"Camera";case Glyph::Webcam:return L"Webcam";case Glyph::Smartphone:return L"Smartphone";case Glyph::MemoryCard:return L"MemoryCard";case Glyph::Shield:return L"Shield";case Glyph::ShieldCheck:return L"ShieldCheck";case Glyph::ShieldAlert:return L"ShieldAlert";case Glyph::Package:return L"Package";case Glyph::PackageCheck:return L"PackageCheck";case Glyph::User:return L"User";case Glyph::Users:return L"Users";case Glyph::Wrench:return L"Wrench";case Glyph::Brush:return L"Brush";case Glyph::Eyedropper:return L"Eyedropper";case Glyph::Fill:return L"Fill";case Glyph::Rectangle:return L"Rectangle";case Glyph::Ellipse:return L"Ellipse";case Glyph::Text:return L"Text";case Glyph::Move:return L"Move";case Glyph::Selection:return L"Selection";case Glyph::Home:return L"Home";case Glyph::Menu:return L"Menu";case Glyph::More:return L"More";case Glyph::Grid:return L"Grid";case Glyph::List:return L"List";case Glyph::Maximize:return L"Maximize";case Glyph::Minimize:return L"Minimize";case Glyph::ExternalLink:return L"ExternalLink";case Glyph::GitBranch:return L"GitBranch";case Glyph::GitCommit:return L"GitCommit";case Glyph::GitMerge:return L"GitMerge";case Glyph::PullRequest:return L"PullRequest";case Glyph::Code:return L"Code";case Glyph::Bug:return L"Bug";case Glyph::Tag:return L"Tag";case Glyph::Archive:return L"Archive";case Glyph::Humidity:return L"Humidity";case Glyph::Wind:return L"Wind";case Glyph::Rain:return L"Rain";case Glyph::Compass:return L"Compass";case Glyph::Gauge:return L"Gauge";case Glyph::Satellite:return L"Satellite";case Glyph::Database:return L"Database";case Glyph::Globe:return L"Globe";case Glyph::WifiOff:return L"WifiOff";case Glyph::BluetoothOff:return L"BluetoothOff";case Glyph::Taskbar:return L"Taskbar";case Glyph::TaskbarHide:return L"TaskbarHide";case Glyph::Airplane:return L"Airplane";case Glyph::EthernetOff:return L"EthernetOff";case Glyph::MonitorOff:return L"MonitorOff";case Glyph::DualMonitor:return L"DualMonitor";case Glyph::Screenshot:return L"Screenshot";case Glyph::CameraOff:return L"CameraOff";case Glyph::Bell:return L"Bell";case Glyph::BellOff:return L"BellOff";case Glyph::Pin:return L"Pin";case Glyph::PinOff:return L"PinOff";default:return L"";}}
+GlyphCategory glyph_category(Glyph g) noexcept {switch(g){case Glyph::System:return GlyphCategory::Peripherals;case Glyph::Memory:return GlyphCategory::Hardware;case Glyph::Graphics:return GlyphCategory::Hardware;case Glyph::Report:return GlyphCategory::Navigation;case Glyph::Refresh:return GlyphCategory::Actions;case Glyph::Save:return GlyphCategory::Actions;case Glyph::Search:return GlyphCategory::Actions;case Glyph::Filter:return GlyphCategory::Actions;case Glyph::Copy:return GlyphCategory::Actions;case Glyph::Paste:return GlyphCategory::Actions;case Glyph::Add:return GlyphCategory::Actions;case Glyph::Remove:return GlyphCategory::Actions;case Glyph::Delete:return GlyphCategory::Actions;case Glyph::Edit:return GlyphCategory::Actions;case Glyph::Folder:return GlyphCategory::Navigation;case Glyph::FolderOpen:return GlyphCategory::Navigation;case Glyph::File:return GlyphCategory::Navigation;case Glyph::FileAdd:return GlyphCategory::Navigation;case Glyph::Wifi:return GlyphCategory::Connectivity;case Glyph::Bluetooth:return GlyphCategory::Connectivity;case Glyph::Ethernet:return GlyphCategory::Connectivity;case Glyph::Usb:return GlyphCategory::Connectivity;case Glyph::Drive:return GlyphCategory::Hardware;case Glyph::Mouse:return GlyphCategory::Peripherals;case Glyph::BarChart:return GlyphCategory::Charts;case Glyph::HistoryChart:return GlyphCategory::Charts;case Glyph::CurveEditor:return GlyphCategory::Charts;case Glyph::Activity:return GlyphCategory::Charts;case Glyph::Temperature:return GlyphCategory::Hardware;case Glyph::Warning:return GlyphCategory::States;case Glyph::Error:return GlyphCategory::States;case Glyph::Success:return GlyphCategory::States;case Glyph::Pause:return GlyphCategory::States;case Glyph::Lock:return GlyphCategory::Actions;case Glyph::Unlock:return GlyphCategory::Actions;case Glyph::Terminal:return GlyphCategory::Actions;case Glyph::Tree:return GlyphCategory::Navigation;case Glyph::Crosshair:return GlyphCategory::Peripherals;case Glyph::LiftOff:return GlyphCategory::Peripherals;case Glyph::Radio:return GlyphCategory::Connectivity;case Glyph::Layers:return GlyphCategory::Navigation;case Glyph::Palette:return GlyphCategory::Actions;case Glyph::Eraser:return GlyphCategory::Actions;case Glyph::Undo:return GlyphCategory::Actions;case Glyph::Redo:return GlyphCategory::Actions;case Glyph::Film:return GlyphCategory::Peripherals;case Glyph::Record:return GlyphCategory::Actions;case Glyph::Play:return GlyphCategory::Actions;case Glyph::Power:return GlyphCategory::Actions;case Glyph::ChevronLeft:return GlyphCategory::Navigation;case Glyph::ChevronRight:return GlyphCategory::Navigation;case Glyph::ArrowUp:return GlyphCategory::Navigation;case Glyph::ArrowDown:return GlyphCategory::Navigation;case Glyph::Volume:return GlyphCategory::Peripherals;case Glyph::VolumeMute:return GlyphCategory::Peripherals;case Glyph::Microphone:return GlyphCategory::Peripherals;case Glyph::MicrophoneMute:return GlyphCategory::Peripherals;case Glyph::PreviousTrack:return GlyphCategory::Actions;case Glyph::NextTrack:return GlyphCategory::Actions;case Glyph::Image:return GlyphCategory::Navigation;case Glyph::Gamepad:return GlyphCategory::Peripherals;case Glyph::RotateRight:return GlyphCategory::Actions;case Glyph::FlipHorizontal:return GlyphCategory::Actions;case Glyph::FlipVertical:return GlyphCategory::Actions;case Glyph::Crop:return GlyphCategory::Actions;case Glyph::SSD:return GlyphCategory::Hardware;case Glyph::Server:return GlyphCategory::Hardware;case Glyph::Printer:return GlyphCategory::Peripherals;case Glyph::Headphones:return GlyphCategory::Peripherals;case Glyph::Camera:return GlyphCategory::Peripherals;case Glyph::Webcam:return GlyphCategory::Peripherals;case Glyph::Smartphone:return GlyphCategory::Peripherals;case Glyph::MemoryCard:return GlyphCategory::Hardware;case Glyph::Shield:return GlyphCategory::States;case Glyph::ShieldCheck:return GlyphCategory::States;case Glyph::ShieldAlert:return GlyphCategory::States;case Glyph::Package:return GlyphCategory::Navigation;case Glyph::PackageCheck:return GlyphCategory::States;case Glyph::User:return GlyphCategory::Peripherals;case Glyph::Users:return GlyphCategory::Peripherals;case Glyph::Wrench:return GlyphCategory::Actions;case Glyph::Brush:return GlyphCategory::Actions;case Glyph::Eyedropper:return GlyphCategory::Actions;case Glyph::Fill:return GlyphCategory::Actions;case Glyph::Rectangle:return GlyphCategory::Actions;case Glyph::Ellipse:return GlyphCategory::Actions;case Glyph::Text:return GlyphCategory::Actions;case Glyph::Move:return GlyphCategory::Actions;case Glyph::Selection:return GlyphCategory::Actions;case Glyph::Home:return GlyphCategory::Navigation;case Glyph::Menu:return GlyphCategory::Navigation;case Glyph::More:return GlyphCategory::Navigation;case Glyph::Grid:return GlyphCategory::Navigation;case Glyph::List:return GlyphCategory::Navigation;case Glyph::Maximize:return GlyphCategory::Navigation;case Glyph::Minimize:return GlyphCategory::Navigation;case Glyph::ExternalLink:return GlyphCategory::Navigation;case Glyph::GitBranch:return GlyphCategory::Navigation;case Glyph::GitCommit:return GlyphCategory::Navigation;case Glyph::GitMerge:return GlyphCategory::Navigation;case Glyph::PullRequest:return GlyphCategory::Navigation;case Glyph::Code:return GlyphCategory::Navigation;case Glyph::Bug:return GlyphCategory::States;case Glyph::Tag:return GlyphCategory::Navigation;case Glyph::Archive:return GlyphCategory::Navigation;case Glyph::Humidity:return GlyphCategory::Hardware;case Glyph::Wind:return GlyphCategory::Hardware;case Glyph::Rain:return GlyphCategory::Hardware;case Glyph::Compass:return GlyphCategory::Hardware;case Glyph::Gauge:return GlyphCategory::Charts;case Glyph::Satellite:return GlyphCategory::Connectivity;case Glyph::Database:return GlyphCategory::Hardware;case Glyph::Globe:return GlyphCategory::Connectivity;case Glyph::WifiOff:return GlyphCategory::Connectivity;case Glyph::BluetoothOff:return GlyphCategory::Connectivity;case Glyph::Taskbar:return GlyphCategory::Navigation;case Glyph::TaskbarHide:return GlyphCategory::Navigation;case Glyph::Airplane:return GlyphCategory::Connectivity;case Glyph::EthernetOff:return GlyphCategory::Connectivity;case Glyph::MonitorOff:return GlyphCategory::Peripherals;case Glyph::DualMonitor:return GlyphCategory::Peripherals;case Glyph::Screenshot:return GlyphCategory::Actions;case Glyph::CameraOff:return GlyphCategory::Peripherals;case Glyph::Bell:return GlyphCategory::States;case Glyph::BellOff:return GlyphCategory::States;case Glyph::Pin:return GlyphCategory::Actions;case Glyph::PinOff:return GlyphCategory::Actions;default:return GlyphCategory::Actions;}}
 IconWorkspace& shared_icon_workspace() noexcept {
     thread_local IconWorkspace workspace(IconWorkspace::default_budget,false);
     return workspace;

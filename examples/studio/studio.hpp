@@ -19,5 +19,6 @@ template<class State> PagePtr make_page(HWND parent,const wchar_t* cls,WNDPROC p
 }
 PagePtr progress(HWND);PagePtr icons(HWND);PagePtr controls(HWND);PagePtr extras(HWND);PagePtr graphs(HWND);PagePtr scrollbars(HWND);PagePtr frame(HWND);PagePtr advanced(HWND);PagePtr diagnostics(HWND);
 PagePtr cards(HWND);PagePtr rgb(HWND);PagePtr lists(HWND);PagePtr desktop(HWND);PagePtr actions(HWND);PagePtr telemetry(HWND);
+PagePtr designer(HWND);PagePtr next_generation(HWND);
 int benchmark(std::ostream&);
 }
