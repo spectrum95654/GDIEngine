@@ -1,6 +1,9 @@
 #pragma once
 #include <windows.h>
 #include <utility>
+#include <cstdint>
+#include <cstddef>
+#include <initializer_list>
 namespace gdi_engine {
 // Only for owned handles, never stock objects or borrowed resources.
 template<class T> class GdiOwner {
@@ -24,30 +27,108 @@ public:
     PaintScope(const PaintScope&)=delete;PaintScope& operator=(const PaintScope&)=delete;
     HDC dc()const noexcept{return dc_;}RECT dirty()const noexcept{return ps_.rcPaint;}
 };
-// Compose the dirty bounding box offscreen; preserve client coordinates and
-// destination clipping. No retained bitmap. A full 2560x1600 paint still fits
-// the bounded temporary surface; small changes allocate only their dirty area.
-template<class Painter> void paint_frame(HWND h,HDC dc,Painter painter) noexcept {
-    if(!dc)return;RECT r{},dirty{};GetClientRect(h,&r);if(r.right<=0||r.bottom<=0)return;
-    const int region=GetClipBox(dc,&dirty);if(region==NULLREGION)return;
+// Shared 32-bit, top-down BI_RGB surface. The original square glyph API
+// remains exact; rectangular clients use their own stride (width()).
+class DibSurface {
+    HDC dc_{}; HBITMAP bitmap_{}; HGDIOBJ previous_{};
+    std::uint32_t* bits_{}; int width_{},height_{};
+public:
+    DibSurface() noexcept=default;
+    ~DibSurface(){reset();}
+    DibSurface(const DibSurface&)=delete; DibSurface& operator=(const DibSurface&)=delete;
+    void reset() noexcept {
+        if(dc_){GdiFlush();if(previous_)SelectObject(dc_,previous_);DeleteDC(dc_);}
+        if(bitmap_)DeleteObject(bitmap_);
+        dc_=nullptr;bitmap_=nullptr;previous_=nullptr;bits_=nullptr;width_=height_=0;
+    }
+    bool ensure_rect(HDC target,int w,int h) noexcept {
+        if(w<=0||h<=0||w>4096||h>4096||static_cast<long long>(w)*h>4194304)return false;
+        if(dc_&&width_==w&&height_==h)return true;
+        reset();BITMAPINFO bi{};bi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);
+        bi.bmiHeader.biWidth=w;bi.bmiHeader.biHeight=-h;bi.bmiHeader.biPlanes=1;
+        bi.bmiHeader.biBitCount=32;bi.bmiHeader.biCompression=BI_RGB;
+        dc_=CreateCompatibleDC(target);if(!dc_)return false;
+        void* pixels=nullptr;bitmap_=CreateDIBSection(target,&bi,DIB_RGB_COLORS,&pixels,nullptr,0);
+        if(!bitmap_||!pixels){reset();return false;}
+        auto old=SelectObject(dc_,bitmap_);if(!old||old==HGDI_ERROR){reset();return false;}
+        previous_=old;bits_=static_cast<std::uint32_t*>(pixels);width_=w;height_=h;return true;
+    }
+    bool ensure_rect_capacity(HDC target,int w,int h) noexcept {
+        if(w<=0||h<=0||w>4096||h>4096||static_cast<long long>(w)*h>4194304)return false;
+        return (dc_&&width_>=w&&height_>=h)||ensure_rect(target,w,h);
+    }
+    bool ensure(HDC target,int side) noexcept {return side>0&&side<=1024&&ensure_rect(target,side,side);}
+    bool ensure_capacity(HDC target,int side) noexcept {return side>0&&side<=1024&&((dc_&&width_==height_&&width_>=side)||ensure(target,side));}
+    int side()const noexcept{return width_;}
+    int width()const noexcept{return width_;} int height()const noexcept{return height_;}
+    std::size_t bytes()const noexcept{return static_cast<std::size_t>(width_)*height_*4;}
+    HDC dc()const noexcept{return dc_;} std::uint32_t* bits()const noexcept{return bits_;}
+};
+namespace detail {
+// One bounded scratch surface per role and UI thread, not per HWND. A nested
+// paint gets a transient surface rather than overwriting its caller's pixels.
+struct PaintDibSlot {DibSurface surface;bool busy=false;};
+inline PaintDibSlot& frame_dib_slot() noexcept {thread_local PaintDibSlot slot;return slot;}
+inline PaintDibSlot& raster_dib_slot() noexcept {thread_local PaintDibSlot slot;return slot;}
+inline PaintDibSlot& stroke_dib_slot() noexcept {thread_local PaintDibSlot slot;return slot;}
+inline constexpr std::size_t frame_dib_budget=4u*1024*1024;
+inline constexpr std::size_t raster_dib_budget=256u*1024;
+inline constexpr std::size_t stroke_dib_budget=512u*1024;
+class PaintDibLease {
+    DibSurface local_; PaintDibSlot* slot_{}; DibSurface* surface_{};
+public:
+    PaintDibLease() noexcept=default;
+    ~PaintDibLease(){if(slot_)slot_->busy=false;}
+    PaintDibLease(const PaintDibLease&)=delete;PaintDibLease& operator=(const PaintDibLease&)=delete;
+    bool acquire(PaintDibSlot& slot,HDC dc,int w,int h,std::size_t budget) noexcept {
+        if(surface_||w<=0||h<=0||w>4096||h>4096||static_cast<long long>(w)*h>4194304)return false;
+        const auto bytes=static_cast<std::size_t>(w)*h*4;
+        if(!slot.busy&&bytes<=budget&&GetDeviceCaps(dc,TECHNOLOGY)==DT_RASDISPLAY){
+            slot.busy=true;slot_=&slot;
+            // Grow independently when combined footprint fits the budget.
+            const int cw=slot.surface.width()>w?slot.surface.width():w;
+            const int ch=slot.surface.height()>h?slot.surface.height():h;
+            const bool fits=static_cast<std::size_t>(cw)*ch*4<=budget;
+            if(slot.surface.ensure_rect_capacity(dc,fits?cw:w,fits?ch:h)){surface_=&slot.surface;return true;}
+            slot.busy=false;slot_=nullptr;
+        }
+        if(!local_.ensure_rect(dc,w,h))return false;
+        surface_=&local_;return true;
+    }
+    DibSurface& surface()const noexcept{return *surface_;}
+};
+}
+// Optional explicit trim for a resident app after its GUI is destroyed.
+// Never release a surface in use by a synchronous/reentrant paint.
+inline void release_paint_surfaces() noexcept {
+    for(auto* slot:{&detail::frame_dib_slot(),&detail::raster_dib_slot(),&detail::stroke_dib_slot()})
+        if(!slot->busy)slot->surface.reset();
+}
+// Compose the dirty bounding box, preserving logical client coordinates and
+// destination clipping. Oversized paints use transient DIBs within the old
+// 16 MiB limit; unsupported DCs or resource failures paint directly.
+template<class Painter> void paint_region(HDC dc,RECT r,Painter painter) noexcept {
+    if(!dc)return;RECT dirty{};const int region=GetClipBox(dc,&dirty);if(region==NULLREGION)return;
     if(region==ERROR)dirty=r;
     if(!IntersectRect(&dirty,&dirty,&r))return;
-    const int width=dirty.right-dirty.left,height=dirty.bottom-dirty.top;
-    if(width>4096||height>4096||static_cast<long long>(width)*height>4194304){painter(dc);return;}
-    HDC mem=CreateCompatibleDC(dc);if(!mem){painter(dc);return;}
-    GdiOwner<HBITMAP> bitmap(CreateCompatibleBitmap(dc,width,height));
-    if(!bitmap){DeleteDC(mem);painter(dc);return;}
-    auto old=SelectObject(mem,bitmap.get());if(!old||old==HGDI_ERROR){DeleteDC(mem);painter(dc);return;}
-    if(!SetViewportOrgEx(mem,-dirty.left,-dirty.top,nullptr)){
-     SelectObject(mem,old);DeleteDC(mem);painter(dc);return;
+    if(GetMapMode(dc)!=MM_TEXT||GetDeviceCaps(dc,TECHNOLOGY)!=DT_RASDISPLAY){painter(dc);return;}
+    const int w=dirty.right-dirty.left,h=dirty.bottom-dirty.top;
+    detail::PaintDibLease lease;
+    if(!lease.acquire(detail::frame_dib_slot(),dc,w,h,detail::frame_dib_budget)){painter(dc);return;}
+    auto mem=lease.surface().dc();const int saved=SaveDC(mem);
+    if(!saved){painter(dc);return;}
+    if(!SetViewportOrgEx(mem,-dirty.left,-dirty.top,nullptr)||
+       IntersectClipRect(mem,dirty.left,dirty.top,dirty.right,dirty.bottom)==ERROR||
+       !BitBlt(mem,dirty.left,dirty.top,w,h,dc,dirty.left,dirty.top,SRCCOPY)){
+        RestoreDC(mem,saved);painter(dc);return;
     }
-    IntersectClipRect(mem,dirty.left,dirty.top,dirty.right,dirty.bottom);
-    // Seed the buffer for painters that intentionally leave some pixels alone.
-    // The destination DC's clip remains authoritative for the final transfer.
-    BitBlt(mem,dirty.left,dirty.top,width,height,dc,dirty.left,dirty.top,SRCCOPY);
     painter(mem);
-    BitBlt(dc,dirty.left,dirty.top,width,height,mem,dirty.left,dirty.top,SRCCOPY);
-    SelectObject(mem,old);DeleteDC(mem);
+    const auto transferred=BitBlt(dc,dirty.left,dirty.top,w,h,mem,dirty.left,dirty.top,SRCCOPY);
+    RestoreDC(mem,saved);
+    if(!transferred)painter(dc);
+}
+template<class Painter> void paint_frame(HWND h,HDC dc,Painter painter) noexcept {
+    RECT r{};if(dc&&GetClientRect(h,&r))paint_region(dc,r,painter);
 }
 class MenuOwner {
     HMENU value_;

@@ -1,6 +1,7 @@
 #pragma once
 #include <windows.h>
 #include "GDICheckGeometry.hpp"
+#include "GDIResources.hpp"
 #include <algorithm>
 #include <array>
 #include <cstdint>
@@ -8,8 +9,8 @@
 #include <new>
 #include <cmath>
 
-// Coverage rasterizer for small native controls. No persistent bitmap, timer,
-// GDI+ or dependency; only the final-size DIB lives for the duration of a paint.
+// Coverage rasterizer for small native controls. Bounded thread-local DIB scratch;
+// no timer, GDI+ or dependency. Multi-color sampling retains the original math.
 namespace gdi_engine::smooth_controls {
 inline int scale(HWND h,int n) noexcept {const auto dpi=GetDpiForWindow(h);return MulDiv(n,dpi?dpi:96,96);}
 inline double clamp(double x,double lo,double hi) noexcept {return (std::max)(lo,(std::min)(hi,x));}
@@ -25,15 +26,15 @@ inline bool segment(double x,double y,double ax,double ay,double bx,double by,do
 }
 template<class Paint> inline bool raster(HDC dc,int x,int y,int w,int h,Paint paint) noexcept {
  if(!dc||w<=0||h<=0||w>256||h>256)return false;
- std::array<std::uint32_t,1024> stack_pixels;std::unique_ptr<std::uint32_t[]> large;const auto count=static_cast<size_t>(w)*h;
- auto* pixels=stack_pixels.data();if(count>stack_pixels.size()){large.reset(new(std::nothrow) std::uint32_t[count]);if(!large)return false;pixels=large.get();}
+ gdi_engine::detail::PaintDibLease lease;
+ if(!lease.acquire(gdi_engine::detail::raster_dib_slot(),dc,w,h,gdi_engine::detail::raster_dib_budget)||!GdiFlush())return false;
+ auto& surface=lease.surface();auto* pixels=surface.bits();const int stride=surface.width();
  constexpr int samples=4,total=samples*samples;
  for(int j=0;j<h;++j)for(int i=0;i<w;++i){unsigned r=0,g=0,b=0;
   for(int sy=0;sy<samples;++sy)for(int sx=0;sx<samples;++sx){const auto c=paint(i+(sx+0.5)/samples,j+(sy+0.5)/samples);r+=GetRValue(c);g+=GetGValue(c);b+=GetBValue(c);}
-  pixels[static_cast<size_t>(j)*w+i]=((r+total/2)/total<<16)|((g+total/2)/total<<8)|((b+total/2)/total);
+  pixels[static_cast<size_t>(j)*stride+i]=((r+total/2)/total<<16)|((g+total/2)/total<<8)|((b+total/2)/total);
  }
- BITMAPINFO bi{};bi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);bi.bmiHeader.biWidth=w;bi.bmiHeader.biHeight=-h;bi.bmiHeader.biPlanes=1;bi.bmiHeader.biBitCount=32;bi.bmiHeader.biCompression=BI_RGB;
- return StretchDIBits(dc,x,y,w,h,0,0,w,h,pixels,&bi,DIB_RGB_COLORS,SRCCOPY)>0;
+ return BitBlt(dc,x,y,w,h,surface.dc(),0,0,SRCCOPY)!=FALSE;
 }
 // Paint a single rounded silhouette. Only the four corners are sampled.
 inline bool rounded_frame(HDC dc,RECT r,int radius,COLORREF bg,COLORREF face,COLORREF edge,int stroke=1) noexcept {

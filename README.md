@@ -1,4 +1,4 @@
-# GDIEngine v0.9.0 — motor gráfico nativo
+# GDIEngine v0.9.2 — motor gráfico nativo
 
 **By Abel Elias Ledo Amachi** · C++17 · Windows x64 (MSVC) · Win32/GDI + GlyphCanvas · biblioteca estática.
 
@@ -276,6 +276,10 @@ La variante de zonas RGB completamente coloreadas reutiliza `paint_button_surfac
 
 14 nuevas entradas `Glyph`, 127 básicas, 56 Predator y 17 de listas (200 entradas; 12 acciones semánticas adicionales). Mismo trazo uniforme y caché. [Detalle](docs/ACTUALIZACION_v0.8.47.md).
 
+## v0.9.1 — Corrección de repintado
+
+- [Cambios y validación pendiente](docs/ACTUALIZACION_v0.9.1.md).
+
 ## v0.9.0 — Ampliación de componentes y diseñador visual
 
 - [Nuevos componentes, gráficos y APIs](docs/ACTUALIZACION_v0.9.0.md).
@@ -285,3 +289,10 @@ La variante de zonas RGB completamente coloreadas reutiliza `paint_button_surfac
 GDIStudio incorpora las páginas **Componentes v0.9** y **Diseñador visual**. La generación de código y los datos del diseñador no se enlazan automáticamente a las aplicaciones consumidoras.
 
 Compilación portátil: `cmake -S . -B build-portable -DGDI_ENGINE_PORTABLE_TESTS_ONLY=ON -DCMAKE_BUILD_TYPE=Release`. Compilación Windows: `cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DGDI_ENGINE_BUILD_STUDIO=ON -DGDI_ENGINE_TESTS=ON`.
+
+## v0.9.2 — Superficies DIB reutilizables
+
+- Infraestructura `DibSurface` común, ahora rectangular y compatible con la API cuadrada de GlyphCanvas. `paint_frame` y `paint_region` usan DIBSection top-down de 32 bits y `BitBlt`, con cachés por hilo, no por HWND.
+- Controles personalizados y páginas de Studio que aún pintaban directamente pasan por el doble búfer regional. Se mantienen `WM_PRINTCLIENT` y los pintores directos para composición en un HDC externo.
+- Raster de controles suaves y trazos alfa comparten la infraestructura. SSE2 de GlyphCanvas permanece intacto; no se vectoriza a la fuerza el muestreo multicolor ni se sustituye `AlphaBlend` por una copia opaca.
+- Límites, excepciones, liberación y validación: [ACTUALIZACION_v0.9.2.md](docs/ACTUALIZACION_v0.9.2.md).

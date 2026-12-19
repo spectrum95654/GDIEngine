@@ -78,7 +78,7 @@ bool toggle_tree(HWND h,Grid& s,int row){if(!s.tree_info||!s.tree_toggle||row<0|
 LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR ref){auto s=reinterpret_cast<Grid*>(ref);
  if(m==WM_NCDESTROY){RemoveWindowSubclass(h,proc,id);delete s;return DefSubclassProc(h,m,w,l);}
  if(m==gdi_engine_theme_changed()||m==WM_DPICHANGED_AFTERPARENT||m==WM_SETTINGCHANGE||m==WM_SYSCOLORCHANGE||m==WM_THEMECHANGED){layout(h,*s);return 0;}
- switch(m){case WM_ERASEBKGND:return 1;case WM_PAINT:{PaintScope p(h);paint(h,p.dc(),*s);return 0;}case WM_PRINTCLIENT:paint(h,reinterpret_cast<HDC>(w),*s);return 0;
+ switch(m){case WM_ERASEBKGND:return 1;case WM_PAINT:{PaintScope p(h);paint_frame(h,p.dc(),[&](HDC dc){paint(h,dc,*s);});return 0;}case WM_PRINTCLIENT:paint(h,reinterpret_cast<HDC>(w),*s);return 0;
  case WM_APP+0x71:if(s->editor==reinterpret_cast<HWND>(w)&&s->edit_epoch==static_cast<UINT_PTR>(l)&&GetFocus()!=s->editor)finish_edit(h,*s,false);return 0;
  case WM_CTLCOLOREDIT:if(reinterpret_cast<HWND>(l)==s->editor){auto dc=reinterpret_cast<HDC>(w);auto t=theme_for_window(h);SetTextColor(dc,t.text);SetBkColor(dc,t.surface);SetDCBrushColor(dc,t.surface);return reinterpret_cast<LRESULT>(GetStockObject(DC_BRUSH));}break;
  case WM_NCHITTEST:return HTCLIENT;case WM_SIZE:layout(h,*s);return 0;case WM_GETFONT:return reinterpret_cast<LRESULT>(s->font);case WM_SETFONT:s->font=reinterpret_cast<HFONT>(w);if(l)InvalidateRect(h,nullptr,FALSE);return 0;

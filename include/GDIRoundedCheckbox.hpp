@@ -1,6 +1,7 @@
 #pragma once
 #include <windows.h>
 #include <commctrl.h>
+#include "GDIResources.hpp"
 #include "detail/GDISelectionPaint.hpp"
 #include "GDITheme.hpp"
 #include "detail/GDISystemTheme.hpp"
@@ -31,7 +32,7 @@ inline void paint(HWND h,HDC dc) noexcept {
 inline LRESULT CALLBACK subclass(HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR){
     if(m==WM_NCDESTROY){RemoveWindowSubclass(h,subclass,id);return DefSubclassProc(h,m,w,l);}
     if(m==WM_ERASEBKGND)return 1;
-    if(m==WM_PAINT){PAINTSTRUCT ps{};auto dc=BeginPaint(h,&ps);paint(h,dc);EndPaint(h,&ps);return 0;}
+    if(m==WM_PAINT){PaintScope p(h);paint_frame(h,p.dc(),[&](HDC dc){paint(h,dc);});return 0;}
     if(m==WM_PRINTCLIENT){paint(h,reinterpret_cast<HDC>(w));return 0;}
     if(m==gdi_engine_theme_changed()){InvalidateRect(h,nullptr,FALSE);return 0;}
     const auto result=DefSubclassProc(h,m,w,l);

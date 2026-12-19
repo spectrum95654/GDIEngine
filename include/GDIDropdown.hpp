@@ -14,4 +14,7 @@ bool is_rounded_dropdown(HWND h) noexcept;
 // Host with close-on-deactivation policy must exempt its own dropdown popup.
 bool is_dropdown_popup(HWND h) noexcept;
 bool set_dropdown_theme(HWND h,const Theme& theme) noexcept;
+// Replace all options atomically on the owning UI thread. The selection is an
+// index in the resulting list; -1 means no selection. Retains HWND and font.
+bool replace_dropdown_items(HWND h,const wchar_t* const* items,int count,int selected) noexcept;
 }

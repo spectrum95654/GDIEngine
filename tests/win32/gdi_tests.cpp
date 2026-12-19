@@ -148,6 +148,30 @@ int main(){
     {DcState guard(dc);assert(guard);IntersectClipRect(dc,200,150,220,170);
      paint_frame(host,dc,[&](HDC dst){RECT clip{};assert(GetClipBox(dst,&clip)!=ERROR);assert(clip.left==200&&clip.top==150&&clip.right==220&&clip.bottom==170);fill(dst,{200,150,220,170},RGB(9,10,11));});}
     GdiFlush();assert(GetPixel(dc,210,160)==RGB(9,10,11)&&GetPixel(dc,199,149)==RGB(1,2,3));
+    // Reuse across smaller regions, reentrant painting and bounded resources.
+    release_paint_surfaces();GdiFlush();
+    const auto clean=GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS);
+    HDC reused=nullptr;
+    paint_region(dc,{0,0,100,80},[&](HDC dst){reused=dst;assert(dst!=dc);fill(dst,{0,0,100,80},RGB(20,40,60));});
+    const auto warm=GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS);
+    assert(warm==clean+2&&detail::frame_dib_slot().surface.bytes()<=detail::frame_dib_budget);
+    for(int i=0;i<100;++i)paint_region(dc,{20,30,60,50},[&](HDC dst){
+        assert(dst==reused);fill(dst,{20,30,60,50},RGB(40,60,80));
+        paint_region(dst,{25,35,30,40},[&](HDC nested){assert(nested!=dst);fill(nested,{25,35,30,40},RGB(9,8,7));});
+    });
+    GdiFlush();assert(GetPixel(dc,26,36)==RGB(9,8,7)&&GetPixel(dc,21,31)==RGB(40,60,80)&&GetPixel(dc,10,10)==RGB(20,40,60));
+    assert(GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS)==warm);
+    // Disjoint destination clip: preserve the gap between its rectangles.
+    fill(dc,{0,0,100,80},RGB(1,2,3));
+    {DcState guard(dc);assert(guard);GdiOwner<HRGN> a(CreateRectRgn(4,4,12,12)),b(CreateRectRgn(30,30,40,40));
+     assert(a&&b);assert(CombineRgn(a.get(),a.get(),b.get(),RGN_OR)==COMPLEXREGION);SelectClipRgn(dc,a.get());
+     paint_region(dc,{0,0,100,80},[](HDC dst){fill(dst,{0,0,100,80},RGB(8,9,10));});}
+    GdiFlush();assert(GetPixel(dc,5,5)==RGB(8,9,10)&&GetPixel(dc,35,35)==RGB(8,9,10)&&GetPixel(dc,20,20)==RGB(1,2,3));
+    // A wider reused DIB must not change a smaller raster's row stride.
+    assert(smooth_controls::raster(dc,0,0,80,30,[](double,double){return RGB(9,10,11);}));
+    assert(smooth_controls::raster(dc,30,40,9,7,[](double,double y){return y<3?RGB(19,20,21):RGB(29,30,31);}));
+    GdiFlush();assert(GetPixel(dc,31,41)==RGB(19,20,21)&&GetPixel(dc,31,45)==RGB(29,30,31));
+    release_paint_surfaces();GdiFlush();assert(GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS)==clean);
     DestroyWindow(host);
     SelectObject(dc,old);DeleteObject(f);DeleteObject(bm);DeleteDC(dc);
 }

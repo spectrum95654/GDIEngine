@@ -72,7 +72,7 @@ LRESULT CALLBACK ScrollBar::proc(HWND h,UINT msg,WPARAM w,LPARAM l){
     switch(msg){
     case WM_NCDESTROY:self->hwnd_=nullptr;self->hot_=self->dragging_=false;SetWindowLongPtrW(h,GWLP_USERDATA,0);break;
     case WM_ERASEBKGND:return 1;
-    case WM_PAINT:{PaintScope p(h);RECT r{};GetClientRect(h,&r);paint_scrollbar(p.dc(),r,self->theme_,self->axis_,self->dpi_,self->model_.thumb(self->length(),self->minimum()),self->hot_,self->dragging_,keyboard_focus_visible(h));return 0;}
+    case WM_PAINT:{PaintScope p(h);RECT r{};GetClientRect(h,&r);paint_frame(h,p.dc(),[&](HDC dc){paint_scrollbar(dc,r,self->theme_,self->axis_,self->dpi_,self->model_.thumb(self->length(),self->minimum()),self->hot_,self->dragging_,keyboard_focus_visible(h));});return 0;}
     case WM_MOUSEMOVE:{
         if(!self->hot_){self->hot_=true;TRACKMOUSEEVENT t{sizeof(t),TME_LEAVE,h,0};TrackMouseEvent(&t);InvalidateRect(h,nullptr,FALSE);}
         if(self->dragging_)self->changed(self->model_.drag(point()-self->grab_,self->length(),self->minimum()));return 0;}

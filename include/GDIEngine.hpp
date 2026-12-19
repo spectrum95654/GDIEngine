@@ -10,40 +10,6 @@
 #include <initializer_list>
 #include <array>
 namespace gdi_engine {
-// Owns a single memory DC and its selected 32-bit top-down DIB.
-// Used only on the owning UI thread.
-class DibSurface {
- HDC dc_{}; HBITMAP bitmap_{}; HGDIOBJ previous_{}; std::uint32_t* bits_{}; int side_{};
-public:
- DibSurface()=default;
- ~DibSurface(){reset();}
- DibSurface(const DibSurface&)=delete; DibSurface& operator=(const DibSurface&)=delete;
- void reset() noexcept {
-  if(dc_){GdiFlush(); if(previous_)SelectObject(dc_,previous_); DeleteDC(dc_);}
-  if(bitmap_)DeleteObject(bitmap_);
-  dc_=nullptr; bitmap_=nullptr; previous_=nullptr; bits_=nullptr; side_=0;
- }
- bool ensure(HDC target,int side) noexcept {
-  if(side<=0||side>1024)return false;
-  if(dc_&&side_==side)return true;
-  reset(); BITMAPINFO bi{}; bi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);
-  bi.bmiHeader.biWidth=side;bi.bmiHeader.biHeight=-side;bi.bmiHeader.biPlanes=1;
-  bi.bmiHeader.biBitCount=32;bi.bmiHeader.biCompression=BI_RGB;
-  dc_=CreateCompatibleDC(target); if(!dc_)return false;
-  void* pixels=nullptr;bitmap_=CreateDIBSection(target,&bi,DIB_RGB_COLORS,&pixels,nullptr,0);
-  if(!bitmap_||!pixels){reset();return false;}
-  auto old=SelectObject(dc_,bitmap_);if(!old||old==HGDI_ERROR){reset();return false;}
-  previous_=old;bits_=static_cast<std::uint32_t*>(pixels);side_=side;return true;
- }
- // Grow-only for the composition surface; raster scratch still uses exact ensure().
- bool ensure_capacity(HDC target,int side) noexcept {
-  if(side<=0||side>1024)return false;
-  return (dc_&&side_>=side)||ensure(target,side);
- }
- int side() const noexcept{return side_;}
- HDC dc() const noexcept{return dc_;}
- std::uint32_t* bits() const noexcept{return bits_;}
-};
 class DcState {
  HDC dc_;int saved_;
 public:

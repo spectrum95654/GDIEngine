@@ -76,6 +76,12 @@ void changed(State& s,int id) noexcept {
 void dib(HDC dc,RECT r,int w,int h,const unsigned* data) noexcept {
  BITMAPINFO bi{};bi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);bi.bmiHeader.biWidth=w;bi.bmiHeader.biHeight=-h;bi.bmiHeader.biPlanes=1;bi.bmiHeader.biBitCount=32;bi.bmiHeader.biCompression=BI_RGB;
  SetStretchBltMode(dc,COLORONCOLOR);
+ detail::PaintDibLease lease;
+ if(lease.acquire(detail::raster_dib_slot(),dc,w,h,detail::raster_dib_budget)&&GdiFlush()){
+  auto& surface=lease.surface();for(int y=0;y<h;++y)std::copy_n(data+static_cast<std::size_t>(y)*w,w,surface.bits()+static_cast<std::size_t>(y)*surface.width());
+  if(r.right-r.left==w&&r.bottom-r.top==h){if(BitBlt(dc,r.left,r.top,w,h,surface.dc(),0,0,SRCCOPY))return;}
+  else if(StretchBlt(dc,r.left,r.top,r.right-r.left,r.bottom-r.top,surface.dc(),0,0,w,h,SRCCOPY))return;
+ }
  StretchDIBits(dc,r.left,r.top,r.right-r.left,r.bottom-r.top,0,0,w,h,data,&bi,DIB_RGB_COLORS,SRCCOPY);
 }
 void spectrum(State& s) noexcept {
@@ -234,7 +240,7 @@ INT_PTR CALLBACK dialog_proc(HWND h,UINT msg,WPARAM w,LPARAM l) {
  case WM_SIZE:{RECT r{};GetClientRect(h,&r);s->header.place(r.right,GetDpiForWindow(h));break;}
  case WM_CTLCOLORDLG:return reinterpret_cast<INT_PTR>(s->background.get());
  case WM_CTLCOLORSTATIC:case WM_CTLCOLOREDIT:{auto dc=reinterpret_cast<HDC>(w);SetTextColor(dc,s->theme.text);SetBkColor(dc,msg==WM_CTLCOLOREDIT?s->theme.surface:s->theme.background);SetBkMode(dc,msg==WM_CTLCOLOREDIT?OPAQUE:TRANSPARENT);return reinterpret_cast<INT_PTR>(msg==WM_CTLCOLOREDIT?s->edit_background.get():s->background.get());}
- case WM_DRAWITEM:if(l){draw(*s,*reinterpret_cast<const DRAWITEMSTRUCT*>(l));return TRUE;}break;
+ case WM_DRAWITEM:if(l){auto item=*reinterpret_cast<const DRAWITEMSTRUCT*>(l);paint_region(item.hDC,item.rcItem,[&](HDC dc){item.hDC=dc;draw(*s,item);});return TRUE;}break;
  case WM_COMMAND:{const int id=LOWORD(w),code=HIWORD(w);
   if(id==IDOK){if(s->valid)finish(*s,IDOK);return TRUE;}
   if(id==IDCANCEL){finish(*s,IDCANCEL);return TRUE;}

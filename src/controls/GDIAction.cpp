@@ -122,7 +122,7 @@ LRESULT CALLBACK action_parent_proc(HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,
   if(d.CtlType==ODT_BUTTON&&GetWindowSubclass(d.hwndItem,action_button_proc,action_button_id,&data)){
    auto p=*reinterpret_cast<const ActionPresentation*>(data);
    auto font=reinterpret_cast<HFONT>(SendMessageW(d.hwndItem,WM_GETFONT,0,0));if(!font)font=static_cast<HFONT>(GetStockObject(DEFAULT_GUI_FONT));
-   sync_action_loading(d,font,p);paint_action_button(d,theme_for_window(d.hwndItem),font,p);return TRUE;
+   sync_action_loading(d,font,p);paint_region(d.hDC,d.rcItem,[&](HDC dc){auto item=d;item.hDC=dc;paint_action_button(item,theme_for_window(item.hwndItem),font,p);});return TRUE;
   }
  }
  return DefSubclassProc(h,m,w,l);

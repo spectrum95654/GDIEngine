@@ -49,8 +49,8 @@ INT_PTR CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  if(!s)return FALSE;
  if(m==gdi_engine_theme_changed()&&m){set_theme(*s,w!=0);return TRUE;}
  switch(m){
- case WM_PAINT:{PaintScope p(h);if(!p.dc())return TRUE;fill(p.dc(),p.dirty(),s->theme.background);auto r=rect(s->geometry.message);DcState save(p.dc());if(save){IntersectClipRect(p.dc(),r.left,r.top,r.right,r.bottom);r.top-=s->scroll.position();r.bottom=r.top+s->text_height;SetBkMode(p.dc(),TRANSPARENT);SetTextColor(p.dc(),s->theme.text);if(s->font)SelectObject(p.dc(),s->font.get());DrawTextW(p.dc(),s->config.message?s->config.message:L"",-1,&r,DT_WORDBREAK|DT_NOPREFIX|DT_EDITCONTROL);}return TRUE;}
- case WM_DRAWITEM:if(l){auto& d=*reinterpret_cast<const DRAWITEMSTRUCT*>(l);if(d.CtlID==IDOK||d.CtlID==IDCANCEL){paint_action_button(d,s->theme,s->action_font.get(),d.CtlID==IDOK?s->config.accept_action:s->config.cancel_action);return TRUE;}}break;
+ case WM_PAINT:{PaintScope p(h);if(!p.dc())return TRUE;paint_frame(h,p.dc(),[&](HDC dc){fill(dc,p.dirty(),s->theme.background);auto r=rect(s->geometry.message);DcState save(dc);if(save){IntersectClipRect(dc,r.left,r.top,r.right,r.bottom);r.top-=s->scroll.position();r.bottom=r.top+s->text_height;SetBkMode(dc,TRANSPARENT);SetTextColor(dc,s->theme.text);if(s->font)SelectObject(dc,s->font.get());DrawTextW(dc,s->config.message?s->config.message:L"",-1,&r,DT_WORDBREAK|DT_NOPREFIX|DT_EDITCONTROL);}});return TRUE;}
+ case WM_DRAWITEM:if(l){auto& d=*reinterpret_cast<const DRAWITEMSTRUCT*>(l);if(d.CtlID==IDOK||d.CtlID==IDCANCEL){paint_region(d.hDC,d.rcItem,[&](HDC dc){auto item=d;item.hDC=dc;paint_action_button(item,s->theme,s->action_font.get(),item.CtlID==IDOK?s->config.accept_action:s->config.cancel_action);});return TRUE;}}break;
  case WM_ERASEBKGND:return TRUE;
  case WM_NOTIFY:if(l&&reinterpret_cast<NMHDR*>(l)->code==GDI_ENGINE_SCROLL_CHANGED){auto r=rect(s->geometry.message);InvalidateRect(h,&r,FALSE);return TRUE;}break;
  case WM_MOUSEWHEEL:if(s->scroll.wheel(GET_WHEEL_DELTA_WPARAM(w)))return TRUE;break;

@@ -114,6 +114,16 @@ LRESULT CALLBACK anchor_proc(HWND h,UINT m,WPARAM w,LPARAM l){auto* s=state(h);i
 }
 HWND create_rounded_dropdown(HWND parent,int id,const Theme& theme,DWORD style) noexcept {if(!parent||id<=0||!register_class(dropdown_class_name,anchor_proc))return nullptr;const auto mode=inherited_dark(parent);auto effective=mode?(*mode?dark_theme():dropdown_light_theme()):theme;return CreateWindowExW(0,dropdown_class_name,L"",WS_CHILD|(style&(WS_VISIBLE|WS_TABSTOP|WS_DISABLED|WS_GROUP|CBS_SORT)),0,0,1,px(parent,dropdown_anchor_height),parent,reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),GetModuleHandleW(nullptr),&effective);}
 bool is_rounded_dropdown(HWND h) noexcept {wchar_t cls[64]{};return h&&GetClassNameW(h,cls,64)&&lstrcmpW(cls,dropdown_class_name)==0;}
+bool replace_dropdown_items(HWND h,const wchar_t* const* items,int n,int selected) noexcept {
+ if(!is_rounded_dropdown(h)||GetWindowThreadProcessId(h,nullptr)!=GetCurrentThreadId()||n<0||n>65535||(n&&!items)||selected< -1||selected>=n)return false;
+ auto* s=state(h);if(!s)return false;
+ try {std::vector<Item> next;next.reserve(n);for(int i=0;i<n;++i){if(!items[i])return false;next.push_back({items[i],0});}
+ if(s->sorted)std::stable_sort(next.begin(),next.end(),[](const Item& a,const Item& b){return lstrcmpiW(a.text.c_str(),b.text.c_str())<0;});
+ // Closing a popup may notify the host. Recheck identity before using state.
+ if(s->popup){close_popup(*s);if(!IsWindow(h)||state(h)!=s||s->popup)return false;}
+ s->items.swap(next);s->selected=selected;redraw(*s);return true;
+ }catch(...){return false;}
+}
 bool is_dropdown_popup(HWND h) noexcept {wchar_t cls[64]{};return h&&GetClassNameW(h,cls,64)&&lstrcmpW(cls,popup_class)==0;}
 bool set_dropdown_theme(HWND h,const Theme& theme) noexcept {if(!is_rounded_dropdown(h))return false;auto* s=state(h);if(!s)return false;s->theme=theme;if(s->popup){auto* p=popup(s->popup);if(p)p->scroll.set_theme(scroll_palette(*s));}redraw(*s);return true;}
 }

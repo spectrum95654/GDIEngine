@@ -154,14 +154,14 @@ LRESULT CALLBACK WindowHeader::proc(HWND h,UINT m,WPARAM w,LPARAM l){
    tr.left+=n+scale(5,s->dpi_);c.text(tr,s->status_text_.data(),s->title_font_.get(),p.text);
   }
   });return 0;}
- case WM_DRAWITEM:if(l){s->paint_button(*reinterpret_cast<const DRAWITEMSTRUCT*>(l));return TRUE;}break;
+ case WM_DRAWITEM:if(l){auto item=*reinterpret_cast<const DRAWITEMSTRUCT*>(l);paint_region(item.hDC,item.rcItem,[&](HDC dc){item.hDC=dc;s->paint_button(item);});return TRUE;}break;
  case WM_COMMAND:if(HIWORD(w)==BN_CLICKED&&LOWORD(w)>0&&LOWORD(w)<=s->count_&&reinterpret_cast<HWND>(l)==s->children_[LOWORD(w)-1]){s->activate(LOWORD(w)-1);return 0;}break;
  case WM_NCHITTEST:if(frame_hit_code(s->parent_,{GET_X_LPARAM(l),GET_Y_LPARAM(l)})!=HTCLIENT)return HTTRANSPARENT;break;
  case WM_LBUTTONDOWN:{POINT p{GET_X_LPARAM(l),GET_Y_LPARAM(l)};ClientToScreen(h,&p);ReleaseCapture();SendMessageW(s->parent_,WM_NCLBUTTONDOWN,HTCAPTION,MAKELPARAM(p.x,p.y));return 0;}
  case WM_LBUTTONDBLCLK:if(GetWindowLongPtrW(s->parent_,GWL_STYLE)&WS_MAXIMIZEBOX){PostMessageW(s->parent_,WM_SYSCOMMAND,IsZoomed(s->parent_)?SC_RESTORE:SC_MAXIMIZE,0);return 0;}break;
  case WM_RBUTTONUP:{POINT p{GET_X_LPARAM(l),GET_Y_LPARAM(l)};ClientToScreen(h,&p);auto parent=s->parent_;if(auto menu=GetSystemMenu(parent,FALSE)){auto cmd=TrackPopupMenu(menu,TPM_RETURNCMD|TPM_RIGHTBUTTON,p.x,p.y,0,parent,nullptr);if(cmd)PostMessageW(parent,WM_SYSCOMMAND,cmd,0);}return 0;}
 
- case WM_NCDESTROY:SetWindowLongPtrW(h,GWLP_USERDATA,0);s->hwnd_=nullptr;s->parent_=nullptr;s->hot_=nullptr;s->children_.fill(nullptr);s->count_=0;s->title_font_.reset();s->credits_font_.reset();s->status_text_.fill(0);break;
+ case WM_NCDESTROY:release_paint_surfaces();SetWindowLongPtrW(h,GWLP_USERDATA,0);s->hwnd_=nullptr;s->parent_=nullptr;s->hot_=nullptr;s->children_.fill(nullptr);s->count_=0;s->title_font_.reset();s->credits_font_.reset();s->status_text_.fill(0);break;
  }
  return DefWindowProcW(h,m,w,l);
 }

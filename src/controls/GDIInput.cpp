@@ -38,7 +38,7 @@ LRESULT CALLBACK spin_proc(HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR
  if(m==WM_NCDESTROY){KillTimer(h,repeat_timer);s->spin=nullptr;s->held=0;s->hot=0;s->repeating=false;RemoveWindowSubclass(h,spin_proc,id);return DefSubclassProc(h,m,w,l);}
  if(m==WM_ERASEBKGND)return 1;
  if(m==WM_NCHITTEST)return HTCLIENT;
- if(m==WM_PAINT){PaintScope paint(h);paint_step(h,paint.dc(),*s);return 0;}
+ if(m==WM_PAINT){PaintScope paint(h);paint_frame(h,paint.dc(),[&](HDC dc){paint_step(h,dc,*s);});return 0;}
  if(m==WM_PRINTCLIENT){paint_step(h,reinterpret_cast<HDC>(w),*s);return 0;}
  if(m==WM_MOUSEMOVE){int hot=hit_step(h,{GET_X_LPARAM(l),GET_Y_LPARAM(l)});if(hot!=s->hot){if(hot&&!s->hot){TRACKMOUSEEVENT tr{sizeof(tr),TME_LEAVE,h,0};TrackMouseEvent(&tr);}s->hot=hot;InvalidateRect(h,nullptr,FALSE);}return 0;}
  if(m==WM_MOUSELEAVE){s->hot=0;InvalidateRect(h,nullptr,FALSE);return 0;}
