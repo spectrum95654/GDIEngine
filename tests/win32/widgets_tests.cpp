@@ -1,8 +1,10 @@
 #include "GDIWidgets.hpp"
+#include "GDINativeHost.hpp"
 #include "GDILoading.hpp"
 #include <cassert>
 using namespace gdi_engine;
 int main(){auto p=CreateWindowW(L"STATIC",L"test",WS_OVERLAPPEDWINDOW,0,0,500,400,nullptr,nullptr,GetModuleHandleW(nullptr),nullptr);assert(p);
+ auto label=create_native_control(0,NativeHostKind::Label,L"Etiqueta",WS_CHILD|WS_VISIBLE,0,0,100,24,p,reinterpret_cast<HMENU>(static_cast<INT_PTR>(55)),GetModuleHandleW(nullptr),nullptr,window_theme(false));assert(label);assert(attach_painted_label(label,{true,host_glyph_icon<Glyph::Activity>}));assert(attach_painted_label(label,{false,host_glyph_icon<Glyph::Activity>}));assert(!attach_painted_label(nullptr));DibSurface label_dib;assert(label_dib.ensure_rect(nullptr,100,24));SendMessageW(label,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(label_dib.dc()),PRF_CLIENT);DestroyWindow(label);
  auto a=create_radio(p,1,L"A",true,true),b=create_radio(p,2,L"B");assert(a&&b&&SendMessageW(a,BM_GETCHECK,0,0)==BST_CHECKED);assert(!create_radio(p,1,L"duplicate"));
  auto progress=create_progress(p,3,-10,10,30);assert(progress&&SendMessageW(progress,PBM_GETPOS,0,0)==10);assert(!create_progress(p,8,2,2,2));
  const wchar_t* labels[]={L"Uno",L"Dos"};auto tabs=create_tabs(p,4,labels,2);assert(tabs&&TabCtrl_GetItemCount(tabs)==2);wchar_t cls[80]{};GetClassNameW(tabs,cls,80);assert(lstrcmpW(cls,WC_TABCONTROLW)!=0);assert(TabCtrl_SetCurSel(tabs,1)==0&&TabCtrl_GetCurSel(tabs)==1);TCITEMW ti{};ti.mask=TCIF_TEXT;ti.pszText=const_cast<wchar_t*>(L"Tres");assert(TabCtrl_InsertItem(tabs,2,&ti)==2&&TabCtrl_GetItemCount(tabs)==3);assert(TabCtrl_DeleteItem(tabs,2));

@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 0.9.16
+- Adaptadores Win32, etiquetas con icono, switches de estado externo y selectores compactos; DIBSection reutilizable, BitBlt y pintores SSE2 existentes.
+- Editor térmico: vista alternativa de solo lectura y previsualización de marcadores en vivo.
+- Paletas, métricas de fuente, tarjeta de inventario y tile Controles; catálogo y Studio actualizados.
+
 ## 0.9.15
 
 - Botón de acción con indicador secundario opcional y geometría compartida, sin duplicar iconos. Adaptador de la familia Predator para las presentaciones del motor.

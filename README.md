@@ -6,14 +6,14 @@ Por Abel Elias Ledo Amachi.
 
 GDIEngine permite construir interfaces compactas de configuración, administración de hardware, inventario y visualización de datos. Puede utilizarse directamente desde C++ sin GDIStudio, sin frameworks web y sin procesos auxiliares. GDIStudio es una herramienta de desarrollo opcional, no una dependencia de ejecución.
 
-Versión **0.9.15**.
+Versión **0.9.16**.
 
 ## Referencia para programadores
 
 | Recurso | Contenido |
 |---|---|
-| [Catálogo técnico HTML](docs/catalogo/GDIEngine_v0.9.15_catalogo.html) | 70 tipos del diseñador, 213 entradas de iconografía, 84 cabeceras raíz, esquemas, dimensiones, eventos, propiedades y módulos. Abrir localmente en el navegador. |
-| [Catálogo MHTML](docs/catalogo/GDIEngine_v0.9.15_catalogo.mhtml) | La misma referencia en un archivo web archivado, sin conexión. |
+| [Catálogo técnico HTML](docs/catalogo/GDIEngine_v0.9.16_catalogo.html) | 70 tipos del diseñador, 213 entradas de iconografía, 85 cabeceras raíz, esquemas, dimensiones, eventos, propiedades y módulos. Abrir localmente en el navegador. |
+| [Catálogo MHTML](docs/catalogo/GDIEngine_v0.9.16_catalogo.mhtml) | La misma referencia en un archivo web archivado, sin conexión. |
 | [Inventario JSON](docs/catalogo/inventario.json) | Datos estructurados para herramientas, editores y asistentes de programación. |
 | [API pública](include/) | Cabeceras C++ exactas; fuente normativa de la API. |
 | [Ejemplos](examples/) | Catálogos y demostraciones reales de los controles. |
@@ -33,6 +33,8 @@ Las imágenes de documentación son representaciones SVG de las geometrías de i
 | Dibujo | GlyphCanvas, cuatro familias de iconografía vectorial, trazos suavizados, transformaciones afines, composición raster de capas y superficies reutilizables. |
 | Integración | Biblioteca estática modular, eventos Win32 y callbacks, diagnóstico y accesibilidad opcionales; lógica de negocio bajo control del consumidor. |
 | Diseño opcional | GDIStudio con edición visual, jerarquía de contenedores, referencia de componentes, zoom de 50–200 %, proyectos de hasta 16 ventanas, generación de C++ y asistencia visual de archivos fuente individuales. |
+
+Desde v0.9.16, `GDINativeHost.hpp` proporciona adaptadores de HWND nativos, etiquetas con icono (`attach_painted_label`), switches de estado externo y selectores compactos, con pintura DIB reutilizable. `GDICurve.hpp` admite vista alternativa sin edición y previsualización de marcadores desde las curvas. `GDIPredator.hpp` añade la tarjeta de inventario y la navegación Controles (índice 6).
 
 Desde v0.9.15, `ActionPresentation::trailing_painter` permite un segundo icono independiente, y `show_standalone_dialog` muestra diálogos de arranque sin ventana principal. Ver [guía de migración](docs/MIGRACION_PREDATOR_v0.9.15.md).
 

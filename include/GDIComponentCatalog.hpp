@@ -4,12 +4,12 @@
 namespace gdi_engine {
 struct ComponentCatalogEntry {const wchar_t* name;const wchar_t* headers;const wchar_t* api;const wchar_t* dimensions;const wchar_t* events;const wchar_t* properties;};
 inline constexpr ComponentCatalogEntry component_catalog[]={
- {L"Button",L"GDIAction.hpp",L"create_action_button",L"100×32 recomendado; ancho y alto asignados; icono 16, radio 8",L"WM_COMMAND / BN_CLICKED",L"ActionPresentation: rol, icono, alineación, carga, selección, color; teclado nativo"},
- {L"Toggle",L"GDIControls.hpp",L"create_toggle",L"40×20 interruptor interno; fila 32 recomendada; ancho variable",L"WM_COMMAND / BN_CLICKED",L"set_toggle, toggle_value, set_toggle_icons; texto opcional"},
+ {L"Button",L"GDIAction.hpp; GDINativeHost.hpp",L"create_action_button; set_action_presentation; paint_host_choice",L"100×32 recomendado; ancho y alto asignados; icono 16, radio 8",L"WM_COMMAND / BN_CLICKED",L"ActionPresentation: rol, icono, alineación, carga, selección, color, trailing_painter y trailing_size; teclado nativo"},
+ {L"Toggle",L"GDIControls.hpp; GDINativeHost.hpp",L"create_toggle; paint_host_toggle",L"40×20 interruptor interno; fila 32 recomendada; ancho variable",L"WM_COMMAND / BN_CLICKED",L"set_toggle, toggle_value, set_toggle_icons; texto opcional"},
  {L"Slider",L"GDIControls.hpp",L"create_slider",L"220×32 de muestra; dimensiones variables",L"WM_HSCROLL; TBM_SETLINESIZE / TBM_SETPAGESIZE",L"Rango entero; arrastre, rueda y teclado; SliderStyle"},
  {L"Input",L"GDIInput.hpp",L"create_input",L"200×32 de muestra; ancho variable",L"WM_COMMAND / EN_CHANGE",L"InputAlignment, InputValidation, icono, texto o numérico"},
  {L"Progress",L"GDIWidgets.hpp",L"create_progress",L"200×32 de muestra; RECT variable",L"PBM_* admitidos; sin evento de cambio del usuario",L"ProgressOptions: forma, color, porcentaje, segmentos y marquee"},
- {L"Label",L"Windows.h",L"CreateWindowW STATIC",L"160×32 de muestra; tamaño variable",L"STN_CLICKED si SS_NOTIFY",L"Texto Win32, WM_SETFONT, no fábrica específica del motor"},
+ {L"Label",L"GDINativeHost.hpp; Windows.h",L"attach_painted_label; create_native_control",L"160×32 de muestra; tamaño variable",L"STN_CLICKED si SS_NOTIFY",L"LabelPresentation: icono, separación, color secundario; texto y fuente nativos; DIB reutilizable"},
  {L"Segmented",L"GDIControls.hpp",L"create_segmented",L"240×32 de muestra; tamaño variable",L"WM_COMMAND / GDI_ENGINE_SEGMENT_CHANGED",L"Etiquetas, iconos, selección silenciosa, teclado"},
  {L"Radio",L"GDIWidgets.hpp",L"create_radio",L"180×32 de muestra; tamaño variable",L"WM_COMMAND / BN_CLICKED",L"Agrupación WS_GROUP; estado BM_GETCHECK"},
  {L"Dropdown",L"GDIDropdown.hpp; GDIControls.hpp",L"create_dropdown",L"180×32 de muestra; ancla 27, filas 20 DIP",L"WM_COMMAND / CBN_SELCHANGE",L"Items, selección, reemplazo; rueda/teclado; popup redondeado"},
@@ -31,7 +31,7 @@ inline constexpr ComponentCatalogEntry component_catalog[]={
  {L"ProgressSegments",L"GDIWidgets.hpp",L"create_progress",L"220×32 de muestra; tamaño variable",L"PBM_*; no evento de usuario",L"ProgressOptions.segments; ejemplo de 8"},
  {L"ColorPalette",L"GDIColorPalette.hpp",L"create_color_palette",L"220×32 de muestra; celdas definidas por estilo",L"WM_COMMAND / BN_CLICKED",L"Colores, selección, estilo y dimensiones"},
  {L"Grid",L"GDIGrid.hpp; GDIProjectedGrid.hpp",L"create_grid; ProjectedGrid",L"220×104 de muestra; filas 28, encabezado 30 por defecto; anchos de columna configurables",L"WM_NOTIFY / GDI_ENGINE_GRID_SELECTION, GDI_ENGINE_GRID_SORT; GridEdit y GridPaste",L"Virtual, hasta 32 columnas, filtros/grupos mediante proyección, columnas congeladas, celdas editables"},
- {L"CurveEditor",L"GDICurve.hpp",L"create_curve_editor",L"220×120 de muestra; tamaño variable",L"WM_COMMAND / GDI_ENGINE_CURVE_CHANGED",L"Curvas térmicas, puntos, selección y estilo"},
+ {L"CurveEditor",L"GDICurve.hpp",L"create_curve_editor; set_curve_editor_alternate; set_curve_editor_markers",L"220×120 de muestra; tamaño variable",L"WM_COMMAND / GDI_ENGINE_CURVE_CHANGED",L"Curvas térmicas, puntos, selección, vista alternativa y previsualización en vivo"},
  {L"AreaChart",L"GDIChart.hpp",L"area_chart",L"RECT del host; muestra 220×120",L"Sin evento propio; hit testing del host",L"Serie, mínimo/máximo, ChartViewport"},
  {L"RingChart",L"GDIChart.hpp",L"circular_chart",L"RECT variable; muestra 220×120",L"Sin evento propio",L"ChartSlice, ring=true, hole=.65 por defecto"},
  {L"PieChart",L"GDIChart.hpp",L"circular_chart",L"RECT variable; muestra 220×120",L"Sin evento propio",L"ChartSlice, ring=false"},
@@ -55,7 +55,7 @@ inline constexpr ComponentCatalogEntry component_catalog[]={
  {L"ComparisonBar",L"GDIWidgets.hpp",L"paint_comparison_bar",L"RECT variable; muestra 220×104",L"Sin evento propio",L"Etiquetas, dos valores, máximo"},
  {L"InfoCard",L"GDIWidgets.hpp",L"paint_info_card",L"RECT variable; muestra 220×104",L"Sin evento propio",L"Fuentes, valor, título, subtítulo, icono"},
  {L"Card",L"GDIWidgets.hpp",L"paint_card; layout_card_content",L"RECT variable; muestra 220×104",L"Sin evento propio; host controla selección/expansión",L"CardData; radio 9 e icono 40 por defecto, layout y callbacks"},
- {L"TechnicalPanel",L"GDIWidgets.hpp",L"paint_technical_panel",L"RECT variable; muestra 220×104",L"Sin evento propio",L"TechnicalRow, columnas"},
+ {L"TechnicalPanel",L"GDIWidgets.hpp; GDIPredator.hpp",L"paint_technical_panel; paint_hardware_summary",L"RECT variable; muestra 220×104",L"Sin evento propio",L"TechnicalRow, columnas"},
  {L"StateIndicator",L"GDIWidgets.hpp",L"paint_state_indicator",L"RECT variable; muestra 220×32",L"Sin evento propio",L"NoticeKind, texto"},
  {L"Notice",L"GDIWidgets.hpp",L"paint_notice; notice_close_bounds",L"RECT variable; muestra 220×104",L"Host procesa cierre con notice_close_bounds",L"Tipo, título, mensaje, dismissible"},
  {L"ListRow",L"GDIList.hpp",L"paint_list_row",L"RECT variable; muestra 220×104",L"Sin evento propio",L"ListRowView; icono, título, subtítulo, estado"},

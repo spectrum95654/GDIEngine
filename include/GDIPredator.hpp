@@ -80,8 +80,13 @@ HBITMAP create_menu_bitmap(PredatorGlyph glyph,int size,COLORREF ink,COLORREF pa
 // Legacy dark-default callback; use TextToast::show_osd for owner theme and all 19 states.
 void draw_osd_surface(HDC dc,RECT bounds,unsigned dpi,int state);
 void draw_profile_tile(const DRAWITEMSTRUCT& item,int profile,bool active);
-// Module indices 0–4 remain unchanged; 5 = Thermal.
+// Module indices 0–4 remain unchanged; 5 = Thermal; 6 = Controls.
 void draw_module_tile(const DRAWITEMSTRUCT& item,int module,bool active);
+struct HardwareSummaryCell {Glyph glyph;const wchar_t* title;const wchar_t* value;};
+struct HardwareSummaryData {const wchar_t* model=nullptr;const wchar_t* cpu=nullptr;const wchar_t* topology=nullptr;const wchar_t* cache=nullptr;const wchar_t* frequency=nullptr;unsigned cores=0,performance_cores=0,efficiency_cores=0;std::array<HardwareSummaryCell,6> cells{};bool expanded=false;};
+// Compact 586-DIP card from the original Predator layout. Borrowed text and font,
+// no enumeration, persistence or hardware access.
+void paint_hardware_summary(HDC,RECT,unsigned,const Theme&,HFONT,const HardwareSummaryData&) noexcept;
 void draw_rgb_aux_preview(HDC dc,RECT bounds,unsigned dpi,int device,COLORREF color);
 void draw_rgb_preview(HDC dc,RECT bounds,const std::array<COLORREF,4>& colors,int selected_zone=-1);
 }

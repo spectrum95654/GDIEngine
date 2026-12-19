@@ -30,6 +30,12 @@ constexpr ControlColors control_colors(const Theme& t,ControlVisual s) noexcept 
  return {hc&&marked?t.selected:s.pressed?mix_color(t.selected,t.accent,18):s.selected?t.selected:s.hot?mix_color(t.surface,t.text,6):t.surface,
          s.focused||s.selected?t.accent:s.hot&&!hc?mix_color(t.border,t.text,12):t.border,marked&&hc?t.selected_text:t.text};
 }
+// Shared thermal/telemetry roles. Preserve the existing curve and compact card palettes.
+struct TelemetryPalette {COLORREF cpu,gpu,system;};
+inline constexpr TelemetryPalette thermal_curve_palette{RGB(190,91,37),RGB(42,117,189),RGB(39,149,107)};
+inline constexpr TelemetryPalette thermal_icon_palette{RGB(190,110,61),RGB(65,126,176),RGB(62,151,126)};
+inline constexpr TelemetryPalette thermal_label_palette(bool dark) noexcept {return dark?TelemetryPalette{RGB(216,160,120),RGB(138,194,231),RGB(119,195,169)}:TelemetryPalette{RGB(181,104,47),RGB(57,120,176),RGB(56,138,112)};}
+inline constexpr COLORREF battery_status_ink(bool dark) noexcept {return dark?RGB(101,199,124):RGB(42,144,76);}
 // Use the system palette in high contrast; status never depends on color alone.
 inline COLORREF progress_ink(const Theme& t,ProgressStatus status,bool enabled=true) noexcept {
     if(!enabled)return t.muted;

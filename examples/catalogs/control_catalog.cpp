@@ -1,4 +1,5 @@
 #include "GDIAction.hpp"
+#include "GDINativeHost.hpp"
 #include "../studio/studio.hpp"
 // Development-only interactive gallery. No hardware or background services.
 #include "GDIWidgets.hpp"
@@ -10,7 +11,7 @@
 #include <cwchar>
 using namespace gdi_engine;
 namespace {
-enum { theme_id=1,edit_id=2,spin_id=3,radio_a=4,radio_b=5,progress_id=6,tabs_id=7,table_id=8,multi_id=9,expand_id=10,menu_id=11,combo_id=12,toggle_id=13,slider_id=14,grid_id=15,multi_dropdown_id=16,ring_id=17,loading_id=18,loading_mode_id=19 };
+enum { theme_id=1,edit_id=2,spin_id=3,radio_a=4,radio_b=5,progress_id=6,tabs_id=7,table_id=8,multi_id=9,expand_id=10,menu_id=11,combo_id=12,toggle_id=13,slider_id=14,grid_id=15,multi_dropdown_id=16,ring_id=17,loading_id=18,loading_mode_id=19,painted_label_id=20 };
 struct State{bool dark=false;bool ascending=true;bool grid_ascending=true;int progress_mode=0;GdiOwner<HFONT> font;Theme theme=window_theme(false);ToggleStyle toggle_style{&theme,nullptr};};
 unsigned dpi(HWND h){auto d=GetDpiForWindow(h);return d?d:96;}
 HWND item(HWND h,int id){return GetDlgItem(h,id);}
@@ -22,7 +23,7 @@ void layout(HWND h){auto d=dpi(h);auto p=[d](int n){return scale(n,d);};RECT r{}
  at(radio_a,p(12),96,half,30);at(radio_b,right,96,half,30);
  at(toggle_id,p(12),132,half,30);at(slider_id,right,132,half,30);
  at(progress_id,p(12),170,width,20);at(tabs_id,p(12),194,width,40);
- at(table_id,p(12),246,half,130);at(grid_id,right,246,half,130);at(expand_id,p(12),386,width,30);at(multi_dropdown_id,p(12),426,width,32);at(multi_id,p(12),466,width,60);at(ring_id,p(12),538,p(70),70);at(loading_id,p(94),542,std::max(1,width-p(82)),20);at(loading_mode_id,p(94),570,std::max(1,width-p(82)),30);
+ at(table_id,p(12),246,half,130);at(grid_id,right,246,half,130);at(expand_id,p(12),386,width,30);at(multi_dropdown_id,p(12),426,width,32);at(multi_id,p(12),466,width,60);at(ring_id,p(12),538,p(70),70);at(loading_id,p(94),542,std::max(1,width-p(82)),20);at(loading_mode_id,p(94),570,std::max(1,width-p(82)),30);at(painted_label_id,p(12),610,width,26);
 }
 BOOL CALLBACK font_child(HWND h,LPARAM l){SendMessageW(h,WM_SETFONT,static_cast<WPARAM>(l),FALSE);return TRUE;}
 void fonts(HWND h,State& s){GdiOwner<HFONT> f(create_font(dpi(h),standard_visual_metrics.text_size,default_font_face));if(!f)return;EnumChildWindows(h,font_child,reinterpret_cast<LPARAM>(f.get()));s.font=std::move(f);}
@@ -35,6 +36,7 @@ LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){auto s=reinterpret_cast<S
  if(m==gdi_engine_theme_changed()&&m){s->dark=w!=0;s->theme=effective_window_theme(s->dark);InvalidateRect(h,nullptr,FALSE);return 0;}
  switch(m){case WM_CREATE:{s->dark=inherited_dark(h).value_or(false);s->theme=effective_window_theme(s->dark);if(!set_window_theme(h,inherited_dark(h).value_or(false)))return -1;const wchar_t* tabs[]={L"General",L"Avanzado",L"Pruebas"};const wchar_t* combos[]={L"Equilibrado",L"Silencioso",L"Rendimiento"};const GridColumn cols[]={{L"Control",110},{L"Estado",120}},multi_cols[]={{L"Opciones",230}};const GridColumn grid_cols[]={{L"100 000 filas",130},{L"Valor",70}};
  auto edit=create_input(h,edit_id,L"25.50",false);if(!button(h,theme_id,L"Tema claro / oscuro")||!button(h,menu_id,L"Menú de acciones")||!edit||!attach_decimal_stepper(edit,spin_id,2,-10000,10000,25)||!set_input_icon(edit,icon)||!create_radio(h,radio_a,L"Opción A",true,true)||!create_radio(h,radio_b,L"Opción B")||!create_progress(h,progress_id,0,100,25,{ProgressShape::Bar,ProgressMode::Determinate,ProgressStatus::Normal,true})||!create_progress(h,ring_id,0,100,25,{ProgressShape::Ring,ProgressMode::Determinate,ProgressStatus::Normal,true})||!create_progress(h,loading_id,0,100,50)||!button(h,loading_mode_id,L"Estado de carga: normal")||!create_tabs(h,tabs_id,tabs,3)||!create_grid(h,table_id,cols,2,2,small_text,s)||!create_grid(h,grid_id,grid_cols,2,100000,grid_text,s)||!create_grid(h,multi_id,multi_cols,1,3,multi_text,nullptr)||!create_multi_dropdown(h,multi_dropdown_id,combos,3)||!create_expandable(h,expand_id,L"Mostrar / ocultar opciones",true)||!create_dropdown(h,combo_id,combos,3,0)||!create_toggle(h,toggle_id,L"Habilitado",true)||!create_slider(h,slider_id,0,100,25))return -1;
+ auto label=create_native_control(0,NativeHostKind::Label,L"Etiqueta con icono GDIEngine",WS_CHILD|WS_VISIBLE,0,0,1,1,h,reinterpret_cast<HMENU>(static_cast<INT_PTR>(painted_label_id)),GetModuleHandleW(nullptr),nullptr,s->theme);if(!label||!attach_painted_label(label,{true,host_glyph_icon<Glyph::Activity>}))return -1;
  // End the native radio group before other controls in dialog traversal.
  auto progress=item(h,progress_id);SetWindowLongPtrW(progress,GWL_STYLE,GetWindowLongPtrW(progress,GWL_STYLE)|WS_GROUP);
  grid_set_multiple(item(h,multi_id),true);grid_set_sort(item(h,table_id),0,true);
