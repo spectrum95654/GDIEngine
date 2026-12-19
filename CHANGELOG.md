@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 0.9.21
+- Sincroniza el catálogo básico de GDIStudio con NightLight y Leaf; conserva static_assert y el orden del enum.
+- Añade una prueba portable de correspondencia del catálogo con sus enumeraciones.
+
 ## 0.9.20
 - Corrige el acceso a los miembros de texto derecho en WM_NCDESTROY (MSVC C2228/C2597).
 - Elimina la advertencia C4457 en GlyphCanvas sin cambiar la rasterización.

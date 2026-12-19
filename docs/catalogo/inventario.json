@@ -1,5 +1,5 @@
 {
-  "version": "0.9.20",
+  "version": "0.9.21",
   "components": [
     {
       "id": 0,
@@ -2212,19 +2212,19 @@
     "attach_accessible_choice": [
       "GDIAccessibility.hpp"
     ],
-    "track_action_hover": [
-      "GDIAction.hpp"
-    ],
     "paint_action_button": [
-      "GDIAction.hpp"
-    ],
-    "set_action_presentation": [
       "GDIAction.hpp"
     ],
     "measure_action_button": [
       "GDIAction.hpp"
     ],
+    "track_action_hover": [
+      "GDIAction.hpp"
+    ],
     "action_available": [
+      "GDIAction.hpp"
+    ],
+    "set_action_presentation": [
       "GDIAction.hpp"
     ],
     "action_glyph": [
@@ -2236,19 +2236,13 @@
       "GDIProfileGeometry.hpp",
       "GDISmoothControls.hpp"
     ],
-    "action_state": [
-      "GDIActionModel.hpp"
-    ],
     "action_width": [
       "GDIActionModel.hpp"
     ],
+    "action_state": [
+      "GDIActionModel.hpp"
+    ],
     "action_preferred_size": [
-      "GDIActionModel.hpp"
-    ],
-    "action_spec": [
-      "GDIActionModel.hpp"
-    ],
-    "action_palette": [
       "GDIActionModel.hpp"
     ],
     "scale": [
@@ -2265,7 +2259,13 @@
       "GDIWindow.hpp",
       "GDIWindowLayout.hpp"
     ],
+    "action_palette": [
+      "GDIActionModel.hpp"
+    ],
     "action_trailing_layout": [
+      "GDIActionModel.hpp"
+    ],
+    "action_spec": [
       "GDIActionModel.hpp"
     ],
     "action_content": [
@@ -2274,54 +2274,16 @@
     "series_pixels": [
       "GDIAdvancedModel.hpp"
     ],
-    "paint_rounded_frame": [
-      "GDICalendar.hpp",
-      "GDINativeHost.hpp",
-      "GDIOsd.hpp",
-      "GDIStudioContainers.hpp",
-      "GDIUI.hpp"
-    ],
-    "set_date_picker": [
-      "GDICalendar.hpp",
-      "GDIDateTime.hpp"
-    ],
-    "theme_for_window": [
-      "GDICalendar.hpp",
-      "GDIStudioComponents.hpp",
-      "GDIStudioContainers.hpp",
-      "GDIStudioMultiWindow.hpp",
-      "GDIStudioProject.hpp",
-      "GDITheme.hpp"
-    ],
-    "calendar_shift_month": [
+    "calendar_interval_equal": [
       "GDICalendar.hpp",
       "GDITechnicalModel.hpp"
-    ],
-    "set_range_calendar": [
-      "GDICalendar.hpp"
-    ],
-    "calendar_value": [
-      "GDICalendar.hpp"
     ],
     "valid_date": [
       "GDICalendar.hpp",
       "GDITechnicalModel.hpp"
     ],
-    "range_key": [
+    "create_range_calendar": [
       "GDICalendar.hpp"
-    ],
-    "range_update": [
-      "GDICalendar.hpp"
-    ],
-    "set_calendar": [
-      "GDICalendar.hpp"
-    ],
-    "range_calendar_value": [
-      "GDICalendar.hpp"
-    ],
-    "calendar_shift_day": [
-      "GDICalendar.hpp",
-      "GDITechnicalModel.hpp"
     ],
     "paint_frame": [
       "GDICalendar.hpp",
@@ -2335,18 +2297,14 @@
       "GDIStudioMultiWindow.hpp",
       "GDIStudioProject.hpp"
     ],
-    "range_cancel": [
+    "calendar_value": [
       "GDICalendar.hpp"
     ],
-    "window_dpi": [
+    "calendar_shift_month": [
       "GDICalendar.hpp",
-      "GDINativeHost.hpp",
-      "GDIStudioComponents.hpp",
-      "GDIStudioContainers.hpp",
-      "GDIStudioProject.hpp",
-      "GDIUI.hpp"
+      "GDITechnicalModel.hpp"
     ],
-    "create_calendar": [
+    "range_calendar_value": [
       "GDICalendar.hpp"
     ],
     "fill": [
@@ -2361,43 +2319,77 @@
       "GDIStudioMultiWindow.hpp",
       "GDIStudioProject.hpp"
     ],
-    "create_date_range": [
+    "range_update": [
       "GDICalendar.hpp"
     ],
-    "range_notify": [
+    "range_key": [
+      "GDICalendar.hpp"
+    ],
+    "window_dpi": [
+      "GDICalendar.hpp",
+      "GDINativeHost.hpp",
+      "GDIStudioComponents.hpp",
+      "GDIStudioContainers.hpp",
+      "GDIStudioProject.hpp",
+      "GDIUI.hpp"
+    ],
+    "create_calendar": [
+      "GDICalendar.hpp"
+    ],
+    "paint_rounded_frame": [
+      "GDICalendar.hpp",
+      "GDINativeHost.hpp",
+      "GDIOsd.hpp",
+      "GDIStudioContainers.hpp",
+      "GDIUI.hpp"
+    ],
+    "set_calendar": [
       "GDICalendar.hpp"
     ],
     "calendar_interval": [
       "GDICalendar.hpp",
       "GDITechnicalModel.hpp"
     ],
-    "calendar_interval_equal": [
+    "range_cancel": [
+      "GDICalendar.hpp"
+    ],
+    "calendar_shift_day": [
       "GDICalendar.hpp",
       "GDITechnicalModel.hpp"
+    ],
+    "set_date_picker": [
+      "GDICalendar.hpp",
+      "GDIDateTime.hpp"
+    ],
+    "theme_for_window": [
+      "GDICalendar.hpp",
+      "GDIStudioComponents.hpp",
+      "GDIStudioContainers.hpp",
+      "GDIStudioMultiWindow.hpp",
+      "GDIStudioProject.hpp",
+      "GDITheme.hpp"
     ],
     "create_date_picker": [
       "GDICalendar.hpp"
     ],
-    "create_range_calendar": [
+    "range_notify": [
       "GDICalendar.hpp"
     ],
-    "chart_inspection": [
-      "GDIChart.hpp"
+    "create_date_range": [
+      "GDICalendar.hpp"
     ],
-    "polar_chart": [
-      "GDIChart.hpp"
+    "set_range_calendar": [
+      "GDICalendar.hpp"
     ],
-    "area_chart": [
+    "bar_chart": [
       "GDIChart.hpp",
       "GDIStudioComponents.hpp"
     ],
-    "scatter_chart": [
-      "GDIChart.hpp"
-    ],
-    "chart_reference": [
-      "GDIChart.hpp"
-    ],
     "circular_chart": [
+      "GDIChart.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "stacked_chart": [
       "GDIChart.hpp",
       "GDIStudioComponents.hpp"
     ],
@@ -2405,15 +2397,20 @@
       "GDIChart.hpp",
       "GDIStudioComponents.hpp"
     ],
-    "bar_chart": [
-      "GDIChart.hpp",
-      "GDIStudioComponents.hpp"
+    "scatter_chart": [
+      "GDIChart.hpp"
+    ],
+    "polar_chart": [
+      "GDIChart.hpp"
     ],
     "histogram_chart": [
       "GDIChart.hpp",
       "GDIStudioComponents.hpp"
     ],
-    "stacked_chart": [
+    "chart_reference": [
+      "GDIChart.hpp"
+    ],
+    "heatmap_chart": [
       "GDIChart.hpp",
       "GDIStudioComponents.hpp"
     ],
@@ -2422,9 +2419,12 @@
       "GDIRotary.hpp",
       "GDIStudioComponents.hpp"
     ],
-    "heatmap_chart": [
+    "area_chart": [
       "GDIChart.hpp",
       "GDIStudioComponents.hpp"
+    ],
+    "chart_inspection": [
+      "GDIChart.hpp"
     ],
     "scientific_chart": [
       "GDIChart.hpp"
@@ -2432,49 +2432,61 @@
     "set_palette_color": [
       "GDIColorPalette.hpp"
     ],
-    "paint_slider_row": [
-      "GDIComposite.hpp"
-    ],
-    "tag_input_values": [
-      "GDIComposite.hpp"
-    ],
     "tag_input_add": [
       "GDIComposite.hpp"
     ],
-    "show_command_palette": [
+    "tag_input_remove": [
       "GDIComposite.hpp"
     ],
     "create_password_field": [
       "GDIComposite.hpp",
       "GDIStudioComponents.hpp"
     ],
-    "layout_slider_row": [
+    "tag_input_values": [
       "GDIComposite.hpp"
     ],
-    "tag_input_remove": [
+    "paint_slider_row": [
+      "GDIComposite.hpp"
+    ],
+    "show_about_popup": [
+      "GDIComposite.hpp"
+    ],
+    "layout_slider_row": [
       "GDIComposite.hpp"
     ],
     "create_tag_input": [
       "GDIComposite.hpp",
       "GDIStudioComponents.hpp"
     ],
-    "show_about_popup": [
+    "show_command_palette": [
       "GDIComposite.hpp"
     ],
-    "invalidate_rect_transition": [
-      "GDIControls.hpp"
+    "create_dropdown": [
+      "GDIControls.hpp",
+      "GDIDateTime.hpp",
+      "GDIStudioComponents.hpp"
     ],
-    "apply_layout": [
-      "GDIControls.hpp"
-    ],
-    "create_toolbar": [
+    "create_slider": [
       "GDIControls.hpp",
       "GDIStudioComponents.hpp"
     ],
     "set_segment_icon": [
       "GDIControls.hpp"
     ],
-    "create_slider": [
+    "apply_layout": [
+      "GDIControls.hpp"
+    ],
+    "dropdown_value": [
+      "GDIControls.hpp"
+    ],
+    "popup_dropdown": [
+      "GDIControls.hpp"
+    ],
+    "set_slider": [
+      "GDIControls.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "create_segmented": [
       "GDIControls.hpp",
       "GDIStudioComponents.hpp"
     ],
@@ -2482,25 +2494,37 @@
       "GDIControls.hpp",
       "GDIDateTime.hpp"
     ],
-    "popup_dropdown": [
+    "set_slider_style": [
       "GDIControls.hpp"
     ],
-    "create_dropdown": [
+    "is_gdi_extra_control": [
+      "GDIControls.hpp"
+    ],
+    "set_segmented_selection": [
+      "GDIControls.hpp"
+    ],
+    "set_toggle_icons": [
+      "GDIControls.hpp"
+    ],
+    "create_toggle": [
       "GDIControls.hpp",
-      "GDIDateTime.hpp",
-      "GDIStudioComponents.hpp"
+      "GDIStudioComponents.hpp",
+      "GDIStudioContainers.hpp"
     ],
-    "set_range_slider": [
-      "GDIControls.hpp"
-    ],
-    "set_toggle": [
+    "create_split_button": [
       "GDIControls.hpp",
       "GDIStudioComponents.hpp"
     ],
     "style_toggle": [
       "GDIControls.hpp"
     ],
-    "set_toggle_icons": [
+    "set_navigation_compact": [
+      "GDIControls.hpp"
+    ],
+    "invalidate_rect_transition": [
+      "GDIControls.hpp"
+    ],
+    "get_range_slider": [
       "GDIControls.hpp"
     ],
     "create_navigation": [
@@ -2510,57 +2534,27 @@
     "paint_slider": [
       "GDIControls.hpp"
     ],
-    "create_toggle": [
-      "GDIControls.hpp",
-      "GDIStudioComponents.hpp",
-      "GDIStudioContainers.hpp"
-    ],
-    "set_slider": [
+    "create_toolbar": [
       "GDIControls.hpp",
       "GDIStudioComponents.hpp"
-    ],
-    "set_slider_style": [
-      "GDIControls.hpp"
     ],
     "route_keyboard": [
       "GDIControls.hpp"
     ],
-    "is_gdi_extra_control": [
-      "GDIControls.hpp"
-    ],
-    "set_navigation_compact": [
-      "GDIControls.hpp"
-    ],
-    "dropdown_value": [
-      "GDIControls.hpp"
-    ],
-    "set_segmented_selection": [
-      "GDIControls.hpp"
-    ],
-    "create_segmented": [
+    "set_toggle": [
       "GDIControls.hpp",
       "GDIStudioComponents.hpp"
+    ],
+    "set_range_slider": [
+      "GDIControls.hpp"
     ],
     "create_range_slider": [
       "GDIControls.hpp"
     ],
-    "get_range_slider": [
-      "GDIControls.hpp"
-    ],
-    "create_split_button": [
-      "GDIControls.hpp",
-      "GDIStudioComponents.hpp"
-    ],
     "set_curve_editor_editable": [
       "GDICurve.hpp"
     ],
-    "create_curve_editor": [
-      "GDICurve.hpp"
-    ],
     "get_curve_editor": [
-      "GDICurve.hpp"
-    ],
-    "set_curve_editor_alternate": [
       "GDICurve.hpp"
     ],
     "set_curve_editor": [
@@ -2572,6 +2566,12 @@
     "set_curve_editor_markers": [
       "GDICurve.hpp"
     ],
+    "set_curve_editor_alternate": [
+      "GDICurve.hpp"
+    ],
+    "create_curve_editor": [
+      "GDICurve.hpp"
+    ],
     "thermal_legend_cell": [
       "GDICurveModel.hpp"
     ],
@@ -2581,10 +2581,10 @@
     "set_time_picker": [
       "GDIDateTime.hpp"
     ],
-    "select_option": [
+    "show_group": [
       "GDIDesktop.hpp"
     ],
-    "show_group": [
+    "select_option": [
       "GDIDesktop.hpp"
     ],
     "show_dialog": [
@@ -2596,44 +2596,20 @@
     "is_dropdown_popup": [
       "GDIDropdown.hpp"
     ],
-    "dropdown_light_theme": [
-      "GDIDropdown.hpp"
-    ],
     "create_rounded_dropdown": [
       "GDIDropdown.hpp",
       "GDINativeHost.hpp"
     ],
-    "set_dropdown_theme": [
+    "dropdown_light_theme": [
       "GDIDropdown.hpp"
     ],
     "is_rounded_dropdown": [
       "GDIDropdown.hpp"
     ],
-    "popup_row_box": [
-      "GDIDropdownModel.hpp"
-    ],
-    "popup_menu_extent": [
-      "GDIDropdownModel.hpp"
-    ],
-    "dropdown_extent": [
-      "GDIDropdownModel.hpp"
-    ],
-    "popup_content_inset": [
-      "GDIDropdownModel.hpp"
-    ],
-    "popup_cascade_bounds": [
-      "GDIDropdownModel.hpp"
-    ],
-    "popup_row_metrics": [
-      "GDIDropdownModel.hpp"
+    "set_dropdown_theme": [
+      "GDIDropdown.hpp"
     ],
     "dropdown_reveal": [
-      "GDIDropdownModel.hpp"
-    ],
-    "popup_hit_row": [
-      "GDIDropdownModel.hpp"
-    ],
-    "popup_panel_bounds": [
       "GDIDropdownModel.hpp"
     ],
     "popup_row_content": [
@@ -2642,22 +2618,40 @@
     "popup_content_overhead": [
       "GDIDropdownModel.hpp"
     ],
-    "scaled": [
-      "GDIEngine.hpp"
+    "popup_row_box": [
+      "GDIDropdownModel.hpp"
     ],
-    "set_budget": [
+    "popup_menu_extent": [
+      "GDIDropdownModel.hpp"
+    ],
+    "popup_cascade_bounds": [
+      "GDIDropdownModel.hpp"
+    ],
+    "dropdown_extent": [
+      "GDIDropdownModel.hpp"
+    ],
+    "popup_panel_bounds": [
+      "GDIDropdownModel.hpp"
+    ],
+    "popup_hit_row": [
+      "GDIDropdownModel.hpp"
+    ],
+    "popup_row_metrics": [
+      "GDIDropdownModel.hpp"
+    ],
+    "popup_content_inset": [
+      "GDIDropdownModel.hpp"
+    ],
+    "release_scratch": [
       "GDIEngine.hpp"
     ],
     "set_cache_budget": [
       "GDIEngine.hpp"
     ],
-    "release_scratch": [
-      "GDIEngine.hpp"
-    ],
-    "compose_coverage_sse2": [
-      "GDIEngine.hpp"
-    ],
     "fill_n": [
+      "GDIEngine.hpp"
+    ],
+    "set_budget": [
       "GDIEngine.hpp"
     ],
     "draw_ui_glyph": [
@@ -2668,34 +2662,33 @@
     "draw_geometry": [
       "GDIEngine.hpp"
     ],
+    "scaled": [
+      "GDIEngine.hpp"
+    ],
     "filled_circle": [
+      "GDIEngine.hpp"
+    ],
+    "compose_coverage_sse2": [
       "GDIEngine.hpp"
     ],
     "scaled_points": [
       "GDIEngine.hpp"
     ],
-    "log_view_filter": [
-      "GDIGrid.hpp"
-    ],
-    "create_log_view": [
-      "GDIGrid.hpp"
-    ],
-    "create_grid": [
+    "grid_end_edit": [
       "GDIGrid.hpp",
-      "GDIProjectedGrid.hpp",
-      "GDIStudioComponents.hpp"
-    ],
-    "grid_select_cells": [
-      "GDIGrid.hpp"
+      "GDIProjectedGrid.hpp"
     ],
     "grid_set_style": [
       "GDIGrid.hpp"
     ],
-    "grid_select": [
+    "create_property_grid": [
       "GDIGrid.hpp",
-      "GDIProjectedGrid.hpp"
+      "GDIStudioComponents.hpp"
     ],
-    "grid_set_tree_check": [
+    "grid_frozen_columns": [
+      "GDIGrid.hpp"
+    ],
+    "log_view_source_row": [
       "GDIGrid.hpp"
     ],
     "grid_set_paste": [
@@ -2704,78 +2697,88 @@
     "log_view_refresh": [
       "GDIGrid.hpp"
     ],
-    "log_view_source_row": [
-      "GDIGrid.hpp"
-    ],
-    "log_view_follow_tail": [
+    "grid_set_header_groups": [
       "GDIGrid.hpp"
     ],
     "grid_select_range": [
       "GDIGrid.hpp"
     ],
-    "grid_frozen_columns": [
-      "GDIGrid.hpp"
-    ],
-    "grid_set_frozen_columns": [
-      "GDIGrid.hpp"
-    ],
-    "grid_set_header_groups": [
-      "GDIGrid.hpp"
-    ],
-    "grid_selection": [
-      "GDIGrid.hpp"
-    ],
-    "grid_row_selected": [
-      "GDIGrid.hpp"
-    ],
-    "create_matrix_grid": [
-      "GDIGrid.hpp"
-    ],
-    "grid_set_tree": [
-      "GDIGrid.hpp"
-    ],
-    "create_property_grid": [
-      "GDIGrid.hpp",
-      "GDIStudioComponents.hpp"
-    ],
-    "grid_set_editor": [
-      "GDIGrid.hpp"
-    ],
-    "grid_end_edit": [
-      "GDIGrid.hpp",
-      "GDIProjectedGrid.hpp"
-    ],
-    "grid_fit_columns": [
-      "GDIGrid.hpp"
-    ],
-    "grid_cell_selection": [
-      "GDIGrid.hpp"
-    ],
-    "grid_set_visual": [
+    "grid_set_sort": [
       "GDIGrid.hpp"
     ],
     "grid_set_multiple": [
       "GDIGrid.hpp"
     ],
-    "grid_selected_count": [
+    "grid_set_editor": [
       "GDIGrid.hpp"
     ],
-    "grid_paste_text": [
+    "grid_set_tree_check": [
       "GDIGrid.hpp"
     ],
-    "grid_copy_selection": [
+    "create_grid": [
+      "GDIGrid.hpp",
+      "GDIProjectedGrid.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "grid_fit_columns": [
       "GDIGrid.hpp"
     ],
-    "grid_paste_selection": [
+    "create_matrix_grid": [
+      "GDIGrid.hpp"
+    ],
+    "grid_row_selected": [
+      "GDIGrid.hpp"
+    ],
+    "grid_selection": [
       "GDIGrid.hpp"
     ],
     "grid_visit_selection": [
       "GDIGrid.hpp"
     ],
+    "grid_set_visual": [
+      "GDIGrid.hpp"
+    ],
+    "grid_select": [
+      "GDIGrid.hpp",
+      "GDIProjectedGrid.hpp"
+    ],
+    "grid_copy_selection": [
+      "GDIGrid.hpp"
+    ],
+    "grid_set_edit_spec": [
+      "GDIGrid.hpp"
+    ],
+    "log_view_follow_tail": [
+      "GDIGrid.hpp"
+    ],
+    "log_view_filter": [
+      "GDIGrid.hpp"
+    ],
+    "grid_paste_text": [
+      "GDIGrid.hpp"
+    ],
+    "grid_set_frozen_columns": [
+      "GDIGrid.hpp"
+    ],
     "grid_begin_edit": [
       "GDIGrid.hpp"
     ],
+    "grid_cell_selection": [
+      "GDIGrid.hpp"
+    ],
+    "create_log_view": [
+      "GDIGrid.hpp"
+    ],
+    "grid_select_cells": [
+      "GDIGrid.hpp"
+    ],
+    "grid_set_tree": [
+      "GDIGrid.hpp"
+    ],
     "grid_scroll_to": [
+      "GDIGrid.hpp"
+    ],
+    "grid_selected_count": [
       "GDIGrid.hpp"
     ],
     "grid_set_rows": [
@@ -2784,11 +2787,11 @@
     "log_view_copy": [
       "GDIGrid.hpp"
     ],
-    "grid_set_edit_spec": [
+    "grid_paste_selection": [
       "GDIGrid.hpp"
     ],
-    "grid_set_sort": [
-      "GDIGrid.hpp"
+    "grid_column_at": [
+      "GDIGridModel.hpp"
     ],
     "grid_frozen_reveal": [
       "GDIGridModel.hpp"
@@ -2796,7 +2799,22 @@
     "grid_frozen_count": [
       "GDIGridModel.hpp"
     ],
+    "grid_row_at": [
+      "GDIGridModel.hpp"
+    ],
+    "grid_frozen_width": [
+      "GDIGridModel.hpp"
+    ],
+    "grid_frozen_column_at": [
+      "GDIGridModel.hpp"
+    ],
+    "grid_visible_first": [
+      "GDIGridModel.hpp"
+    ],
     "grid_viewport": [
+      "GDIGridModel.hpp"
+    ],
+    "grid_cell_range": [
       "GDIGridModel.hpp"
     ],
     "grid_visible_end": [
@@ -2805,74 +2823,29 @@
     "grid_column_left": [
       "GDIGridModel.hpp"
     ],
-    "grid_visible_first": [
-      "GDIGridModel.hpp"
-    ],
-    "grid_frozen_width": [
-      "GDIGridModel.hpp"
-    ],
-    "grid_column_at": [
-      "GDIGridModel.hpp"
-    ],
     "grid_column_offset": [
-      "GDIGridModel.hpp"
-    ],
-    "grid_cell_range": [
-      "GDIGridModel.hpp"
-    ],
-    "grid_frozen_column_at": [
-      "GDIGridModel.hpp"
-    ],
-    "grid_row_at": [
       "GDIGridModel.hpp"
     ],
     "is_group_header": [
       "GDIGridRows.hpp"
     ],
-    "is_gdi_stepper": [
-      "GDIInput.hpp"
-    ],
-    "create_password_input": [
-      "GDIInput.hpp"
-    ],
-    "set_password_visible": [
-      "GDIInput.hpp"
-    ],
-    "set_shortcut": [
-      "GDIInput.hpp"
-    ],
     "style_input": [
       "GDIInput.hpp"
     ],
-    "set_input_icon": [
-      "GDIInput.hpp"
-    ],
-    "set_decimal_input": [
-      "GDIInput.hpp"
-    ],
-    "paint_validation_message": [
+    "read_decimal_input": [
       "GDIInput.hpp"
     ],
     "create_input": [
       "GDIInput.hpp",
       "GDIStudioComponents.hpp"
     ],
-    "read_decimal_input": [
-      "GDIInput.hpp"
-    ],
-    "set_input_validation": [
-      "GDIInput.hpp"
-    ],
-    "attach_numeric_stepper": [
-      "GDIInput.hpp"
-    ],
-    "set_numeric_input": [
-      "GDIInput.hpp"
-    ],
     "read_numeric_input": [
       "GDIInput.hpp"
     ],
-    "attach_decimal_stepper": [
+    "create_password_input": [
+      "GDIInput.hpp"
+    ],
+    "set_decimal_input": [
       "GDIInput.hpp"
     ],
     "get_shortcut": [
@@ -2881,6 +2854,33 @@
     "create_search_input": [
       "GDIInput.hpp",
       "GDIStudioComponents.hpp"
+    ],
+    "set_input_icon": [
+      "GDIInput.hpp"
+    ],
+    "paint_validation_message": [
+      "GDIInput.hpp"
+    ],
+    "attach_decimal_stepper": [
+      "GDIInput.hpp"
+    ],
+    "set_password_visible": [
+      "GDIInput.hpp"
+    ],
+    "set_input_validation": [
+      "GDIInput.hpp"
+    ],
+    "set_numeric_input": [
+      "GDIInput.hpp"
+    ],
+    "attach_numeric_stepper": [
+      "GDIInput.hpp"
+    ],
+    "set_shortcut": [
+      "GDIInput.hpp"
+    ],
+    "is_gdi_stepper": [
+      "GDIInput.hpp"
     ],
     "set_section_expanded": [
       "GDIInteractionModel.hpp"
@@ -2894,26 +2894,23 @@
     "valid_layout_box": [
       "GDILayout.hpp"
     ],
-    "measure_list_row": [
-      "GDIList.hpp"
+    "draw_list_glyph": [
+      "GDIList.hpp",
+      "GDIStudioComponents.hpp"
     ],
     "list_glyph_name": [
+      "GDIList.hpp"
+    ],
+    "list_theme": [
+      "GDIList.hpp"
+    ],
+    "measure_list_row": [
       "GDIList.hpp"
     ],
     "paint_list_scrollbar": [
       "GDIList.hpp"
     ],
-    "draw_list_glyph": [
-      "GDIList.hpp",
-      "GDIStudioComponents.hpp"
-    ],
-    "paint_list_header": [
-      "GDIList.hpp"
-    ],
     "paint_list_counter": [
-      "GDIList.hpp"
-    ],
-    "list_theme": [
       "GDIList.hpp"
     ],
     "paint_list_row": [
@@ -2923,13 +2920,16 @@
     "paint_list_button": [
       "GDIList.hpp"
     ],
+    "paint_list_header": [
+      "GDIList.hpp"
+    ],
     "select_all": [
       "GDIListModel.hpp"
     ],
-    "set_transition_animation": [
+    "paint_loading_indicator": [
       "GDILoading.hpp"
     ],
-    "paint_loading_indicator": [
+    "set_transition_animation": [
       "GDILoading.hpp"
     ],
     "create_tabs": [
@@ -2937,28 +2937,19 @@
       "GDIStudioComponents.hpp",
       "GDIWidgets.hpp"
     ],
-    "attach_native_control": [
-      "GDINativeHost.hpp"
-    ],
     "set_native_visible": [
-      "GDINativeHost.hpp"
-    ],
-    "sync_native_slider": [
       "GDINativeHost.hpp"
     ],
     "set_native_enabled": [
       "GDINativeHost.hpp"
     ],
-    "create_native_control": [
-      "GDINativeHost.hpp"
-    ],
-    "paint_host_toggle": [
-      "GDINativeHost.hpp"
-    ],
-    "paint_owner_item": [
+    "attach_native_control": [
       "GDINativeHost.hpp"
     ],
     "set_native_text": [
+      "GDINativeHost.hpp"
+    ],
+    "paint_owner_item": [
       "GDINativeHost.hpp"
     ],
     "paint_region": [
@@ -2966,6 +2957,15 @@
       "GDIResources.hpp"
     ],
     "paint_host_choice": [
+      "GDINativeHost.hpp"
+    ],
+    "paint_host_toggle": [
+      "GDINativeHost.hpp"
+    ],
+    "create_native_control": [
+      "GDINativeHost.hpp"
+    ],
+    "sync_native_slider": [
       "GDINativeHost.hpp"
     ],
     "create_action_button": [
@@ -2981,10 +2981,7 @@
     "valid_osd": [
       "GDIOsdModel.hpp"
     ],
-    "popup_menu": [
-      "GDIPopup.hpp"
-    ],
-    "popup_context_cascade": [
+    "set_gdi_engine_tooltip_theme": [
       "GDIPopup.hpp"
     ],
     "set_gdi_engine_tooltip": [
@@ -2993,61 +2990,42 @@
     "show_gdi_engine_tooltip": [
       "GDIPopup.hpp"
     ],
-    "multi_dropdown_set": [
-      "GDIPopup.hpp"
-    ],
-    "popup_cascade": [
-      "GDIPopup.hpp"
-    ],
-    "show_popup_panel": [
+    "popup_choose_option": [
       "GDIPopup.hpp"
     ],
     "multi_dropdown_count": [
       "GDIPopup.hpp"
     ],
-    "multi_dropdown_get": [
+    "multi_dropdown_set": [
       "GDIPopup.hpp"
     ],
-    "popup_choose_option": [
-      "GDIPopup.hpp"
-    ],
-    "is_action_popup": [
+    "show_popup_panel": [
       "GDIPopup.hpp"
     ],
     "popup_context_menu": [
-      "GDIPopup.hpp"
-    ],
-    "set_gdi_engine_tooltip_theme": [
       "GDIPopup.hpp"
     ],
     "create_multi_dropdown": [
       "GDIPopup.hpp",
       "GDIStudioComponents.hpp"
     ],
+    "is_action_popup": [
+      "GDIPopup.hpp"
+    ],
+    "popup_context_cascade": [
+      "GDIPopup.hpp"
+    ],
+    "multi_dropdown_get": [
+      "GDIPopup.hpp"
+    ],
     "is_popup_panel": [
       "GDIPopup.hpp"
     ],
-    "draw_osd_surface": [
-      "GDIPredator.hpp"
+    "popup_menu": [
+      "GDIPopup.hpp"
     ],
-    "predator_action_icon": [
-      "GDIPredator.hpp"
-    ],
-    "draw_predator": [
-      "GDIPredator.hpp",
-      "GDIPredatorActiveCard.hpp"
-    ],
-    "create_menu_bitmap": [
-      "GDIPredator.hpp"
-    ],
-    "draw_history_menu_button": [
-      "GDIPredator.hpp"
-    ],
-    "draw_close_button": [
-      "GDIPredator.hpp"
-    ],
-    "draw_module_tile": [
-      "GDIPredator.hpp"
+    "popup_cascade": [
+      "GDIPopup.hpp"
     ],
     "draw_rgb_aux_preview": [
       "GDIPredator.hpp"
@@ -3055,24 +3033,39 @@
     "draw_rgb_preview": [
       "GDIPredator.hpp"
     ],
+    "draw_module_tile": [
+      "GDIPredator.hpp"
+    ],
     "predator_glyph_name": [
       "GDIPredator.hpp"
     ],
-    "paint_hardware_summary": [
+    "predator_action_icon": [
       "GDIPredator.hpp"
     ],
-    "draw_color_swatch": [
+    "draw_osd_surface": [
       "GDIPredator.hpp"
     ],
     "draw_profile_tile": [
       "GDIPredator.hpp"
     ],
-    "paint_predator_active_card": [
+    "draw_history_menu_button": [
+      "GDIPredator.hpp"
+    ],
+    "draw_predator": [
+      "GDIPredator.hpp",
       "GDIPredatorActiveCard.hpp"
     ],
-    "paint_active_card": [
-      "GDIPredatorActiveCard.hpp",
-      "GDIWidgets.hpp"
+    "draw_color_swatch": [
+      "GDIPredator.hpp"
+    ],
+    "draw_close_button": [
+      "GDIPredator.hpp"
+    ],
+    "create_menu_bitmap": [
+      "GDIPredator.hpp"
+    ],
+    "paint_hardware_summary": [
+      "GDIPredator.hpp"
     ],
     "predator_active_card_light_theme": [
       "GDIPredatorActiveCard.hpp"
@@ -3080,13 +3073,23 @@
     "predator_active_card_icon": [
       "GDIPredatorActiveCard.hpp"
     ],
-    "progress_span": [
+    "paint_active_card": [
+      "GDIPredatorActiveCard.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "paint_predator_active_card": [
+      "GDIPredatorActiveCard.hpp"
+    ],
+    "set_value": [
       "GDIProgressModel.hpp"
     ],
     "show_label": [
       "GDIProgressModel.hpp"
     ],
-    "set_value": [
+    "progress_percent_text": [
+      "GDIProgressModel.hpp"
+    ],
+    "progress_semicircle_phase": [
       "GDIProgressModel.hpp"
     ],
     "set_range": [
@@ -3094,33 +3097,30 @@
       "GDIScrollBar.hpp",
       "GDIStudioContainers.hpp"
     ],
-    "progress_semicircle_phase": [
-      "GDIProgressModel.hpp"
-    ],
-    "progress_percent_text": [
+    "progress_span": [
       "GDIProgressModel.hpp"
     ],
     "select_source": [
       "GDIProjectedGrid.hpp"
+    ],
+    "set_preview_dpi": [
+      "GDIResources.hpp"
     ],
     "release_paint_surfaces": [
       "GDIResources.hpp",
       "GDIStudioMultiWindow.hpp",
       "GDIStudioProject.hpp"
     ],
-    "set_paint_cache_limits": [
-      "GDIResources.hpp"
-    ],
-    "clear_preview_dpi": [
+    "paint_native_icon": [
       "GDIResources.hpp"
     ],
     "paint_cache_stats": [
       "GDIResources.hpp"
     ],
-    "paint_native_icon": [
+    "set_paint_cache_limits": [
       "GDIResources.hpp"
     ],
-    "set_preview_dpi": [
+    "clear_preview_dpi": [
       "GDIResources.hpp"
     ],
     "create_rotary": [
@@ -3136,17 +3136,17 @@
     "paint_selection_box": [
       "GDIRoundedCheckbox.hpp"
     ],
+    "scientific_band": [
+      "GDIScientificModel.hpp"
+    ],
     "scatter_position": [
       "GDIScientificModel.hpp",
       "GDITechnicalModel.hpp"
     ],
-    "scientific_band": [
-      "GDIScientificModel.hpp"
-    ],
-    "set_position": [
+    "paint_scrollbar": [
       "GDIScrollBar.hpp"
     ],
-    "paint_scrollbar": [
+    "set_position": [
       "GDIScrollBar.hpp"
     ],
     "set_theme": [
@@ -3155,51 +3155,28 @@
     "rounded_frame": [
       "GDISmoothControls.hpp"
     ],
-    "paint_timeline": [
-      "GDIStudioComponents.hpp",
-      "GDIWidgets.hpp"
-    ],
     "create_design_component": [
       "GDIStudioComponents.hpp"
     ],
-    "paint_breadcrumb": [
+    "paint_notice": [
       "GDIStudioComponents.hpp",
       "GDIWidgets.hpp"
     ],
-    "paint_state_indicator": [
-      "GDIStudioComponents.hpp",
-      "GDIWidgets.hpp"
-    ],
-    "create_radio": [
-      "GDIStudioComponents.hpp",
-      "GDIWidgets.hpp"
-    ],
-    "paint_segmented_capacity": [
-      "GDIStudioComponents.hpp",
-      "GDIWidgets.hpp"
-    ],
-    "paint_notification_center": [
-      "GDIStudioComponents.hpp",
-      "GDIWidgets.hpp"
-    ],
-    "paint_technical_panel": [
-      "GDIStudioComponents.hpp",
-      "GDIWidgets.hpp"
-    ],
-    "set_design_demo_value": [
-      "GDIStudioComponents.hpp"
-    ],
-    "paint_comparison_bar": [
+    "paint_card": [
       "GDIStudioComponents.hpp",
       "GDIWidgets.hpp"
     ],
     "series_chart": [
       "GDIStudioComponents.hpp"
     ],
-    "create_color_palette": [
+    "create_radio": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "create_shortcut_input": [
       "GDIStudioComponents.hpp"
     ],
-    "paint_info_card": [
+    "paint_segmented_capacity": [
       "GDIStudioComponents.hpp",
       "GDIWidgets.hpp"
     ],
@@ -3207,16 +3184,38 @@
       "GDIStudioComponents.hpp",
       "GDIStudioContainers.hpp"
     ],
+    "paint_comparison_bar": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "create_color_palette": [
+      "GDIStudioComponents.hpp"
+    ],
+    "set_design_demo_value": [
+      "GDIStudioComponents.hpp"
+    ],
+    "paint_breadcrumb": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "paint_notification_center": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "paint_info_card": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "create_expandable": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
     "create_progress": [
       "GDIStudioComponents.hpp",
       "GDIWidgets.hpp"
     ],
-    "create_shortcut_input": [
+    "sparkline": [
       "GDIStudioComponents.hpp"
-    ],
-    "paint_card": [
-      "GDIStudioComponents.hpp",
-      "GDIWidgets.hpp"
     ],
     "sync_expandable": [
       "GDIStudioComponents.hpp",
@@ -3226,81 +3225,82 @@
       "GDIStudioComponents.hpp",
       "GDIStudioContainers.hpp"
     ],
-    "paint_status_badge": [
-      "GDIStudioComponents.hpp",
-      "GDIWidgets.hpp"
-    ],
-    "paint_notice": [
-      "GDIStudioComponents.hpp",
-      "GDIWidgets.hpp"
-    ],
-    "sparkline": [
-      "GDIStudioComponents.hpp"
-    ],
     "paint_empty_state": [
       "GDIStudioComponents.hpp",
       "GDIWidgets.hpp"
     ],
-    "create_expandable": [
+    "paint_timeline": [
       "GDIStudioComponents.hpp",
       "GDIWidgets.hpp"
     ],
-    "studio_container_height": [
-      "GDIStudioContainers.hpp"
+    "paint_state_indicator": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "paint_technical_panel": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "paint_status_badge": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
     ],
     "studio_container_anchor": [
+      "GDIStudioContainers.hpp"
+    ],
+    "layout_anchors": [
       "GDIStudioContainers.hpp"
     ],
     "create_splitter": [
       "GDIStudioContainers.hpp",
       "GDIWidgets.hpp"
     ],
-    "layout_anchors": [
+    "studio_container_height": [
       "GDIStudioContainers.hpp"
     ],
     "save_design": [
-      "GDIStudioModel.hpp"
-    ],
-    "load_design": [
-      "GDIStudioModel.hpp"
-    ],
-    "valid_all": [
       "GDIStudioModel.hpp"
     ],
     "export_design_cpp": [
       "GDIStudioModel.hpp",
       "GDIStudioProject.hpp"
     ],
-    "export_multiwindow_project": [
-      "GDIStudioMultiWindow.hpp"
+    "valid_all": [
+      "GDIStudioModel.hpp"
     ],
-    "load_design_workspace": [
-      "GDIStudioMultiWindow.hpp"
-    ],
-    "write_dark": [
-      "GDIStudioMultiWindow.hpp",
-      "GDIStudioProject.hpp"
-    ],
-    "export_design_project": [
-      "GDIStudioMultiWindow.hpp",
-      "GDIStudioProject.hpp"
-    ],
-    "create_font": [
-      "GDIStudioMultiWindow.hpp",
-      "GDIStudioProject.hpp",
-      "GDIUI.hpp"
-    ],
-    "layout_interface": [
-      "GDIStudioMultiWindow.hpp",
-      "GDIStudioProject.hpp"
+    "load_design": [
+      "GDIStudioModel.hpp"
     ],
     "set_window_theme": [
       "GDIStudioMultiWindow.hpp",
       "GDIStudioProject.hpp",
       "GDITheme.hpp"
     ],
+    "export_design_project": [
+      "GDIStudioMultiWindow.hpp",
+      "GDIStudioProject.hpp"
+    ],
+    "load_design_workspace": [
+      "GDIStudioMultiWindow.hpp"
+    ],
+    "export_multiwindow_project": [
+      "GDIStudioMultiWindow.hpp"
+    ],
+    "write_dark": [
+      "GDIStudioMultiWindow.hpp",
+      "GDIStudioProject.hpp"
+    ],
+    "layout_interface": [
+      "GDIStudioMultiWindow.hpp",
+      "GDIStudioProject.hpp"
+    ],
     "save_design_workspace": [
       "GDIStudioMultiWindow.hpp"
+    ],
+    "create_font": [
+      "GDIStudioMultiWindow.hpp",
+      "GDIStudioProject.hpp",
+      "GDIUI.hpp"
     ],
     "create_directories": [
       "GDIStudioProject.hpp"
@@ -3308,82 +3308,82 @@
     "read_dark": [
       "GDIStudioProject.hpp"
     ],
-    "valid_box": [
-      "GDIStudioSource.hpp"
-    ],
     "paint_kind": [
       "GDIStudioSource.hpp"
     ],
-    "is_path": [
+    "valid_box": [
       "GDIStudioSource.hpp"
     ],
     "apply_patches": [
       "GDIStudioSource.hpp"
     ],
-    "save_studio_palette": [
-      "GDIStudioThemeModel.hpp"
+    "is_path": [
+      "GDIStudioSource.hpp"
     ],
     "load_studio_palette": [
       "GDIStudioThemeModel.hpp"
     ],
-    "calendar_weekday": [
-      "GDITechnicalModel.hpp"
+    "save_studio_palette": [
+      "GDIStudioThemeModel.hpp"
     ],
-    "polar_position": [
-      "GDITechnicalModel.hpp"
-    ],
-    "rotary_value_at": [
+    "calendar_interval_contains": [
       "GDITechnicalModel.hpp"
     ],
     "valid_time": [
       "GDITechnicalModel.hpp"
     ],
-    "calendar_interval_contains": [
+    "calendar_weekday": [
       "GDITechnicalModel.hpp"
     ],
-    "clear_window_palette": [
+    "rotary_value_at": [
+      "GDITechnicalModel.hpp"
+    ],
+    "polar_position": [
+      "GDITechnicalModel.hpp"
+    ],
+    "set_container_background": [
       "GDITheme.hpp"
     ],
     "has_window_palette": [
       "GDITheme.hpp"
     ],
-    "window_theme": [
-      "GDITheme.hpp"
-    ],
-    "sync_system_theme": [
+    "clear_window_palette": [
       "GDITheme.hpp"
     ],
     "set_window_palette": [
       "GDITheme.hpp"
     ],
+    "sync_system_theme": [
+      "GDITheme.hpp"
+    ],
     "theme_tokens_for_window": [
       "GDITheme.hpp"
     ],
-    "set_container_background": [
+    "window_theme": [
       "GDITheme.hpp"
     ],
+    "show_osd": [
+      "GDIToast.hpp"
+    ],
+    "show_als": [
+      "GDIToast.hpp"
+    ],
     "show_battery": [
-      "GDIToast.hpp"
-    ],
-    "show_icon": [
-      "GDIToast.hpp"
-    ],
-    "show_impl": [
       "GDIToast.hpp"
     ],
     "progress_bounds": [
       "GDIToast.hpp"
     ],
-    "show_osd": [
-      "GDIToast.hpp"
-    ],
-    "set_progress": [
+    "show_icon": [
       "GDIToast.hpp"
     ],
     "show_scroll_lock": [
       "GDIToast.hpp"
     ],
-    "show_als": [
+    "show_impl": [
+      "GDIToast.hpp"
+    ],
+    "set_progress": [
       "GDIToast.hpp"
     ],
     "grid_parse_tsv": [
@@ -3392,28 +3392,28 @@
     "grid_append_tsv_cell": [
       "GDITsv.hpp"
     ],
-    "paint_colored_button": [
-      "GDIUI.hpp"
-    ],
     "paint_focus_frame": [
-      "GDIUI.hpp"
-    ],
-    "paint_button_surface": [
-      "GDIUI.hpp"
-    ],
-    "paint_focus_outline": [
-      "GDIUI.hpp"
-    ],
-    "invalidate_transition": [
-      "GDIUI.hpp"
-    ],
-    "progress_contrast": [
       "GDIUI.hpp"
     ],
     "progress_ink": [
       "GDIUI.hpp"
     ],
+    "paint_colored_button": [
+      "GDIUI.hpp"
+    ],
     "thermal_label_palette": [
+      "GDIUI.hpp"
+    ],
+    "invalidate_transition": [
+      "GDIUI.hpp"
+    ],
+    "paint_button_surface": [
+      "GDIUI.hpp"
+    ],
+    "progress_contrast": [
+      "GDIUI.hpp"
+    ],
+    "paint_focus_outline": [
       "GDIUI.hpp"
     ],
     "load_dock": [
@@ -3422,70 +3422,70 @@
     "save_dock": [
       "GDIVisualModels.hpp"
     ],
-    "paint_progress_ring": [
-      "GDIWidgets.hpp"
-    ],
-    "layout_expandable": [
-      "GDIWidgets.hpp"
-    ],
-    "set_tab_layout": [
-      "GDIWidgets.hpp"
-    ],
-    "progress_animation_active": [
-      "GDIWidgets.hpp"
-    ],
-    "layout_card_content": [
-      "GDIWidgets.hpp"
-    ],
-    "get_progress_options": [
-      "GDIWidgets.hpp"
-    ],
-    "set_progress_options": [
-      "GDIWidgets.hpp"
-    ],
-    "paint_capacity": [
-      "GDIWidgets.hpp"
-    ],
-    "paint_readonly_value": [
-      "GDIWidgets.hpp"
-    ],
     "set_tab_icon": [
       "GDIWidgets.hpp"
     ],
     "layout_splitter": [
       "GDIWidgets.hpp"
     ],
-    "paint_status": [
+    "bind_expandable_stack": [
+      "GDIWidgets.hpp"
+    ],
+    "paint_readonly_value": [
+      "GDIWidgets.hpp"
+    ],
+    "progress_animation_active": [
+      "GDIWidgets.hpp"
+    ],
+    "paint_capacity": [
+      "GDIWidgets.hpp"
+    ],
+    "layout_card_content": [
+      "GDIWidgets.hpp"
+    ],
+    "paint_progress_ring": [
+      "GDIWidgets.hpp"
+    ],
+    "layout_expandable": [
+      "GDIWidgets.hpp"
+    ],
+    "get_progress_options": [
+      "GDIWidgets.hpp"
+    ],
+    "set_tab_layout": [
       "GDIWidgets.hpp"
     ],
     "set_splitter_ratio": [
       "GDIWidgets.hpp"
     ],
-    "bind_expandable_stack": [
+    "paint_status": [
       "GDIWidgets.hpp"
     ],
-    "window_frame_message": [
-      "GDIWindow.hpp"
+    "set_progress_options": [
+      "GDIWidgets.hpp"
     ],
-    "set_status": [
+    "paint_button": [
       "GDIWindow.hpp"
     ],
     "apply_window_frame": [
       "GDIWindow.hpp"
     ],
-    "set_dark": [
+    "set_status": [
       "GDIWindow.hpp"
     ],
-    "paint_button": [
+    "set_dark": [
       "GDIWindow.hpp"
     ],
     "set_enabled": [
       "GDIWindow.hpp"
     ],
+    "track_gui_lifetime": [
+      "GDIWindow.hpp"
+    ],
     "invalidate_button": [
       "GDIWindow.hpp"
     ],
-    "track_gui_lifetime": [
+    "window_frame_message": [
       "GDIWindow.hpp"
     ],
     "set_right_text": [
