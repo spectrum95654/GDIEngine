@@ -48,8 +48,22 @@ void native_fill(HDC dc,RECT r,COLORREF color){
 void check_no_application_clip(HDC dc){
     HRGN clip=CreateRectRgn(0,0,0,0);assert(clip);
     assert(GetClipRgn(dc,clip)==0);assert(DeleteObject(clip));
-    RECT r{};assert(GetClipBox(dc,&r)==SIMPLEREGION);
+    RECT r{};const int kind=GetClipBox(dc,&r);
+    assert(kind==SIMPLEREGION||kind==COMPLEXREGION);
     assert(r.left==0&&r.top==0&&r.right==100&&r.bottom==80);
+}
+// Verify the complete destination, including the gap and all four boundaries.
+void check_complex_clip_pixels(HDC dc) {
+    GdiFlush();
+    for(int y=0;y<80;++y)for(int x=0;x<100;++x){
+        const bool inside=(x>=4&&x<12&&y>=4&&y<12)||(x>=30&&x<40&&y>=30&&y<40);
+        const auto expected=inside?RGB(8,9,10):RGB(1,2,3);
+        const auto actual=GetPixel(dc,x,y);
+        if(actual!=expected){
+            std::fprintf(stderr,"GDI [clip pixel]: x=%d y=%d expected=%08lx actual=%08lx\n",x,y,static_cast<unsigned long>(expected),static_cast<unsigned long>(actual));
+            assert(actual==expected);
+        }
+    }
 }
 // Match the original clip selection, bounding-box composition and clipped
 // destination BitBlt with raw Win32 calls, including the GetClipRgn probe.
@@ -57,6 +71,7 @@ void native_complex_clip_cycle(){
     NativeDib target(100,80),scratch(36,36);
     const auto dst=target.dc,mem=scratch.dc;
     native_fill(dst,{0,0,100,80},RGB(1,2,3));
+    bool first=true;
     auto draw=[&]{
         const int outer=SaveDC(dst);assert(outer);
         HRGN a=CreateRectRgn(4,4,12,12),b=CreateRectRgn(30,30,40,40);assert(a&&b);
@@ -65,7 +80,14 @@ void native_complex_clip_cycle(){
         assert(dirty.left==4&&dirty.top==4&&dirty.right==40&&dirty.bottom==40);
         const int saved=SaveDC(mem);assert(saved);
         assert(SetViewportOrgEx(mem,-dirty.left,-dirty.top,nullptr));
-        assert(IntersectClipRect(mem,dirty.left,dirty.top,dirty.right,dirty.bottom)==SIMPLEREGION);
+        const int kind=IntersectClipRect(mem,dirty.left,dirty.top,dirty.right,dirty.bottom);
+        if(first||(kind!=SIMPLEREGION&&kind!=COMPLEXREGION))
+            std::fprintf(stderr,"GDI [native IntersectClipRect]: result=%d (simple=%d complex=%d)\n",kind,SIMPLEREGION,COMPLEXREGION);
+        first=false;
+        // Windows may report COMPLEXREGION for a geometrically rectangular clip.
+        // An empty clip or error is still a failure; actual geometry is tested
+        // by the full destination pixel oracle below.
+        assert(kind==SIMPLEREGION||kind==COMPLEXREGION);
         assert(BitBlt(mem,4,4,36,36,dst,4,4,SRCCOPY));
         native_fill(mem,{0,0,100,80},RGB(8,9,10));
         assert(BitBlt(dst,4,4,36,36,mem,4,4,SRCCOPY));
@@ -75,7 +97,7 @@ void native_complex_clip_cycle(){
     draw();draw();const auto warm=gdi_count();
     for(int i=0;i<100;++i)draw();
     expect_gdi("native 100 complex clip paints",warm);
-    assert(GetPixel(dst,5,5)==RGB(8,9,10)&&GetPixel(dst,35,35)==RGB(8,9,10)&&GetPixel(dst,20,20)==RGB(1,2,3));
+    check_complex_clip_pixels(dst);
     const auto before_probe=gdi_count();check_no_application_clip(dst);
     std::fprintf(stderr,"GDI [native clip probe]: before=%lu after=%lu\n",static_cast<unsigned long>(before_probe),static_cast<unsigned long>(gdi_count()));
 }
@@ -257,7 +279,7 @@ int main(){
         clip_paint();clip_paint();const auto warm=gdi_count();
         for(int i=0;i<100;++i)clip_paint();
         expect_gdi("100 complex clip paints",warm);
-        GdiFlush();assert(GetPixel(dst,5,5)==RGB(8,9,10)&&GetPixel(dst,35,35)==RGB(8,9,10)&&GetPixel(dst,20,20)==RGB(1,2,3));
+        GdiFlush();check_complex_clip_pixels(dst);
         const auto before_probe=gdi_count();check_no_application_clip(dst);
         std::fprintf(stderr,"GDI [engine clip probe]: before=%lu after=%lu\n",static_cast<unsigned long>(before_probe),static_cast<unsigned long>(gdi_count()));
         trim_and_check(detail::frame_dib_slot());

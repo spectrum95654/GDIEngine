@@ -1,4 +1,4 @@
-# GDIEngine v0.9.5 — motor gráfico nativo
+# GDIEngine v0.9.6 — motor gráfico nativo
 
 **By Abel Elias Ledo Amachi** · C++17 · Windows x64 (MSVC) · Win32/GDI + GlyphCanvas · biblioteca estática.
 
@@ -311,3 +311,8 @@ Compilación portátil: `cmake -S . -B build-portable -DGDI_ENGINE_PORTABLE_TEST
 
 - Aísla la diferencia de objetos del recorte complejo mediante Win32 directo; mantiene recuentos exactos en ciclos completos del motor.
 - [Diagnóstico y validación](docs/ACTUALIZACION_v0.9.5.md).
+
+## v0.9.6 — Verificación geométrica del recorte
+
+- Corrige la condición excesivamente estricta de la referencia Win32 y registra el retorno de IntersectClipRect. Comprueba los 8000 píxeles del destino por ciclo nativo y del motor, conserva los recuentos exactos y no modifica el renderizador.
+- [Diagnóstico y validación](docs/ACTUALIZACION_v0.9.6.md).
