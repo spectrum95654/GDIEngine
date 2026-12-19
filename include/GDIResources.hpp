@@ -36,15 +36,26 @@ public:
     DibSurface() noexcept=default;
     ~DibSurface(){reset();}
     DibSurface(const DibSurface&)=delete; DibSurface& operator=(const DibSurface&)=delete;
-    void reset() noexcept {
-        if(dc_){GdiFlush();if(previous_)SelectObject(dc_,previous_);DeleteDC(dc_);}
-        if(bitmap_)DeleteObject(bitmap_);
-        dc_=nullptr;bitmap_=nullptr;previous_=nullptr;bits_=nullptr;width_=height_=0;
+    // Check destruction results; retain ownership if a deletion fails.
+    bool reset_checked() noexcept {
+        bits_=nullptr;width_=height_=0;
+        if(dc_){
+            GdiFlush();
+            if(previous_)SelectObject(dc_,previous_);
+            if(!DeleteDC(dc_))return false;
+            dc_=nullptr;previous_=nullptr;
+        }
+        if(bitmap_){
+            if(!DeleteObject(bitmap_))return false;
+            bitmap_=nullptr;
+        }
+        previous_=nullptr;return true;
     }
+    void reset() noexcept {(void)reset_checked();}
     bool ensure_rect(HDC target,int w,int h) noexcept {
         if(w<=0||h<=0||w>4096||h>4096||static_cast<long long>(w)*h>4194304)return false;
         if(dc_&&width_==w&&height_==h)return true;
-        reset();BITMAPINFO bi{};bi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);
+        if(!reset_checked())return false;BITMAPINFO bi{};bi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);
         bi.bmiHeader.biWidth=w;bi.bmiHeader.biHeight=-h;bi.bmiHeader.biPlanes=1;
         bi.bmiHeader.biBitCount=32;bi.bmiHeader.biCompression=BI_RGB;
         dc_=CreateCompatibleDC(target);if(!dc_)return false;
@@ -68,10 +79,10 @@ namespace detail {
 // One bounded scratch surface per role and UI thread, not per HWND. A nested
 // paint gets a transient surface rather than overwriting its caller's pixels.
 struct PaintDibSlot {
-    DibSurface surface;bool busy=false,trim_pending=false;
+    DibSurface surface;bool busy=false,trim_pending=false,trim_failed=false;
     void trim() noexcept {
         if(busy)trim_pending=true;
-        else {surface.reset();trim_pending=false;}
+        else {trim_failed=!surface.reset_checked();trim_pending=trim_failed;}
     }
     void relinquish() noexcept {busy=false;if(trim_pending)trim();}
 };
@@ -90,7 +101,8 @@ public:
     bool acquire(PaintDibSlot& slot,HDC dc,int w,int h,std::size_t budget) noexcept {
         if(surface_||w<=0||h<=0||w>4096||h>4096||static_cast<long long>(w)*h>4194304)return false;
         const auto bytes=static_cast<std::size_t>(w)*h*4;
-        if(!slot.busy&&bytes<=budget&&GetDeviceCaps(dc,TECHNOLOGY)==DT_RASDISPLAY){
+        if(!slot.busy&&slot.trim_pending)slot.trim();
+        if(!slot.busy&&!slot.trim_failed&&bytes<=budget&&GetDeviceCaps(dc,TECHNOLOGY)==DT_RASDISPLAY){
             slot.busy=true;slot_=&slot;
             // Grow independently when combined footprint fits the budget.
             const int cw=slot.surface.width()>w?slot.surface.width():w;
@@ -124,7 +136,7 @@ template<class Painter> void paint_region(HDC dc,RECT r,Painter painter) noexcep
     detail::PaintDibLease lease;
     if(!lease.acquire(detail::frame_dib_slot(),dc,w,h,detail::frame_dib_budget)){painter(dc);return;}
     auto mem=lease.surface().dc();const int saved=SaveDC(mem);
-    if(!saved){painter(dc);return;}
+    if(!saved){lease.discard_on_release();painter(dc);return;}
     if(!SetViewportOrgEx(mem,-dirty.left,-dirty.top,nullptr)||
        IntersectClipRect(mem,dirty.left,dirty.top,dirty.right,dirty.bottom)==ERROR||
        !BitBlt(mem,dirty.left,dirty.top,w,h,dc,dirty.left,dirty.top,SRCCOPY)){

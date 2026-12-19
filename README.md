@@ -1,4 +1,4 @@
-# GDIEngine v0.9.3 — motor gráfico nativo
+# GDIEngine v0.9.4 — motor gráfico nativo
 
 **By Abel Elias Ledo Amachi** · C++17 · Windows x64 (MSVC) · Win32/GDI + GlyphCanvas · biblioteca estática.
 
@@ -301,3 +301,8 @@ Compilación portátil: `cmake -S . -B build-portable -DGDI_ENGINE_PORTABLE_TEST
 
 - Liberación diferida de superficies activas, descarte ante fallo de RestoreDC y auditoría estricta de recursos por fase.
 - [Diagnóstico y validación](docs/ACTUALIZACION_v0.9.3.md).
+
+## v0.9.4 — Verificación de destrucción GDI
+
+- Comprobación de resultados de DeleteDC/DeleteObject, reintento de liberaciones fallidas y pruebas con recuentos exactos.
+- [Diagnóstico y validación](docs/ACTUALIZACION_v0.9.4.md).

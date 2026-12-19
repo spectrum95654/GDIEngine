@@ -26,10 +26,12 @@ void expect_gdi(const char* phase,DWORD expected) {
 }
 void trim_and_check(detail::PaintDibSlot& slot) {
     const auto dc=slot.surface.dc();assert(dc);
-    const auto bitmap=GetCurrentObject(dc,OBJ_BITMAP);assert(bitmap);
+    assert(GetCurrentObject(dc,OBJ_BITMAP));
     release_paint_surfaces();GdiFlush();
-    assert(!slot.surface.dc()&&!slot.surface.bits()&&slot.surface.bytes()==0&&!slot.busy&&!slot.trim_pending);
-    assert(GetObjectType(dc)==0&&GetObjectType(bitmap)==0);
+    std::fprintf(stderr,"GDI [trim API]: success=%d\n",!slot.trim_failed);
+    assert(!slot.trim_failed&&!slot.surface.dc()&&!slot.surface.bits()&&slot.surface.bytes()==0&&!slot.busy&&!slot.trim_pending);
+    // Deleted handles are no longer ours. GetObjectType on a stale handle
+    // is not a reliable lifetime test. Check API success and exact counts.
 }
 }
 int main(){
@@ -211,16 +213,23 @@ int main(){
     {
         DibSurface target;assert(target.ensure_rect(nullptr,100,80));auto dst=target.dc();const auto start=gdi_count();
         for(auto* slot:{&detail::frame_dib_slot(),&detail::raster_dib_slot(),&detail::stroke_dib_slot()}){
-            HDC leased=nullptr;HGDIOBJ bitmap=nullptr;
+            HDC leased=nullptr;
             {detail::PaintDibLease lease;assert(lease.acquire(*slot,dst,30,20,detail::raster_dib_budget));
-             leased=lease.surface().dc();bitmap=GetCurrentObject(leased,OBJ_BITMAP);assert(bitmap);
+             leased=lease.surface().dc();assert(GetCurrentObject(leased,OBJ_BITMAP));
              release_paint_surfaces();assert(slot->busy&&slot->trim_pending&&GetObjectType(leased)==OBJ_MEMDC);}
-            GdiFlush();assert(!slot->surface.dc()&&!slot->busy&&!slot->trim_pending);
-            assert(GetObjectType(leased)==0&&GetObjectType(bitmap)==0);expect_gdi("deferred trim",start);
+            GdiFlush();assert(!slot->trim_failed&&!slot->surface.dc()&&!slot->surface.bits()&&!slot->busy&&!slot->trim_pending);
+            expect_gdi("deferred trim",start);
         }
         release_paint_surfaces();expect_gdi("idempotent trim",start);
     }
     expect_gdi("all scratch targets destroyed",clean);
+    // Check exact baseline after every explicit creation/destruction cycle.
+    for(int i=0;i<100;++i){
+        DibSurface scratch;assert(scratch.ensure_rect(nullptr,32,24));
+        assert(scratch.reset_checked());assert(!scratch.dc()&&!scratch.bits()&&scratch.bytes()==0);
+        assert(scratch.reset_checked());assert(gdi_count()==clean);
+    }
+    expect_gdi("100 create/reset cycles",clean);
     DestroyWindow(host);
     SelectObject(dc,old);DeleteObject(f);DeleteObject(bm);DeleteDC(dc);
 }
