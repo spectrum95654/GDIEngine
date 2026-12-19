@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 0.9.18
+- Estado de valores de solo lectura (dinámico/predefinido/neutro), compartiendo el pintor de badges y respetando alto contraste.
+- Fila genérica slider/acción/icono/etiqueta/valor, con geometría portable y controles existentes; popup Acerca de parametrizable.
+- Setters Win32 sin cambios redundantes, propiedad de HICON y reconciliación de filas por identidad; sin nuevos temporizadores ni backend.
+- Conserva tarjetas, etiquetas y adaptadores existentes; migración de consumidores documentada, no realizada en esta versión.
+
 ## 0.9.17
 - Unifica el área de trazado y la leyenda de curvas térmicas e historial a través de `thermal_chart_layout` y `thermal_legend_cell`. Márgenes DIP izquierda 48, superior 35, derecha 24, inferior 25.
 - Leyenda horizontal, líneas de temperatura dentro de la cuadrícula, trazos de 2 DIP en ambas curvas por defecto; mantiene selección mediante puntos y conserva la composición SSE2/DIB/BitBlt.

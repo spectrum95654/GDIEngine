@@ -4,7 +4,22 @@
 #include <cwchar>
 namespace gdi_engine {
 namespace {bool valid(HDC dc,RECT r){return dc&&r.right>r.left&&r.bottom>r.top&&RectVisible(dc,&r);}int text_width(HDC dc,HFONT font,const wchar_t* text){if(!dc||!text)return 0;DcState g(dc);if(!g)return 0;if(font)SelectObject(dc,font);SIZE s{};GetTextExtentPoint32W(dc,text,static_cast<int>(std::min<std::size_t>(wcslen(text),4096)),&s);return s.cx;}constexpr UINT center=DT_CENTER|DT_SINGLELINE|DT_VCENTER|DT_NOPREFIX|DT_END_ELLIPSIS;}
-void paint_status_badge(HDC dc,RECT r,unsigned d,const Theme& t,HFONT f,NoticeKind k,const wchar_t* label,Glyph icon) noexcept {if(!valid(dc,r))return;DcState g(dc);if(!g)return;IntersectClipRect(dc,r.left,r.top,r.right,r.bottom);auto ink=notice_ink(t,k),paper=t.selected_text==CLR_INVALID?mix_color(t.surface,ink,8):t.surface;paint_rounded_frame(dc,r,scale(4,d),t.background,paper,ink);r.left+=scale(6,d);r.right-=scale(6,d);if(icon!=Glyph::Count){int n=std::min<int>(scale(14,d),r.bottom-r.top-2);if(n>0){draw_ui_glyph(dc,r.left+n/2,(r.top+r.bottom)/2,n,icon,ink,paper);r.left+=n+scale(4,d);}}DrawContext(dc,d,t).text(r,label,f,ink);}
+namespace {
+void paint_value_badge(HDC dc,RECT r,unsigned d,const Theme& t,HFONT f,const wchar_t* label,ControlColors colors,int radius,int padding,Glyph icon,UINT flags) noexcept {
+ if(!valid(dc,r))return;DcState g(dc);if(!g)return;IntersectClipRect(dc,r.left,r.top,r.right,r.bottom);
+ paint_rounded_frame(dc,r,scale(radius,d),t.background,colors.paper,colors.border);
+ r.left+=scale(padding,d);r.right-=scale(padding,d);
+ if(icon!=Glyph::Count){int n=std::min<int>(scale(14,d),r.bottom-r.top-2);if(n>0){draw_ui_glyph(dc,r.left+n/2,(r.top+r.bottom)/2,n,icon,colors.ink,colors.paper);r.left+=n+scale(4,d);}}
+ if(r.right>r.left)DrawContext(dc,d,t).text(r,label,f,colors.ink,flags);
+}
+}
+void paint_status_badge(HDC dc,RECT r,unsigned d,const Theme& t,HFONT f,NoticeKind k,const wchar_t* label,Glyph icon) noexcept {
+ const auto ink=notice_ink(t,k),paper=t.selected_text==CLR_INVALID?mix_color(t.surface,ink,8):t.surface;
+ paint_value_badge(dc,r,d,t,f,label,{paper,ink,ink},4,6,icon,DT_LEFT|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS|DT_NOPREFIX);
+}
+void paint_readonly_value(HDC dc,RECT r,unsigned d,const Theme& t,HFONT f,const wchar_t* label,ReadonlyValueKind kind,bool dark) noexcept {
+ paint_value_badge(dc,r,d,t,f,label&&*label?label:L"—",readonly_value_colors(t,dark,kind),6,4,Glyph::Count,center);
+}
 void paint_segmented_capacity(HDC dc,RECT r,unsigned d,const Theme& t,const CapacitySegment* a,std::size_t n,double total) noexcept {if(!valid(dc,r)||!a||n>4096||!std::isfinite(total)||total<=0)return;DcState g(dc);if(!g)return;GdiOwner<HRGN> region(CreateRoundRectRgn(r.left,r.top,r.right+1,r.bottom+1,scale(6,d),scale(6,d)));if(region)ExtSelectClipRgn(dc,region.get(),RGN_AND);fill(dc,r,t.border);double sum=0;LONG pos=r.left;for(std::size_t i=0;i<n;++i){if(!std::isfinite(a[i].value)||a[i].value<=0)continue;sum=std::min(total,sum+a[i].value);LONG next=r.left+LONG(unit_ratio(sum,0,total)*(r.right-r.left)+.5);if(next>pos)fill(dc,{pos,r.top,next,r.bottom},a[i].color==CLR_INVALID?t.accent:a[i].color);pos=next;if(sum>=total)break;}}
 void paint_empty_state(HDC dc,RECT r,unsigned d,const Theme& t,HFONT f,Glyph icon,const wchar_t* title,const wchar_t* detail) noexcept {if(!valid(dc,r))return;DcState g(dc);if(!g)return;IntersectClipRect(dc,r.left,r.top,r.right,r.bottom);int n=std::min<int>(scale(36,d),(r.bottom-r.top)/3),x=(r.left+r.right)/2,y=(r.top+r.bottom)/2-scale(16,d);if(n>0&&icon!=Glyph::Count)draw_ui_glyph(dc,x,y-n/2,n,icon,t.muted,t.background);DrawContext c(dc,d,t);c.text({r.left,y+scale(4,d),r.right,y+scale(25,d)},title,f,t.text,center);c.text({r.left,y+scale(28,d),r.right,r.bottom},detail,f,t.muted,DT_CENTER|DT_WORDBREAK|DT_NOPREFIX);}
 int breadcrumb_hit(HDC dc,RECT r,unsigned d,HFONT f,const BreadcrumbItem* a,int n,POINT p) noexcept {if(!valid(dc,r)||!a||n<1||n>64||!PtInRect(&r,p))return -1;LONG x=r.left;for(int i=0;i<n&&x<r.right;++i){LONG w=std::min<LONG>(r.right-x,text_width(dc,f,a[i].text)+scale(12,d));if(p.x>=x&&p.x<x+w)return i;x+=w+scale(12,d);}return -1;}

@@ -31,3 +31,38 @@ bool toggle_password_field(PasswordField f) noexcept {if(!f.edit||!f.button)retu
 void place_password_field(PasswordField f,RECT r) noexcept {LiveLayoutScope live(true);if(!f.edit||!f.button||r.right<=r.left||r.bottom<=r.top)return;int w=std::min<int>(r.right-r.left,scale(34,window_dpi(f.edit))),gap=scale(4,window_dpi(f.edit));place(f.edit,r.left,r.top,std::max(1,int(r.right-r.left)-w-gap),r.bottom-r.top);place(f.button,r.right-w,r.top,w,r.bottom-r.top);}
 unsigned show_command_palette(HWND anchor,const CommandEntry* a,int count) noexcept {if(!anchor||!a||count<1||count>4096)return 0;try{Palette s{a,count};for(int i=0;i<count;++i){if(!a[i].id||!a[i].text)return 0;s.labels.emplace_back(a[i].text);}PopupPanelConfig c;c.title=L"Buscar acción";c.width=340;c.height=170;c.context=&s;c.initialize=palette_init;c.message=palette_message;return show_popup_panel(anchor,c)?s.result:0;}catch(...){return 0;}}
 }
+
+namespace gdi_engine {
+SliderRowControls create_slider_row(HWND parent,int id,int low,int high,int value,int action_id,const wchar_t* text,ActionPresentation ap) noexcept {
+ if(!parent||GetWindowThreadProcessId(parent,nullptr)!=GetCurrentThreadId()||id<=0||id>65535||high<low||GetDlgItem(parent,id)||action_id<0||action_id>65535||(action_id&&(action_id==id||GetDlgItem(parent,action_id))))return {};
+ SliderRowControls row{};try{row.slider=create_slider(parent,id,low,high,value);if(!row.slider)return {};if(action_id){row.action=create_action_button(parent,action_id,text?text:L"",ap);if(!row.action){DestroyWindow(row.slider);return {};}}return row;}catch(...){if(row.action)DestroyWindow(row.action);if(row.slider)DestroyWindow(row.slider);return {};}
+}
+bool layout_slider_row(HWND parent,SliderRowControls row,const SliderRowLayout& l) noexcept {
+ if(!parent||GetWindowThreadProcessId(parent,nullptr)!=GetCurrentThreadId()||!l.valid||!row.slider||GetParent(row.slider)!=parent||(row.action&&(GetParent(row.action)!=parent||l.action.width<=0))||(!row.action&&l.action.width>0))return false;
+ HWND controls[]={row.slider,row.action};Box boxes[]={l.slider,l.action};apply_layout(parent,controls,boxes,row.action?2:1);return true;
+}
+void paint_slider_row(HDC dc,const SliderRowLayout& l,unsigned dpi,const Theme& t,HFONT font,const wchar_t* label,const wchar_t* value,HICON icon,Glyph fallback,bool muted) noexcept {
+ if(!dc||!l.valid)return;auto rect=[](Box b){return RECT{b.x,b.y,b.x+b.width,b.y+b.height};};DrawContext c(dc,dpi,t);const auto ink=muted?t.muted:t.text;
+ if(l.icon.width>0){const auto b=rect(l.icon);if(!paint_native_icon(dc,b,icon)&&fallback!=Glyph::Count)draw_ui_glyph(dc,l.icon.x+l.icon.width/2,l.icon.y+l.icon.height/2,l.icon.width,fallback,ink,t.background);}
+ constexpr UINT flags=DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS|DT_NOPREFIX;
+ c.text(rect(l.label),label?label:L"",font,ink,flags|DT_LEFT);c.text(rect(l.value),value?value:L"—",font,ink,flags|DT_CENTER);
+}
+namespace {
+struct AboutState {const AboutConfig& config;GdiOwner<HFONT> fonts[3];};
+bool about_init(HWND h,RECT r,unsigned dpi,void* context) noexcept {
+ auto& s=*static_cast<AboutState*>(context);s.fonts[0].reset(create_font(dpi,11));s.fonts[1].reset(create_font(dpi,12));s.fonts[2].reset(create_font(dpi,14));if(!s.fonts[0]||!s.fonts[1]||!s.fonts[2])return false;
+ ActionPresentation ap;ap.glyph=Action::Close;ap.show_text=false;auto close=create_action_button(h,1,L"Cerrar",ap);if(!close)return false;const int n=scale(24,dpi);if(r.right-r.left<n||r.bottom-r.top<n)return false;place(close,r.right-n,r.top,n,n);return true;
+}
+void about_paint(HDC dc,RECT r,unsigned dpi,const Theme& t,void* context) noexcept {
+ auto& s=*static_cast<AboutState*>(context);auto px=[dpi](int n){return scale(n,dpi);};DrawContext c(dc,dpi,t);constexpr UINT flags=DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX|DT_END_ELLIPSIS;
+ c.text({r.left+px(6),r.top,r.right-px(30),r.top+px(22)},s.config.title,s.fonts[1].get(),t.text,flags|DT_LEFT);
+ RECT body{r.left+px(4),r.top+px(25),r.right-px(4),r.bottom-px(4)};if(body.bottom<=body.top||body.right<=body.left)return;
+ if(s.config.icon||s.config.emblem){const int n=std::min({px(64),int(body.bottom-body.top),int((body.right-body.left)/3)});if(n>0){const int y=body.top+(body.bottom-body.top-n)/2;RECT ir{body.left,y,body.left+n,y+n};if(s.config.emblem)s.config.emblem(dc,ir,t.text,t.background);else paint_native_icon(dc,ir,s.config.icon);body.left+=n+px(8);}}
+ const int height=body.bottom-body.top;for(int i=0;i<s.config.count;++i){const auto& line=s.config.lines[i];const auto ink=t.selected_text!=CLR_INVALID?t.text:line.tone==AboutLine::Tone::Accent?t.accent:line.tone==AboutLine::Tone::Muted?t.muted:t.text;const auto f=s.fonts[line.size<=11?0:line.size>=14?2:1].get();c.text({body.left,body.top+MulDiv(height,i,s.config.count),body.right,body.top+MulDiv(height,i+1,s.config.count)},line.text?line.text:L"",f,ink,flags|DT_CENTER);}
+}
+bool about_message(HWND h,UINT m,WPARAM w,LPARAM,LRESULT& result,void*) noexcept {if(m==WM_COMMAND&&LOWORD(w)==1&&HIWORD(w)==BN_CLICKED){PostMessageW(h,WM_CLOSE,0,0);result=0;return true;}return false;}
+}
+bool show_about_popup(HWND anchor,const AboutConfig& c) noexcept {
+ if(!anchor||!c.title||!c.lines||c.count<1||c.count>12||c.width<220||c.width>1000)return false;AboutState state{c,{}};PopupPanelConfig p;p.title=c.title;p.width=c.width;p.height=std::max(100,36+c.count*16);p.context=&state;p.initialize=about_init;p.paint=about_paint;p.message=about_message;return show_popup_panel(anchor,p);
+}
+}

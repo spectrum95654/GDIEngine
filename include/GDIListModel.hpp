@@ -5,6 +5,8 @@
 #include <cstdint>
 #include <limits>
 #include <vector>
+#include <map>
+#include <utility>
 namespace gdi_engine {
 enum class SelectionMark { None, Partial, All };
 constexpr SelectionMark selection_mark(std::size_t selected,std::size_t count) noexcept {
@@ -74,4 +76,36 @@ public:
     std::size_t expanded()const noexcept{return expanded_;}
     bool toggle_expanded(std::size_t i)noexcept{if(i>=count())return false;expanded_=expanded_==i?count():i;return true;}
 };
+}
+
+namespace gdi_engine {
+inline constexpr std::size_t no_list_row=std::numeric_limits<std::size_t>::max();
+struct ListReconciliation {
+ // Source index in the incoming snapshot for each displayed row. Previous
+ // displayed index (or no_list_row for an insertion) for control reuse.
+ std::vector<std::size_t> incoming,previous;
+ std::vector<std::size_t> old_to_display;
+ std::size_t anchor=no_list_row,focus=no_list_row;
+};
+// Preserve surviving visual order, then append new rows in incoming order. Keys
+// must be unique per snapshot. Host retains data, controls and actual scroll offset.
+// Removed rows are not kept here; domain-specific grace periods belong to callers.
+// On duplicate keys/failure leaves output unchanged. No globals or timers.
+template<class Key> bool reconcile_list_rows(const std::vector<Key>& old_keys,const std::vector<Key>& new_keys,ListReconciliation& output,std::size_t anchor=no_list_row,std::size_t focus=no_list_row) noexcept {
+ try{
+  std::map<Key,std::size_t> old_index,new_index;
+  for(std::size_t i=0;i<old_keys.size();++i)if(!old_index.emplace(old_keys[i],i).second)return false;
+  for(std::size_t i=0;i<new_keys.size();++i)if(!new_index.emplace(new_keys[i],i).second)return false;
+  ListReconciliation next;next.incoming.reserve(new_keys.size());next.previous.reserve(new_keys.size());next.old_to_display.assign(old_keys.size(),no_list_row);
+  for(std::size_t i=0;i<old_keys.size();++i){auto found=new_index.find(old_keys[i]);if(found==new_index.end())continue;next.old_to_display[i]=next.incoming.size();next.incoming.push_back(found->second);next.previous.push_back(i);}
+  for(std::size_t i=0;i<new_keys.size();++i)if(old_index.find(new_keys[i])==old_index.end()){next.incoming.push_back(i);next.previous.push_back(no_list_row);}
+  if(focus<old_keys.size())next.focus=next.old_to_display[focus];
+  if(anchor<old_keys.size()){
+   for(std::size_t i=anchor;i<old_keys.size();++i)if(next.old_to_display[i]!=no_list_row){next.anchor=next.old_to_display[i];break;}
+   if(next.anchor==no_list_row)for(std::size_t i=anchor;i>0;--i)if(next.old_to_display[i-1]!=no_list_row){next.anchor=next.old_to_display[i-1];break;}
+  }
+  if(next.anchor==no_list_row&&!next.incoming.empty())next.anchor=0;
+  output=std::move(next);return true;
+ }catch(...){return false;}
+}
 }

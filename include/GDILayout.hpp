@@ -124,3 +124,28 @@ inline Box anchored_layout(Box child,Box old_parent,Box new_parent,unsigned anch
     dimension(child.y,child.height,old_parent.height,new_parent.height,anchors&AnchorTop,anchors&AnchorBottom,out.y,out.height);return out;
 }
 }
+
+namespace gdi_engine {
+// Generic two-line control row. Bounds are physical pixels; metrics are DIP.
+// Defaults match the compact audio row, but are independent of audio and HWNDs.
+struct SliderRowMetrics {int label_height=22,control_height=28,icon_size=16,action_width=30,gap=6,value_width=54,trailing=15,value_gap=0,slider_height=26;};
+struct SliderRowLayout {Box icon,label,action,slider,value;bool valid=false;};
+inline SliderRowLayout slider_row_layout(Box b,unsigned dpi,bool has_action=true,bool has_icon=true,SliderRowMetrics m={}) noexcept {
+ if(b.width<=0||b.height<=0||static_cast<std::int64_t>(b.x)+b.width>INT32_MAX||static_cast<std::int64_t>(b.y)+b.height>INT32_MAX)return {};
+ if(m.label_height<=0||m.control_height<=0||m.icon_size<0||m.action_width<0||m.gap<0||m.value_width<=0||m.trailing<0||m.value_gap<0||m.slider_height<=0||(has_action&&m.action_width==0))return {};
+ // Limit arbitrary user metrics so scaled sums cannot overflow.
+ for(int n:{m.label_height,m.control_height,m.icon_size,m.action_width,m.gap,m.value_width,m.trailing,m.value_gap,m.slider_height})if(n>4096)return {};
+ if(dpi>768)return {};
+ const int lh=scale(m.label_height,dpi),ch=scale(m.control_height,dpi),gap=scale(m.gap,dpi),trail=scale(m.trailing,dpi),vw=scale(m.value_width,dpi),vg=scale(m.value_gap,dpi),aw=has_action?scale(m.action_width,dpi):0;
+ if(lh<=0||ch<=0||vw<=0||(has_action&&aw<=0)||lh+ch>b.height||b.width<=aw+(has_action?gap:0)+vw+trail+vg)return {};
+ const int icon=has_icon?std::min(scale(m.icon_size,dpi),lh):0,lead=icon?scale(2,dpi):0;
+ const int label_left=lead+icon+(icon?gap:0),slider_left=aw+(has_action?gap:0),value_left=b.width-trail-vw;
+ if(label_left>=b.width-trail||value_left-vg<=slider_left)return {};
+ SliderRowLayout out{};
+ if(icon>0)out.icon={b.x+lead,b.y+(lh-icon)/2,icon,icon};
+ out.label={b.x+label_left,b.y,b.width-trail-label_left,lh};
+ if(has_action)out.action={b.x,b.y+lh,aw,ch};
+ out.slider={b.x+slider_left,b.y+lh,value_left-vg-slider_left,std::min(ch,scale(m.slider_height,dpi))};
+ out.value={b.x+value_left,b.y+lh,vw,std::min(ch,scale(m.slider_height,dpi))};out.valid=true;return out;
+}
+}

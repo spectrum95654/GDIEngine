@@ -118,7 +118,7 @@ void FloatingNotice::paint(HDC dc) noexcept {
  if(!dc)return;RECT r{};GetClientRect(hwnd_,&r);auto t=theme_for_window(owner_);auto p=[&](int n){return scale(n,dpi_);};DrawContext c(dc,dpi_,t);const bool anchored=config_.position==NoticePosition::Anchored;int tip=anchored?p(7):0,top=above_?0:tip,bottom_edge=r.bottom-(above_?tip:0);RECT body{0,top,r.right,bottom_edge};
  c.background(r);detail::paint_popup_surface(dc,body,dpi_,t);
  if(anchored){DcState guard(dc);if(guard){SelectObject(dc,GetStockObject(DC_BRUSH));SelectObject(dc,GetStockObject(DC_PEN));SetDCBrushColor(dc,t.surface);SetDCPenColor(dc,detail::popup_edge_color(t));int y=above_?bottom_edge-1:top;POINT pts[]={{arrow_x_-p(6),y},{arrow_x_,above_?r.bottom-1:0},{arrow_x_+p(6),y}};Polygon(dc,pts,3);fill(dc,{arrow_x_-p(6)+1,y,arrow_x_+p(6),y+1},t.surface);}}
- auto ink=notice_ink(t,config_.kind);if(config_.icon)DrawIconEx(dc,p(10),top+p(7),config_.icon,p(26),p(26),0,nullptr,DI_NORMAL);else detail::notice_icon(dc,{p(12),top+p(13),p(34),top+p(35)},config_.kind,ink,t.surface);
+ auto ink=notice_ink(t,config_.kind);if(config_.icon)paint_native_icon(dc,{p(10),top+p(7),p(10)+p(26),top+p(7)+p(26)},config_.icon);else detail::notice_icon(dc,{p(12),top+p(13),p(34),top+p(35)},config_.kind,ink,t.surface);
  c.text({p(44),top+p(7),r.right-p(42),top+p(36)},title_,title_font_.get(),t.text);
  int bottom=bottom_edge-p(action_?42:12);if(config_.progress>=0)bottom-=p(12);
  c.text({p(14),top+p(40),r.right-p(14),bottom},message_,font_.get(),t.text,DT_LEFT|DT_WORDBREAK|DT_NOPREFIX|DT_END_ELLIPSIS);

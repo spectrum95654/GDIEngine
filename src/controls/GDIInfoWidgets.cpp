@@ -52,7 +52,7 @@ void paint_card(HDC dc,RECT r,unsigned dpi,const Theme& t,HFONT font,HFONT value
 int layout_card_content(HWND panel,RECT bounds,unsigned dpi,int header_height,bool expanded) noexcept {
  if(!panel||!IsWindow(panel)||header_height<0||!valid(bounds))return 0;
  const int head=std::min<int>(bounds.bottom-bounds.top,scale(std::min(header_height,8192),dpi));
- const int body=std::max<int>(0,bounds.bottom-bounds.top-head);place(panel,bounds.left,bounds.top+head,bounds.right-bounds.left,body);ShowWindow(panel,expanded&&body>0?SW_SHOWNA:SW_HIDE);return head+(expanded?body:0);
+ const int body=std::max<int>(0,bounds.bottom-bounds.top-head);place(panel,bounds.left,bounds.top+head,bounds.right-bounds.left,body);const bool visible=expanded&&body>0;if(((GetWindowLongPtrW(panel,GWL_STYLE)&WS_VISIBLE)!=0)!=visible)ShowWindow(panel,visible?SW_SHOWNA:SW_HIDE);return head+(expanded?body:0);
 }
 void paint_technical_panel(HDC dc,RECT r,unsigned dpi,const Theme& t,HFONT font,const TechnicalRow* rows,int count,int columns) noexcept {
  if(!dc||!rows||count<=0||count>65536||columns<=0||columns>32||!valid(r))return;

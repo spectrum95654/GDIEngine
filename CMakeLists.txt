@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
-  project(GDIEngine VERSION 0.9.17 LANGUAGES CXX)
+  project(GDIEngine VERSION 0.9.18 LANGUAGES CXX)
 endif()
 option(GDI_ENGINE_TRANSFER_BENCHMARK "Build optional isolated GDI transfer benchmark" OFF)
 option(GDI_ENGINE_GLYPH_PNG_BENCHMARK "Build optional isolated GlyphCanvas versus PNG benchmark" OFF)

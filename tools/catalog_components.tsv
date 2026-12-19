@@ -3,7 +3,7 @@ Toggle|GDIControls.hpp; GDINativeHost.hpp|create_toggle; paint_host_toggle|40×2
 Slider|GDIControls.hpp|create_slider|220×32 de muestra; dimensiones variables|WM_HSCROLL; TBM_SETLINESIZE / TBM_SETPAGESIZE|Rango entero; arrastre, rueda y teclado; SliderStyle
 Input|GDIInput.hpp|create_input|200×32 de muestra; ancho variable|WM_COMMAND / EN_CHANGE|InputAlignment, InputValidation, icono, texto o numérico
 Progress|GDIWidgets.hpp|create_progress|200×32 de muestra; RECT variable|PBM_* admitidos; sin evento de cambio del usuario|ProgressOptions: forma, color, porcentaje, segmentos y marquee
-Label|GDINativeHost.hpp; Windows.h|attach_painted_label; create_native_control|160×32 de muestra; tamaño variable|STN_CLICKED si SS_NOTIFY|LabelPresentation: icono, separación, color secundario; texto y fuente nativos; DIB reutilizable
+Label|GDINativeHost.hpp; Windows.h|attach_painted_label; create_native_control; set_native_text|160×32 de muestra; tamaño variable|STN_CLICKED si SS_NOTIFY|LabelPresentation: icono, separación, color secundario; texto y fuente nativos; DIB reutilizable
 Segmented|GDIControls.hpp|create_segmented|240×32 de muestra; tamaño variable|WM_COMMAND / GDI_ENGINE_SEGMENT_CHANGED|Etiquetas, iconos, selección silenciosa, teclado
 Radio|GDIWidgets.hpp|create_radio|180×32 de muestra; tamaño variable|WM_COMMAND / BN_CLICKED|Agrupación WS_GROUP; estado BM_GETCHECK
 Dropdown|GDIDropdown.hpp; GDIControls.hpp|create_dropdown|180×32 de muestra; ancla 27, filas 20 DIP|WM_COMMAND / CBN_SELCHANGE|Items, selección, reemplazo; rueda/teclado; popup redondeado

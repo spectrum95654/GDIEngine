@@ -20,3 +20,17 @@ struct CommandEntry {unsigned id;const wchar_t* text;};
 // Synchronous searchable popup. Return 0 on cancel. No hooks or registration.
 unsigned show_command_palette(HWND anchor,const CommandEntry*,int count) noexcept;
 }
+
+namespace gdi_engine {
+struct SliderRowControls {HWND slider=nullptr,action=nullptr;};
+// Creates children in the existing parent; no container HWND, worker or timer.
+// action_id=0 omits the action. Host owns commands (WM_HSCROLL / BN_CLICKED).
+SliderRowControls create_slider_row(HWND parent,int slider_id,int low,int high,int value,int action_id=0,const wchar_t* action_text=L"",ActionPresentation action={}) noexcept;
+bool layout_slider_row(HWND parent,SliderRowControls row,const SliderRowLayout& layout) noexcept;
+// Borrowed icon/strings; fallback glyph is optional. Existing HWNDs draw controls.
+void paint_slider_row(HDC,const SliderRowLayout&,unsigned,const Theme&,HFONT,const wchar_t* label,const wchar_t* value,HICON icon=nullptr,Glyph fallback=Glyph::Count,bool muted=false) noexcept;
+// Generic credits popup; strings/icon borrowed until return; no app-specific text.
+struct AboutLine {const wchar_t* text=nullptr;int size=12;enum class Tone {Normal,Muted,Accent} tone=Tone::Normal;};
+struct AboutConfig {const wchar_t* title=L"Acerca de";const AboutLine* lines=nullptr;int count=0;int width=373;HICON icon=nullptr;ActionIconPainter emblem=nullptr;};
+bool show_about_popup(HWND anchor,const AboutConfig&) noexcept;
+}

@@ -19,6 +19,27 @@ public:
     T release()noexcept{return std::exchange(value_,nullptr);}
     void reset(T h=nullptr)noexcept{if(h==value_)return;if(value_)DeleteObject(value_);value_=h;}
 };
+// Owned HICON (e.g. CopyIcon or SHGetFileInfoW with SHGFI_ICON). Never adopt LR_SHARED
+// or an icon borrowed from another HWND. Independent of GdiOwner/DeleteObject.
+class IconOwner {
+ HICON value_{};
+public:
+ IconOwner() noexcept=default;
+ explicit IconOwner(HICON icon) noexcept:value_(icon){}
+ ~IconOwner(){reset();}
+ IconOwner(const IconOwner&)=delete;IconOwner& operator=(const IconOwner&)=delete;
+ IconOwner(IconOwner&& other) noexcept:value_(other.release()){}
+ IconOwner& operator=(IconOwner&& other) noexcept{if(this!=&other)reset(other.release());return *this;}
+ HICON get()const noexcept{return value_;}explicit operator bool()const noexcept{return value_!=nullptr;}
+ HICON release()noexcept{return std::exchange(value_,nullptr);}
+ void reset(HICON icon=nullptr) noexcept{if(icon==value_)return;if(value_)DestroyIcon(value_);value_=icon;}
+};
+// Borrowed native icon; compose into the caller's existing buffered DIB.
+inline bool paint_native_icon(HDC dc,RECT bounds,HICON icon) noexcept {
+ if(!dc||!icon||bounds.right<=bounds.left||bounds.bottom<=bounds.top)return false;
+ if(!RectVisible(dc,&bounds))return true;
+ return DrawIconEx(dc,bounds.left,bounds.top,icon,bounds.right-bounds.left,bounds.bottom-bounds.top,0,nullptr,DI_NORMAL)!=FALSE;
+}
 class PaintScope {
     HWND hwnd_;PAINTSTRUCT ps_{};HDC dc_;
 public:

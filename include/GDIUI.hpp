@@ -30,6 +30,15 @@ constexpr ControlColors control_colors(const Theme& t,ControlVisual s) noexcept 
  return {hc&&marked?t.selected:s.pressed?mix_color(t.selected,t.accent,18):s.selected?t.selected:s.hot?mix_color(t.surface,t.text,6):t.surface,
          s.focused||s.selected?t.accent:s.hot&&!hc?mix_color(t.border,t.text,12):t.border,marked&&hc?t.selected_text:t.text};
 }
+// Read-only values are not disabled editors: they have a distinct semantic role.
+enum class ReadonlyValueKind { Neutral, Dynamic, Preset };
+constexpr ControlColors readonly_value_colors(const Theme& t,bool dark,ReadonlyValueKind kind) noexcept {
+ if(t.selected_text!=CLR_INVALID||kind==ReadonlyValueKind::Neutral)return {t.surface,t.border,t.text};
+ const bool live=kind==ReadonlyValueKind::Dynamic;
+ const COLORREF ink=live?(dark?RGB(242,191,97):RGB(135,82,0)):(dark?RGB(142,193,239):RGB(38,95,151));
+ const COLORREF paper=live?(dark?RGB(58,48,33):RGB(255,245,220)):(dark?RGB(35,48,62):RGB(232,242,252));
+ return {paper,mix_color(paper,ink,35),ink};
+}
 // Shared thermal/telemetry roles. Preserve the existing curve and compact card palettes.
 struct TelemetryPalette {COLORREF cpu,gpu,system;};
 inline constexpr TelemetryPalette thermal_curve_palette{RGB(190,91,37),RGB(42,117,189),RGB(39,149,107)};

@@ -6,7 +6,35 @@
 #include "GDIInput.hpp"
 #include "GDIRoundedCheckbox.hpp"
 #include <new>
+#include <string>
+#include <cwchar>
+#include <climits>
 namespace gdi_engine {
+// Same-thread, changed-only setters. Return success, not whether a change occurred.
+inline bool native_host_window(HWND h) noexcept {return h&&GetWindowThreadProcessId(h,nullptr)==GetCurrentThreadId();}
+inline bool set_native_visible(HWND h,bool visible) noexcept {
+ if(!native_host_window(h))return false;
+ if(((GetWindowLongPtrW(h,GWL_STYLE)&WS_VISIBLE)!=0)!=visible)ShowWindow(h,visible?SW_SHOWNA:SW_HIDE);
+ return ((GetWindowLongPtrW(h,GWL_STYLE)&WS_VISIBLE)!=0)==visible;
+}
+inline bool set_native_enabled(HWND h,bool enabled) noexcept {
+ if(!native_host_window(h))return false;
+ if((IsWindowEnabled(h)!=FALSE)!=enabled)EnableWindow(h,enabled?TRUE:FALSE);
+ return (IsWindowEnabled(h)!=FALSE)==enabled;
+}
+inline bool set_native_text(HWND h,const wchar_t* text) noexcept {
+ if(!native_host_window(h)||!text)return false;
+ try{const auto size=std::wcslen(text);if(size>INT_MAX-1)return false;
+  if(static_cast<std::size_t>(GetWindowTextLengthW(h))==size){std::wstring old(size+1,L'\0');const int n=GetWindowTextW(h,old.data(),static_cast<int>(old.size()));if(n==static_cast<int>(size)&&std::wmemcmp(old.data(),text,size)==0)return true;}
+  return SetWindowTextW(h,text)!=FALSE;
+ }catch(...){return false;}
+}
+// Preserve an active drag; unavailable values disable the slider without replacing its position.
+inline bool sync_native_slider(HWND h,int value,bool available=true,bool writable=true) noexcept {
+ if(!native_host_window(h))return false;
+ if(available&&GetCapture()!=h)set_slider(h,value);
+ return set_native_enabled(h,available&&writable);
+}
 inline LRESULT native_control_colors(UINT message,HDC dc,HWND control,COLORREF background=CLR_INVALID,COLORREF ink=CLR_INVALID) noexcept {
  const auto t=control_theme_for_window(control);if(background==CLR_INVALID)background=t.background;
  if(ink==CLR_INVALID)ink=IsWindowEnabled(control)?t.text:t.muted;

@@ -154,7 +154,7 @@ LRESULT CALLBACK WindowHeader::proc(HWND h,UINT m,WPARAM w,LPARAM l){
  case WM_SIZE:s->relayout();return 0;
  case WM_ERASEBKGND:return 1;
  case WM_PAINT:{PaintScope paint(h);if(!paint.dc())return 0;paint_frame(h,paint.dc(),[&](HDC dc){const auto p=palette(h,s->dark_);fill(dc,paint.dirty(),p.bg);const auto theme=s->dark_?dark_theme():light_theme();DrawContext c(dc,s->dpi_,theme);const auto& r=s->layout_;
-  const RECT ir=rect(r.icon);if(s->icon_&&r.icon.width&&RectVisible(dc,&ir))DrawIconEx(dc,r.icon.x,r.icon.y,s->icon_,r.icon.width,r.icon.height,0,nullptr,DI_NORMAL);
+  const RECT ir=rect(r.icon);if(s->icon_&&r.icon.width&&RectVisible(dc,&ir))paint_native_icon(dc,ir,s->icon_);
   c.text(rect(r.title),s->title_,s->title_font_.get(),p.text);
   if(r.status.width&&s->status_text_[0]){
    auto tr=rect(r.status);const int n=scale(16,s->dpi_),y=(tr.top+tr.bottom-n)/2;

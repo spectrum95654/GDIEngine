@@ -93,6 +93,9 @@ bool set_tab_layout(HWND,bool vertical_icon,int logical_height=36) noexcept;
 }
 
 namespace gdi_engine {
+// Read-only value cell; same rounded primitive as the status badge, no HWND.
+// Host supplies the semantic role and meaningful label (not color alone).
+void paint_readonly_value(HDC,RECT,unsigned,const Theme&,HFONT,const wchar_t*,ReadonlyValueKind,bool dark) noexcept;
 struct CapacitySegment {double value;COLORREF color;const wchar_t* label=nullptr;};
 void paint_status_badge(HDC,RECT,unsigned,const Theme&,HFONT,NoticeKind,const wchar_t*,Glyph icon=Glyph::Count) noexcept;
 void paint_segmented_capacity(HDC,RECT,unsigned,const Theme&,const CapacitySegment*,std::size_t,double total) noexcept;
