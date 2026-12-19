@@ -171,7 +171,7 @@ void layout_picker(HWND h) noexcept {
  const auto dpi=window_dpi(h);const auto px=[&](int n){return scale(n,dpi);};
  auto rect=[&](int id){RECT r{};GetWindowRect(GetDlgItem(h,id),&r);MapWindowPoints(nullptr,h,reinterpret_cast<POINT*>(&r),2);return r;};
  auto height_of=[&](int id){auto r=rect(id);return int(r.bottom-r.top);};
- auto move=[&](int id,int y,int height){auto r=rect(id);place(GetDlgItem(h,id),r.left,y,r.right-r.left,height);};
+ auto move=[&](int id,int y,int row_height){auto r=rect(id);place(GetDlgItem(h,id),r.left,y,r.right-r.left,row_height);};
  const auto spectrum=rect(GDI_ENGINE_IDC_PICK_SPECTRUM),footer=rect(IDOK),cancel=rect(IDCANCEL);
  const int hue_label=height_of(GDI_ENGINE_IDC_PICK_HUE_LABEL),hue_bar=height_of(GDI_ENGINE_IDC_PICK_HUE);
  const int preview=height_of(GDI_ENGINE_IDC_PICK_PREVIEW),hex_label=height_of(GDI_ENGINE_IDC_PICK_HEX_LABEL),hex=height_of(GDI_ENGINE_IDC_PICK_HEX);
