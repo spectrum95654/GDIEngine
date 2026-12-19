@@ -37,6 +37,7 @@ class WindowHeader final {
  const wchar_t* title_=L"";const wchar_t* credits_=L"";HICON icon_{};
  bool dark_=false,tooltips_=false;unsigned dpi_=96;int logical_height_=header_height;
  HeaderLayout layout_{};
+ std::array<wchar_t,64> right_text_{};int right_text_logical_width_=0;
  std::array<wchar_t,128> status_text_{};NoticeKind status_kind_=NoticeKind::Info;
  GdiOwner<HFONT> title_font_,credits_font_;
  static LRESULT CALLBACK proc(HWND,UINT,WPARAM,LPARAM);
@@ -61,6 +62,8 @@ public:
  // Optional non-interactive notice. The text is copied; nullptr/empty removes it.
  // Updates only the header, without timers, child HWNDs or changing the caption buttons.
  void set_status(NoticeKind kind,const wchar_t* text) noexcept;
+ // Optional independent right-aligned text, copied and painted without a child HWND.
+ void set_right_text(const wchar_t* text,int logical_width=0) noexcept;
  int height()const noexcept{return scale(logical_height_,dpi_);}
  int content_top()const noexcept{return header_content_top(dpi_,logical_height_);}
 };

@@ -72,7 +72,7 @@ bool WindowHeader::create(HWND parent,const HeaderConfig& c) noexcept{
 }
 void WindowHeader::destroy() noexcept{
  if(hwnd_)DestroyWindow(hwnd_);
- hwnd_=nullptr;parent_=nullptr;hot_=nullptr;count_=0;children_.fill(nullptr);title_font_.reset();credits_font_.reset();status_text_.fill(0);
+ hwnd_=nullptr;parent_=nullptr;hot_=nullptr;count_=0;children_.fill(nullptr);title_font_.reset();credits_font_.reset();status_text_.fill(0);right_text_.fill(0);right_text_logical_width_=0;
 }
 void WindowHeader::place(int width,unsigned dpi) noexcept{
  if(!hwnd_)return;const unsigned previous=dpi_;fonts(dpi);
@@ -89,7 +89,13 @@ void WindowHeader::relayout() noexcept{
   SIZE extent{};if(auto dc=GetDC(hwnd_)){{DcState guard(dc);if(guard){if(title_font_)SelectObject(dc,title_font_.get());GetTextExtentPoint32W(dc,status_text_.data(),lstrlenW(status_text_.data()),&extent);}}ReleaseDC(hwnd_,dc);}
   status_width=std::clamp(int(extent.cx)+scale(24,dpi_),scale(66,dpi_),scale(240,dpi_));
  }
- layout_=header_layout(rc.right,dpi_,widths.data(),count_,icon_!=nullptr,logical_height_,status_width);
+ int right_width=0;
+ if(right_text_[0]){
+  SIZE extent{};if(auto dc=GetDC(hwnd_)){{DcState guard(dc);if(guard){if(title_font_)SelectObject(dc,title_font_.get());GetTextExtentPoint32W(dc,right_text_.data(),lstrlenW(right_text_.data()),&extent);}}ReleaseDC(hwnd_,dc);}
+  right_width=std::clamp(int(extent.cx)+scale(8,dpi_),scale(40,dpi_),scale(160,dpi_));
+  if(right_text_logical_width_)right_width=scale(right_text_logical_width_,dpi_);
+ }
+ layout_=header_layout(rc.right,dpi_,widths.data(),count_,icon_!=nullptr,logical_height_,status_width,right_width);
  ChildLayoutBatch batch(hwnd_);
  for(std::size_t i=0;i<count_;++i){if(!children_[i])continue;auto b=layout_.buttons[i];
   if(!b.width){if(hot_==children_[i])hover(nullptr);if(GetFocus()==children_[i])SetFocus(parent_);batch.hide(children_[i]);continue;}
@@ -106,6 +112,16 @@ void WindowHeader::set_status(NoticeKind kind,const wchar_t* text) noexcept {
  std::array<wchar_t,128> next{};if(text)for(std::size_t i=0;i+1<next.size()&&text[i];++i)next[i]=text[i];
  if(next==status_text_&&kind==status_kind_)return;
  status_text_=next;status_kind_=kind;relayout();
+}
+void WindowHeader::set_right_text(const wchar_t* text,int logical_width) noexcept {
+ if(!hwnd_)return;
+ std::array<wchar_t,64> next{};if(text)for(std::size_t i=0;i+1<next.size()&&text[i];++i)next[i]=text[i];
+ logical_width=logical_width?std::clamp(logical_width,28,160):0;
+ if(next==right_text_&&logical_width==right_text_logical_width_)return;
+ const bool fixed=logical_width&&logical_width==right_text_logical_width_&&right_text_[0]&&next[0];
+ right_text_=next;right_text_logical_width_=logical_width;
+ if(fixed){auto r=rect(layout_.right_text);if(layout_.right_text.width)InvalidateRect(hwnd_,&r,FALSE);}
+ else relayout();
 }
 void WindowHeader::hover(HWND child) noexcept{if(hot_==child)return;const auto prev=hot_;hot_=child;invalidate_transition(prev,hot_);}
 LRESULT CALLBACK WindowHeader::button_proc(HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR data){
@@ -156,6 +172,7 @@ LRESULT CALLBACK WindowHeader::proc(HWND h,UINT m,WPARAM w,LPARAM l){
  case WM_PAINT:{PaintScope paint(h);if(!paint.dc())return 0;paint_frame(h,paint.dc(),[&](HDC dc){const auto p=palette(h,s->dark_);fill(dc,paint.dirty(),p.bg);const auto theme=s->dark_?dark_theme():light_theme();DrawContext c(dc,s->dpi_,theme);const auto& r=s->layout_;
   const RECT ir=rect(r.icon);if(s->icon_&&r.icon.width&&RectVisible(dc,&ir))paint_native_icon(dc,ir,s->icon_);
   c.text(rect(r.title),s->title_,s->title_font_.get(),p.text);
+  if(r.right_text.width&&s->right_text_[0])c.text(rect(r.right_text),s->right_text_.data(),s->title_font_.get(),p.text,DT_RIGHT|DT_SINGLELINE|DT_VCENTER|DT_NOPREFIX|DT_END_ELLIPSIS);
   if(r.status.width&&s->status_text_[0]){
    auto tr=rect(r.status);const int n=scale(16,s->dpi_),y=(tr.top+tr.bottom-n)/2;
    auto t=effective_window_theme(s->dark_);auto ink=notice_ink(t,s->status_kind_);
@@ -170,7 +187,7 @@ LRESULT CALLBACK WindowHeader::proc(HWND h,UINT m,WPARAM w,LPARAM l){
  case WM_LBUTTONDBLCLK:if(GetWindowLongPtrW(s->parent_,GWL_STYLE)&WS_MAXIMIZEBOX){PostMessageW(s->parent_,WM_SYSCOMMAND,IsZoomed(s->parent_)?SC_RESTORE:SC_MAXIMIZE,0);return 0;}break;
  case WM_RBUTTONUP:{POINT p{GET_X_LPARAM(l),GET_Y_LPARAM(l)};ClientToScreen(h,&p);auto parent=s->parent_;if(auto menu=GetSystemMenu(parent,FALSE)){auto cmd=TrackPopupMenu(menu,TPM_RETURNCMD|TPM_RIGHTBUTTON,p.x,p.y,0,parent,nullptr);if(cmd)PostMessageW(parent,WM_SYSCOMMAND,cmd,0);}return 0;}
 
- case WM_NCDESTROY:if(!gui_count){release_paint_surfaces();shared_icon_workspace().clear();}SetWindowLongPtrW(h,GWLP_USERDATA,0);s->hwnd_=nullptr;s->parent_=nullptr;s->hot_=nullptr;s->children_.fill(nullptr);s->count_=0;s->title_font_.reset();s->credits_font_.reset();s->status_text_.fill(0);break;
+ case WM_NCDESTROY:if(!gui_count){release_paint_surfaces();shared_icon_workspace().clear();}SetWindowLongPtrW(h,GWLP_USERDATA,0);s->hwnd_=nullptr;s->parent_=nullptr;s->hot_=nullptr;s->children_.fill(nullptr);s->count_=0;s->title_font_.reset();s->credits_font_.reset();s->status_text_.fill(0);right_text_.fill(0);right_text_logical_width_=0;break;
  }
  return DefWindowProcW(h,m,w,l);
 }

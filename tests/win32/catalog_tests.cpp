@@ -11,7 +11,7 @@ constexpr int side=128, center=64;
 constexpr int sizes[]={14,16,18,20,24,32,40,48,92};
 constexpr unsigned basics=static_cast<unsigned>(Glyph::Count),predators=static_cast<unsigned>(PredatorGlyph::Count),lists=static_cast<unsigned>(ListGlyph::Count),actions=12;
 static_assert(static_cast<unsigned>(Glyph::Tree)==36&&static_cast<unsigned>(Glyph::Crosshair)==37);
-static_assert(basics==127&&predators==56&&lists==17&&basics+predators+lists+actions==212);
+static_assert(basics==129&&predators==56&&lists==17&&basics+predators+lists+actions==214);
 static_assert(static_cast<unsigned>(Glyph::Globe)==112&&static_cast<unsigned>(Glyph::WifiOff)==113&&static_cast<unsigned>(Glyph::PinOff)==126);
 void render(HDC dc,unsigned family,unsigned i,int n,COLORREF ink,COLORREF paper){
  if(family==0){auto g=static_cast<Glyph>(i);assert(basic_glyph_available(g)&&*glyph_name(g));draw_ui_glyph(dc,center,center,n,g,ink,paper);}

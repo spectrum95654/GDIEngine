@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 0.9.19
+- Iconos NightLight y Leaf con el trazo uniforme Basic existente.
+- Texto opcional a la derecha del encabezado, independiente del estado central.
+
 ## 0.9.18
 - Estado de valores de solo lectura (dinámico/predefinido/neutro), compartiendo el pintor de badges y respetando alto contraste.
 - Fila genérica slider/acción/icono/etiqueta/valor, con geometría portable y controles existentes; popup Acerca de parametrizable.

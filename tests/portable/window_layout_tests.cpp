@@ -37,6 +37,14 @@ int main(){
   else assert(old.title==r.title);
  }
  auto visible_status=header_layout(618,96,widths,4,true,header_height,140);assert(visible_status.status.width==140);
+ for(unsigned d:{96u,120u,144u,192u,288u})for(int w=0;w<1400;w+=3){
+  auto old=header_layout(w,d,widths,4,true,28,scale(145,d));
+  auto a=header_layout(w,d,widths,4,true,28,scale(145,d),scale(48,d));
+  assert(a.buttons==old.buttons&&a.icon==old.icon&&a.height==old.height);
+  if(a.right_text.width){assert(a.title.x+a.title.width<=a.right_text.x);if(a.status.width)assert(a.status.x+a.status.width<=a.right_text.x);for(auto b:a.buttons)if(b.width)assert(a.right_text.x+a.right_text.width<=b.x);}
+  else assert(a.title==old.title&&a.status==old.status);
+ }
+ auto clock=header_layout(618,96,widths,4,true,28,140,48);assert(clock.right_text.width==48&&clock.status.width>=66);
  auto tall=header_layout(500,96,widths,4,true,44);assert(tall.height==44&&tall.icon.y==11&&tall.buttons[0].y==10);
  assert(frame_hit(0,0,500,300,5)==FrameHit::TopLeft);
  assert(frame_hit(499,299,500,300,5)==FrameHit::BottomRight);

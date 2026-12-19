@@ -6,7 +6,7 @@ Por Abel Elias Ledo Amachi.
 
 GDIEngine permite construir interfaces compactas de configuración, administración de hardware, inventario y visualización de datos. Puede utilizarse directamente desde C++ sin GDIStudio, sin frameworks web y sin procesos auxiliares. GDIStudio es una herramienta de desarrollo opcional, no una dependencia de ejecución.
 
-Versión **0.9.18**.
+Versión **0.9.19**. [Cambios de iconos y encabezado](docs/ACTUALIZACION_v0.9.19.md).
 
 [AUDITORÍA y migración de PredatorNative v0.6.11](docs/MIGRACION_PREDATOR_v0.9.18.md). Nuevas APIs reutilizables en GDIWidgets, GDIComposite, GDINativeHost, GDIListModel y GDIResources.
 
@@ -14,8 +14,8 @@ Versión **0.9.18**.
 
 | Recurso | Contenido |
 |---|---|
-| [Catálogo técnico HTML](docs/catalogo/GDIEngine_v0.9.18_catalogo.html) | 70 tipos del diseñador, 213 entradas de iconografía, 85 cabeceras raíz, esquemas, dimensiones, eventos, propiedades y módulos. Abrir localmente en el navegador. |
-| [Catálogo MHTML](docs/catalogo/GDIEngine_v0.9.18_catalogo.mhtml) | La misma referencia en un archivo web archivado, sin conexión. |
+| [Catálogo técnico HTML](docs/catalogo/GDIEngine_v0.9.19_catalogo.html) | 70 tipos del diseñador, 215 entradas de iconografía, 85 cabeceras raíz, esquemas, dimensiones, eventos, propiedades y módulos. Abrir localmente en el navegador. |
+| [Catálogo MHTML](docs/catalogo/GDIEngine_v0.9.19_catalogo.mhtml) | La misma referencia en un archivo web archivado, sin conexión. |
 | [Inventario JSON](docs/catalogo/inventario.json) | Datos estructurados para herramientas, editores y asistentes de programación. |
 | [API pública](include/) | Cabeceras C++ exactas; fuente normativa de la API. |
 | [Ejemplos](examples/) | Catálogos y demostraciones reales de los controles. |
