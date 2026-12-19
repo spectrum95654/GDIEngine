@@ -12,7 +12,7 @@
 // Coverage rasterizer for small native controls. Bounded thread-local DIB scratch;
 // no timer, GDI+ or dependency. Multi-color sampling retains the original math.
 namespace gdi_engine::smooth_controls {
-inline int scale(HWND h,int n) noexcept {const auto dpi=GetDpiForWindow(h);return MulDiv(n,dpi?dpi:96,96);}
+inline int scale(HWND h,int n) noexcept {const auto dpi=gdi_engine::detail::render_dpi(h);return MulDiv(n,dpi?dpi:96,96);}
 inline double clamp(double x,double lo,double hi) noexcept {return (std::max)(lo,(std::min)(hi,x));}
 inline bool rounded(double x,double y,double w,double h,double rad) noexcept {
  if(x<0||y<0||x>=w||y>=h)return false;

@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include "detail/GDIPixelSse2.hpp"
 namespace gdi_engine {
 // Packed straight-alpha 0xAARRGGBB source, opaque 0x00RRGGBB destination.
 // Caller supplies distinct source/destination buffers and valid pixel strides.
@@ -16,6 +17,7 @@ inline bool compose_layer(std::uint32_t* dst,int w,int h,int stride,const PixelL
  if(std::uint64_t(stride)*h>SIZE_MAX/sizeof(std::uint32_t)||std::uint64_t(src.stride)*src.height>SIZE_MAX/sizeof(std::uint32_t))return false;
  const auto l=std::max<std::int64_t>(0,src.x),t=std::max<std::int64_t>(0,src.y),r=std::min<std::int64_t>(w,std::int64_t(src.x)+src.width),b=std::min<std::int64_t>(h,std::int64_t(src.y)+src.height);
  if(!src.opacity)return true;
- for(auto y=t;y<b;++y)for(auto x=l;x<r;++x){auto& d=dst[std::size_t(y)*stride+std::size_t(x)];d=blend_layer_pixel(d,src.pixels[std::size_t(y-src.y)*src.stride+std::size_t(x-src.x)],src.opacity);}return true;
+ if(r<=l||b<=t)return true;
+ for(auto y=t;y<b;++y)detail::blend_pixels_sse2(dst+std::size_t(y)*stride+std::size_t(l),src.pixels+std::size_t(y-src.y)*src.stride+std::size_t(l-src.x),std::size_t(r-l),src.opacity);return true;
 }
 }

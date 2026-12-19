@@ -9,7 +9,7 @@
 // Preserve the native BS_AUTOCHECKBOX control and its state, keyboard,
 // accessibility, focus and notifications. Only the presentation changes.
 namespace gdi_engine::rounded_checkbox {
-inline int scale(HWND h,int n) noexcept {const auto dpi=GetDpiForWindow(h);return MulDiv(n,dpi?dpi:96,96);}
+inline int scale(HWND h,int n) noexcept {const auto dpi=gdi_engine::detail::render_dpi(h);return MulDiv(n,dpi?dpi:96,96);}
 inline void paint(HWND h,HDC dc) noexcept {
     RECT r{};if(!dc||!GetClientRect(h,&r))return;
     const int saved=SaveDC(dc);if(!saved)return;

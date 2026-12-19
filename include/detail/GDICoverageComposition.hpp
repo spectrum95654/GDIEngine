@@ -2,9 +2,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
-#if defined(_M_X64) || (defined(__x86_64__) && defined(__SSE2__))
-#include <emmintrin.h>
-#endif
+#include "GDIPixelSse2.hpp"
 namespace gdi_engine::detail {
 // All inputs are 0..16 (4x4 coverage). Output is 0x00RRGGBB (top-down BI_RGB).
 // No allocations, no runtime CPU dispatch on Windows x64 (SSE2 is baseline).
@@ -13,7 +11,6 @@ inline void compose_coverage_scalar(const std::uint8_t* mask,std::uint32_t* pixe
  for(std::size_t i=0;i<count;++i)pixels[i]=palette[mask[i]];
 }
 inline void compose_coverage_sse2(const std::uint8_t* mask,std::uint32_t* pixels,std::size_t count,const CoverageColors& palette) noexcept {
-#if defined(_M_X64) || (defined(__x86_64__) && defined(__SSE2__))
  // (ink*w + paper*(16-w) + 8) / 16 == (paper*16 + 8 + (ink-paper)*w) >> 4.
  // Intermediate signed products fit 16 bits; the final numerator is 8..4088.
  // Each group reads exactly eight mask bytes and writes eight BGRX pixels.
@@ -33,33 +30,28 @@ inline void compose_coverage_sse2(const std::uint8_t* mask,std::uint32_t* pixels
   _mm_storeu_si128(reinterpret_cast<__m128i*>(pixels+i+4),_mm_unpackhi_epi16(b_g,r_z));
  }
  for(;i<count;++i)pixels[i]=palette[mask[i]];
-#else
- compose_coverage_scalar(mask,pixels,count,palette);
-#endif
+
+}
+// Three colors: monochrome ink, white detail and paper; weights sum to 16.
+inline void compose_coverage_white_sse2(const std::uint8_t* mask,const std::uint8_t* white,std::uint32_t* pixels,std::size_t count,std::uint32_t ink,std::uint32_t paper) noexcept {
+ const auto zero=_mm_setzero_si128();std::size_t i=0;
+ for(;count-i>=8;i+=8){
+  const auto w=_mm_unpacklo_epi8(_mm_loadl_epi64(reinterpret_cast<const __m128i*>(mask+i)),zero),q=_mm_unpacklo_epi8(_mm_loadl_epi64(reinterpret_cast<const __m128i*>(white+i)),zero);
+  auto channel=[&](unsigned sh){int a=(ink>>sh)&255,b=(paper>>sh)&255;return _mm_srli_epi16(_mm_add_epi16(_mm_set1_epi16(static_cast<short>(b*16+8)),_mm_add_epi16(_mm_mullo_epi16(w,_mm_set1_epi16(static_cast<short>(a-b))),_mm_mullo_epi16(q,_mm_set1_epi16(static_cast<short>(255-b))))),4);};
+  const auto b_g=_mm_unpacklo_epi8(_mm_packus_epi16(channel(0),zero),_mm_packus_epi16(channel(8),zero)),r_z=_mm_unpacklo_epi8(_mm_packus_epi16(channel(16),zero),zero);
+  _mm_storeu_si128(reinterpret_cast<__m128i*>(pixels+i),_mm_unpacklo_epi16(b_g,r_z));_mm_storeu_si128(reinterpret_cast<__m128i*>(pixels+i+4),_mm_unpackhi_epi16(b_g,r_z));
+ }
+ for(;i<count;++i){std::uint32_t value=0;for(unsigned sh=0;sh<24;sh+=8)value|=((((ink>>sh)&255)*mask[i]+255u*white[i]+((paper>>sh)&255)*(16-mask[i]-white[i])+8)/16)<<sh;pixels[i]=value;}
 }
 static inline void compose_coverage(const std::uint8_t* mask,std::uint32_t* pixels,std::size_t count,const CoverageColors& palette) noexcept {
- // Tiny masks avoid the setup; all common 12px+ glyphs use the x64 vector path.
- // Keep the scalar reference available for controlled builds and regression tests.
-#if defined(GDI_ENGINE_SCALAR_COMPOSITION)
- compose_coverage_scalar(mask,pixels,count,palette);
-#else
- if(count<128)compose_coverage_scalar(mask,pixels,count,palette);
- else compose_coverage_sse2(mask,pixels,count,palette);
-#endif
+ compose_coverage_sse2(mask,pixels,count,palette);
 }
 // Source mask is tightly packed; the reusable destination DIB can be wider.
 // Keep the original contiguous path for equal widths (the common case).
 static inline void compose_coverage_rows(const std::uint8_t* mask,std::uint32_t* pixels,std::size_t width,std::size_t height,std::size_t stride,const CoverageColors& palette) noexcept {
  if(!width||!height||stride<width)return;
  if(stride==width){compose_coverage(mask,pixels,width*height,palette);return;}
- for(std::size_t y=0;y<height;++y){
-#if defined(GDI_ENGINE_SCALAR_COMPOSITION)
-  compose_coverage_scalar(mask+y*width,pixels+y*stride,width,palette);
-#else
-  if(width*height<128)compose_coverage_scalar(mask+y*width,pixels+y*stride,width,palette);
-  else compose_coverage_sse2(mask+y*width,pixels+y*stride,width,palette);
-#endif
- }
+ for(std::size_t y=0;y<height;++y)compose_coverage_sse2(mask+y*width,pixels+y*stride,width,palette);
 }
 
 }

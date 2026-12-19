@@ -64,5 +64,5 @@ int main(){
  assert(GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS)<=before+2);
  SelectObject(dc,old);DeleteObject(bmp);DeleteDC(dc);
  // Parent destruction clears all borrowed HWNDs before the C++ owner dies.
- DestroyWindow(h);assert(!header.hwnd()&&!header.button(0)&&tracked_gui_count()==0);
+ DestroyWindow(h);assert(!header.hwnd()&&!header.button(0)&&tracked_gui_count()==0);assert(shared_icon_workspace().coverage_bytes()==0&&shared_icon_workspace().composition_bytes()==0);
 }

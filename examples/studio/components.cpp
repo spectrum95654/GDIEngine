@@ -26,23 +26,24 @@
 using namespace gdi_engine;
 namespace {
 // Studio alone selects every family. Consumers still link only their chosen modules.
-constexpr unsigned basic_count=static_cast<unsigned>(Glyph::Count),predator_count=static_cast<unsigned>(PredatorGlyph::Count),list_count=static_cast<unsigned>(ListGlyph::Count),catalog_count=basic_count+predator_count+list_count+12;
+constexpr unsigned basic_count=static_cast<unsigned>(Glyph::Count),predator_count=static_cast<unsigned>(PredatorGlyph::Count),list_count=static_cast<unsigned>(ListGlyph::Count),catalog_count=basic_count+predator_count+list_count+13;
 template<unsigned I> void catalog_button_icon(HDC dc,RECT r,COLORREF ink,COLORREF paper) noexcept {
  const int n=static_cast<int>(r.right-r.left),x=static_cast<int>(r.left)+n/2,y=static_cast<int>(r.top)+n/2;
  if constexpr(I<basic_count)draw_ui_glyph(dc,x,y,n,static_cast<Glyph>(I),ink,paper);
  else if constexpr(I<basic_count+predator_count)draw_predator(dc,x,y,n,static_cast<PredatorGlyph>(I-basic_count),ink,paper,75);
  else if constexpr(I<basic_count+predator_count+list_count)draw_list_glyph(dc,static_cast<ListGlyph>(I-basic_count-predator_count),r,ink,paper);
- else {const auto icon=action_spec(static_cast<Action>(I-basic_count-predator_count-list_count)).icon;detail::cached_geometry(dc,x,y,n,{detail::IconFamily::Action,static_cast<unsigned>(icon)},ink,paper,[&](GlyphCanvas& c){action_geometry::action_glyph(c,icon);});}
+ else {const auto icon=static_cast<action_geometry::ActionIcon>(I-basic_count-predator_count-list_count+1);detail::cached_geometry(dc,x,y,n,{detail::IconFamily::Action,static_cast<unsigned>(icon)},ink,paper,[&](GlyphCanvas& c){action_geometry::action_glyph(c,icon);});}
 }
 template<std::size_t... I> constexpr auto catalog_painters(std::index_sequence<I...>){return std::array<ActionIconPainter,sizeof...(I)>{&catalog_button_icon<static_cast<unsigned>(I)>...};}
 constexpr auto painters=catalog_painters(std::make_index_sequence<catalog_count>{});
+constexpr const wchar_t* action_icon_names[]={L"Save",L"Reset",L"Check",L"Battery",L"Stop",L"Cancel",L"Export",L"Import",L"Repeat",L"Gear",L"Info",L"Refresh",L"Trash"};
 const auto& catalog_labels(){
  struct Labels {std::array<std::wstring,catalog_count> storage;std::array<const wchar_t*,catalog_count> pointers{};
   Labels(){unsigned n=0;auto add=[&](const wchar_t* family,const wchar_t* label){storage[n]=family;storage[n]+=label;pointers[n]=storage[n].c_str();++n;};
-   for(auto name:studio::icon_catalog::basic_names)add(L"Básico · ",name);for(auto name:studio::icon_catalog::predator_names)add(L"Predator · ",name);for(auto name:studio::icon_catalog::list_names)add(L"Lista · ",name);for(int i=0;i<12;++i)add(L"Acción · ",action_spec(static_cast<Action>(i)).label);}
+   for(auto name:studio::icon_catalog::basic_names)add(L"Básico · ",name);for(auto name:studio::icon_catalog::predator_names)add(L"Predator · ",name);for(auto name:studio::icon_catalog::list_names)add(L"Lista · ",name);for(auto name:action_icon_names)add(L"Acción · ",name);}
  };static const Labels labels;return labels.pointers;
 }
-const wchar_t* catalog_label(unsigned i){if(i<basic_count)return studio::icon_catalog::basic_names[i];i-=basic_count;if(i<predator_count)return studio::icon_catalog::predator_names[i];i-=predator_count;if(i<list_count)return studio::icon_catalog::list_names[i];return action_spec(static_cast<Action>(i-list_count)).label;}
+const wchar_t* catalog_label(unsigned i){if(i<basic_count)return studio::icon_catalog::basic_names[i];i-=basic_count;if(i<predator_count)return studio::icon_catalog::predator_names[i];i-=predator_count;if(i<list_count)return studio::icon_catalog::list_names[i];return action_icon_names[i-list_count];}
 
 constexpr const wchar_t* profiles[]={L"Eco",L"Silencioso",L"Equilibrado",L"Rendimiento",L"Turbo"};
 constexpr const wchar_t* modules[]={L"Perfiles",L"Refrigeración",L"Térmico",L"Iluminación",L"Energía CPU",L"Sistema"};

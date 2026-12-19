@@ -53,7 +53,7 @@ public:
     }
     void reset() noexcept {(void)reset_checked();}
     bool ensure_rect(HDC target,int w,int h) noexcept {
-        if(w<=0||h<=0||w>4096||h>4096||static_cast<long long>(w)*h>4194304)return false;
+        if(w<=0||h<=0||w>8192||h>8192||static_cast<long long>(w)*h>16777216)return false;
         if(dc_&&width_==w&&height_==h)return true;
         if(!reset_checked())return false;BITMAPINFO bi{};bi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);
         bi.bmiHeader.biWidth=w;bi.bmiHeader.biHeight=-h;bi.bmiHeader.biPlanes=1;
@@ -65,7 +65,7 @@ public:
         previous_=old;bits_=static_cast<std::uint32_t*>(pixels);width_=w;height_=h;return true;
     }
     bool ensure_rect_capacity(HDC target,int w,int h) noexcept {
-        if(w<=0||h<=0||w>4096||h>4096||static_cast<long long>(w)*h>4194304)return false;
+        if(w<=0||h<=0||w>8192||h>8192||static_cast<long long>(w)*h>16777216)return false;
         return (dc_&&width_>=w&&height_>=h)||ensure_rect(target,w,h);
     }
     bool ensure(HDC target,int side) noexcept {return side>0&&side<=1024&&ensure_rect(target,side,side);}
@@ -76,6 +76,14 @@ public:
     HDC dc()const noexcept{return dc_;} std::uint32_t* bits()const noexcept{return bits_;}
 };
 namespace detail {
+// Studio-only effective DPI for one preview subtree on the UI thread. No
+// per-HWND storage, no overrides in ordinary consuming applications.
+struct PreviewDpi {HWND root{};unsigned dpi=0;};
+inline PreviewDpi& preview_dpi() noexcept {thread_local PreviewDpi state;return state;}
+inline void set_preview_dpi(HWND root,unsigned dpi) noexcept {preview_dpi()={root,dpi};}
+inline void clear_preview_dpi(HWND root) noexcept {if(preview_dpi().root==root)preview_dpi()={};}
+inline unsigned render_dpi(HWND h) noexcept {const auto state=preview_dpi();if(state.root&&state.dpi&&(h==state.root||IsChild(state.root,h)))return state.dpi;const auto d=GetDpiForWindow(h);return d?d:96u;}
+
 // One bounded scratch surface per role and UI thread, not per HWND. A nested
 // paint gets a transient surface rather than overwriting its caller's pixels.
 struct PaintDibSlot {
@@ -100,7 +108,7 @@ public:
     ~PaintDibLease(){if(slot_)slot_->relinquish();}
     PaintDibLease(const PaintDibLease&)=delete;PaintDibLease& operator=(const PaintDibLease&)=delete;
     bool acquire(PaintDibSlot& slot,HDC dc,int w,int h,std::size_t budget) noexcept {
-        if(surface_||w<=0||h<=0||w>4096||h>4096||static_cast<long long>(w)*h>4194304)return false;
+        if(surface_||w<=0||h<=0||w>8192||h>8192||static_cast<long long>(w)*h>16777216)return false;
         const auto bytes=static_cast<std::size_t>(w)*h*4;
         budget=budget<slot.limit?budget:slot.limit;
         if(!slot.busy&&slot.trim_pending)slot.trim();
@@ -132,32 +140,33 @@ struct PaintCacheLimits {std::size_t frame=detail::frame_dib_budget,raster=detai
 struct PaintCacheStats {std::size_t frame=0,raster=0,stroke=0;PaintCacheLimits limits{};unsigned busy=0;};
 inline PaintCacheStats paint_cache_stats() noexcept {auto& f=detail::frame_dib_slot();auto& r=detail::raster_dib_slot();auto& s=detail::stroke_dib_slot();return {f.surface.bytes(),r.surface.bytes(),s.surface.bytes(),{f.limit<detail::frame_dib_budget?f.limit:detail::frame_dib_budget,r.limit<detail::raster_dib_budget?r.limit:detail::raster_dib_budget,s.limit<detail::stroke_dib_budget?s.limit:detail::stroke_dib_budget},unsigned(f.busy)+unsigned(r.busy)+unsigned(s.busy)};}
 inline void set_paint_cache_limits(PaintCacheLimits limits) noexcept {auto set=[](detail::PaintDibSlot& slot,std::size_t limit,std::size_t maximum){slot.limit=limit<maximum?limit:maximum;if(slot.surface.bytes()>slot.limit)slot.trim();};set(detail::frame_dib_slot(),limits.frame,detail::frame_dib_budget);set(detail::raster_dib_slot(),limits.raster,detail::raster_dib_budget);set(detail::stroke_dib_slot(),limits.stroke,detail::stroke_dib_budget);}
-// Compose the dirty bounding box, preserving logical client coordinates and
-// destination clipping. Oversized paints use transient DIBs within the old
-// 16 MiB limit; unsupported DCs or resource failures paint directly.
-template<class Painter> void paint_region(HDC dc,RECT r,Painter painter) noexcept {
-    if(!dc)return;RECT dirty{};const int region=GetClipBox(dc,&dirty);if(region==NULLREGION)return;
-    if(region==ERROR)dirty=r;
-    if(!IntersectRect(&dirty,&dirty,&r))return;
-    if(GetMapMode(dc)!=MM_TEXT||GetDeviceCaps(dc,TECHNOLOGY)!=DT_RASDISPLAY){painter(dc);return;}
+// Buffered display paint only. Oversized or unsupported DCs and resource
+// failures return false instead of switching to an unbuffered renderer.
+// The caller may retry in a later paint; explicit HDC drawing primitives are
+// separate and can be used to compose into a caller-owned DIB.
+template<class Painter> bool paint_region(HDC dc,RECT r,Painter painter) noexcept {
+    if(!dc)return false;RECT dirty{};const int region=GetClipBox(dc,&dirty);if(region==NULLREGION)return true;
+    if(region==ERROR)return false;
+    if(!IntersectRect(&dirty,&dirty,&r))return true;
+    if(GetMapMode(dc)!=MM_TEXT||GetDeviceCaps(dc,TECHNOLOGY)!=DT_RASDISPLAY)return false;
     const int w=dirty.right-dirty.left,h=dirty.bottom-dirty.top;
     detail::PaintDibLease lease;
-    if(!lease.acquire(detail::frame_dib_slot(),dc,w,h,detail::frame_dib_budget)){painter(dc);return;}
+    if(!lease.acquire(detail::frame_dib_slot(),dc,w,h,detail::frame_dib_budget))return false;
     auto mem=lease.surface().dc();const int saved=SaveDC(mem);
-    if(!saved){lease.discard_on_release();painter(dc);return;}
+    if(!saved){lease.discard_on_release();return false;}
     if(!SetViewportOrgEx(mem,-dirty.left,-dirty.top,nullptr)||
        IntersectClipRect(mem,dirty.left,dirty.top,dirty.right,dirty.bottom)==ERROR||
        !BitBlt(mem,dirty.left,dirty.top,w,h,dc,dirty.left,dirty.top,SRCCOPY)){
         if(!RestoreDC(mem,saved))lease.discard_on_release();
-        painter(dc);return;
+        return false;
     }
     painter(mem);
     const auto transferred=BitBlt(dc,dirty.left,dirty.top,w,h,mem,dirty.left,dirty.top,SRCCOPY);
     if(!RestoreDC(mem,saved))lease.discard_on_release();
-    if(!transferred)painter(dc);
+    return transferred!=FALSE;
 }
-template<class Painter> void paint_frame(HWND h,HDC dc,Painter painter) noexcept {
-    RECT r{};if(dc&&GetClientRect(h,&r))paint_region(dc,r,painter);
+template<class Painter> bool paint_frame(HWND h,HDC dc,Painter painter) noexcept {
+    RECT r{};return dc&&GetClientRect(h,&r)&&paint_region(dc,r,painter);
 }
 class MenuOwner {
     HMENU value_;

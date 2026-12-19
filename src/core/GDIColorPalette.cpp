@@ -17,7 +17,7 @@ void paint(HWND h,HDC dc,const State& s){if(!dc)return;RECT client{};GetClientRe
  if(selected){auto ink=palette_dark_mark(GetRValue(color),GetGValue(color),GetBValue(color))?RGB(0,0,0):RGB(255,255,255);const int n=std::min({scale(16,dpi),static_cast<int>(r.right-r.left)-4,static_cast<int>(r.bottom-r.top)-4});if(n>=6){detail::cached_geometry(dc,(r.left+r.right)/2,(r.top+r.bottom)/2,n,{detail::IconFamily::UiDetail,1},ink,color,[](GlyphCanvas& g){g.path({{4,12},{10,18},{20,6}});});}} }
 }
 LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){auto* s=reinterpret_cast<State*>(GetWindowLongPtrW(h,GWLP_USERDATA));if(m==WM_NCCREATE)return TRUE;if(!s)return DefWindowProcW(h,m,w,l);switch(m){
- case WM_PAINT:{PaintScope p(h);paint_frame(h,p.dc(),[&](HDC dc){paint(h,dc,*s);});return 0;}case WM_PRINTCLIENT:paint(h,reinterpret_cast<HDC>(w),*s);return 0;case WM_ERASEBKGND:return 1;
+ case WM_PAINT:{PaintScope p(h);paint_frame(h,p.dc(),[&](HDC dc){paint(h,dc,*s);});return 0;}case WM_PRINTCLIENT:paint_frame(h,reinterpret_cast<HDC>(w),[&](HDC dc){paint(h,dc,*s);});return 0;case WM_ERASEBKGND:return 1;
  case WM_GETDLGCODE:return DLGC_WANTARROWS|((l&&reinterpret_cast<MSG*>(l)->message==WM_KEYDOWN&&(w==VK_SPACE||w==VK_RETURN))?DLGC_WANTMESSAGE:0);
  case WM_LBUTTONDOWN:if(IsWindowEnabled(h)){SendMessageW(h,WM_CHANGEUISTATE,MAKEWPARAM(UIS_SET,UISF_HIDEFOCUS),0);SetFocus(h);}return 0;
  case WM_LBUTTONUP:for(int i=0;i<static_cast<int>(s->colors.size());++i){auto r=cell(h,*s,i);if(PtInRect(&r,POINT{GET_X_LPARAM(l),GET_Y_LPARAM(l)})){commit(h,*s,i);break;}}return 0;

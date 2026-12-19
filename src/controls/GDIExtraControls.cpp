@@ -41,7 +41,7 @@ void range_mouse(HWND h,Extra& s,int x){RECT r{};GetClientRect(h,&r);int p=paddi
 void release(HWND h,Extra& s){const int old=s.down;const bool drag=s.drag;s.drag=false;s.down=-1;if(s.kind==Kind::Range){if(drag)InvalidateRect(h,nullptr,FALSE);}else invalidate_part(h,s,old);if(GetCapture()==h)ReleaseCapture();}
 LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR ref){auto s=reinterpret_cast<Extra*>(ref);switch(m){
  case WM_NCDESTROY:RemoveWindowSubclass(h,proc,id);delete s;return DefSubclassProc(h,m,w,l);
- case WM_ERASEBKGND:return 1;case WM_PAINT:{PaintScope p(h);paint_frame(h,p.dc(),[&](HDC dc){paint(h,dc,*s);});return 0;}case WM_PRINTCLIENT:paint(h,reinterpret_cast<HDC>(w),*s);return 0;
+ case WM_ERASEBKGND:return 1;case WM_PAINT:{PaintScope p(h);paint_frame(h,p.dc(),[&](HDC dc){paint(h,dc,*s);});return 0;}case WM_PRINTCLIENT:paint_frame(h,reinterpret_cast<HDC>(w),[&](HDC dc){paint(h,dc,*s);});return 0;
  case WM_GETDLGCODE:if(l){auto msg=reinterpret_cast<const MSG*>(l);if(msg->message==WM_KEYDOWN&&(msg->wParam==VK_RETURN||msg->wParam==VK_SPACE))return DLGC_WANTMESSAGE;}return DLGC_WANTARROWS|DLGC_WANTCHARS|DLGC_BUTTON;
  case WM_SETFONT:s->font=reinterpret_cast<HFONT>(w);if(l)InvalidateRect(h,nullptr,FALSE);return 0;case WM_GETFONT:return reinterpret_cast<LRESULT>(s->font);
  case WM_MOUSEMOVE:{if(s->kind==Kind::Range){if(s->drag&&GetCapture()==h)range_mouse(h,*s,GET_X_LPARAM(l));return 0;}int i=hit(h,*s,{GET_X_LPARAM(l),GET_Y_LPARAM(l)});if(i!=s->hot){const int old=s->hot;s->hot=i;TRACKMOUSEEVENT tr{sizeof(tr),TME_LEAVE,h,0};TrackMouseEvent(&tr);invalidate_parts(h,*s,old,i);if(s->kind==Kind::Toolbar)set_gdi_engine_tooltip(h,i>=0?s->items[i].tip.c_str():nullptr);}return 0;}

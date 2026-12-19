@@ -6,29 +6,35 @@ Por Abel Elias Ledo Amachi.
 
 GDIEngine permite construir interfaces compactas de configuración, administración de hardware, inventario y visualización de datos. Puede utilizarse directamente desde C++ sin GDIStudio, sin frameworks web y sin procesos auxiliares. GDIStudio es una herramienta de desarrollo opcional, no una dependencia de ejecución.
 
-Versión **0.9.11 de desarrollo**. Las 32 pruebas portables pasan; los cambios Win32 de esta revisión necesitan validación con MSVC y Windows.
+Versión **0.9.13**.
 
 ## Referencia para programadores
 
 | Recurso | Contenido |
 |---|---|
-| [Catálogo técnico HTML](docs/catalogo/GDIEngine_v0.9.11_catalogo.html) | 70 tipos del diseñador, 213 iconos, esquemas, dimensiones, eventos, propiedades, módulos y cabeceras. Abrir localmente en el navegador. |
-| [Catálogo MHTML](docs/catalogo/GDIEngine_v0.9.11_catalogo.mhtml) | La misma referencia en un archivo web archivado, sin conexión. |
+| [Catálogo técnico HTML](docs/catalogo/GDIEngine_v0.9.13_catalogo.html) | 70 tipos del diseñador, 213 entradas de iconografía, 84 cabeceras raíz, esquemas, dimensiones, eventos, propiedades y módulos. Abrir localmente en el navegador. |
+| [Catálogo MHTML](docs/catalogo/GDIEngine_v0.9.13_catalogo.mhtml) | La misma referencia en un archivo web archivado, sin conexión. |
 | [Inventario JSON](docs/catalogo/inventario.json) | Datos estructurados para herramientas, editores y asistentes de programación. |
 | [API pública](include/) | Cabeceras C++ exactas; fuente normativa de la API. |
 | [Ejemplos](examples/) | Catálogos y demostraciones reales de los controles. |
-| [Cambios](CHANGELOG.md) / [Auditoría](docs/AUDITORIA_v0.9.11_PENDIENTES.md) | Historial y estado de desarrollo, separados de esta guía. |
+
 
 Las imágenes de documentación son representaciones SVG de las geometrías de iconos y esquemas de controles, no capturas de la aplicación Windows. Los tamaños recomendados no son necesariamente restricciones de la API. Se expresan en DIP a 96 DPI salvo indicación distinta.
 
-## Qué ofrece
+## Características y funcionalidades
 
-- Botones, switches, controles segmentados, sliders, entradas, selectores y listas con estética coherente; temas claro y oscuro y métricas compartidas.
-- Grid virtual, selección, edición, columnas congeladas, TreeView, tablas de propiedades, filtros y agrupación mediante proveedores de datos.
-- Gráficos de líneas, barras, históricos, dispersión, gráficos científicos, curvas, indicadores y componentes de visualización.
-- Contenedores, anclajes, navegación, encabezados, marcos, menús, diálogos, OSD, notificaciones y bandeja del sistema.
-- GlyphCanvas, cuatro familias de iconografía vectorial, primitivas de dibujo, superficies DIB, transformaciones y composición de capas.
-- Diagnóstico y accesibilidad opcionales. El host conserva la lógica de negocio y la comunicación con hardware.
+| Familia | Capacidades |
+|---|---|
+| Controles de acción y entrada | Botones con iconos, switches, controles segmentados, sliders, entradas numéricas y de texto, selectores de fecha, intervalo y color. |
+| Listas y tablas | Grid virtual, TreeView con iconos y casillas independientes, edición, columnas congeladas, proyección de filtros y grupos, listas y tablas de propiedades. |
+| Visualización de datos | Gráficos lineales, barras, históricos, dispersión, curvas, gráficos científicos con múltiples ejes, vectores y bandas, indicadores de progreso. |
+| Ventanas y layout | Marcos, encabezados compactos, navegación, contenedores anidados, anclajes, temas claro y oscuro y escalado DPI. |
+| Escritorio | Menús, diálogos, OSD, notificaciones, bandeja del sistema y utilidades de integración Win32. |
+| Dibujo | GlyphCanvas, cuatro familias de iconografía vectorial, trazos suavizados, transformaciones afines, composición raster de capas y superficies reutilizables. |
+| Integración | Biblioteca estática modular, eventos Win32 y callbacks, diagnóstico y accesibilidad opcionales; lógica de negocio bajo control del consumidor. |
+| Diseño opcional | GDIStudio con edición visual, jerarquía de contenedores, referencia de componentes, zoom de 50–200 %, proyectos de hasta 16 ventanas, generación de C++ y asistencia visual de archivos fuente individuales. |
+
+Cada control dispone de una API específica; consulta el catálogo para sus dimensiones, estados, eventos, propiedades, personalización, requisitos y propiedad de los recursos. No es necesario utilizar GDIStudio para integrar ninguno de los módulos públicos.
 
 ## Compilar el motor
 
@@ -101,33 +107,37 @@ Consulta el catálogo para elegir icono, familia, dimensiones, cabecera y módul
 
 El núcleo se enlaza estáticamente y permite selección de 26 módulos opcionales mediante `GDI_ENGINE_MODULES` (`ALL`, `NONE` o lista separada por `;`). CMake resuelve dependencias en [GDIModules.cmake](cmake/GDIModules.cmake). Se pueden seleccionar también `GDI_ENGINE_BASIC_GLYPHS`, `GDI_ENGINE_PREDATOR_GLYPHS`, `GDI_ENGINE_LIST_GLYPHS` y `GDI_ENGINE_ACTION_GLYPHS`. Algunos módulos requieren iconos concretos o familias completas. Para el selector de color, habilitar RC en el consumidor y llamar a `gdi_engine_enable_color_picker(MiAplicacion)`.
 
-GDI puro, GlyphCanvas, DIBSection reutilizables y BitBlt; optimizaciones SSE2, sin AVX obligatorio, Direct2D, GDI+, WIC, DirectWrite, .NET, Electron o WebView2. No añade servicios ni procesos residentes. Los controles pueden utilizar temporizadores mientras se muestran o interactúan. Las opciones de Studio y pruebas están desactivadas por defecto. El HTML de documentación no se incorpora al binario ni añade una dependencia web.
+**Arquitectura obligatoria: GDI + SSE2 + DIBSection reutilizable + BitBlt.**
+
+- GDI para texto, primitivas y geometrías; SSE2 como ruta de composición SIMD de píxeles. Los cálculos geométricos, el muestreo y los residuos de bloques SIMD pueden ser escalares.
+- Superficies DIBSection de 32 bits, asignadas bajo demanda y reutilizadas por hilo de UI. Las superficies temporales para tamaños extraordinarios o usos reentrantes no se retienen innecesariamente.
+- BitBlt como transferencia raster del motor. No se utilizan rutas de producción StretchBlt, StretchDIBits, SetDIBitsToDevice ni AlphaBlend, ni existe una opción de composición escalar alternativa.
+- Sin AVX, AVX2, AVX-512, Direct2D, Direct3D, GDI+, WIC, DirectWrite, .NET, Electron o WebView2 como backend del motor. Los controles nativos del sistema conservan su implementación Win32.
+- Sin servicios ni procesos residentes adicionales. Los controles pueden usar temporizadores mientras se muestran o interactúan. Studio y las pruebas son opcionales; el catálogo web no forma parte de la biblioteca.
+
+Las funciones `paint_frame` y `paint_region` informan de fallo si no pueden obtener una superficie compatible; no recurren a pintura directa como alternativa. El consumidor debe tratar el resultado. Las cachés de superficies se asignan bajo demanda: frame hasta 4 MiB, raster hasta 256 KiB y stroke hasta 512 KiB de retención por hilo. No son reservas permanentes.
 
 ### Convenciones de integración
 
 - Crear, manipular y destruir HWND en su hilo de UI. Los datos, callbacks, fuentes y contextos prestados deben sobrevivir a su uso, conforme a cada cabecera.
 - Usar las métricas del motor: Segoe UI Regular de 12 DIP, escalado DPI, temas y estados de foco, hover y deshabilitado coherentes. No imponer medidas recomendadas cuando el control requiere otra geometría.
-- Registrar ventanas principales con `track_gui_lifetime()` o utilizar la integración del encabezado/marco. La última ventana registrada libera las superficies de pintura retenidas del hilo; las cachés de propiedad del llamador requieren su propia liberación.
+- Registrar ventanas principales con `track_gui_lifetime()` o utilizar la integración del encabezado/marco. La última ventana registrada libera las superficies de pintura retenidas y la caché compartida de iconos del hilo; las cachés de propiedad del llamador requieren su propia liberación.
 - Verificar valores de retorno y gestionar errores de creación. Preferir notificaciones y cambios reales de estado frente a polling. No presupone que todos los setters emitan eventos.
 - Las APIs evolucionan; recompilar consumidores y usar los nombres simbólicos de las notificaciones, no números fijos.
 
-## Pruebas y mantenimiento
+## GDIStudio (opcional)
 
-```powershell
-cmake -S . -B build-test -G "Visual Studio 17 2022" -A x64 -DGDI_ENGINE_TESTS=ON -DGDI_ENGINE_BUILD_STUDIO=ON
-cmake --build build-test --config Release
-ctest --test-dir build-test -C Release --output-on-failure
-```
+El diseñador permite editar controles y contenedores, consultar su referencia y seleccionar iconos. El zoom de lienzo conserva las coordenadas lógicas del diseño. Los proyectos multiventana agrupan hasta 16 documentos en un espacio de trabajo y generan interfaces C++ para un ejecutable. Los diseños individuales conservan su formato de documento. La exportación separa interfaces y manejadores de eventos para integrar la lógica de la aplicación.
 
-Validación de modelos en cualquier plataforma con compilador C++17:
+### Asistencia visual C++
 
-```sh
-cmake -S . -B build-portable -DGDI_ENGINE_PORTABLE_TESTS_ONLY=ON -DCMAKE_BUILD_TYPE=Release
-cmake --build build-portable
-ctest --test-dir build-portable --output-on-failure
-```
+Abre un archivo `.cpp`, `.hpp`, `.h` o `.cxx` desde la página **Asistencia visual C++**. El código continúa siendo la fuente de verdad: el asistente reconoce declaraciones sencillas de controles GDIEngine, posiciones literales `place`/`MoveWindow` y rectángulos `RECT{...}` de pintores conocidos. Permite mover y redimensionar, seleccionar varios, alinear, deshacer/rehacer, comparar original y edición, consultar separaciones y simular 96/120/144/192 DPI. La paleta comparte el catálogo del motor y ofrece ejemplos C++; la biblioteca nativa incluye tarjetas Predator y todas las familias de iconos.
 
-Para regenerar el catálogo, ejecutar `python tools/build_catalog.py` con Python 3 y un compilador C++17 accesible como `c++` (por ejemplo en Linux). Los consumidores del motor no necesitan Python. Las descripciones curadas residen en `tools/catalog_components.tsv`; la generación comprueba la correspondencia con los tipos del diseñador y extrae las cabeceras del código actual.
+El editor solo modifica los literales geométricos identificados; no necesita archivos de diseño ni ejecuta el código importado. Expresiones dinámicas o ambiguas permanecen intactas. Las vistas de datos son muestras interactivas, no la ejecución de la aplicación importada. Consulta la [guía de asistencia visual](docs/ASISTENCIA_VISUAL_CPP.md) para los patrones admitidos y ejemplos de uso.
+
+## Regenerar la referencia
+
+Ejecutar `python tools/build_catalog.py` con Python 3 y un compilador C++17 disponible como `c++`. La herramienta reconstruye HTML, MHTML e inventario JSON a partir de las cabeceras, geometrías de iconos y descripciones de `tools/catalog_components.tsv`. No se necesita Python para utilizar el motor.
 
 ## Estructura
 

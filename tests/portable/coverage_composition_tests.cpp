@@ -44,4 +44,9 @@ int main(){
   assert(actual.front()==0xdeadbeefu&&actual.back()==0xdeadbeefu);
  }
 
+ // Three-color icon details, all legal coverage pairs and tails.
+ std::vector<std::uint8_t> ink_mask,white_mask;for(unsigned a=0;a<=16;++a)for(unsigned b=0;b<=16-a;++b){ink_mask.push_back(a);white_mask.push_back(b);}
+ std::vector<std::uint32_t> actual(ink_mask.size());const std::uint32_t ink=0x1388fe,paper=0xf8dba7;
+ compose_coverage_white_sse2(ink_mask.data(),white_mask.data(),actual.data(),actual.size(),ink,paper);
+ for(std::size_t i=0;i<actual.size();++i){std::uint32_t expected=0;for(unsigned sh=0;sh<24;sh+=8)expected|=((((ink>>sh)&255)*ink_mask[i]+255u*white_mask[i]+((paper>>sh)&255)*(16-ink_mask[i]-white_mask[i])+8)/16)<<sh;assert(actual[i]==expected);}
 }

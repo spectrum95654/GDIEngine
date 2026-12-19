@@ -1,3 +1,4 @@
+#include "detail/GDIPixelSse2.hpp"
 #include "GDIInput.hpp"
 #include "GDIColorPicker.hpp"
 #include "GDIColorPalette.hpp"
@@ -74,15 +75,13 @@ void changed(State& s,int id) noexcept {
  }else validation(s,false);
 }
 void dib(HDC dc,RECT r,int w,int h,const unsigned* data) noexcept {
- BITMAPINFO bi{};bi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);bi.bmiHeader.biWidth=w;bi.bmiHeader.biHeight=-h;bi.bmiHeader.biPlanes=1;bi.bmiHeader.biBitCount=32;bi.bmiHeader.biCompression=BI_RGB;
- SetStretchBltMode(dc,COLORONCOLOR);
+ const int dw=r.right-r.left,dh=r.bottom-r.top;
+ if(!data||w<=0||h<=0||dw<=0||dh<=0)return;
  detail::PaintDibLease lease;
- if(lease.acquire(detail::raster_dib_slot(),dc,w,h,detail::raster_dib_budget)&&GdiFlush()){
-  auto& surface=lease.surface();for(int y=0;y<h;++y)std::copy_n(data+static_cast<std::size_t>(y)*w,w,surface.bits()+static_cast<std::size_t>(y)*surface.width());
-  if(r.right-r.left==w&&r.bottom-r.top==h){if(BitBlt(dc,r.left,r.top,w,h,surface.dc(),0,0,SRCCOPY))return;}
-  else if(StretchBlt(dc,r.left,r.top,r.right-r.left,r.bottom-r.top,surface.dc(),0,0,w,h,SRCCOPY))return;
- }
- StretchDIBits(dc,r.left,r.top,r.right-r.left,r.bottom-r.top,0,0,w,h,data,&bi,DIB_RGB_COLORS,SRCCOPY);
+ if(!lease.acquire(detail::raster_dib_slot(),dc,dw,dh,detail::raster_dib_budget)||!GdiFlush())return;
+ auto& surface=lease.surface();
+ for(int y=0;y<dh;++y)detail::resize_pixel_row(surface.bits()+std::size_t(y)*surface.width(),dw,data+std::size_t(std::uint64_t(y)*h/dh)*w,w);
+ BitBlt(dc,r.left,r.top,dw,dh,surface.dc(),0,0,SRCCOPY);
 }
 void spectrum(State& s) noexcept {
  const int h=static_cast<int>(std::lround(s.value.h))%360;

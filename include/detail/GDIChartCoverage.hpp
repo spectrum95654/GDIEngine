@@ -23,11 +23,9 @@ inline std::uint32_t blend_scalar(std::uint32_t paper,std::uint32_t ink,unsigned
 // Four BGRX pixels per vector; exact same rounding as compose_coverage.
 inline void blend_row(const std::uint8_t* mask,std::uint32_t* pixels,std::size_t n,std::uint32_t ink) noexcept {
  std::size_t i=0;
-#if (defined(_M_X64) || (defined(__x86_64__) && defined(__SSE2__))) && !defined(GDI_ENGINE_SCALAR_COMPOSITION)
  const auto z=_mm_setzero_si128(),c=_mm_set1_epi32(static_cast<int>(ink)),round=_mm_set1_epi16(8),sixteen=_mm_set1_epi16(16);
  const auto cl=_mm_unpacklo_epi8(c,z),ch=_mm_unpackhi_epi8(c,z);
  for(;n-i>=4;i+=4){if(!(mask[i]|mask[i+1]|mask[i+2]|mask[i+3]))continue;const auto p=_mm_loadu_si128(reinterpret_cast<const __m128i*>(pixels+i));const auto wl=_mm_set_epi16(mask[i+1],mask[i+1],mask[i+1],mask[i+1],mask[i],mask[i],mask[i],mask[i]),wh=_mm_set_epi16(mask[i+3],mask[i+3],mask[i+3],mask[i+3],mask[i+2],mask[i+2],mask[i+2],mask[i+2]);auto mix=[&](__m128i a,__m128i b,__m128i w){return _mm_srli_epi16(_mm_add_epi16(round,_mm_add_epi16(_mm_mullo_epi16(a,_mm_sub_epi16(sixteen,w)),_mm_mullo_epi16(b,w))),4);};auto out=_mm_packus_epi16(mix(_mm_unpacklo_epi8(p,z),cl,wl),mix(_mm_unpackhi_epi8(p,z),ch,wh));_mm_storeu_si128(reinterpret_cast<__m128i*>(pixels+i),_mm_and_si128(out,_mm_set1_epi32(0x00ffffff)));}
-#endif
  for(;i<n;++i)if(mask[i])pixels[i]=blend_scalar(pixels[i],ink,mask[i]);
 }
 // Full circle/ring: radial coverage only; reuse the original icon palette/SSE2.

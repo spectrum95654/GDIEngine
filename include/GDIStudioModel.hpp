@@ -2,6 +2,9 @@
 #include "GDIVisualModels.hpp"
 #include "GDIGridModel.hpp"
 namespace gdi_engine {
+inline constexpr unsigned design_zoom_levels[]={50,75,100,125,150,200};
+inline constexpr unsigned design_zoom_dpi(unsigned dpi,unsigned percent) noexcept {return std::clamp((std::clamp(dpi,48u,768u)*std::clamp(percent,50u,200u)+50u)/100u,48u,768u);}
+
 struct DesignNode {unsigned id=0;int kind=0;Box bounds{};std::wstring text;int value=50;unsigned group=0,anchors=AnchorLeft|AnchorTop;int glyph=-1;unsigned parent=0;int slot=0;};
 inline constexpr const wchar_t* design_kinds[]={L"Button",L"Toggle",L"Slider",L"Input",L"Progress",L"Label",L"Segmented",L"Radio",L"Dropdown",L"RangeSlider",L"Navigation",L"MultiSelect",L"Shortcut",L"SearchInput",L"PasswordInput",L"TagInput",L"Tabs",L"SplitButton",L"Toolbar",L"NumericInput",L"Expandable",L"ProgressRing",L"ProgressSemi",L"ProgressVertical",L"ProgressSegments",L"ColorPalette",L"Grid",L"CurveEditor",L"AreaChart",L"RingChart",L"PieChart",L"Gauge",L"GaugeSemi",L"Radar",L"Heatmap",L"StackedBars",L"Histogram",L"Sparkline",L"BarChart",L"HorizontalBars",L"SeriesChart",L"Loading",L"StatusBadge",L"CapacitySegments",L"EmptyState",L"Breadcrumb",L"Timeline",L"NotificationCenter",L"ComparisonBar",L"InfoCard",L"Card",L"TechnicalPanel",L"StateIndicator",L"Notice",L"ListRow",L"ListIcon",L"TreeView",L"PropertyGrid",L"RotaryKnob",L"ScatterChart",L"PolarChart",L"DatePicker",L"TimePicker",L"CheckBox",L"GroupBox",L"SplitPanel",L"ScrollPanel",L"Accordion",L"Calendar",L"DateRange"};
 inline constexpr int design_kind_count=sizeof(design_kinds)/sizeof(design_kinds[0]);

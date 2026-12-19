@@ -10,6 +10,8 @@ jobs:
       CMAKE_BUILD_PARALLEL_LEVEL: 2
     steps:
       - uses: actions/checkout@v4
+      - name: Enforce GDI rendering policy
+        run: cmake -P tests/cmake/render_policy_tests.cmake
       - name: Configure Release x64
         shell: pwsh
         run: |
@@ -53,6 +55,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Could not inspect imports' }
           $deps | Write-Host
           if ($deps -match '(?i)\b(?:VCRUNTIME|MSVCP|CONCRT|MSVCR|UCRTBASE|api-ms-win-crt)[^\s]*\.dll\b') { throw 'Unexpected dynamic CRT import' }
+          if ($deps -match '(?i)\b(?:MSIMG32|D2D1|D3D11|D3D12|OPENGL32|GDIPLUS|WINDOWSCODECS)\.dll\b') { throw 'Unexpected graphics library import' }
           Get-FileHash $exe.FullName -Algorithm SHA256
       - uses: actions/upload-artifact@v4
         with:

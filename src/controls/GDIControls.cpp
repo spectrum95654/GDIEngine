@@ -89,8 +89,8 @@ LRESULT CALLBACK slider_proc(HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,DWORD_P
  if(m==TBM_SETPOS){const auto before=SendMessageW(h,TBM_GETPOS,0,0);auto result=DefSubclassProc(h,m,FALSE,l);if(IsWindow(h)&&before!=SendMessageW(h,TBM_GETPOS,0,0))InvalidateRect(h,nullptr,FALSE);return result;}
  if(m==WM_MOUSEMOVE&&!(ref&2)){TRACKMOUSEEVENT e{sizeof(e),TME_LEAVE,h,0};if(TrackMouseEvent(&e)){SetWindowSubclass(h,slider_proc,id,ref|2);InvalidateRect(h,nullptr,FALSE);}}
  if(m==WM_MOUSELEAVE&&(ref&2)){SetWindowSubclass(h,slider_proc,id,ref&~DWORD_PTR(2));InvalidateRect(h,nullptr,FALSE);}
- if(m==WM_PAINT||m==WM_PRINTCLIENT){auto render=[&](HDC dc){NMCUSTOMDRAW d{};d.hdr.hwndFrom=h;d.dwDrawStage=CDDS_PREPAINT;d.hdc=dc;SliderStyle st{!(ref&1),(ref&4)!=0};paint_slider(d,control_theme_for_window(h),st);};if(m==WM_PAINT){PaintScope p(h);paint_frame(h,p.dc(),render);}else render(reinterpret_cast<HDC>(w));return 0;}
- auto result=DefSubclassProc(h,m,w,l);if(m==WM_DPICHANGED_AFTERPARENT&&IsWindow(h))SendMessageW(h,TBM_SETTHUMBLENGTH,scale(18,GetDpiForWindow(h)),0);switch(m){case WM_ENABLE:case WM_SETFOCUS:case WM_KILLFOCUS:case WM_LBUTTONDOWN:case WM_LBUTTONUP:case WM_CAPTURECHANGED:case WM_KEYDOWN:case WM_KEYUP:case WM_SIZE:case WM_DPICHANGED_AFTERPARENT:if(IsWindow(h))InvalidateRect(h,nullptr,FALSE);break;default:if(m==gdi_engine_theme_changed()&&IsWindow(h))InvalidateRect(h,nullptr,FALSE);break;}return result;
+ if(m==WM_PAINT||m==WM_PRINTCLIENT){auto render=[&](HDC dc){NMCUSTOMDRAW d{};d.hdr.hwndFrom=h;d.dwDrawStage=CDDS_PREPAINT;d.hdc=dc;SliderStyle st{!(ref&1),(ref&4)!=0};paint_slider(d,control_theme_for_window(h),st);};if(m==WM_PAINT){PaintScope p(h);paint_frame(h,p.dc(),render);}else paint_frame(h,reinterpret_cast<HDC>(w),render);return 0;}
+ auto result=DefSubclassProc(h,m,w,l);if(m==WM_DPICHANGED_AFTERPARENT&&IsWindow(h))SendMessageW(h,TBM_SETTHUMBLENGTH,scale(18,window_dpi(h)),0);switch(m){case WM_ENABLE:case WM_SETFOCUS:case WM_KILLFOCUS:case WM_LBUTTONDOWN:case WM_LBUTTONUP:case WM_CAPTURECHANGED:case WM_KEYDOWN:case WM_KEYUP:case WM_SIZE:case WM_DPICHANGED_AFTERPARENT:if(IsWindow(h))InvalidateRect(h,nullptr,FALSE);break;default:if(m==gdi_engine_theme_changed()&&IsWindow(h))InvalidateRect(h,nullptr,FALSE);break;}return result;
 }
 void paint_toggle(HWND w,HDC dc,const ToggleStyle& style){
     if(!dc||!style.theme)return;RECT r{};GetClientRect(w,&r);auto dpi=window_dpi(w);
@@ -122,7 +122,7 @@ LRESULT CALLBACK toggle_proc(HWND w,UINT msg,WPARAM wp,LPARAM lp,UINT_PTR id,DWO
     switch(msg){
     case WM_NCDESTROY:RemovePropW(w,L"GDI.Toggle.OnIcon");RemovePropW(w,L"GDI.Toggle.OffIcon");RemoveWindowSubclass(w,toggle_proc,id);return DefSubclassProc(w,msg,wp,lp);
     case WM_PAINT:{PaintScope paint(w);paint_frame(w,paint.dc(),[&](HDC dc){paint_toggle(w,dc,*style);});return 0;}
-    case WM_PRINTCLIENT:paint_toggle(w,reinterpret_cast<HDC>(wp),*style);return 0;
+    case WM_PRINTCLIENT:paint_frame(w,reinterpret_cast<HDC>(wp),[&](HDC dc){paint_toggle(w,dc,*style);});return 0;
     case WM_ERASEBKGND:return 1;
     default:break;
     }
@@ -150,7 +150,7 @@ HWND create_toggle(HWND parent,int id,const wchar_t* label,bool checked){
 HWND create_slider(HWND parent,int id,int low,int high,int value){
     if(high<=low)return nullptr;INITCOMMONCONTROLSEX init{sizeof(init),ICC_BAR_CLASSES};if(!InitCommonControlsEx(&init))return nullptr;
     auto w=child(parent,id,TRACKBAR_CLASSW,L"",TBS_HORZ|TBS_NOTICKS|TBS_FIXEDLENGTH);
-    if(w){if(low>100){SendMessageW(w,TBM_SETRANGEMAX,FALSE,high);SendMessageW(w,TBM_SETRANGEMIN,FALSE,low);}else{SendMessageW(w,TBM_SETRANGEMIN,FALSE,low);SendMessageW(w,TBM_SETRANGEMAX,FALSE,high);}SendMessageW(w,TBM_SETPOS,TRUE,std::clamp(value,low,high));SendMessageW(w,TBM_SETTHUMBLENGTH,scale(18,GetDpiForWindow(w)),0);if(!SetWindowSubclass(w,slider_proc,slider_id,0)){DestroyWindow(w);return nullptr;}}return w;
+    if(w){if(low>100){SendMessageW(w,TBM_SETRANGEMAX,FALSE,high);SendMessageW(w,TBM_SETRANGEMIN,FALSE,low);}else{SendMessageW(w,TBM_SETRANGEMIN,FALSE,low);SendMessageW(w,TBM_SETRANGEMAX,FALSE,high);}SendMessageW(w,TBM_SETPOS,TRUE,std::clamp(value,low,high));SendMessageW(w,TBM_SETTHUMBLENGTH,scale(18,window_dpi(w)),0);if(!SetWindowSubclass(w,slider_proc,slider_id,0)){DestroyWindow(w);return nullptr;}}return w;
 }
 HWND create_dropdown(HWND parent,int id,const wchar_t* const* items,int count,int selected){
     return create_dropdown(parent,id,items,count,selected,dropdown_light_theme());
@@ -192,7 +192,7 @@ void apply_layout(HWND parent,const HWND* controls,const Box* boxes,std::size_t 
     if(!parent||!controls||!boxes)return;
     for(std::size_t i=0;i<count;++i){auto w=controls[i];if(!w||GetParent(w)!=parent)continue;RECT r{};if(!GetWindowRect(w,&r))continue;MapWindowPoints(nullptr,parent,reinterpret_cast<POINT*>(&r),2);const auto b=boxes[i];int width=std::max(0,b.width),height=std::max(0,b.height);
         // The popup has its own geometry; only place the closed field here.
-        int old_height=r.bottom-r.top;if(is_rounded_dropdown(w))height=std::min(height,scale(27,GetDpiForWindow(w)));
+        int old_height=r.bottom-r.top;if(is_rounded_dropdown(w))height=std::min(height,scale(27,window_dpi(w)));
         if(r.left!=b.x||r.top!=b.y||r.right-r.left!=width||old_height!=height)SetWindowPos(w,nullptr,b.x,b.y,width,height,SWP_NOZORDER|SWP_NOACTIVATE);
     }
 }

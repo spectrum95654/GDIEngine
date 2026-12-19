@@ -4,6 +4,7 @@
 #include <windows.h>
 #include "GDIResources.hpp"
 #include "detail/GDIIconCache.hpp"
+#include "detail/GDICoverageComposition.hpp"
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
@@ -19,8 +20,8 @@ public:
  explicit operator bool()const noexcept{return saved_!=0;}
 };
 class GlyphCanvas {
- HDC target{},dc{}; int saved=0,cx=0,cy=0,size=0,side=0;
- DibSurface local; GdiOwner<HPEN> pen; std::uint32_t* bits{};
+ HDC target{},dc{}; int saved=0,cx=0,cy=0,size=0,side=0,stride=0;
+ detail::PaintDibLease lease_; GdiOwner<HPEN> pen; std::uint32_t* bits{};
  COLORREF ink{},paper{};std::uint8_t* coverage_out{};bool* complete{};
  static constexpr int samples=4,max_size=256;
  bool white_stroke=false;
@@ -42,10 +43,12 @@ public:
   coordinate_scale=uniform_stroke?detail::uniform_icon_scale:1;
   if(uniform_stroke)stroke=grid;
   side=n*samples;
-  auto* surface=scratch?scratch:&local;
-  if(!surface->ensure(h,side)||!GdiFlush())return;
-  dc=surface->dc();bits=surface->bits();
-  std::fill_n(bits,static_cast<std::size_t>(side)*side,0u);
+  auto* surface=scratch;
+  if(surface){if(!surface->ensure(h,side))return;}
+  else {if(!lease_.acquire(detail::raster_dib_slot(),h,side,side,detail::raster_dib_budget))return;surface=&lease_.surface();}
+  if(!GdiFlush())return;
+  dc=surface->dc();bits=surface->bits();stride=surface->width();
+  for(int y=0;y<side;++y)std::fill_n(bits+std::size_t(y)*stride,side,0u);
   saved=SaveDC(dc);if(!saved)return;
   SetMapMode(dc,MM_ANISOTROPIC);SetWindowExtEx(dc,grid*coordinate_scale,grid*coordinate_scale,nullptr);SetViewportExtEx(dc,side,side,nullptr);SetViewportOrgEx(dc,0,0,nullptr);
   LOGBRUSH lb{BS_SOLID,RGB(255,255,255),0};
@@ -62,15 +65,18 @@ public:
   const auto rgb=[](COLORREF c){return (std::uint32_t(GetRValue(c))<<16)|(std::uint32_t(GetGValue(c))<<8)|GetBValue(c);};
   detail::CoveragePalette monochrome;
   const auto& palette=monochrome.get(rgb(ink),rgb(paper));
-  const auto blend=[](unsigned a,unsigned b,unsigned weight,unsigned white){return (a*weight+255u*white+b*(samples*samples-weight-white)+samples*samples/2)/(samples*samples);};
-  for(int y=0;y<size;++y)for(int x=0;x<size;++x){unsigned coverage=0,white=0;
-   const auto* base=bits+static_cast<std::size_t>(y*samples)*side+x*samples;
-   if(white_stroke){for(int j=0;j<samples;++j)for(int i=0;i<samples;++i){const auto v=base[j*side+i]&0xFFFFFFu;if(v==0xFF0000u)++white;else if(v)++coverage;}}
-   else{for(int j=0;j<samples;++j){const auto* row=base+j*side;coverage+=unsigned((row[0]&0xffffffu)!=0)+unsigned((row[1]&0xffffffu)!=0)+unsigned((row[2]&0xffffffu)!=0)+unsigned((row[3]&0xffffffu)!=0);}}
-   if(coverage_out)coverage_out[y*size+x]=static_cast<std::uint8_t>(coverage);
-   // Compact in place into the upper-left of the original DIB, preserving
-   // its physical row stride. All overwritten samples have already been read.
-   bits[static_cast<std::size_t>(y)*side+x]=white_stroke?((blend(GetRValue(ink),GetRValue(paper),coverage,white)<<16)|(blend(GetGValue(ink),GetGValue(paper),coverage,white)<<8)|blend(GetBValue(ink),GetBValue(paper),coverage,white)):palette[coverage];
+  std::array<std::uint8_t,max_size> mask{},whites{};
+  for(int y=0;y<size;++y){for(int x=0;x<size;++x){unsigned coverage=0,white=0;
+   const auto* base=bits+static_cast<std::size_t>(y*samples)*stride+x*samples;
+   if(white_stroke){for(int j=0;j<samples;++j)for(int i=0;i<samples;++i){const auto v=base[j*stride+i]&0xFFFFFFu;if(v==0xFF0000u)++white;else if(v)++coverage;}}
+   else{for(int j=0;j<samples;++j){const auto* row=base+j*stride;coverage+=unsigned((row[0]&0xffffffu)!=0)+unsigned((row[1]&0xffffffu)!=0)+unsigned((row[2]&0xffffffu)!=0)+unsigned((row[3]&0xffffffu)!=0);}}
+   mask[x]=static_cast<std::uint8_t>(coverage);whites[x]=static_cast<std::uint8_t>(white);
+   if(coverage_out)coverage_out[y*size+x]=mask[x];
+  }
+  // All source samples for this row have been read; compose in place with SSE2.
+  auto* out=bits+std::size_t(y)*stride;
+  if(white_stroke)detail::compose_coverage_white_sse2(mask.data(),whites.data(),out,size,rgb(ink),rgb(paper));
+  else detail::compose_coverage_sse2(mask.data(),out,size,palette);
   }
   const BOOL sent=BitBlt(target,cx-size/2,cy-size/2,size,size,dc,0,0,SRCCOPY);
   if(complete)*complete=sent&&static_cast<bool>(pen);

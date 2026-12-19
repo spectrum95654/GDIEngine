@@ -1,5 +1,5 @@
 # Development targets only: not linked into application consumers.
-set(GDI_ENGINE_PORTABLE_TESTS layout history color curve list osd_position osd_model window_layout scroll_model dropdown_model dialog_layout action_model interaction_model numeric_model grid_model advanced_model progress_model extra_model active_card_layout stroke_model technical_geometry loading_model palette_model icon_cache coverage_composition studio_model chart_coverage studio_editing advanced_render)
+set(GDI_ENGINE_PORTABLE_TESTS layout history color curve list osd_position osd_model window_layout scroll_model dropdown_model dialog_layout action_model interaction_model numeric_model grid_model advanced_model progress_model extra_model active_card_layout stroke_model technical_geometry loading_model palette_model icon_cache coverage_composition studio_model chart_coverage studio_editing advanced_render pixel_sse2 studio_source)
 set(GDI_ENGINE_WIN32_TESTS input popup tooltip widgets grid window action_gdi scrollbar theme desktop list_gdi catalog gdi dropdown controls extras active_card_gdi color_picker generation)
 option(GDI_ENGINE_SELECTIVE_SMOKE "Build selected catalogue executable" OFF)
 option(GDI_ENGINE_INTERACTION_SMOKE "Build interaction smoke tests" OFF)
@@ -17,9 +17,6 @@ function(gdi_engine_portable_test name)
   add_executable(gdi_engine_${name}_tests tests/portable/${name}_tests.cpp)
   target_include_directories(gdi_engine_${name}_tests PRIVATE include)
   target_compile_features(gdi_engine_${name}_tests PRIVATE cxx_std_17)
-  if(GDI_ENGINE_SCALAR_COMPOSITION AND name STREQUAL "chart_coverage")
-    target_compile_definitions(gdi_engine_${name}_tests PRIVATE GDI_ENGINE_SCALAR_COMPOSITION=1)
-  endif()
   if(MSVC)
     target_compile_options(gdi_engine_${name}_tests PRIVATE "/FI${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../tests/assertions_enabled.hpp" /utf-8 /EHsc)
     gdi_engine_static_runtime(gdi_engine_${name}_tests)
@@ -32,7 +29,7 @@ function(gdi_engine_all_portable_tests)
   foreach(name IN LISTS GDI_ENGINE_PORTABLE_TESTS)
     gdi_engine_portable_test(${name})
   endforeach()
-  foreach(name module_graph selection repository_layout)
+  foreach(name module_graph selection repository_layout render_policy)
     add_test(NAME gdi_engine_${name} COMMAND ${CMAKE_COMMAND} -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/cmake/${name}_tests.cmake")
   endforeach()
 endfunction()
@@ -106,7 +103,7 @@ function(gdi_engine_windows_development)
   endif()
   if(GDI_ENGINE_BUILD_STUDIO)
     add_executable(GDIStudio WIN32
-      examples/studio/main.cpp examples/studio/advanced.cpp examples/studio/diagnostics.cpp examples/studio/components.cpp examples/studio/progress.cpp examples/studio/designer.cpp examples/studio/next_generation.cpp examples/studio/catalog.cpp examples/studio/themes.cpp
+      examples/studio/main.cpp examples/studio/advanced.cpp examples/studio/diagnostics.cpp examples/studio/components.cpp examples/studio/progress.cpp examples/studio/designer.cpp examples/studio/source_editor.cpp examples/studio/next_generation.cpp examples/studio/catalog.cpp examples/studio/themes.cpp
       examples/catalogs/catalog.cpp examples/catalogs/control_catalog.cpp examples/catalogs/extra_catalog.cpp
       examples/demos/demo.cpp examples/demos/scrollbar_demo.cpp examples/demos/window_demo.cpp
       examples/studio/benchmark.cpp resources/GDIStudio.rc)

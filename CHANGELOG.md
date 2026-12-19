@@ -1,5 +1,21 @@
 # Historial de cambios
 
+## 0.9.13
+
+- Asistencia visual de un CPP/HPP individual en GDIStudio: modelo de rangos literales, selección múltiple, movimiento/redimensionamiento, alineación, historial, comparación visual, métricas y simulación DPI.
+- Paleta de búsqueda de 70 tipos y acceso a galerías nativas, incluido Predator y las cuatro familias de iconos.
+- Guardado diferencial con revisión y detección de cambios externos; salida C++ en la misma extensión.
+- Referencia actualizada. Alcance y validación: [auditoría](docs/AUDITORIA_v0.9.13_PENDIENTES.md).
+
+## 0.9.12
+
+- Arquitectura raster obligatoria GDI, SSE2, DIBSection reutilizable y BitBlt; reemplazo de transferencias alternativas y auditoría automatizada de producción.
+- Composición SSE2 de capas, trazos e iconos nuevos; superficies de trabajo reutilizables y liberación de caché compartida al cerrar la última ventana registrada.
+- Índices inversos eficientes en Grid proyectado y pruebas de 100 000 filas.
+- Zoom de lienzo 50–200 %, proyectos multiventana y exportación C++ conjunta.
+- Iconografía de acciones en Studio y referencia regenerada; README centrado en capacidades.
+- 34 pruebas portables aprobadas; consultar [auditoría](docs/AUDITORIA_v0.9.12_PENDIENTES.md) para alcance y validación.
+
 ## 0.9.11 — desarrollo
 
 - Catálogo técnico offline HTML/MHTML y JSON: 70 tipos del diseñador, 213 entradas de iconografía, 82 cabeceras y 26 módulos opcionales.
