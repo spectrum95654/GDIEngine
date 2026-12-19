@@ -7,4 +7,21 @@ assert(m.load("void p(){ paint_card(dc,RECT{10,20,110,70},dpi,t,f,f,data); }"));
 assert(m.load("#if ENABLE\nvoid f(){auto b=create_toggle(p,2,L\"x\");place(b,10,10,20,20);}\n#endif\n"));assert(m.nodes.size()==1&&!m.nodes[0].editable);
 assert(m.load("void f(){auto a=create_input(p,1,L\"a\"); /* place(a,1,2,3,4); */ place(a,10,20,30,40); draw_unknown(a); }"));assert(m.nodes.size()==1&&m.nodes[0].editable&&m.unresolved==1);
 assert(!m.load("/* unterminated"));
+
+// Regressions from the three applications, with minimal self-contained C++ patterns.
+assert(m.load(R"cpp(struct Panel {int px(int v)const{return MulDiv(v,dpi,96);}
+ HWND add(const wchar_t* cls,const wchar_t* t,DWORD style,int x,int y,int width,int ht,int id=0){return dark_ui::create_control(0,cls,t,style,px(x),px(y),px(width),px(ht),panel,id);}
+ HWND label(const wchar_t* t,int x,int y,int w,int h=20,DWORD style=0){return add(L"STATIC",t,style,x,y,w,h);}
+ void create(){battery=label(L"Battery",83,9,245,30);label(L"Screen",53,108,155);label(L"Dynamic",unknown,0,30,20);}
+};)cpp"));
+assert(m.nodes.size()>=3);size_t battery=999,screen=999,dynamic=999;for(size_t i=0;i<m.nodes.size();++i){if(m.nodes[i].label=="Battery")battery=i;if(m.nodes[i].label=="Screen")screen=i;if(m.nodes[i].label=="Dynamic")dynamic=i;}
+assert(battery<m.nodes.size()&&screen<m.nodes.size()&&dynamic<m.nodes.size());assert(m.nodes[battery].editable&&m.nodes[battery].logical&&m.boxes[battery].x==83);
+assert(m.move({battery},1,0)&&m.output().find("label(L\"Battery\",84,9,245,30)")!=std::string::npos);assert(!writable_field(m.nodes[screen],3));auto changed=m.boxes;changed[screen].height++;assert(!m.update(changed));assert(m.nodes[dynamic].estimated&&!m.nodes[dynamic].editable);
+assert(m.load(R"cpp(void layout(State& s){auto px=[&](int n){return scale(n,s.dpi);};place(s.als,px(158),px(4),px(44),px(30));}
+ void create(State* s){s->als=create_toggle(h,AlsId,L"",false);})cpp"));assert(m.nodes.size()==1&&m.nodes[0].editable&&!m.nodes[0].estimated);assert(m.move({0},1,0)&&m.output().find("px(159)")!=std::string::npos);
+assert(m.load(R"cpp(namespace Geometry {struct Box {int x,y,w,h;constexpr int bottom()const{return y+h;}};inline constexpr int Width=380,Header=32,Gap=6;inline constexpr Box Battery{8,Header,Width-16,82};inline constexpr Box Screen{8,Battery.bottom()+Gap,Width-16,135};inline constexpr Box A{20,287,30,30},B{54,287,Width-76,30};})cpp"));
+assert(m.nodes.size()==4);assert(m.boxes[0].width==364&&m.boxes[1].y==120&&m.boxes[3].width==304);assert(writable_field(m.nodes[0],0)&&!writable_field(m.nodes[0],1)&&!writable_field(m.nodes[0],2));assert(m.move({0},1,0));assert(m.output().find("Battery{9,Header,Width-16,82}")!=std::string::npos);assert(!m.move({0},0,1));
+assert(m.load(R"cpp(void layout(HWND page){auto px=[dpi](int n){return scale(n,dpi);};auto p=[&](int id,int x,int y,int w,int h=24){if(auto c=GetDlgItem(page,id))place(c,px(x),px(y),px(w),px(h));};p(IDC_MACRO_SLOT,42,0,90);p(IDC_TFT_PREVIEW,0,30,256,256);})cpp"));assert(m.nodes.size()==2&&m.nodes[0].editable&&m.nodes[1].editable);assert(!writable_field(m.nodes[0],3));assert(m.move({0},1,0)&&m.output().find("p(IDC_MACRO_SLOT,43,0,90)")!=std::string::npos);
+
+assert(m.load(R"cpp(struct Panel{int px(int n)const{return MulDiv(n,dpi,96);}void create(){const wchar_t* names[]={L"Auto",L"Max",L"Manual",L"Thermal"};for(int i=0;i<4;++i){auto c=mode_buttons[i]=gdi_engine::create_action_button(panel,mode_id+i,names[i],mode_presentation(i));if(!c)throw 1;gdi_engine::place(c,px(16+137*i),px(0),px(131),px(30));}}};)cpp"));assert(m.nodes.size()==4);for(size_t i=0;i<4;++i){assert(!m.nodes[i].estimated&&!m.nodes[i].editable&&m.boxes[i].x==16+137*int(i));}assert(m.nodes[0].label=="Auto"&&m.nodes[3].label=="Thermal");assert(!m.move({0},1,0));
 }

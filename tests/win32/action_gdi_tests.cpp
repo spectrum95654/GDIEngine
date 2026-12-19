@@ -1,4 +1,5 @@
 #include "GDIAction.hpp"
+#include "GDIPredator.hpp"
 #include <cassert>
 using namespace gdi_engine;
 int main(){
@@ -19,6 +20,12 @@ int main(){
   d.itemState=ODS_DISABLED;paint_action_button(d,theme,font.get(),Action::Accept);assert(GetPixel(dib.dc(),x,y)!=normal);
   d.itemState=0;SetWindowTextW(button,L"Cancelar");paint_action_button(d,theme,font.get(),Action::Cancel);assert(GetPixel(dib.dc(),x,y)!=normal);
   SetWindowTextW(button,L"Aceptar");
+ }
+ // Native trailing glyph changes without replacing the HWND or the leading glyph.
+ {auto theme=window_theme(false);ActionPresentation p;p.painter=predator_action_icon<PredatorGlyph::ActionBattery>;p.trailing_painter=predator_action_icon<PredatorGlyph::ExtraChevronDown>;
+  paint_action_button(d,theme,font.get(),p);auto g=action_trailing_layout({0,0,width,scale(action_height,dpi)},dpi);const auto b=g.indicator;
+  COLORREF before[4096]{};assert(b.width*b.height<=4096);for(int y=0;y<b.height;++y)for(int x=0;x<b.width;++x)before[y*b.width+x]=GetPixel(dib.dc(),b.x+x,b.y+y);
+  p.trailing_painter=predator_action_icon<PredatorGlyph::ExtraChevronUp>;paint_action_button(d,theme,font.get(),p);bool changed=false;for(int y=0;y<b.height;++y)for(int x=0;x<b.width;++x)changed|=before[y*b.width+x]!=GetPixel(dib.dc(),b.x+x,b.y+y);assert(changed);
  }
  // Focus thickness is measured at the middle of the top edge, away from corners.
  {auto t=window_theme(false);RECT r{0,0,100,32};paint_focus_frame(dib.dc(),r,96,6,t,t.surface,t.border,false);assert(GetPixel(dib.dc(),50,0)==t.border&&GetPixel(dib.dc(),50,1)==t.surface);paint_focus_frame(dib.dc(),r,96,6,t,t.surface,t.border,true);assert(GetPixel(dib.dc(),50,0)==t.accent&&GetPixel(dib.dc(),50,1)==t.accent&&GetPixel(dib.dc(),50,2)==t.surface);}

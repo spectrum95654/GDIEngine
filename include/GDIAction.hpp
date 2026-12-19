@@ -12,7 +12,10 @@ bool track_action_hover(HWND button) noexcept;
 int measure_action_button(HDC dc,HFONT font,const wchar_t* label,unsigned dpi) noexcept;
 void paint_action_button(const DRAWITEMSTRUCT& item,const Theme& theme,HFONT font,Action action) noexcept;
 using ActionIconPainter=void(*)(HDC,RECT,COLORREF,COLORREF) noexcept;
-struct ActionPresentation {Action glyph=Action::Accept;ActionRole role=ActionRole::Secondary;bool show_icon=true;bool show_text=true;Glyph custom_glyph=Glyph::Count;ActionLayout layout{};COLORREF icon_color=CLR_INVALID;ActionIconPainter painter=nullptr;bool loading=false;LoadingStyle loading_style{};COLORREF sample_color=CLR_INVALID;ColorButtonStyle color_style=ColorButtonStyle::Full;bool selected=false;};
+struct ActionPresentation {Action glyph=Action::Accept;ActionRole role=ActionRole::Secondary;bool show_icon=true;bool show_text=true;Glyph custom_glyph=Glyph::Count;ActionLayout layout{};COLORREF icon_color=CLR_INVALID;ActionIconPainter painter=nullptr;bool loading=false;LoadingStyle loading_style{};COLORREF sample_color=CLR_INVALID;ColorButtonStyle color_style=ColorButtonStyle::Full;bool selected=false;
+ // Independent trailing icon; no input or timer. Ignored for sample-color buttons.
+ ActionIconPainter trailing_painter=nullptr;int trailing_size=16;
+};
 // Text comes from the HWND; glyph is selected independently of visual role; custom_glyph overrides the semantic glyph.
 void paint_action_button(const DRAWITEMSTRUCT&,const Theme&,HFONT,ActionPresentation) noexcept;
 // Self-routing owner-drawn button: parent receives standard BN_CLICKED, no WM_DRAWITEM boilerplate.

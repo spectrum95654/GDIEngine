@@ -1,5 +1,17 @@
 # Historial de cambios
 
+## 0.9.15
+
+- Botón de acción con indicador secundario opcional y geometría compartida, sin duplicar iconos. Adaptador de la familia Predator para las presentaciones del motor.
+- Diálogo modal autónomo para errores de inicio sin ventana principal; conserva el contrato del diálogo con propietario.
+- Studio, catálogo HTML/MHTML/JSON y pruebas actualizados. Se conserva GDI + SSE2 + DIBSection reutilizable + BitBlt. Ver [alcance](docs/MIGRACION_PREDATOR_v0.9.15.md).
+
+## 0.9.14
+
+- Asistencia visual: reconocimiento ampliado a patrones reales de PredatorNative, EliteHotkeys y AJ159APEXControl (miembros, funciones auxiliares, lambdas de layout y geometrías declarativas).
+- Campos calculados o predeterminados protegidos; muestras de bucles canónicos de solo lectura; diagnósticos por línea y elección inicial del grupo con más campos editables.
+- Pruebas de regresión y documentación actualizada. Ver [auditoría](docs/AUDITORIA_v0.9.14_IMPORTACION.md).
+
 ## 0.9.13
 
 - Asistencia visual de un CPP/HPP individual en GDIStudio: modelo de rangos literales, selección múltiple, movimiento/redimensionamiento, alineación, historial, comparación visual, métricas y simulación DPI.

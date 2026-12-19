@@ -1,4 +1,4 @@
-Button|GDIAction.hpp|create_action_button|100×32 recomendado; ancho y alto asignados; icono 16, radio 8|WM_COMMAND / BN_CLICKED|ActionPresentation: rol, icono, alineación, carga, selección, color; teclado nativo
+Button|GDIAction.hpp|create_action_button; set_action_presentation|100×32 recomendado; ancho y alto asignados; icono 16, radio 8|WM_COMMAND / BN_CLICKED|ActionPresentation: rol, icono, alineación, carga, selección, color, trailing_painter y trailing_size; teclado nativo
 Toggle|GDIControls.hpp|create_toggle|40×20 interruptor interno; fila 32 recomendada; ancho variable|WM_COMMAND / BN_CLICKED|set_toggle, toggle_value, set_toggle_icons; texto opcional
 Slider|GDIControls.hpp|create_slider|220×32 de muestra; dimensiones variables|WM_HSCROLL; TBM_SETLINESIZE / TBM_SETPAGESIZE|Rango entero; arrastre, rueda y teclado; SliderStyle
 Input|GDIInput.hpp|create_input|200×32 de muestra; ancho variable|WM_COMMAND / EN_CHANGE|InputAlignment, InputValidation, icono, texto o numérico

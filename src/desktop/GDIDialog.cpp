@@ -71,4 +71,14 @@ DialogResult show_dialog(HWND owner,const DialogConfig& config) noexcept {
  State s{config,owner};alignas(DWORD) Template t{};t.dialog.style=WS_POPUP|WS_SYSMENU|WS_CLIPCHILDREN;t.dialog.dwExtendedStyle=WS_EX_CONTROLPARENT;t.dialog.cx=200;t.dialog.cy=100;
  auto result=DialogBoxIndirectParamW(GetModuleHandleW(nullptr),&t.dialog,owner,proc,reinterpret_cast<LPARAM>(&s));return !s.initialized||result<0?DialogResult::Failed:result==IDOK?DialogResult::Accepted:DialogResult::Cancelled;
 }
+DialogResult show_standalone_dialog(const DialogConfig& config,bool dark) noexcept {
+ POINT point{};GetCursorPos(&point);MONITORINFO mi{};mi.cbSize=sizeof(mi);
+ if(GetMonitorInfoW(MonitorFromPoint(point,MONITOR_DEFAULTTONEAREST),&mi)){
+  point.x=mi.rcWork.left+(mi.rcWork.right-mi.rcWork.left)/2;point.y=mi.rcWork.top+(mi.rcWork.bottom-mi.rcWork.top)/2;
+ }
+ auto owner=CreateWindowExW(WS_EX_TOOLWINDOW,L"STATIC",L"",WS_POPUP,point.x,point.y,1,1,nullptr,nullptr,GetModuleHandleW(nullptr),nullptr);
+ if(!owner)return DialogResult::Failed;
+ const auto result=set_window_theme(owner,dark)?show_dialog(owner,config):DialogResult::Failed;
+ DestroyWindow(owner);return result;
+}
 }

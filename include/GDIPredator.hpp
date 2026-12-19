@@ -64,6 +64,11 @@ enum class PredatorGlyph : unsigned {
 };
 const wchar_t* predator_glyph_name(PredatorGlyph glyph) noexcept;
 void draw_predator(HDC dc,int cx,int cy,int size,PredatorGlyph glyph,COLORREF ink,COLORREF paper,unsigned battery_percent=101);
+// Adapter for ActionPresentation::painter / trailing_painter. Uses the same cached glyph.
+template<PredatorGlyph glyph> inline void predator_action_icon(HDC dc,RECT r,COLORREF ink,COLORREF paper) noexcept {
+ const int n=static_cast<int>(std::min(r.right-r.left,r.bottom-r.top));
+ if(n>0)draw_predator(dc,r.left+(r.right-r.left)/2,r.top+(r.bottom-r.top)/2,n,glyph,ink,paper);
+}
 void draw_history_menu_button(const DRAWITEMSTRUCT& item);
 // Generic history menu: returns selected interval in seconds, 0 for cancel, -1 for close-on-blur toggle.
 int history_menu(HWND button,unsigned range,bool close_on_blur);

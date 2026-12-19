@@ -6,14 +6,14 @@ Por Abel Elias Ledo Amachi.
 
 GDIEngine permite construir interfaces compactas de configuración, administración de hardware, inventario y visualización de datos. Puede utilizarse directamente desde C++ sin GDIStudio, sin frameworks web y sin procesos auxiliares. GDIStudio es una herramienta de desarrollo opcional, no una dependencia de ejecución.
 
-Versión **0.9.13**.
+Versión **0.9.15**.
 
 ## Referencia para programadores
 
 | Recurso | Contenido |
 |---|---|
-| [Catálogo técnico HTML](docs/catalogo/GDIEngine_v0.9.13_catalogo.html) | 70 tipos del diseñador, 213 entradas de iconografía, 84 cabeceras raíz, esquemas, dimensiones, eventos, propiedades y módulos. Abrir localmente en el navegador. |
-| [Catálogo MHTML](docs/catalogo/GDIEngine_v0.9.13_catalogo.mhtml) | La misma referencia en un archivo web archivado, sin conexión. |
+| [Catálogo técnico HTML](docs/catalogo/GDIEngine_v0.9.15_catalogo.html) | 70 tipos del diseñador, 213 entradas de iconografía, 84 cabeceras raíz, esquemas, dimensiones, eventos, propiedades y módulos. Abrir localmente en el navegador. |
+| [Catálogo MHTML](docs/catalogo/GDIEngine_v0.9.15_catalogo.mhtml) | La misma referencia en un archivo web archivado, sin conexión. |
 | [Inventario JSON](docs/catalogo/inventario.json) | Datos estructurados para herramientas, editores y asistentes de programación. |
 | [API pública](include/) | Cabeceras C++ exactas; fuente normativa de la API. |
 | [Ejemplos](examples/) | Catálogos y demostraciones reales de los controles. |
@@ -33,6 +33,8 @@ Las imágenes de documentación son representaciones SVG de las geometrías de i
 | Dibujo | GlyphCanvas, cuatro familias de iconografía vectorial, trazos suavizados, transformaciones afines, composición raster de capas y superficies reutilizables. |
 | Integración | Biblioteca estática modular, eventos Win32 y callbacks, diagnóstico y accesibilidad opcionales; lógica de negocio bajo control del consumidor. |
 | Diseño opcional | GDIStudio con edición visual, jerarquía de contenedores, referencia de componentes, zoom de 50–200 %, proyectos de hasta 16 ventanas, generación de C++ y asistencia visual de archivos fuente individuales. |
+
+Desde v0.9.15, `ActionPresentation::trailing_painter` permite un segundo icono independiente, y `show_standalone_dialog` muestra diálogos de arranque sin ventana principal. Ver [guía de migración](docs/MIGRACION_PREDATOR_v0.9.15.md).
 
 Cada control dispone de una API específica; consulta el catálogo para sus dimensiones, estados, eventos, propiedades, personalización, requisitos y propiedad de los recursos. No es necesario utilizar GDIStudio para integrar ninguno de los módulos públicos.
 
@@ -131,7 +133,7 @@ El diseñador permite editar controles y contenedores, consultar su referencia y
 
 ### Asistencia visual C++
 
-Abre un archivo `.cpp`, `.hpp`, `.h` o `.cxx` desde la página **Asistencia visual C++**. El código continúa siendo la fuente de verdad: el asistente reconoce declaraciones sencillas de controles GDIEngine, posiciones literales `place`/`MoveWindow` y rectángulos `RECT{...}` de pintores conocidos. Permite mover y redimensionar, seleccionar varios, alinear, deshacer/rehacer, comparar original y edición, consultar separaciones y simular 96/120/144/192 DPI. La paleta comparte el catálogo del motor y ofrece ejemplos C++; la biblioteca nativa incluye tarjetas Predator y todas las familias de iconos.
+Abre un archivo `.cpp`, `.hpp`, `.h` o `.cxx` desde la página **Asistencia visual C++**. El código continúa siendo la fuente de verdad: el asistente reconoce declaraciones de controles GDIEngine, posiciones literales `place`/`MoveWindow`, asignaciones a miembros, auxiliares locales de layout con firmas reconocidas, geometrías `Box` declarativas y rectángulos `RECT{...}` de pintores conocidos. Muestra geometrías calculadas localmente cuando puede resolverlas y protege los campos no literales. Los bucles canónicos reconocidos se previsualizan sin ejecutarlos; la edición conserva los rangos de código originales. Permite mover y redimensionar, seleccionar varios, alinear, deshacer/rehacer, comparar original y edición, consultar separaciones y simular 96/120/144/192 DPI. La paleta comparte el catálogo del motor y ofrece ejemplos C++; la biblioteca nativa incluye tarjetas Predator y todas las familias de iconos.
 
 El editor solo modifica los literales geométricos identificados; no necesita archivos de diseño ni ejecuta el código importado. Expresiones dinámicas o ambiguas permanecen intactas. Las vistas de datos son muestras interactivas, no la ejecución de la aplicación importada. Consulta la [guía de asistencia visual](docs/ASISTENCIA_VISUAL_CPP.md) para los patrones admitidos y ejemplos de uso.
 

@@ -1,0 +1,9 @@
+// Optional read-only development audit. Not linked into GDIStudio or consumer applications.
+// g++ -std=c++17 -O2 -Iinclude tools/audit_source_import.cpp -o audit_source_import
+#include "GDIStudioSource.hpp"
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <map>
+using namespace gdi_engine::source_studio;
+int main(int argc,char**argv){if(argc!=2){std::cerr<<"Usage: audit_source_import <directory containing extracted source projects>\n";return 2;}int failures=0;for(auto& root:std::filesystem::directory_iterator(argv[1])){if(!root.is_directory())continue;size_t files=0,parsed=0,nodes=0,editable=0,known=0,edits=0,rejected=0;for(auto& f:std::filesystem::recursive_directory_iterator(root.path())){if(!f.is_regular_file())continue;auto e=f.path().extension();if(e!=".cpp"&&e!=".hpp"&&e!=".h"&&e!=".cxx")continue;files++;std::ifstream in(f.path(),std::ios::binary);std::string s((std::istreambuf_iterator<char>(in)),{});Model m;if(!m.load(s)){std::cerr<<"unparsed: "<<f.path()<<"\n";continue;}parsed++;if(m.output()!=s){failures++;std::cerr<<"round-trip: "<<f.path()<<"\n";}nodes+=m.nodes.size();for(size_t i=0;i<m.nodes.size();++i){auto& n=m.nodes[i];known+=!n.estimated;editable+=n.editable;for(int k=0;k<4;++k){if(!writable_field(n,k))continue;auto b=m.boxes;int* v[]={&b[i].x,&b[i].y,&b[i].width,&b[i].height};(*v[k])++;if(!m.update(b)){rejected++;continue;}try{auto patches=m.patches();auto out=m.output();Model next;if(out==s||patches.empty()||!next.load(out)||next.output()!=out)throw 1;edits++;}catch(...){failures++;std::cerr<<"edit: "<<f.path()<<" "<<n.name<<" field "<<k<<"\n";}if(!m.history(false)||m.output()!=s){failures++;std::cerr<<"undo: "<<f.path()<<"\n";}}}}std::cout<<root.path().filename().string()<<'\t'<<files<<'\t'<<parsed<<'\t'<<nodes<<'\t'<<known<<'\t'<<editable<<'\t'<<edits<<'\t'<<rejected<<'\n';}return failures?1:0;}

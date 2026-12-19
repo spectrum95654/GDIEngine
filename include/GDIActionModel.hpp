@@ -46,6 +46,17 @@ inline int action_width(int text_pixels,unsigned dpi) noexcept {
  return std::max(scale(action_min_width,dpi),static_cast<int>(std::min<std::int64_t>(width,INT32_MAX)));
 }
 struct ActionContent {Box icon,label;};
+// Optional trailing indicator: reserve a separate region, never overlap the main content.
+struct ActionTrailingLayout {Box content,indicator;};
+inline ActionTrailingLayout action_trailing_layout(Box bounds,unsigned dpi,int size=16,int padding=10,int gap=6) noexcept {
+ ActionTrailingLayout out{bounds,{}};
+ const int p=scale(std::clamp(padding,0,128),dpi),g=scale(std::clamp(gap,0,128),dpi);
+ const int n=std::min({scale(std::clamp(size,1,128),dpi),std::max(0,bounds.height-2*scale(4,dpi)),std::max(0,bounds.width-2*p-g)});
+ if(n<=0)return out;
+ out.indicator={bounds.x+bounds.width-p-n,bounds.y+(bounds.height-n)/2,n,n};
+ out.content.width=std::max(0,bounds.width-p-n-g);
+ return out;
+}
 // Independent icon/text composition, usable without Win32.
 enum class ActionIconPosition {Left,Right,Top,Bottom};
 enum class ActionAlignment {Start,Center,End};

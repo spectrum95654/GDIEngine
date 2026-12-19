@@ -1,11 +1,12 @@
 #include "GDITheme.hpp"
 #include "GDIDialog.hpp"
+#include "GDIWindow.hpp"
 #include <cassert>
 using namespace gdi_engine;
 namespace {
-int updates=0;int choice=IDCANCEL;
+int updates=0;int choice=IDCANCEL;bool check_standalone=false;bool expected_dark=false;
 LRESULT CALLBACK auto_answer(int code,WPARAM w,LPARAM l){
- if(code==HCBT_ACTIVATE){auto h=reinterpret_cast<HWND>(w);wchar_t name[32]{};GetClassNameW(h,name,32);if(lstrcmpW(name,L"#32770")==0)PostMessageW(h,WM_COMMAND,MAKEWPARAM(choice,BN_CLICKED),0);}
+ if(code==HCBT_ACTIVATE){auto h=reinterpret_cast<HWND>(w);wchar_t name[32]{};GetClassNameW(h,name,32);if(lstrcmpW(name,L"#32770")==0){if(check_standalone){auto owner=GetWindow(h,GW_OWNER);assert(owner&&!IsWindowVisible(owner));assert(inherited_dark(h)==expected_dark);}PostMessageW(h,WM_COMMAND,MAKEWPARAM(choice,BN_CLICKED),0);}}
  return CallNextHookEx(nullptr,code,w,l);
 }
 LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){if(m==gdi_engine_theme_changed()&&m){assert(inherited_dark(h)==(w!=0));++updates;return 0;}return DefWindowProcW(h,m,w,l);}
@@ -34,6 +35,12 @@ int main(){
  ShowWindow(b,SW_SHOW);auto hook=SetWindowsHookExW(WH_CBT,auto_answer,nullptr,GetCurrentThreadId());assert(hook);
  DialogConfig cfg{L"Confirmación",L"Test",L"¿Continuar?",DialogKind::Confirmation};
  assert(show_dialog(b,cfg)==DialogResult::Cancelled);assert(IsWindowEnabled(b));choice=IDOK;
- assert(show_dialog(b,cfg)==DialogResult::Accepted);assert(IsWindowEnabled(b));UnhookWindowsHookEx(hook);
+ assert(show_dialog(b,cfg)==DialogResult::Accepted);assert(IsWindowEnabled(b));
+ auto count=tracked_gui_count();check_standalone=true;expected_dark=false;
+ assert(show_standalone_dialog(cfg,false)==DialogResult::Accepted);assert(tracked_gui_count()==count);
+ expected_dark=true;choice=IDCANCEL;assert(show_standalone_dialog(cfg,true)==DialogResult::Cancelled);assert(tracked_gui_count()==count);
+ choice=IDOK;DialogConfig error{L"Error",L"Test",L"Error de inicio",DialogKind::Error};
+ assert(show_standalone_dialog(error,true)==DialogResult::Accepted);assert(tracked_gui_count()==count);
+ UnhookWindowsHookEx(hook);
  DestroyWindow(a);DestroyWindow(b);
 }
