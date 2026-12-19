@@ -1,4 +1,5 @@
 #include "GDIAccessibility.hpp"
+#include <initguid.h>
 #include <oleacc.h>
 #include <objbase.h>
 #include <UIAutomation.h>
