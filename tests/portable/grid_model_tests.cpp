@@ -21,6 +21,10 @@ int main(){
  assert(grid_visible_end(100,1000000,156,20)==108);assert(grid_visible_end(INT_MAX-1,INT_MAX,INT_MAX,1)==INT_MAX);
  assert(grid_visible_first(100,107,1000000,7)==101);assert(grid_visible_first(100,99,1000000,7)==99);assert(grid_visible_first(INT_MAX,INT_MAX-1,INT_MAX,10)==INT_MAX-10);
  int widths[]={80,120,90};assert(grid_column_at(widths,3,0,80)==1);assert(grid_column_at(widths,3,119,80)==1);assert(grid_column_at(widths,3,120,80)==2);assert(grid_column_at(widths,3,210,80)==-1);
+ assert(grid_frozen_count(widths,3,2,180)==1);assert(grid_frozen_count(widths,3,2,230)==2);
+ assert(grid_frozen_column_at(widths,3,79,100,1)==0);assert(grid_frozen_column_at(widths,3,80,100,1)==1);assert(grid_frozen_column_at(widths,3,100,100,1)==2);
+ assert(grid_column_left(widths,3,0,100,1)==0&&grid_column_left(widths,3,1,100,1)==-20);
+ assert(grid_frozen_reveal(widths,3,0,100,180,1)==100);assert(grid_frozen_reveal(widths,3,2,0,180,1)==110);
  auto range=grid_cell_range(5,3,2,1,10,4);assert(range.valid()&&range.contains(2,1)&&range.contains(5,3)&&!range.contains(6,3));assert(!grid_cell_range(0,0,10,0,10,4).valid());assert(!grid_cell_range(-1,0,0,0,10,4).valid());
  assert(grid_column_offset(widths,3,2,0,100)==190);assert(grid_column_offset(widths,3,0,190,100)==0);assert(grid_column_offset(widths,3,1,0,100)==80);
  assert(split_extent(1000,10,200,300,500)==495);assert(split_extent(100,10,80,80,500)==45);assert(split_extent(100,10,20,30,0)==20);

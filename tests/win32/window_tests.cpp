@@ -16,7 +16,8 @@ int main(){
  auto h=CreateWindowW(wc.lpszClassName,L"Test",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,0,0,600,300,nullptr,nullptr,wc.hInstance,nullptr);assert(h);
  HeaderButton actions[]={{123,L"Actualizar",HeaderCommand::Action,draw_test},{0,L"Cerrar",HeaderCommand::Close}};
  WindowHeader header;HeaderConfig cfg{L"PredatorNative x64",L"By Abel Elias Ledo Amachi",LoadIconW(nullptr,IDI_APPLICATION),false,actions,2};
- assert(header.create(h,cfg));header.place(500,96);assert(header.height()==28&&header.content_top()==30);
+ assert(header.create(h,cfg));assert(tracked_gui_count()==1);assert(track_gui_lifetime(h)&&tracked_gui_count()==1);
+ auto second=CreateWindowW(wc.lpszClassName,L"Second",WS_OVERLAPPEDWINDOW,0,0,200,200,nullptr,nullptr,wc.hInstance,nullptr);assert(second&&track_gui_lifetime(second)&&tracked_gui_count()==2);DestroyWindow(second);assert(tracked_gui_count()==1);header.place(500,96);assert(header.height()==28&&header.content_top()==30);
  RECT r{};assert(GetClientRect(header.hwnd(),&r)&&r.bottom==28);
  assert(header.button(0)&&header.button(1));
  for(unsigned i=0;i<2;++i)assert(GetClientRect(header.button(i),&r)&&r.right==scale(header_button_width,96)&&r.bottom==scale(header_button_height,96));
@@ -63,5 +64,5 @@ int main(){
  assert(GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS)<=before+2);
  SelectObject(dc,old);DeleteObject(bmp);DeleteDC(dc);
  // Parent destruction clears all borrowed HWNDs before the C++ owner dies.
- DestroyWindow(h);assert(!header.hwnd()&&!header.button(0));
+ DestroyWindow(h);assert(!header.hwnd()&&!header.button(0)&&tracked_gui_count()==0);
 }

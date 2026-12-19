@@ -11,6 +11,10 @@ using GridIconPainter=void(*)(HDC,RECT,COLORREF,COLORREF) noexcept;
 struct GridCellVisual {COLORREF color=CLR_INVALID;bool show_icon=false;NoticeKind icon=NoticeKind::Info;GridIconPainter painter=nullptr;bool semantic_color=false;};
 using GridVisual=GridCellVisual(*)(void*,int,int) noexcept;
 bool grid_set_style(HWND,const GridStyle&) noexcept;
+// Freeze leading columns; the last column always remains scrollable. Narrow
+// viewports may temporarily reduce the active count without losing preference.
+bool grid_set_frozen_columns(HWND,int count) noexcept;
+int grid_frozen_columns(HWND) noexcept;
 bool grid_set_visual(HWND,GridVisual) noexcept;
 bool grid_fit_columns(HWND) noexcept;
 bool grid_copy_selection(HWND) noexcept;
@@ -51,11 +55,15 @@ bool grid_set_edit_spec(HWND grid,GridSpec spec,GridChoicePicker picker=nullptr)
 bool grid_begin_edit(HWND grid,int row,int column) noexcept;
 bool grid_end_edit(HWND grid,bool commit) noexcept;
 // Tree adapter: host supplies an indexed view of visible nodes, no HWND per node.
-struct GridTreeNode {int depth=0;bool branch=false,expanded=false;};
+struct GridTreeNode {int depth=0;bool branch=false,expanded=false;int check=-1;};
 using GridTreeInfo=GridTreeNode(*)(void* context,int row) noexcept;
 // Toggle returns new visible node count, or -1 to refuse. Host updates its model.
 using GridTreeToggle=int(*)(void* context,int row) noexcept;
 bool grid_set_tree(HWND grid,GridTreeInfo info,GridTreeToggle toggle) noexcept;
+// check: -1 hidden, 0 unchecked, 1 checked, 2 mixed. Independent of row selection.
+// The host owns the value; return true after accepting the requested state.
+using GridTreeCheck=bool(*)(void* context,int row,bool checked) noexcept;
+bool grid_set_tree_check(HWND grid,GridTreeCheck check) noexcept;
 // Convenience property editor: two columns, only value column is editable.
 HWND create_property_grid(HWND parent,int id,int rows,GridText text,GridEdit commit,void* context) noexcept;
 }

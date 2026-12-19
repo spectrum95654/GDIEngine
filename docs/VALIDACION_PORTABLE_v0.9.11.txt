@@ -1,0 +1,70 @@
+Internal ctest changing into directory: /tmp/gdi-0911-test
+Test project /tmp/gdi-0911-test
+      Start  1: gdi_engine_layout
+ 1/32 Test  #1: gdi_engine_layout .................   Passed    0.00 sec
+      Start  2: gdi_engine_history
+ 2/32 Test  #2: gdi_engine_history ................   Passed    0.00 sec
+      Start  3: gdi_engine_color
+ 3/32 Test  #3: gdi_engine_color ..................   Passed    0.01 sec
+      Start  4: gdi_engine_curve
+ 4/32 Test  #4: gdi_engine_curve ..................   Passed    0.00 sec
+      Start  5: gdi_engine_list
+ 5/32 Test  #5: gdi_engine_list ...................   Passed    0.00 sec
+      Start  6: gdi_engine_osd_position
+ 6/32 Test  #6: gdi_engine_osd_position ...........   Passed    0.00 sec
+      Start  7: gdi_engine_osd_model
+ 7/32 Test  #7: gdi_engine_osd_model ..............   Passed    0.00 sec
+      Start  8: gdi_engine_window_layout
+ 8/32 Test  #8: gdi_engine_window_layout ..........   Passed    0.00 sec
+      Start  9: gdi_engine_scroll_model
+ 9/32 Test  #9: gdi_engine_scroll_model ...........   Passed    0.00 sec
+      Start 10: gdi_engine_dropdown_model
+10/32 Test #10: gdi_engine_dropdown_model .........   Passed    0.00 sec
+      Start 11: gdi_engine_dialog_layout
+11/32 Test #11: gdi_engine_dialog_layout ..........   Passed    0.00 sec
+      Start 12: gdi_engine_action_model
+12/32 Test #12: gdi_engine_action_model ...........   Passed    0.00 sec
+      Start 13: gdi_engine_interaction_model
+13/32 Test #13: gdi_engine_interaction_model ......   Passed    0.00 sec
+      Start 14: gdi_engine_numeric_model
+14/32 Test #14: gdi_engine_numeric_model ..........   Passed    0.00 sec
+      Start 15: gdi_engine_grid_model
+15/32 Test #15: gdi_engine_grid_model .............   Passed    0.00 sec
+      Start 16: gdi_engine_advanced_model
+16/32 Test #16: gdi_engine_advanced_model .........   Passed    0.01 sec
+      Start 17: gdi_engine_progress_model
+17/32 Test #17: gdi_engine_progress_model .........   Passed    0.00 sec
+      Start 18: gdi_engine_extra_model
+18/32 Test #18: gdi_engine_extra_model ............   Passed    0.01 sec
+      Start 19: gdi_engine_active_card_layout
+19/32 Test #19: gdi_engine_active_card_layout .....   Passed    0.00 sec
+      Start 20: gdi_engine_stroke_model
+20/32 Test #20: gdi_engine_stroke_model ...........   Passed    0.00 sec
+      Start 21: gdi_engine_technical_geometry
+21/32 Test #21: gdi_engine_technical_geometry .....   Passed    0.00 sec
+      Start 22: gdi_engine_loading_model
+22/32 Test #22: gdi_engine_loading_model ..........   Passed    0.00 sec
+      Start 23: gdi_engine_palette_model
+23/32 Test #23: gdi_engine_palette_model ..........   Passed    0.00 sec
+      Start 24: gdi_engine_icon_cache
+24/32 Test #24: gdi_engine_icon_cache .............   Passed    0.00 sec
+      Start 25: gdi_engine_coverage_composition
+25/32 Test #25: gdi_engine_coverage_composition ...   Passed    0.01 sec
+      Start 26: gdi_engine_studio_model
+26/32 Test #26: gdi_engine_studio_model ...........   Passed    0.00 sec
+      Start 27: gdi_engine_chart_coverage
+27/32 Test #27: gdi_engine_chart_coverage .........   Passed    0.10 sec
+      Start 28: gdi_engine_studio_editing
+28/32 Test #28: gdi_engine_studio_editing .........   Passed    0.00 sec
+      Start 29: gdi_engine_advanced_render
+29/32 Test #29: gdi_engine_advanced_render ........   Passed    0.00 sec
+      Start 30: gdi_engine_module_graph
+30/32 Test #30: gdi_engine_module_graph ...........   Passed    0.01 sec
+      Start 31: gdi_engine_selection
+31/32 Test #31: gdi_engine_selection ..............   Passed    0.46 sec
+      Start 32: gdi_engine_repository_layout
+32/32 Test #32: gdi_engine_repository_layout ......   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 32
+
+Total Test time (real) =   0.67 sec

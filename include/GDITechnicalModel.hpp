@@ -27,6 +27,10 @@ constexpr bool valid_date(CalendarDate d) noexcept{return d.year>=1900&&d.year<=
 constexpr bool valid_time(ClockTime t) noexcept{return t.hour>=0&&t.hour<24&&t.minute>=0&&t.minute<60;}
 constexpr CalendarDate clamp_date(CalendarDate d) noexcept {d.year=std::clamp(d.year,1900,2100);d.month=std::clamp(d.month,1,12);d.day=std::clamp(d.day,1,days_in_month(d.year,d.month));return d;}
 constexpr int compare_date(CalendarDate a,CalendarDate b) noexcept {int x=a.year*10000+a.month*100+a.day,y=b.year*10000+b.month*100+b.day;return (x>y)-(x<y);}
+struct CalendarInterval {CalendarDate first{},last{};};
+constexpr CalendarInterval calendar_interval(CalendarDate a,CalendarDate b) noexcept {return compare_date(a,b)<=0?CalendarInterval{a,b}:CalendarInterval{b,a};}
+constexpr bool calendar_interval_contains(CalendarInterval r,CalendarDate d) noexcept {return valid_date(d)&&compare_date(r.first,d)<=0&&compare_date(d,r.last)<=0;}
+constexpr bool calendar_interval_equal(CalendarInterval a,CalendarInterval b) noexcept {return compare_date(a.first,b.first)==0&&compare_date(a.last,b.last)==0;}
 // Gregorian weekday, Monday = 0. Inputs used by the calendar are validated.
 constexpr int calendar_weekday(CalendarDate d) noexcept {if(!valid_date(d))return -1;constexpr int offset[]={0,3,2,5,0,3,5,1,4,6,2,4};int y=d.year-(d.month<3);return (y+y/4-y/100+y/400+offset[d.month-1]+d.day+6)%7;}
 inline CalendarDate calendar_shift_month(CalendarDate d,int amount) noexcept {d=clamp_date(d);int index=std::clamp((d.year-1900)*12+d.month-1+std::clamp(amount,-2412,2412),0,200*12+11);return clamp_date({1900+index/12,1+index%12,d.day});}

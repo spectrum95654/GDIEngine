@@ -44,3 +44,14 @@ void scatter_chart(HDC,RECT,unsigned,const Theme&,const TechnicalPoint*,std::siz
 // x = radians clockwise from east; y = magnitude. Invalid points break the line.
 void polar_chart(HDC,RECT,unsigned,const Theme&,const TechnicalPoint*,std::size_t,const TechnicalAxis&,COLORREF=CLR_INVALID) noexcept;
 }
+
+#include "GDIScientificModel.hpp"
+namespace gdi_engine {
+struct ScientificAxis {TechnicalAxis range;const wchar_t* label=nullptr;COLORREF color=CLR_INVALID;};
+struct ScientificSeries {const TechnicalPoint* points=nullptr;std::size_t count=0;unsigned axis=0;COLORREF color=CLR_INVALID;bool connected=true;ScientificGeometry* cache=nullptr;std::uint64_t revision=0;};
+struct ScientificArrow {ScientificVector vector;unsigned axis=0;COLORREF color=CLR_INVALID;};
+struct ScientificBand {double minimum=0,maximum=0;unsigned axis=0;COLORREF color=CLR_INVALID;};
+// Shared X, up to four independent Y axes. Bands drawn behind curves; arrows
+// use data-space endpoints. Cached geometry is optional and caller-owned.
+void scientific_chart(HDC,RECT,unsigned,const Theme&,HFONT,const ScientificAxis& x,const ScientificAxis* y,unsigned axes,const ScientificSeries* series,std::size_t count,const ScientificArrow* arrows=nullptr,std::size_t arrow_count=0,const ScientificBand* bands=nullptr,std::size_t band_count=0) noexcept;
+}

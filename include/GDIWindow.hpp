@@ -69,4 +69,10 @@ public:
 // No Snap Layout popup emulation; system menu/Alt+F4 remain Win32 functions.
 bool window_frame_message(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp,LRESULT& result) noexcept;
 void apply_window_frame(HWND hwnd,bool dark) noexcept;
+// Register an independent top-level GUI on its UI thread (idempotent).
+// The final registered window releases the thread's retained paint surfaces.
+// Header/frame users are registered automatically; other hosts may opt in.
+// Caller-owned IconWorkspace / ScientificGeometry caches remain caller-owned.
+bool track_gui_lifetime(HWND root) noexcept;
+unsigned tracked_gui_count() noexcept;
 }

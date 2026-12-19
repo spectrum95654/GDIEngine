@@ -26,3 +26,5 @@ Notas históricas, no especificación vigente de la API.
 - [VALIDACION_v0.6.0](VALIDACION_v0.6.0.md)
 - [VALIDACION_v0.6.1](VALIDACION_v0.6.1.md)
 - [VALIDACION_v0.7.0](VALIDACION_v0.7.0.md)
+
+- [README histórico v0.9.10](README_v0.9.10.md) (enlaces relativos a la raíz original).

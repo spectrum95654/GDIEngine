@@ -62,3 +62,24 @@ void polar_chart(HDC dc,RECT b,unsigned dpi,const Theme& t,const TechnicalPoint*
  SmoothStroke stroke(dc,b,dpi,ink==CLR_INVALID?t.accent:ink,{1.5,true});for(std::size_t i=0;i<n;++i){TechnicalPoint q;if(polar_position(p[i].x,p[i].y,radial,box,q))stroke.point({q.x,q.y});else stroke.gap();}
 }
 }
+
+namespace gdi_engine {
+void scientific_chart(HDC dc,RECT bounds,unsigned dpi,const Theme& t,HFONT font,const ScientificAxis& x,const ScientificAxis* y,unsigned axes,const ScientificSeries* series,std::size_t count,const ScientificArrow* arrows,std::size_t arrow_count,const ScientificBand* bands,std::size_t band_count) noexcept {
+ if(!ok(dc,bounds)||!x.range.valid()||!y||axes<1||axes>4||count>32||arrow_count>4096||band_count>64||(count&&!series)||(arrow_count&&!arrows)||(band_count&&!bands))return;
+ for(unsigned i=0;i<axes;++i)if(!y[i].range.valid())return;
+ DcState guard(dc);if(!guard)return;IntersectClipRect(dc,bounds.left,bounds.top,bounds.right,bounds.bottom);fill(dc,bounds,t.background);
+ int gutter=scale(43,dpi),bottom=scale(30,dpi);RECT b{bounds.left+gutter,bounds.top+scale(14,dpi),bounds.right-gutter*int(axes-1)-scale(4,dpi),bounds.bottom-bottom};if(b.right-b.left<8||b.bottom-b.top<8)return;
+ Box plot{int(b.left),int(b.top),int(b.right-b.left),int(b.bottom-b.top)};DrawContext c(dc,dpi,t);
+ auto ink=[&](COLORREF color){return color==CLR_INVALID?t.accent:color;};
+ for(std::size_t i=0;i<band_count;++i){const auto& band=bands[i];Box a;if(band.axis<axes&&scientific_band(y[band.axis].range,band.minimum,band.maximum,plot,a))fill(dc,{a.x,a.y,a.x+a.width,a.y+a.height},mix_color(t.background,ink(band.color),20));}
+ auto tick=[](const TechnicalAxis& a,double u){return a.scale==TechnicalScale::Logarithmic?std::exp(std::log(a.minimum)*(1-u)+std::log(a.maximum)*u):a.minimum*(1-u)+a.maximum*u;};
+ auto label=[&](RECT r,double v,COLORREF color){wchar_t buf[32]{};swprintf_s(buf,32,L"%.4g",v);c.text(r,buf,font,color,DT_CENTER|DT_SINGLELINE|DT_VCENTER|DT_NOPREFIX|DT_END_ELLIPSIS);};
+ for(int j=0;j<=4;++j){LONG px=b.left+(b.right-b.left-1)*j/4,py=b.bottom-1-(b.bottom-b.top-1)*j/4;line(dc,{px,b.top},{px,b.bottom},t.border);line(dc,{b.left,py},{b.right,py},t.border);label({px-gutter/2,b.bottom,px+gutter/2,b.bottom+scale(14,dpi)},tick(x.range,j/4.),t.text);
+  for(unsigned i=0;i<axes;++i){LONG l=i==0?bounds.left:b.right+gutter*int(i-1);label({l,py-scale(7,dpi),l+gutter,py+scale(7,dpi)},tick(y[i].range,j/4.),ink(y[i].color));}}
+ if(x.label)c.text({b.left,b.bottom+scale(14,dpi),b.right,bounds.bottom},x.label,font,t.text,DT_CENTER|DT_SINGLELINE|DT_VCENTER|DT_END_ELLIPSIS);
+ for(unsigned i=0;i<axes;++i){LONG l=i==0?bounds.left:b.right+gutter*int(i-1);if(y[i].label)c.text({l,bounds.top,l+gutter,b.top},y[i].label,font,ink(y[i].color),DT_CENTER|DT_SINGLELINE|DT_VCENTER|DT_END_ELLIPSIS);if(i)line(dc,{l,b.top},{l,b.bottom},ink(y[i].color));}
+ DcState clipped(dc);if(!clipped)return;IntersectClipRect(dc,b.left,b.top,b.right,b.bottom);
+ for(std::size_t i=0;i<count;++i){const auto& s=series[i];if(s.axis>=axes||!s.points||s.count>65536)continue;SmoothStroke stroke(dc,b,dpi,ink(s.color),{1.5,true});auto emit=[&](ScientificVertex v){if(!v.valid){stroke.gap();return;}if(s.connected)stroke.point({v.position.x,v.position.y});else stroke.dot({v.position.x,v.position.y});};if(s.cache&&s.cache->prepare(s.points,s.count,s.revision,x.range,y[s.axis].range,plot)){for(auto v:s.cache->vertices())emit(v);}else for(std::size_t j=0;j<s.count;++j){ScientificVertex v;v.valid=scatter_position(s.points[j],x.range,y[s.axis].range,plot,v.position);emit(v);}}
+ for(std::size_t i=0;i<arrow_count;++i){const auto& a=arrows[i];TechnicalPoint p,q;if(a.axis>=axes||!scatter_position(a.vector.from,x.range,y[a.axis].range,plot,p)||!scatter_position(a.vector.to,x.range,y[a.axis].range,plot,q))continue;double dx=q.x-p.x,dy=q.y-p.y,length=std::hypot(dx,dy);if(length<1)continue;double head=std::min(double(scale(8,dpi)),length*.4),ux=dx/length,uy=dy/length;SmoothStroke path(dc,b,dpi,ink(a.color),{1.5,true});path.point({p.x,p.y});path.point({q.x,q.y});path.gap();path.point({q.x-head*(ux+uy*.5),q.y-head*(uy-ux*.5)});path.point({q.x,q.y});path.point({q.x-head*(ux-uy*.5),q.y-head*(uy+ux*.5)});}
+}
+}

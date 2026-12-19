@@ -7,6 +7,15 @@
 #include <windowsx.h>
 namespace gdi_engine {
 namespace {
+thread_local unsigned gui_count=0;
+constexpr UINT_PTR gui_subclass_id=0x4744494c;
+LRESULT CALLBACK gui_lifetime_proc(HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR){
+ if(m!=WM_NCDESTROY)return DefSubclassProc(h,m,w,l);
+ RemoveWindowSubclass(h,gui_lifetime_proc,id);
+ const auto result=DefSubclassProc(h,m,w,l);
+ if(gui_count&&!--gui_count)release_paint_surfaces();
+ return result;
+}
 constexpr wchar_t header_class[]=L"GDIEngine.WindowHeader.052";
 struct Palette {COLORREF bg,paper,border,text,muted,hover,pressed,focus;};
 Palette palette(HWND header,bool dark) noexcept {
@@ -59,7 +68,7 @@ bool WindowHeader::create(HWND parent,const HeaderConfig& c) noexcept{
   if(tooltips_&&!set_gdi_engine_tooltip_theme(child,b.label,dark_)){destroy();return false;}
   EnableWindow(child,b.enabled);
  }
- relayout();ShowWindow(h,SW_SHOWNA);return true;
+ relayout();ShowWindow(h,SW_SHOWNA);if(GetAncestor(parent,GA_ROOT)==parent)track_gui_lifetime(parent);return true;
 }
 void WindowHeader::destroy() noexcept{
  if(hwnd_)DestroyWindow(hwnd_);
@@ -161,7 +170,7 @@ LRESULT CALLBACK WindowHeader::proc(HWND h,UINT m,WPARAM w,LPARAM l){
  case WM_LBUTTONDBLCLK:if(GetWindowLongPtrW(s->parent_,GWL_STYLE)&WS_MAXIMIZEBOX){PostMessageW(s->parent_,WM_SYSCOMMAND,IsZoomed(s->parent_)?SC_RESTORE:SC_MAXIMIZE,0);return 0;}break;
  case WM_RBUTTONUP:{POINT p{GET_X_LPARAM(l),GET_Y_LPARAM(l)};ClientToScreen(h,&p);auto parent=s->parent_;if(auto menu=GetSystemMenu(parent,FALSE)){auto cmd=TrackPopupMenu(menu,TPM_RETURNCMD|TPM_RIGHTBUTTON,p.x,p.y,0,parent,nullptr);if(cmd)PostMessageW(parent,WM_SYSCOMMAND,cmd,0);}return 0;}
 
- case WM_NCDESTROY:release_paint_surfaces();SetWindowLongPtrW(h,GWLP_USERDATA,0);s->hwnd_=nullptr;s->parent_=nullptr;s->hot_=nullptr;s->children_.fill(nullptr);s->count_=0;s->title_font_.reset();s->credits_font_.reset();s->status_text_.fill(0);break;
+ case WM_NCDESTROY:if(!gui_count)release_paint_surfaces();SetWindowLongPtrW(h,GWLP_USERDATA,0);s->hwnd_=nullptr;s->parent_=nullptr;s->hot_=nullptr;s->children_.fill(nullptr);s->count_=0;s->title_font_.reset();s->credits_font_.reset();s->status_text_.fill(0);break;
  }
  return DefWindowProcW(h,m,w,l);
 }
@@ -172,8 +181,15 @@ bool window_frame_message(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp,LRESULT& result
  if(msg==WM_NCHITTEST){result=frame_hit_code(hwnd,{GET_X_LPARAM(lp),GET_Y_LPARAM(lp)});return true;}
  return false;
 }
+bool track_gui_lifetime(HWND h) noexcept {
+ if(!h||GetWindowThreadProcessId(h,nullptr)!=GetCurrentThreadId()||GetAncestor(h,GA_ROOT)!=h||(GetWindowLongPtrW(h,GWL_STYLE)&WS_CHILD))return false;
+ DWORD_PTR data=0;if(GetWindowSubclass(h,gui_lifetime_proc,gui_subclass_id,&data))return true;
+ if(!SetWindowSubclass(h,gui_lifetime_proc,gui_subclass_id,0))return false;
+ ++gui_count;return true;
+}
+unsigned tracked_gui_count() noexcept{return gui_count;}
 void apply_window_frame(HWND h,bool dark) noexcept{
- if(!h)return;constexpr DWORD immersive=20,corner=33;BOOL mode=dark;DWORD round=2;
+ if(!h)return;track_gui_lifetime(h);constexpr DWORD immersive=20,corner=33;BOOL mode=dark;DWORD round=2;
  DwmSetWindowAttribute(h,immersive,&mode,sizeof(mode));DwmSetWindowAttribute(h,corner,&round,sizeof(round));
 }
 }
