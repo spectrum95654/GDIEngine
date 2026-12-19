@@ -187,7 +187,7 @@ LRESULT CALLBACK WindowHeader::proc(HWND h,UINT m,WPARAM w,LPARAM l){
  case WM_LBUTTONDBLCLK:if(GetWindowLongPtrW(s->parent_,GWL_STYLE)&WS_MAXIMIZEBOX){PostMessageW(s->parent_,WM_SYSCOMMAND,IsZoomed(s->parent_)?SC_RESTORE:SC_MAXIMIZE,0);return 0;}break;
  case WM_RBUTTONUP:{POINT p{GET_X_LPARAM(l),GET_Y_LPARAM(l)};ClientToScreen(h,&p);auto parent=s->parent_;if(auto menu=GetSystemMenu(parent,FALSE)){auto cmd=TrackPopupMenu(menu,TPM_RETURNCMD|TPM_RIGHTBUTTON,p.x,p.y,0,parent,nullptr);if(cmd)PostMessageW(parent,WM_SYSCOMMAND,cmd,0);}return 0;}
 
- case WM_NCDESTROY:if(!gui_count){release_paint_surfaces();shared_icon_workspace().clear();}SetWindowLongPtrW(h,GWLP_USERDATA,0);s->hwnd_=nullptr;s->parent_=nullptr;s->hot_=nullptr;s->children_.fill(nullptr);s->count_=0;s->title_font_.reset();s->credits_font_.reset();s->status_text_.fill(0);right_text_.fill(0);right_text_logical_width_=0;break;
+ case WM_NCDESTROY:if(!gui_count){release_paint_surfaces();shared_icon_workspace().clear();}SetWindowLongPtrW(h,GWLP_USERDATA,0);s->hwnd_=nullptr;s->parent_=nullptr;s->hot_=nullptr;s->children_.fill(nullptr);s->count_=0;s->title_font_.reset();s->credits_font_.reset();s->status_text_.fill(0);s->right_text_.fill(0);s->right_text_logical_width_=0;break;
  }
  return DefWindowProcW(h,m,w,l);
 }

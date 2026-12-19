@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 0.9.20
+- Corrige el acceso a los miembros de texto derecho en WM_NCDESTROY (MSVC C2228/C2597).
+- Elimina la advertencia C4457 en GlyphCanvas sin cambiar la rasterización.
+- Prueba nativa del ciclo destrucción/recreación del encabezado con texto derecho.
+
 ## 0.9.19
 - Iconos NightLight y Leaf con el trazo uniforme Basic existente.
 - Texto opcional a la derecha del encabezado, independiente del estado central.

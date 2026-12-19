@@ -48,7 +48,7 @@ public:
   else {if(!lease_.acquire(detail::raster_dib_slot(),h,side,side,detail::raster_dib_budget))return;surface=&lease_.surface();}
   if(!GdiFlush())return;
   dc=surface->dc();bits=surface->bits();stride=surface->width();
-  for(int y=0;y<side;++y)std::fill_n(bits+std::size_t(y)*stride,side,0u);
+  for(int row=0;row<side;++row)std::fill_n(bits+std::size_t(row)*stride,side,0u);
   saved=SaveDC(dc);if(!saved)return;
   SetMapMode(dc,MM_ANISOTROPIC);SetWindowExtEx(dc,grid*coordinate_scale,grid*coordinate_scale,nullptr);SetViewportExtEx(dc,side,side,nullptr);SetViewportOrgEx(dc,0,0,nullptr);
   LOGBRUSH lb{BS_SOLID,RGB(255,255,255),0};

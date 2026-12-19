@@ -66,5 +66,12 @@ int main(){
  assert(GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS)<=before+2);
  SelectObject(dc,old);DeleteObject(bmp);DeleteDC(dc);
  // Parent destruction clears all borrowed HWNDs before the C++ owner dies.
+ header.set_right_text(L"23:59",48);
  DestroyWindow(h);assert(!header.hwnd()&&!header.button(0)&&tracked_gui_count()==0);assert(shared_icon_workspace().coverage_bytes()==0&&shared_icon_workspace().composition_bytes()==0);
+ // Reuse the same C++ owner: WM_NCDESTROY must clear the optional right text.
+ h=CreateWindowW(wc.lpszClassName,L"Recreated",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,0,0,600,300,nullptr,nullptr,wc.hInstance,nullptr);assert(h);
+ assert(header.create(h,cfg));header.place(500,96);ValidateRect(header.hwnd(),nullptr);
+ header.set_right_text(L"23:59",48);assert(GetUpdateRect(header.hwnd(),nullptr,FALSE));
+ header.destroy();assert(!header.hwnd()&&!header.button(0));
+ DestroyWindow(h);assert(tracked_gui_count()==0);
 }
