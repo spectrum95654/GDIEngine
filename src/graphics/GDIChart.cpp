@@ -1,5 +1,6 @@
 #include "GDIChart.hpp"
 #include "GDIAdvancedModel.hpp"
+#include "GDICurveModel.hpp"
 #include "GDIResources.hpp"
 #include "GDIStroke.hpp"
 #include <cwchar>
@@ -11,7 +12,7 @@ void time_text(wchar_t (&s)[32],unsigned seconds,unsigned range){if(!seconds)wcs
 void temperature_chart(HDC dc,RECT rc,unsigned dpi,HFONT font,const Theme& theme,const TemperatureHistory& data,std::uint64_t now,StrokeStyle style)noexcept{
     if(!dc||!RectVisible(dc,&rc))return;DcState saved(dc);if(!saved)return;
     IntersectClipRect(dc,rc.left,rc.top,rc.right,rc.bottom);fill(dc,rc,theme.surface);
-    auto px=[dpi](int n){return scale(n,dpi);};int left=rc.left+px(40),right=rc.right-px(24),top=rc.top+px(35),bottom=rc.bottom-px(25);if(right<=left||bottom<=top)return;
+    auto px=[dpi](int n){return scale(n,dpi);};const auto plot=thermal_chart_layout(rc.left,rc.top,rc.right,rc.bottom,dpi);if(!plot.valid())return;const int left=plot.left,right=plot.right,top=plot.top,bottom=plot.bottom;
     const auto seconds=std::clamp(data.range,1u,3600u);const std::uint32_t span=seconds*1000u;const auto start=now>span?now-span:0;
     unsigned low=20,high=100;for(const auto& s:data.channels)for(auto i=s.first_at_or_after(start);i<s.size();++i){auto p=s.at(i);if(p.tick>now)break;if(p.value){low=std::min(low,p.value/10*10);high=std::max(high,(p.value+9)/10*10);}}
     auto y=[&](unsigned v){return bottom-MulDiv(static_cast<int>(v-low),bottom-top,static_cast<int>(high-low));};
@@ -20,8 +21,8 @@ void temperature_chart(HDC dc,RECT rc,unsigned dpi,HFONT font,const Theme& theme
     for(unsigned v=low;v<=high;v+=step){int yy=y(v);MoveToEx(dc,left,yy,nullptr);LineTo(dc,right,yy);swprintf_s(buf,64,L"%u\u00b0",v);label(dc,{rc.left,yy-px(9),left-px(4),yy+px(9)},buf,DT_RIGHT);}
     int divisions=10;for(int i=0;i<=10;++i){wchar_t t[32];time_text(t,seconds*(10-i)/10,seconds);SIZE size{};GetTextExtentPoint32W(dc,t,static_cast<int>(wcslen(t)),&size);if(size.cx+px(4)>(right-left)/10){divisions=5;break;}}
     for(int i=0;i<=divisions;++i){int xx=left+MulDiv(i,right-left,divisions);MoveToEx(dc,xx,top,nullptr);LineTo(dc,xx,bottom);wchar_t t[32];time_text(t,seconds*(divisions-i)/divisions,seconds);label(dc,{xx-px(32),bottom+px(2),xx+px(32),rc.bottom},t,DT_CENTER);}
-    constexpr const wchar_t* names[]={L"CPU",L"GPU",L"Sistema"};const COLORREF colors[]={thermal_curve_palette.cpu,GetRValue(theme.surface)<128?theme.accent:thermal_curve_palette.gpu,thermal_curve_palette.system};
-    for(int c=0;c<3;++c){const auto& s=data.channels[c];auto v=s.size()?s.at(s.size()-1):HistorySample{};if(v.value&&v.tick>=start&&v.tick<=now)swprintf_s(buf,64,L"%ls: %u \u00b0C",names[c],v.value);else swprintf_s(buf,64,L"%ls: —",names[c]);SetTextColor(dc,colors[c]);label(dc,{left+MulDiv(c,right-left,3),rc.top+px(3),left+MulDiv(c+1,right-left,3),top-px(4)},buf,DT_CENTER);
+    constexpr const wchar_t* names[]={L"CPU",L"GPU",L"Sistema"};const COLORREF colors[]={thermal_curve_palette.cpu,thermal_curve_palette.gpu,thermal_curve_palette.system};
+    for(int c=0;c<3;++c){const auto& s=data.channels[c];auto v=s.size()?s.at(s.size()-1):HistorySample{};if(v.value&&v.tick>=start&&v.tick<=now)swprintf_s(buf,64,L"%ls: %u \u00b0C",names[c],v.value);else swprintf_s(buf,64,L"%ls: —",names[c]);SetTextColor(dc,colors[c]);const auto cell=thermal_legend_cell(plot,rc.top,dpi,static_cast<unsigned>(c));label(dc,{cell.left,cell.top,cell.right,cell.bottom},buf,DT_CENTER);
         SmoothStroke stroke(dc,{left,top,right+1,bottom+1},dpi,colors[c],style);
         history_pixels(s,now,span,right-left,[&](int x,unsigned value){stroke.point({double(left+x),bottom-(double(value)-low)*(bottom-top)/(high-low)});},[&]{stroke.gap();});
     }

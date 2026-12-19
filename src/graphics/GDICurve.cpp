@@ -2,7 +2,7 @@
 #include "GDIStroke.hpp"
 #include <cwchar>
 namespace gdi_engine {
-CurvePlot thermal_plot(RECT r,unsigned dpi)noexcept{return {r.left+scale(48,dpi),r.top+scale(66,dpi),r.right-scale(20,dpi),r.bottom-scale(22,dpi)};}
+CurvePlot thermal_plot(RECT r,unsigned dpi)noexcept{return thermal_chart_layout(r.left,r.top,r.right,r.bottom,dpi);}
 void draw_thermal_curves(HDC dc,RECT rc,unsigned dpi,HFONT font,const Theme& theme,const ThermalCurve& cpu,const ThermalCurve& gpu,bool gpu_selected,unsigned mask,const std::array<CurveMarker,3>& markers,StrokeStyle active,StrokeStyle inactive)noexcept{
  if(!dc||!RectVisible(dc,&rc))return;DcState state(dc);if(!state)return;IntersectClipRect(dc,rc.left,rc.top,rc.right,rc.bottom);fill(dc,rc,theme.surface);auto p=thermal_plot(rc,dpi);if(!p.valid())return;auto px=[dpi](int n){return scale(n,dpi);};if(font)SelectObject(dc,font);SetBkMode(dc,TRANSPARENT);SetTextColor(dc,theme.muted);SelectObject(dc,GetStockObject(DC_PEN));SetDCPenColor(dc,theme.border);wchar_t text[96]{};
  for(unsigned v=0;v<=100;v+=25){int yy=p.y(v);MoveToEx(dc,p.left,yy,nullptr);LineTo(dc,p.right,yy);swprintf_s(text,96,L"%u%%",v);TextOutW(dc,rc.left+px(5),yy-px(8),text,lstrlenW(text));}
@@ -10,7 +10,16 @@ void draw_thermal_curves(HDC dc,RECT rc,unsigned dpi,HFONT font,const Theme& the
  auto coord=[&](unsigned t,unsigned v){return StrokePoint{p.left+(double(p.right)-p.left)*(std::clamp(t,30u,100u)-30)/70.0,p.bottom-(double(p.bottom)-p.top)*std::min(v,100u)/100.0};};
  auto curve=[&](const ThermalCurve& c,COLORREF col,bool selected){if(!c.valid())return;{SmoothStroke stroke(dc,rc,dpi,col,selected?active:inactive);for(std::size_t i=0;i<c.count;++i)stroke.point(coord(c.points[i].t,c.points[i].v));}if(selected){SmoothStroke dots(dc,rc,dpi,col,{8,active.antialias});for(std::size_t i=0;i<c.count;++i)dots.dot(coord(c.points[i].t,c.points[i].v));}};
  const COLORREF orange=(mask&1)?thermal_curve_palette.cpu:RGB(194,168,151),blue=(mask&2)?thermal_curve_palette.gpu:RGB(159,181,202);curve(gpu_selected?cpu:gpu,gpu_selected?orange:blue,false);curve(gpu_selected?gpu:cpu,gpu_selected?blue:orange,true);
- for(std::size_t i=0;i<markers.size();++i){const auto& m=markers[i];if(!m.label)continue;int lane=rc.top+px(static_cast<int>(i)*18);SetTextColor(dc,m.color);if(!m.temperature){swprintf_s(text,96,L"%.70ls: —",m.label);TextOutW(dc,rc.left+px(5),lane,text,lstrlenW(text));continue;}int xx=p.x(m.temperature);GdiOwner<HPEN> dash(CreatePen(PS_DOT,1,m.color));{DcState guard(dc);if(guard&&dash){SelectObject(dc,dash.get());MoveToEx(dc,xx,lane+px(15),nullptr);LineTo(dc,xx,p.bottom);}}swprintf_s(text,96,L"%.70ls %u°C",m.label,m.temperature);int left=std::clamp(xx-px(65),static_cast<int>(rc.left),std::max(static_cast<int>(rc.left),static_cast<int>(rc.right)-px(130)));RECT r{left,lane,left+px(130),lane+px(17)};DrawTextW(dc,text,-1,&r,DT_CENTER|DT_SINGLELINE|DT_NOPREFIX);if(m.accepted<=100||m.preview<=100){int y=p.y(m.accepted<=100?m.accepted:m.preview);{SmoothStroke dot(dc,rc,dpi,m.color,{10,active.antialias});dot.dot({double(xx),double(y)});}if(m.accepted>100){SmoothStroke inner(dc,rc,dpi,theme.surface,{7,active.antialias});inner.dot({double(xx),double(y)});}if(m.accepted<=100){swprintf_s(text,96,L"%u %%",m.accepted);TextOutW(dc,xx+px(54)>rc.right?xx-px(48):xx+px(9),y-px(8),text,lstrlenW(text));}}}
+ for(std::size_t i=0;i<markers.size();++i){
+  const auto& m=markers[i];if(!m.label)continue;SetTextColor(dc,m.color);
+  const auto cell=thermal_legend_cell(p,rc.top,dpi,static_cast<unsigned>(i));RECT label{cell.left,cell.top,cell.right,cell.bottom};
+  if(m.temperature)swprintf_s(text,96,L"%.70ls: %u °C",m.label,m.temperature);else swprintf_s(text,96,L"%.70ls: —",m.label);
+  DrawTextW(dc,text,-1,&label,DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX|DT_END_ELLIPSIS);
+  if(!m.temperature)continue;
+  const int xx=p.x(m.temperature);GdiOwner<HPEN> dash(CreatePen(PS_DOT,1,m.color));
+  {DcState guard(dc);if(guard&&dash){SelectObject(dc,dash.get());MoveToEx(dc,xx,p.top,nullptr);LineTo(dc,xx,p.bottom);}}
+  if(m.accepted<=100||m.preview<=100){int y=p.y(m.accepted<=100?m.accepted:m.preview);{SmoothStroke dot(dc,rc,dpi,m.color,{10,active.antialias});dot.dot({double(xx),double(y)});}if(m.accepted>100){SmoothStroke inner(dc,rc,dpi,theme.surface,{7,active.antialias});inner.dot({double(xx),double(y)});}if(m.accepted<=100){swprintf_s(text,96,L"%u %%",m.accepted);TextOutW(dc,xx+px(54)>rc.right?xx-px(48):xx+px(9),y-px(8),text,lstrlenW(text));}}
+ }
 }
 }
 

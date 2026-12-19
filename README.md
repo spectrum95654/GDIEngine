@@ -6,14 +6,14 @@ Por Abel Elias Ledo Amachi.
 
 GDIEngine permite construir interfaces compactas de configuración, administración de hardware, inventario y visualización de datos. Puede utilizarse directamente desde C++ sin GDIStudio, sin frameworks web y sin procesos auxiliares. GDIStudio es una herramienta de desarrollo opcional, no una dependencia de ejecución.
 
-Versión **0.9.16**.
+Versión **0.9.17**.
 
 ## Referencia para programadores
 
 | Recurso | Contenido |
 |---|---|
-| [Catálogo técnico HTML](docs/catalogo/GDIEngine_v0.9.16_catalogo.html) | 70 tipos del diseñador, 213 entradas de iconografía, 85 cabeceras raíz, esquemas, dimensiones, eventos, propiedades y módulos. Abrir localmente en el navegador. |
-| [Catálogo MHTML](docs/catalogo/GDIEngine_v0.9.16_catalogo.mhtml) | La misma referencia en un archivo web archivado, sin conexión. |
+| [Catálogo técnico HTML](docs/catalogo/GDIEngine_v0.9.17_catalogo.html) | 70 tipos del diseñador, 213 entradas de iconografía, 85 cabeceras raíz, esquemas, dimensiones, eventos, propiedades y módulos. Abrir localmente en el navegador. |
+| [Catálogo MHTML](docs/catalogo/GDIEngine_v0.9.17_catalogo.mhtml) | La misma referencia en un archivo web archivado, sin conexión. |
 | [Inventario JSON](docs/catalogo/inventario.json) | Datos estructurados para herramientas, editores y asistentes de programación. |
 | [API pública](include/) | Cabeceras C++ exactas; fuente normativa de la API. |
 | [Ejemplos](examples/) | Catálogos y demostraciones reales de los controles. |
@@ -146,3 +146,5 @@ Ejecutar `python tools/build_catalog.py` con Python 3 y un compilador C++17 disp
 ## Estructura
 
 `include/`: API pública (excepto auxiliares internos `detail/`); `src/core/`, `src/controls/`, `src/graphics/`, `src/desktop/`: implementación; `src/adapters/`: extensiones Predator y listas; `cmake/`: selección de módulos; `examples/`: demostraciones y Studio; `tests/`: pruebas; `docs/`: catálogo y auditorías; `tools/`: utilidades; `.github/workflows/`: CI.
+
+Desde v0.9.17, las curvas y el historial comparten `thermal_chart_layout` y `thermal_legend_cell` (48/35/24/25 DIP, izquierda/superior/derecha/inferior), con trazos de 2 DIP por defecto.

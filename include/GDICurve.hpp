@@ -6,7 +6,7 @@ namespace gdi_engine {
 struct CurveMarker {const wchar_t* label=nullptr;unsigned temperature=0,accepted=127,preview=127;COLORREF color=RGB(0,0,0);int preview_curve=-1;};
 CurvePlot thermal_plot(RECT bounds,unsigned dpi)noexcept;
 // Host owns samples, curves, selection, input capture, and invalidation. No sensor reads/writes.
-void draw_thermal_curves(HDC dc,RECT bounds,unsigned dpi,HFONT font,const Theme& theme,const ThermalCurve& cpu,const ThermalCurve& gpu,bool gpu_selected,unsigned enabled_mask,const std::array<CurveMarker,3>& markers,StrokeStyle active={3,true},StrokeStyle inactive={1,true})noexcept;
+void draw_thermal_curves(HDC dc,RECT bounds,unsigned dpi,HFONT font,const Theme& theme,const ThermalCurve& cpu,const ThermalCurve& gpu,bool gpu_selected,unsigned enabled_mask,const std::array<CurveMarker,3>& markers,StrokeStyle active={2,true},StrokeStyle inactive={2,true})noexcept;
 }
 namespace gdi_engine {
 // Two curves, owned by the control. Host receives WM_COMMAND with this notification

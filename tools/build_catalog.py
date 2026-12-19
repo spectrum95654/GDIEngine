@@ -26,7 +26,7 @@ for h,s in headers.items():
  code=re.sub(r'/\*.*?\*/|//[^\n]*','',s,flags=re.S)
  matches=re.findall(r'\b([A-Za-z_]\w*)\s*\([^;{}]*?\)\s*(?:const\s*)?(?:noexcept\s*)?(?:override\s*)?(?=;|\{)',code)
  for n in set(matches)-{'if','for','while','switch','return','catch','sizeof','static_assert','decltype','noexcept','constexpr','alignas'}:
-  if n.startswith(('create_','paint_','draw_','action_','predator_','set_','get_','read_','write_','grid_','list_','popup_','show_','layout_','attach_','style_','release_','compose_','calendar_','studio_','export_','load_','save_','track_','apply_','measure_','scale','invalidate_','theme_','progress_','tag_','dropdown_','range_','series_','scientific_','scatter_','polar_','temperature_','area_','bar_','sparkline','circular_','gauge_','radar_','heatmap_','stacked_','histogram_','chart_','log_','window_','multi_','rotary_','sync_','bind_','route_','clear_','is_','has_','valid_','select_','make_','begin_','end_','copy_','fill','rounded')):api_index.setdefault(n,[]).append(h)
+  if n.startswith(('create_','paint_','draw_','action_','predator_','set_','get_','read_','write_','grid_','list_','popup_','show_','layout_','attach_','style_','release_','compose_','calendar_','studio_','export_','load_','save_','track_','apply_','measure_','scale','invalidate_','theme_','progress_','tag_','dropdown_','range_','series_','scientific_','scatter_','polar_','temperature_','thermal_','area_','bar_','sparkline','circular_','gauge_','radar_','heatmap_','stacked_','histogram_','chart_','log_','window_','multi_','rotary_','sync_','bind_','route_','clear_','is_','has_','valid_','select_','make_','begin_','end_','copy_','fill','rounded')):api_index.setdefault(n,[]).append(h)
 # Exact header line snippets for each named API; no fabricated overloads.
 def snippets(api,hs):
  out=[]
@@ -59,7 +59,7 @@ extras=[
 ('Recursos y cachés','GDIResources.hpp; GDIEngine.hpp; GDIScientificModel.hpp','DibSurface; IconWorkspace; ScientificGeometry; release_paint_surfaces','DIB hasta 8192 por lado y 16 777 216 píxeles; cachés acotadas por rol','RAII; última ventana registrada libera superficies y caché compartida de iconos','core'),
 ('Accesibilidad / diagnóstico','GDIAccessibility.hpp; GDIDiagnostics.hpp','GDIAccessibility.hpp; GDIDiagnostics.hpp','Sin dimensiones propias','Proveedores y diagnósticos según cabeceras; sin polling propio','accessibility; diagnostics'),
 ('Proyectos de múltiples ventanas','GDIStudioMultiWindow.hpp','DesignWorkspace; save_design_workspace; load_design_workspace; export_multiwindow_project','Hasta 16 ventanas de 32 a 4096 DIP; coordenadas independientes','Modelo de diseño y exportación C++; eventos por ventana en EventsN.cpp','desarrollo / header-only'),
-('Históricos, trazo, layout','GDIHistory.hpp; GDIStroke.hpp; GDILayout.hpp; GDIFormLayout.hpp','temperature_chart; anchored_layout','RECT variable, escalado DIP a px','Muestreo y actualización del host','chart / core')]
+('Históricos, trazo, layout','GDIHistory.hpp; GDIStroke.hpp; GDILayout.hpp; GDIFormLayout.hpp; GDICurveModel.hpp; GDIChart.hpp','temperature_chart; thermal_chart_layout; thermal_legend_cell; anchored_layout','RECT variable, márgenes térmicos comunes 48/35/24/25 DIP, leyenda horizontal CPU/GPU/Sistema','Muestreo y actualización del host','chart / core')]
 # Illustrative controls, drawn only for docs. Not screenshots.
 def visual(n):
  svg=lambda x:f'<svg class="chart" viewBox="0 0 180 80" fill="none" stroke="var(--accent)" stroke-width="2">{x}</svg>'

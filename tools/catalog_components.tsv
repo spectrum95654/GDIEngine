@@ -25,7 +25,7 @@ ProgressVertical|GDIWidgets.hpp|create_progress|220×120 de muestra; tamaño var
 ProgressSegments|GDIWidgets.hpp|create_progress|220×32 de muestra; tamaño variable|PBM_*; no evento de usuario|ProgressOptions.segments; ejemplo de 8
 ColorPalette|GDIColorPalette.hpp|create_color_palette|220×32 de muestra; celdas definidas por estilo|WM_COMMAND / BN_CLICKED|Colores, selección, estilo y dimensiones
 Grid|GDIGrid.hpp; GDIProjectedGrid.hpp|create_grid; ProjectedGrid|220×104 de muestra; filas 28, encabezado 30 por defecto; anchos de columna configurables|WM_NOTIFY / GDI_ENGINE_GRID_SELECTION, GDI_ENGINE_GRID_SORT; GridEdit y GridPaste|Virtual, hasta 32 columnas, filtros/grupos mediante proyección, columnas congeladas, celdas editables
-CurveEditor|GDICurve.hpp|create_curve_editor; set_curve_editor_alternate; set_curve_editor_markers|220×120 de muestra; tamaño variable|WM_COMMAND / GDI_ENGINE_CURVE_CHANGED|Curvas térmicas, puntos, selección, vista alternativa y previsualización en vivo
+CurveEditor|GDICurve.hpp|create_curve_editor; set_curve_editor_alternate; set_curve_editor_markers; thermal_plot|220×120 de muestra; tamaño variable; márgenes comunes con historial: 48/35/24/25 DIP (izq./sup./der./inf.)|WM_COMMAND / GDI_ENGINE_CURVE_CHANGED|Curvas térmicas, puntos, selección, vista alternativa y previsualización en vivo
 AreaChart|GDIChart.hpp|area_chart|RECT del host; muestra 220×120|Sin evento propio; hit testing del host|Serie, mínimo/máximo, ChartViewport
 RingChart|GDIChart.hpp|circular_chart|RECT variable; muestra 220×120|Sin evento propio|ChartSlice, ring=true, hole=.65 por defecto
 PieChart|GDIChart.hpp|circular_chart|RECT variable; muestra 220×120|Sin evento propio|ChartSlice, ring=false

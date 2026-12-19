@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 0.9.17
+- Unifica el área de trazado y la leyenda de curvas térmicas e historial a través de `thermal_chart_layout` y `thermal_legend_cell`. Márgenes DIP izquierda 48, superior 35, derecha 24, inferior 25.
+- Leyenda horizontal, líneas de temperatura dentro de la cuadrícula, trazos de 2 DIP en ambas curvas por defecto; mantiene selección mediante puntos y conserva la composición SSE2/DIB/BitBlt.
+- Pruebas portátiles de geometría para cuatro DPI. Validación visual Win32 pendiente.
+
 ## 0.9.16
 - Adaptadores Win32, etiquetas con icono, switches de estado externo y selectores compactos; DIBSection reutilizable, BitBlt y pintores SSE2 existentes.
 - Editor térmico: vista alternativa de solo lectura y previsualización de marcadores en vivo.

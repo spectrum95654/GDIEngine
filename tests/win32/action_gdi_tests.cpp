@@ -37,6 +37,9 @@ int main(){
    if(style==ColorButtonStyle::Full)assert(GetPixel(dib.dc(),8,15)==color);else assert(GetPixel(dib.dc(),pt.x+pt.w/2,pt.y+pt.h/2)==color);
   }
  }
+ // Regression: owner-drawn host controls must also have unique IDs.
+ auto host_card=CreateWindowW(L"BUTTON",L"Hardware",WS_CHILD|BS_OWNERDRAW,0,0,1,1,h,reinterpret_cast<HMENU>(static_cast<INT_PTR>(171)),GetModuleHandleW(nullptr),nullptr);assert(host_card);
+ assert(!create_action_button(h,171,L"Duplicado"));auto reset=create_action_button(h,170,L"Restaurar");assert(reset&&GetDlgItem(h,171)==host_card&&GetDlgItem(h,170)==reset);DestroyWindow(reset);DestroyWindow(host_card);
  // The parent needs no draw handler to use the common factory.
  auto plain=create_action_button(h,100,L"Prueba");auto custom=create_action_button(h,101,L"Buscar",{Action::Accept,ActionRole::Secondary,true,true,Glyph::Search});assert(plain&&custom);assert((GetWindowLongPtrW(plain,GWL_STYLE)&BS_TYPEMASK)==BS_OWNERDRAW);assert(!create_action_button(h,100,L"Duplicado"));
  d.CtlType=ODT_BUTTON;d.hwndItem=plain;d.CtlID=100;d.itemState=0;assert(SendMessageW(h,WM_DRAWITEM,100,reinterpret_cast<LPARAM>(&d))==TRUE);d.hwndItem=custom;d.CtlID=101;assert(SendMessageW(h,WM_DRAWITEM,101,reinterpret_cast<LPARAM>(&d))==TRUE);ActionPresentation revised;revised.custom_glyph=Glyph::Search;revised.layout.position=ActionIconPosition::Top;revised.layout.icon_size=20;assert(set_action_presentation(custom,revised));assert(SendMessageW(h,WM_DRAWITEM,101,reinterpret_cast<LPARAM>(&d))==TRUE);// Six variants at logical sizes, real GDI paint path and shared scheduler lifecycle.
