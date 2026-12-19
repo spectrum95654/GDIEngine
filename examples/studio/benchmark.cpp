@@ -1,6 +1,7 @@
 #include "studio.hpp"
 #include "GDIUI.hpp"
 #include "GDIPredator.hpp"
+#include "GDIChart.hpp"
 #include <psapi.h>
 #include <iostream>
 #include <cstdint>
@@ -12,6 +13,9 @@ Sample sample(){Sample s;GdiFlush();FILETIME c{},e{},k{},u{};PROCESS_MEMORY_COUN
 template<class Work> void measure(std::ostream& out,bool& failed,const char* mode,unsigned dpi,int iterations,Work work){LARGE_INTEGER f{};if(!QueryPerformanceFrequency(&f)){failed=true;return;}auto a=sample();for(int i=0;i<iterations;++i)work(i);auto b=sample();if(!a.valid||!b.valid){out<<"Metric collection failed\n";failed=true;return;}out<<mode<<','<<dpi<<','<<iterations<<','<<1000.0*(b.time.QuadPart-a.time.QuadPart)/f.QuadPart<<','<<(b.cpu-a.cpu)/10000.0<<','<<a.working<<','<<b.working<<','<<a.private_bytes<<','<<b.private_bytes<<','<<a.gdi<<','<<b.gdi<<','<<a.user<<','<<b.user<<'\n';}
 }
 int studio::benchmark(std::ostream& out){bool failed=false;DibSurface target;if(!target.ensure(nullptr,512))return 1;auto dc=target.dc();out<<"mode,dpi,iterations,wall_ms,cpu_ms,ws_before,ws_after,private_before,private_after,gdi_before,gdi_after,user_before,user_after\n";for(unsigned dpi:{96u,144u,192u}){int size=scale(16,dpi);IconWorkspace cache;auto icons=[&](int i,IconWorkspace* c){for(int j=0;j<6;++j)draw(dc,28+j*60,30,size,static_cast<Glyph>(j),i%2?RGB(0,100,180):RGB(40,40,40),RGB(255,255,255),c);};measure(out,failed,"uncached",dpi,2000,[&](int i){icons(i,nullptr);});measure(out,failed,"cache_cold_and_warm",dpi,2000,[&](int i){icons(i,&cache);});cache.release_scratch();measure(out,failed,"cache_warm",dpi,2000,[&](int i){icons(i,&cache);});Theme theme;GdiOwner<HFONT> font(create_font(dpi));DrawContext canvas(dc,dpi,theme,&cache);auto frame=[&](int i){for(int j=0;j<8;++j)canvas.button({10,10+j*40,260,46+j*40},L"Control",font.get(),Glyph::Memory,{i%2!=0,false,false,false});};measure(out,failed,"full_repaint",dpi,1000,frame);measure(out,failed,"region_repaint",dpi,1000,[&](int i){DcState state(dc);if(state){IntersectClipRect(dc,10,90,260,126);frame(i);}});cache.clear();
+ // Actual advanced chart workload, full and dirty-region repaint. Same inputs
+ // in scalar/SSE2 builds; compare CSVs with the existing A/B option.
+ auto charts=[&](int i){auto t=i%2?dark_theme():light_theme();int samples[]={10,60,30,95,20,72,50,85};ChartSeriesView v{samples,nullptr,8,t.accent};ChartSlice slices[]={{40,t.accent},{30,t.muted},{30,t.border}};double radar[]={.4,.7,.9,.3,.8};area_chart(dc,{0,0,320,180},dpi,t,v,0,100);circular_chart(dc,{320,0,512,180},dpi,t,slices,3);gauge_chart(dc,{0,180,180,360},dpi,t,font.get(),68,0,100);radar_chart(dc,{180,180,360,360},dpi,t,radar,5);};charts(0);charts(1);measure(out,failed,"advanced_charts_full",dpi,100,charts);measure(out,failed,"advanced_charts_region",dpi,100,[&](int i){DcState state(dc);if(state){IntersectClipRect(dc,80,40,160,120);charts(i);}});release_paint_surfaces();
  // A realistic mixture of navigation and profile glyphs, at the original icon sizes.
  auto& shared=shared_icon_workspace();const auto saved_budget=shared.cache_budget();shared.clear();
  const auto specialized=[&](int i){const auto ink=i%2?RGB(0,100,180):RGB(40,40,40);const auto paper=RGB(255,255,255);
