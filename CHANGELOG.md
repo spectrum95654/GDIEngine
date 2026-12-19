@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 0.9.22
+- Muestra el host recreado antes de comprobar la región de actualización del encabezado.
+- Comprueba texto repetido, invalidación localizada del reloj y eliminación del texto. Sin cambios en el renderizador.
+- Validación nativa MSVC pendiente.
+
 ## 0.9.21
 - Sincroniza el catálogo básico de GDIStudio con NightLight y Leaf; conserva static_assert y el orden del enum.
 - Añade una prueba portable de correspondencia del catálogo con sus enumeraciones.

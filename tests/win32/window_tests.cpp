@@ -70,8 +70,26 @@ int main(){
  DestroyWindow(h);assert(!header.hwnd()&&!header.button(0)&&tracked_gui_count()==0);assert(shared_icon_workspace().coverage_bytes()==0&&shared_icon_workspace().composition_bytes()==0);
  // Reuse the same C++ owner: WM_NCDESTROY must clear the optional right text.
  h=CreateWindowW(wc.lpszClassName,L"Recreated",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,0,0,600,300,nullptr,nullptr,wc.hInstance,nullptr);assert(h);
- assert(header.create(h,cfg));header.place(500,96);ValidateRect(header.hwnd(),nullptr);
+ assert(header.create(h,cfg));header.place(500,96);
+ // Win32 does not guarantee a pending update region for a hidden window tree.
+ // Show the recreated host before testing invalidation, just as for other controls.
+ ShowWindow(h,SW_SHOWNOACTIVATE);assert(IsWindowVisible(header.hwnd()));
+ UpdateWindow(h);UpdateWindow(header.hwnd());
+ assert(ValidateRect(header.hwnd(),nullptr));
+ assert(!GetUpdateRect(header.hwnd(),nullptr,FALSE));
+ // The same text from the previous lifetime must be treated as new.
  header.set_right_text(L"23:59",48);assert(GetUpdateRect(header.hwnd(),nullptr,FALSE));
+ assert(ValidateRect(header.hwnd(),nullptr));
+ header.set_right_text(L"23:59",48);assert(!GetUpdateRect(header.hwnd(),nullptr,FALSE));
+ // Fixed-width clock updates must invalidate only the reserved text rectangle.
+ const int widths[]={header_button_width,header_button_width};
+ const auto clock=header_layout(500,96,widths,2,true,header_height,0,48).right_text;
+ assert(clock.width==48);
+ header.set_right_text(L"00:00",48);RECT dirty{};
+ assert(GetUpdateRect(header.hwnd(),&dirty,FALSE));
+ assert(dirty.left==clock.x&&dirty.top==clock.y&&dirty.right==clock.x+clock.width&&dirty.bottom==clock.y+clock.height);
+ assert(ValidateRect(header.hwnd(),nullptr));
+ header.set_right_text(nullptr);assert(GetUpdateRect(header.hwnd(),nullptr,FALSE));
  header.destroy();assert(!header.hwnd()&&!header.button(0));
  DestroyWindow(h);assert(tracked_gui_count()==0);
 }
