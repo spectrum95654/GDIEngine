@@ -1,4 +1,4 @@
-# GDIEngine v0.9.2 — motor gráfico nativo
+# GDIEngine v0.9.3 — motor gráfico nativo
 
 **By Abel Elias Ledo Amachi** · C++17 · Windows x64 (MSVC) · Win32/GDI + GlyphCanvas · biblioteca estática.
 
@@ -296,3 +296,8 @@ Compilación portátil: `cmake -S . -B build-portable -DGDI_ENGINE_PORTABLE_TEST
 - Controles personalizados y páginas de Studio que aún pintaban directamente pasan por el doble búfer regional. Se mantienen `WM_PRINTCLIENT` y los pintores directos para composición en un HDC externo.
 - Raster de controles suaves y trazos alfa comparten la infraestructura. SSE2 de GlyphCanvas permanece intacto; no se vectoriza a la fuerza el muestreo multicolor ni se sustituye `AlphaBlend` por una copia opaca.
 - Límites, excepciones, liberación y validación: [ACTUALIZACION_v0.9.2.md](docs/ACTUALIZACION_v0.9.2.md).
+
+## v0.9.3 — Ciclo de vida DIB
+
+- Liberación diferida de superficies activas, descarte ante fallo de RestoreDC y auditoría estricta de recursos por fase.
+- [Diagnóstico y validación](docs/ACTUALIZACION_v0.9.3.md).

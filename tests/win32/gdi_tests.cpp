@@ -10,6 +10,7 @@
 #include "GDIUI.hpp"
 #include "GDIResources.hpp"
 #include <cassert>
+#include <cstdio>
 #include <type_traits>
 using namespace gdi_engine;
 namespace {
@@ -17,6 +18,19 @@ struct StudioLikeState { GdiOwner<HFONT> font; };
 struct StudioLikePage { StudioLikeState state{}; };
 static_assert(std::is_nothrow_default_constructible_v<GdiOwner<HFONT>>);
 static_assert(!std::is_convertible_v<HFONT, GdiOwner<HFONT>>);
+DWORD gdi_count() noexcept {GdiFlush();return GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS);}
+void expect_gdi(const char* phase,DWORD expected) {
+    const auto actual=gdi_count();
+    std::fprintf(stderr,"GDI [%s]: expected=%lu actual=%lu delta=%ld\n",phase,static_cast<unsigned long>(expected),static_cast<unsigned long>(actual),static_cast<long>(actual)-static_cast<long>(expected));
+    assert(actual==expected);
+}
+void trim_and_check(detail::PaintDibSlot& slot) {
+    const auto dc=slot.surface.dc();assert(dc);
+    const auto bitmap=GetCurrentObject(dc,OBJ_BITMAP);assert(bitmap);
+    release_paint_surfaces();GdiFlush();
+    assert(!slot.surface.dc()&&!slot.surface.bits()&&slot.surface.bytes()==0&&!slot.busy&&!slot.trim_pending);
+    assert(GetObjectType(dc)==0&&GetObjectType(bitmap)==0);
+}
 }
 int main(){
     StudioLikePage page{};assert(!page.state.font);
@@ -148,30 +162,65 @@ int main(){
     {DcState guard(dc);assert(guard);IntersectClipRect(dc,200,150,220,170);
      paint_frame(host,dc,[&](HDC dst){RECT clip{};assert(GetClipBox(dst,&clip)!=ERROR);assert(clip.left==200&&clip.top==150&&clip.right==220&&clip.bottom==170);fill(dst,{200,150,220,170},RGB(9,10,11));});}
     GdiFlush();assert(GetPixel(dc,210,160)==RGB(9,10,11)&&GetPixel(dc,199,149)==RGB(1,2,3));
-    // Reuse across smaller regions, reentrant painting and bounded resources.
-    release_paint_surfaces();GdiFlush();
-    const auto clean=GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS);
-    HDC reused=nullptr;
-    paint_region(dc,{0,0,100,80},[&](HDC dst){reused=dst;assert(dst!=dc);fill(dst,{0,0,100,80},RGB(20,40,60));});
-    const auto warm=GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS);
-    assert(warm==clean+2&&detail::frame_dib_slot().surface.bytes()<=detail::frame_dib_budget);
-    for(int i=0;i<100;++i)paint_region(dc,{20,30,60,50},[&](HDC dst){
-        assert(dst==reused);fill(dst,{20,30,60,50},RGB(40,60,80));
-        paint_region(dst,{25,35,30,40},[&](HDC nested){assert(nested!=dst);fill(nested,{25,35,30,40},RGB(9,8,7));});
-    });
-    GdiFlush();assert(GetPixel(dc,26,36)==RGB(9,8,7)&&GetPixel(dc,21,31)==RGB(40,60,80)&&GetPixel(dc,10,10)==RGB(20,40,60));
-    assert(GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS)==warm);
-    // Disjoint destination clip: preserve the gap between its rectangles.
-    fill(dc,{0,0,100,80},RGB(1,2,3));
-    {DcState guard(dc);assert(guard);GdiOwner<HRGN> a(CreateRectRgn(4,4,12,12)),b(CreateRectRgn(30,30,40,40));
-     assert(a&&b);assert(CombineRgn(a.get(),a.get(),b.get(),RGN_OR)==COMPLEXREGION);SelectClipRgn(dc,a.get());
-     paint_region(dc,{0,0,100,80},[](HDC dst){fill(dst,{0,0,100,80},RGB(8,9,10));});}
-    GdiFlush();assert(GetPixel(dc,5,5)==RGB(8,9,10)&&GetPixel(dc,35,35)==RGB(8,9,10)&&GetPixel(dc,20,20)==RGB(1,2,3));
+    // Each scenario owns its destination DC. Compare exact process counts
+    // after destroying the destination as well as the engine-owned surfaces.
+    release_paint_surfaces();const auto clean=gdi_count();
+    {
+        DibSurface target;assert(target.ensure_rect(nullptr,100,80));auto dst=target.dc();
+        const auto start=gdi_count();HDC reused=nullptr;
+        paint_region(dst,{0,0,100,80},[&](HDC out){reused=out;assert(out!=dst);fill(out,{0,0,100,80},RGB(20,40,60));});
+        expect_gdi("frame warm",start+2);assert(detail::frame_dib_slot().surface.bytes()<=detail::frame_dib_budget);
+        for(int i=0;i<100;++i)paint_region(dst,{20,30,60,50},[&](HDC out){
+            assert(out==reused);fill(out,{20,30,60,50},RGB(40,60,80));
+            paint_region(out,{25,35,30,40},[&](HDC nested){assert(nested!=out);fill(nested,{25,35,30,40},RGB(9,8,7));});
+        });
+        GdiFlush();assert(GetPixel(dst,26,36)==RGB(9,8,7)&&GetPixel(dst,21,31)==RGB(40,60,80)&&GetPixel(dst,10,10)==RGB(20,40,60));
+        expect_gdi("100 nested frames",start+2);
+        trim_and_check(detail::frame_dib_slot());expect_gdi("frame trim",start);
+    }
+    expect_gdi("frame target destroyed",clean);
+    // Disjoint clip: Win32 can keep internal region state in a live DC.
+    // Check the application clip, engine handles, and whole DC lifetime.
+    {
+        DibSurface target;assert(target.ensure_rect(nullptr,100,80));auto dst=target.dc();
+        fill(dst,{0,0,100,80},RGB(1,2,3));const auto start=gdi_count();
+        auto clip_paint=[&]{DcState guard(dst);assert(guard);GdiOwner<HRGN> a(CreateRectRgn(4,4,12,12)),b(CreateRectRgn(30,30,40,40));
+         assert(a&&b);assert(CombineRgn(a.get(),a.get(),b.get(),RGN_OR)==COMPLEXREGION);assert(SelectClipRgn(dst,a.get())==COMPLEXREGION);
+         paint_region(dst,{0,0,100,80},[](HDC out){fill(out,{0,0,100,80},RGB(8,9,10));});};
+        clip_paint();clip_paint();const auto warm=gdi_count();
+        for(int i=0;i<100;++i)clip_paint();
+        expect_gdi("100 complex clip paints",warm);
+        GdiFlush();assert(GetPixel(dst,5,5)==RGB(8,9,10)&&GetPixel(dst,35,35)==RGB(8,9,10)&&GetPixel(dst,20,20)==RGB(1,2,3));
+        {GdiOwner<HRGN> clip(CreateRectRgn(0,0,0,0));assert(clip);assert(GetClipRgn(dst,clip.get())==0);}
+        trim_and_check(detail::frame_dib_slot());
+        std::fprintf(stderr,"GDI [live clip target]: before=%lu after=%lu\n",static_cast<unsigned long>(start),static_cast<unsigned long>(gdi_count()));
+    }
+    expect_gdi("complex clip target destroyed",clean);
     // A wider reused DIB must not change a smaller raster's row stride.
-    assert(smooth_controls::raster(dc,0,0,80,30,[](double,double){return RGB(9,10,11);}));
-    assert(smooth_controls::raster(dc,30,40,9,7,[](double,double y){return y<3?RGB(19,20,21):RGB(29,30,31);}));
-    GdiFlush();assert(GetPixel(dc,31,41)==RGB(19,20,21)&&GetPixel(dc,31,45)==RGB(29,30,31));
-    release_paint_surfaces();GdiFlush();assert(GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS)==clean);
+    {
+        DibSurface target;assert(target.ensure_rect(nullptr,100,80));auto dst=target.dc();const auto start=gdi_count();
+        assert(smooth_controls::raster(dst,0,0,80,30,[](double,double){return RGB(9,10,11);}));
+        const auto raster=detail::raster_dib_slot().surface.dc();expect_gdi("raster warm",start+2);
+        for(int i=0;i<100;++i)assert(smooth_controls::raster(dst,30,40,9,7,[](double,double y){return y<3?RGB(19,20,21):RGB(29,30,31);}));
+        GdiFlush();assert(GetPixel(dst,31,41)==RGB(19,20,21)&&GetPixel(dst,31,45)==RGB(29,30,31));
+        assert(detail::raster_dib_slot().surface.dc()==raster);expect_gdi("100 raster paints",start+2);
+        trim_and_check(detail::raster_dib_slot());expect_gdi("raster trim",start);
+    }
+    expect_gdi("raster target destroyed",clean);
+    // Trim during painting is deferred, never dropped or performed on a live HDC.
+    {
+        DibSurface target;assert(target.ensure_rect(nullptr,100,80));auto dst=target.dc();const auto start=gdi_count();
+        for(auto* slot:{&detail::frame_dib_slot(),&detail::raster_dib_slot(),&detail::stroke_dib_slot()}){
+            HDC leased=nullptr;HGDIOBJ bitmap=nullptr;
+            {detail::PaintDibLease lease;assert(lease.acquire(*slot,dst,30,20,detail::raster_dib_budget));
+             leased=lease.surface().dc();bitmap=GetCurrentObject(leased,OBJ_BITMAP);assert(bitmap);
+             release_paint_surfaces();assert(slot->busy&&slot->trim_pending&&GetObjectType(leased)==OBJ_MEMDC);}
+            GdiFlush();assert(!slot->surface.dc()&&!slot->busy&&!slot->trim_pending);
+            assert(GetObjectType(leased)==0&&GetObjectType(bitmap)==0);expect_gdi("deferred trim",start);
+        }
+        release_paint_surfaces();expect_gdi("idempotent trim",start);
+    }
+    expect_gdi("all scratch targets destroyed",clean);
     DestroyWindow(host);
     SelectObject(dc,old);DeleteObject(f);DeleteObject(bm);DeleteDC(dc);
 }

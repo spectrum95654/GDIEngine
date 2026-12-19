@@ -67,7 +67,14 @@ public:
 namespace detail {
 // One bounded scratch surface per role and UI thread, not per HWND. A nested
 // paint gets a transient surface rather than overwriting its caller's pixels.
-struct PaintDibSlot {DibSurface surface;bool busy=false;};
+struct PaintDibSlot {
+    DibSurface surface;bool busy=false,trim_pending=false;
+    void trim() noexcept {
+        if(busy)trim_pending=true;
+        else {surface.reset();trim_pending=false;}
+    }
+    void relinquish() noexcept {busy=false;if(trim_pending)trim();}
+};
 inline PaintDibSlot& frame_dib_slot() noexcept {thread_local PaintDibSlot slot;return slot;}
 inline PaintDibSlot& raster_dib_slot() noexcept {thread_local PaintDibSlot slot;return slot;}
 inline PaintDibSlot& stroke_dib_slot() noexcept {thread_local PaintDibSlot slot;return slot;}
@@ -78,7 +85,7 @@ class PaintDibLease {
     DibSurface local_; PaintDibSlot* slot_{}; DibSurface* surface_{};
 public:
     PaintDibLease() noexcept=default;
-    ~PaintDibLease(){if(slot_)slot_->busy=false;}
+    ~PaintDibLease(){if(slot_)slot_->relinquish();}
     PaintDibLease(const PaintDibLease&)=delete;PaintDibLease& operator=(const PaintDibLease&)=delete;
     bool acquire(PaintDibSlot& slot,HDC dc,int w,int h,std::size_t budget) noexcept {
         if(surface_||w<=0||h<=0||w>4096||h>4096||static_cast<long long>(w)*h>4194304)return false;
@@ -90,19 +97,20 @@ public:
             const int ch=slot.surface.height()>h?slot.surface.height():h;
             const bool fits=static_cast<std::size_t>(cw)*ch*4<=budget;
             if(slot.surface.ensure_rect_capacity(dc,fits?cw:w,fits?ch:h)){surface_=&slot.surface;return true;}
-            slot.busy=false;slot_=nullptr;
+            slot.relinquish();slot_=nullptr;
         }
         if(!local_.ensure_rect(dc,w,h))return false;
         surface_=&local_;return true;
     }
     DibSurface& surface()const noexcept{return *surface_;}
+    void discard_on_release() noexcept {if(slot_)slot_->trim();}
 };
 }
 // Optional explicit trim for a resident app after its GUI is destroyed.
-// Never release a surface in use by a synchronous/reentrant paint.
+// Active surfaces are released when their outer lease ends.
 inline void release_paint_surfaces() noexcept {
     for(auto* slot:{&detail::frame_dib_slot(),&detail::raster_dib_slot(),&detail::stroke_dib_slot()})
-        if(!slot->busy)slot->surface.reset();
+        slot->trim();
 }
 // Compose the dirty bounding box, preserving logical client coordinates and
 // destination clipping. Oversized paints use transient DIBs within the old
@@ -120,11 +128,12 @@ template<class Painter> void paint_region(HDC dc,RECT r,Painter painter) noexcep
     if(!SetViewportOrgEx(mem,-dirty.left,-dirty.top,nullptr)||
        IntersectClipRect(mem,dirty.left,dirty.top,dirty.right,dirty.bottom)==ERROR||
        !BitBlt(mem,dirty.left,dirty.top,w,h,dc,dirty.left,dirty.top,SRCCOPY)){
-        RestoreDC(mem,saved);painter(dc);return;
+        if(!RestoreDC(mem,saved))lease.discard_on_release();
+        painter(dc);return;
     }
     painter(mem);
     const auto transferred=BitBlt(dc,dirty.left,dirty.top,w,h,mem,dirty.left,dirty.top,SRCCOPY);
-    RestoreDC(mem,saved);
+    if(!RestoreDC(mem,saved))lease.discard_on_release();
     if(!transferred)painter(dc);
 }
 template<class Painter> void paint_frame(HWND h,HDC dc,Painter painter) noexcept {
