@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 0.9.23
+- Formatea el código de src, include y examples con clang-format (.clang-format). Sin cambios de lógica.
+- Las herramientas de catálogo y la prueba de iconos toleran el nuevo formato.
+- Unifica la versión en CMake, recursos, Studio y proyecto generado.
+- Validación nativa MSVC pendiente.
+
 ## 0.9.22
 - Muestra el host recreado antes de comprobar la región de actualización del encabezado.
 - Comprueba texto repetido, invalidación localizada del reloj y eliminación del texto. Sin cambios en el renderizador.

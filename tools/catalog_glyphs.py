@@ -41,9 +41,9 @@ template<class F> void cached_geometry(HDC,int x,int y,int size,Key k,COLORREF,C
 '''
 for k,p in families[:3]:mock+='enum class '+k+'{'+','.join(items[k])+',Count};\n'
 s=read('src/core/GDIEngine.cpp');mock+=pp_all(s[s.index('namespace {'):s.index('bool blit_mask')])+'}\n'
-s=read('src/adapters/list/GDIList.cpp');a=s.index(' auto p=[]');b=s.index('\n };\n // White',a);mock+='void list_geometry(GlyphCanvas& c,ListGlyph icon){'+pp_all(s[a:b])+'}\n'
+s=read('src/adapters/list/GDIList.cpp');a=re.search(r'auto\s+p\s*=\s*\[\]',s).start();b=a+re.search(r'\n\s*\};\s*//\s*White',s[a:]).start();mock+='void list_geometry(GlyphCanvas& c,ListGlyph icon){'+pp_all(s[a:b])+'}\n'
 s=read('src/adapters/predator/PredatorGeometry.hpp');a=s.index('using action_geometry::ActionIcon');mock+='namespace predator_style {using detail::cached_geometry;using detail::IconFamily;constexpr COLORREF fg=1,bg=0;\n'+s[a:]
-s=read('src/adapters/predator/GDIPredator.cpp');a=s.index(' switch(glyph)',s.index('void draw_predator'));mock+='namespace ps=predator_style;\nvoid predator_geometry_doc(HDC dc,int cx,int cy,int size,PredatorGlyph glyph,COLORREF ink,COLORREF paper,unsigned battery_percent){'+pp_all(s[a:])
+s=read('src/adapters/predator/GDIPredator.cpp');d=re.search(r'void\s+draw_predator',s).start();a=d+re.search(r'switch\s*\(\s*glyph\s*\)',s[d:]).start();mock+='namespace ps=predator_style;\nvoid predator_geometry_doc(HDC dc,int cx,int cy,int size,PredatorGlyph glyph,COLORREF ink,COLORREF paper,unsigned battery_percent){'+pp_all(s[a:])
 # main outside namespace gdi_engine
 mock+='\nint main(){using namespace gdi_engine;for(int size:{16,24,48}){\n'
 for family, names in items.items():

@@ -1,5 +1,5 @@
 {
-  "version": "0.9.22",
+  "version": "0.9.23",
   "components": [
     {
       "id": 0,
@@ -23,10 +23,9 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDIAction.hpp:23  HWND create_action_button(HWND parent,int id,const wchar_t* text,ActionPresentation presentation={Action::Accept,ActionRole::Secondary,false,true}) noexcept;",
-        "GDINativeHost.hpp:99  control=create_action_button(parent,id,text);if(control){auto native_style=GetWindowLongPtrW(control,GWL_STYLE);native_style|=style&WS_CLIPSIBLINGS;if(!(style&WS_TABSTOP))native_style&=~static_cast<LONG_PTR>(WS_TABSTOP);SetWindowLongPtrW(control,GWL_STYLE,native_style);}}",
-        "GDIAction.hpp:22  bool set_action_presentation(HWND, const ActionPresentation&) noexcept;",
-        "GDINativeHost.hpp:54  inline void paint_host_choice(const DRAWITEMSTRUCT& d,bool selected,const wchar_t* text,ActionIconPainter painter=nullptr,COLORREF ink=CLR_INVALID,int radius=3,int icon_size=18) noexcept {"
+        "GDINativeHost.hpp:260  control = create_action_button(parent, id, text);",
+        "GDIAction.hpp:39  bool set_action_presentation(HWND, const ActionPresentation &) noexcept;",
+        "GDINativeHost.hpp:101  inline void paint_host_choice(const DRAWITEMSTRUCT &d, bool selected, const wchar_t *text, ActionIconPainter painter = nullptr, COLORREF ink = CLR_INVALID, int radius = 3, int icon_size = 18) noexcept {"
       ]
     },
     {
@@ -50,8 +49,8 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDIControls.hpp:12  HWND create_toggle(HWND parent,int id,const wchar_t* label,bool checked=false);",
-        "GDINativeHost.hpp:47  inline void paint_host_toggle(const DRAWITEMSTRUCT& d,bool on,bool known=true) noexcept {"
+        "GDIControls.hpp:13  HWND create_toggle(HWND parent, int id, const wchar_t *label, bool checked = false);",
+        "GDINativeHost.hpp:86  inline void paint_host_toggle(const DRAWITEMSTRUCT &d, bool on, bool known = true) noexcept {"
       ]
     },
     {
@@ -72,7 +71,7 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDIControls.hpp:13  HWND create_slider(HWND parent,int id,int low,int high,int value);"
+        "GDIControls.hpp:14  HWND create_slider(HWND parent, int id, int low, int high, int value);"
       ]
     },
     {
@@ -93,8 +92,8 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDIInput.hpp:14  HWND create_input(HWND parent,int id,const wchar_t* text,bool numeric=false) noexcept;",
-        "GDIInput.hpp:16  HWND create_input(HWND parent,int id,const wchar_t* text,bool numeric,InputAlignment alignment) noexcept;"
+        "GDIInput.hpp:16  HWND create_input(HWND parent, int id, const wchar_t *text, bool numeric = false) noexcept;",
+        "GDIInput.hpp:18  HWND create_input(HWND parent, int id, const wchar_t *text, bool numeric, InputAlignment alignment) noexcept;"
       ]
     },
     {
@@ -115,8 +114,8 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDIWidgets.hpp:10  HWND create_progress(HWND parent,int id,int minimum,int maximum,int value) noexcept;",
-        "GDIWidgets.hpp:11  HWND create_progress(HWND parent,int id,int minimum,int maximum,int value,const ProgressOptions& options) noexcept;"
+        "GDIWidgets.hpp:12  HWND create_progress(HWND parent, int id, int minimum, int maximum, int value) noexcept;",
+        "GDIWidgets.hpp:13  HWND create_progress(HWND parent, int id, int minimum, int maximum, int value, const ProgressOptions &options) noexcept;"
       ]
     },
     {
@@ -141,8 +140,8 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDINativeHost.hpp:83  inline bool attach_painted_label(HWND h,LabelPresentation presentation={}) noexcept {",
-        "GDINativeHost.hpp:25  inline bool set_native_text(HWND h,const wchar_t* text) noexcept {"
+        "GDINativeHost.hpp:214  inline bool attach_painted_label(HWND h, LabelPresentation presentation = {}) noexcept {",
+        "GDINativeHost.hpp:35  inline bool set_native_text(HWND h, const wchar_t *text) noexcept {"
       ]
     },
     {
@@ -163,7 +162,7 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDIControls.hpp:54  HWND create_segmented(HWND parent,int id,const wchar_t* const* labels,int count,int selected=0) noexcept;"
+        "GDIControls.hpp:66  HWND create_segmented(HWND parent, int id, const wchar_t *const *labels, int count, int selected = 0) noexcept;"
       ]
     },
     {
@@ -184,7 +183,7 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDIWidgets.hpp:7  HWND create_radio(HWND parent,int id,const wchar_t* label,bool first=false,bool checked=false) noexcept;"
+        "GDIWidgets.hpp:8  HWND create_radio(HWND parent, int id, const wchar_t *label, bool first = false, bool checked = false) noexcept;"
       ]
     },
     {
@@ -207,8 +206,8 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDIControls.hpp:14  HWND create_dropdown(HWND parent,int id,const wchar_t* const* items,int count,int selected);",
-        "GDIControls.hpp:16  HWND create_dropdown(HWND parent,int id,const wchar_t* const* items,int count,int selected,const Theme& theme);"
+        "GDIControls.hpp:15  HWND create_dropdown(HWND parent, int id, const wchar_t *const *items, int count, int selected);",
+        "GDIControls.hpp:17  HWND create_dropdown(HWND parent, int id, const wchar_t *const *items, int count, int selected, const Theme &theme);"
       ]
     },
     {
@@ -229,7 +228,7 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDIControls.hpp:51  HWND create_range_slider(HWND parent,int id,const RangeValues& values) noexcept;"
+        "GDIControls.hpp:63  HWND create_range_slider(HWND parent, int id, const RangeValues &values) noexcept;"
       ]
     },
     {
@@ -250,7 +249,7 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDIControls.hpp:72  HWND create_navigation(HWND parent,int id,const wchar_t* const* labels,int count,int selected=0) noexcept;"
+        "GDIControls.hpp:94  HWND create_navigation(HWND parent, int id, const wchar_t *const *labels, int count, int selected = 0) noexcept;"
       ]
     },
     {
@@ -271,7 +270,7 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDIPopup.hpp:46  HWND create_multi_dropdown(HWND parent,int id,const wchar_t* const* labels,int count) noexcept;"
+        "GDIPopup.hpp:59  HWND create_multi_dropdown(HWND parent, int id, const wchar_t *const *labels, int count) noexcept;"
       ]
     },
     {
@@ -292,7 +291,7 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDIInput.hpp:43  HWND create_shortcut_input(HWND parent,int id,Shortcut initial={}) noexcept;"
+        "GDIInput.hpp:50  HWND create_shortcut_input(HWND parent, int id, Shortcut initial = {}) noexcept;"
       ]
     },
     {
@@ -313,7 +312,7 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDIInput.hpp:12  HWND create_search_input(HWND parent,int id,const wchar_t* text=L\"\") noexcept;"
+        "GDIInput.hpp:14  HWND create_search_input(HWND parent, int id, const wchar_t *text = L\"\") noexcept;"
       ]
     },
     {
@@ -337,8 +336,8 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDIComposite.hpp:15  PasswordField create_password_field(HWND parent,int edit_id,int button_id,const wchar_t* text=L\"\") noexcept;",
-        "GDIInput.hpp:38  HWND create_password_input(HWND parent,int id,const wchar_t* text=L\"\") noexcept;"
+        "GDIComposite.hpp:20  PasswordField create_password_field(HWND parent, int edit_id, int button_id, const wchar_t *text = L\"\") noexcept;",
+        "GDIInput.hpp:41  HWND create_password_input(HWND parent, int id, const wchar_t *text = L\"\") noexcept;"
       ]
     },
     {
@@ -359,7 +358,7 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDIComposite.hpp:9  HWND create_tag_input(HWND parent,int id) noexcept;"
+        "GDIComposite.hpp:10  HWND create_tag_input(HWND parent, int id) noexcept;"
       ]
     },
     {
@@ -380,7 +379,7 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDIWidgets.hpp:17  HWND create_tabs(HWND parent,int id,const wchar_t* const* labels,int count) noexcept;"
+        "GDIWidgets.hpp:20  HWND create_tabs(HWND parent, int id, const wchar_t *const *labels, int count) noexcept;"
       ]
     },
     {
@@ -401,7 +400,7 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDIControls.hpp:59  HWND create_split_button(HWND parent,int id,const wchar_t* label,unsigned primary,const PopupItem* menu,int count) noexcept;"
+        "GDIControls.hpp:72  HWND create_split_button(HWND parent, int id, const wchar_t *label, unsigned primary, const PopupItem *menu, int count) noexcept;"
       ]
     },
     {
@@ -422,7 +421,7 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDIControls.hpp:63  HWND create_toolbar(HWND parent,int id,const ToolbarItem* items,int count) noexcept;"
+        "GDIControls.hpp:85  HWND create_toolbar(HWND parent, int id, const ToolbarItem *items, int count) noexcept;"
       ]
     },
     {
@@ -445,10 +444,10 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDIInput.hpp:14  HWND create_input(HWND parent,int id,const wchar_t* text,bool numeric=false) noexcept;",
-        "GDIInput.hpp:16  HWND create_input(HWND parent,int id,const wchar_t* text,bool numeric,InputAlignment alignment) noexcept;",
-        "GDIInput.hpp:22  HWND attach_numeric_stepper(HWND edit,int spin_id,int minimum,int maximum,int step=1) noexcept;",
-        "GDIInput.hpp:28  HWND attach_decimal_stepper(HWND edit,int spin_id,unsigned digits,int minimum,int maximum,int step=1) noexcept;"
+        "GDIInput.hpp:16  HWND create_input(HWND parent, int id, const wchar_t *text, bool numeric = false) noexcept;",
+        "GDIInput.hpp:18  HWND create_input(HWND parent, int id, const wchar_t *text, bool numeric, InputAlignment alignment) noexcept;",
+        "GDIInput.hpp:24  HWND attach_numeric_stepper(HWND edit, int spin_id, int minimum, int maximum, int step = 1) noexcept;",
+        "GDIInput.hpp:30  HWND attach_decimal_stepper(HWND edit, int spin_id, unsigned digits, int minimum, int maximum, int step = 1) noexcept;"
       ]
     },
     {
@@ -470,8 +469,8 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDIWidgets.hpp:19  HWND create_expandable(HWND parent,int id,const wchar_t* label,bool expanded=false) noexcept;",
-        "GDIWidgets.hpp:22  int layout_expandable(HWND toggle,HWND panel,RECT bounds,unsigned dpi,int toggle_height,int panel_height,int gap=4) noexcept;"
+        "GDIWidgets.hpp:22  HWND create_expandable(HWND parent, int id, const wchar_t *label, bool expanded = false) noexcept;",
+        "GDIWidgets.hpp:25  int layout_expandable(HWND toggle, HWND panel, RECT bounds, unsigned dpi, int toggle_height, int panel_height, int gap = 4) noexcept;"
       ]
     },
     {
@@ -493,10 +492,10 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDIWidgets.hpp:10  HWND create_progress(HWND parent,int id,int minimum,int maximum,int value) noexcept;",
-        "GDIWidgets.hpp:11  HWND create_progress(HWND parent,int id,int minimum,int maximum,int value,const ProgressOptions& options) noexcept;",
-        "GDIWidgets.hpp:25  void paint_progress_ring(HDC dc,RECT bounds,unsigned dpi,const Theme& theme,int value,int low,int high) noexcept;",
-        "GDIWidgets.hpp:26  void paint_progress_ring(HDC dc,RECT bounds,unsigned dpi,const Theme& theme,const ProgressModel& model,unsigned phase=0,HFONT font=nullptr,bool enabled=true) noexcept;"
+        "GDIWidgets.hpp:12  HWND create_progress(HWND parent, int id, int minimum, int maximum, int value) noexcept;",
+        "GDIWidgets.hpp:13  HWND create_progress(HWND parent, int id, int minimum, int maximum, int value, const ProgressOptions &options) noexcept;",
+        "GDIWidgets.hpp:30  void paint_progress_ring(HDC dc, RECT bounds, unsigned dpi, const Theme &theme, int value, int low, int high) noexcept;",
+        "GDIWidgets.hpp:32  void paint_progress_ring(HDC dc, RECT bounds, unsigned dpi, const Theme &theme, const ProgressModel &model, unsigned phase = 0, HFONT font = nullptr, bool enabled = true) noexcept;"
       ]
     },
     {
@@ -517,8 +516,8 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDIWidgets.hpp:10  HWND create_progress(HWND parent,int id,int minimum,int maximum,int value) noexcept;",
-        "GDIWidgets.hpp:11  HWND create_progress(HWND parent,int id,int minimum,int maximum,int value,const ProgressOptions& options) noexcept;"
+        "GDIWidgets.hpp:12  HWND create_progress(HWND parent, int id, int minimum, int maximum, int value) noexcept;",
+        "GDIWidgets.hpp:13  HWND create_progress(HWND parent, int id, int minimum, int maximum, int value, const ProgressOptions &options) noexcept;"
       ]
     },
     {
@@ -539,8 +538,8 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDIWidgets.hpp:10  HWND create_progress(HWND parent,int id,int minimum,int maximum,int value) noexcept;",
-        "GDIWidgets.hpp:11  HWND create_progress(HWND parent,int id,int minimum,int maximum,int value,const ProgressOptions& options) noexcept;"
+        "GDIWidgets.hpp:12  HWND create_progress(HWND parent, int id, int minimum, int maximum, int value) noexcept;",
+        "GDIWidgets.hpp:13  HWND create_progress(HWND parent, int id, int minimum, int maximum, int value, const ProgressOptions &options) noexcept;"
       ]
     },
     {
@@ -561,8 +560,8 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDIWidgets.hpp:10  HWND create_progress(HWND parent,int id,int minimum,int maximum,int value) noexcept;",
-        "GDIWidgets.hpp:11  HWND create_progress(HWND parent,int id,int minimum,int maximum,int value,const ProgressOptions& options) noexcept;"
+        "GDIWidgets.hpp:12  HWND create_progress(HWND parent, int id, int minimum, int maximum, int value) noexcept;",
+        "GDIWidgets.hpp:13  HWND create_progress(HWND parent, int id, int minimum, int maximum, int value, const ProgressOptions &options) noexcept;"
       ]
     },
     {
@@ -583,7 +582,7 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDIColorPalette.hpp:7  HWND create_color_palette(HWND parent,int id,const COLORREF* colors,int count,ColorPaletteStyle style={}) noexcept;"
+        "GDIColorPalette.hpp:8  HWND create_color_palette(HWND parent, int id, const COLORREF *colors, int count, ColorPaletteStyle style = {}) noexcept;"
       ]
     },
     {
@@ -607,10 +606,10 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDIGrid.hpp:33  HWND create_grid(HWND parent,int id,const GridColumn* columns,int count,int rows,GridText text,void* context) noexcept;",
-        "GDIProjectedGrid.hpp:31  grid_=create_grid(parent,id,cols,columns,view_.size(),text,this);if(!grid_)return false;",
-        "GDIProjectedGrid.hpp:25  ProjectedGrid()=default;ProjectedGrid(const ProjectedGrid&)=delete;ProjectedGrid& operator=(const ProjectedGrid&)=delete;",
-        "GDIProjectedGrid.hpp:26  ~ProjectedGrid(){destroy();}"
+        "GDIGrid.hpp:61  HWND create_grid(HWND parent, int id, const GridColumn *columns, int count, int rows, GridText text, void *context) noexcept;",
+        "GDIProjectedGrid.hpp:84  grid_ = create_grid(parent, id, cols, columns, view_.size(), text, this);",
+        "GDIProjectedGrid.hpp:59  ProjectedGrid() = default;",
+        "GDIProjectedGrid.hpp:60  ProjectedGrid(const ProjectedGrid &) = delete;"
       ]
     },
     {
@@ -634,10 +633,10 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDICurve.hpp:15  HWND create_curve_editor(HWND parent,int id,const ThermalCurve& first,const ThermalCurve& second) noexcept;",
-        "GDICurve.hpp:23  bool set_curve_editor_alternate(HWND,CurveAlternatePainter,void* context=nullptr) noexcept;",
-        "GDICurve.hpp:19  bool set_curve_editor_markers(HWND,const std::array<CurveMarker,3>&) noexcept;",
-        "GDICurve.hpp:7  CurvePlot thermal_plot(RECT bounds,unsigned dpi)noexcept;"
+        "GDICurve.hpp:26  HWND create_curve_editor(HWND parent, int id, const ThermalCurve &first, const ThermalCurve &second) noexcept;",
+        "GDICurve.hpp:35  bool set_curve_editor_alternate(HWND, CurveAlternatePainter, void *context = nullptr) noexcept;",
+        "GDICurve.hpp:31  bool set_curve_editor_markers(HWND, const std::array<CurveMarker, 3> &) noexcept;",
+        "GDICurve.hpp:14  CurvePlot thermal_plot(RECT bounds, unsigned dpi) noexcept;"
       ]
     },
     {
@@ -658,7 +657,7 @@
       ],
       "ownership": "Paint-only, HDC/RECT; host owns data",
       "signatures": [
-        "GDIChart.hpp:28  void area_chart(HDC,RECT,unsigned,const Theme&,const ChartSeriesView&,int minimum,int maximum,const ChartViewport* viewport=nullptr) noexcept;"
+        "GDIChart.hpp:49  void area_chart(HDC, RECT, unsigned, const Theme &, const ChartSeriesView &, int minimum, int maximum, const ChartViewport *viewport = nullptr) noexcept;"
       ]
     },
     {
@@ -679,7 +678,7 @@
       ],
       "ownership": "Paint-only, HDC/RECT; host owns data",
       "signatures": [
-        "GDIChart.hpp:29  void circular_chart(HDC,RECT,unsigned,const Theme&,const ChartSlice*,std::size_t,bool ring=true,double hole=.65) noexcept;"
+        "GDIChart.hpp:51  void circular_chart(HDC, RECT, unsigned, const Theme &, const ChartSlice *, std::size_t, bool ring = true, double hole = .65) noexcept;"
       ]
     },
     {
@@ -700,7 +699,7 @@
       ],
       "ownership": "Paint-only, HDC/RECT; host owns data",
       "signatures": [
-        "GDIChart.hpp:29  void circular_chart(HDC,RECT,unsigned,const Theme&,const ChartSlice*,std::size_t,bool ring=true,double hole=.65) noexcept;"
+        "GDIChart.hpp:51  void circular_chart(HDC, RECT, unsigned, const Theme &, const ChartSlice *, std::size_t, bool ring = true, double hole = .65) noexcept;"
       ]
     },
     {
@@ -721,7 +720,7 @@
       ],
       "ownership": "Paint-only, HDC/RECT; host owns data",
       "signatures": [
-        "GDIChart.hpp:30  void gauge_chart(HDC,RECT,unsigned,const Theme&,HFONT,double value,double minimum,double maximum,COLORREF ink=CLR_INVALID,bool semicircle=false) noexcept;"
+        "GDIChart.hpp:53  void gauge_chart(HDC, RECT, unsigned, const Theme &, HFONT, double value, double minimum, double maximum, COLORREF ink = CLR_INVALID, bool semicircle = false) noexcept;"
       ]
     },
     {
@@ -742,7 +741,7 @@
       ],
       "ownership": "Paint-only, HDC/RECT; host owns data",
       "signatures": [
-        "GDIChart.hpp:30  void gauge_chart(HDC,RECT,unsigned,const Theme&,HFONT,double value,double minimum,double maximum,COLORREF ink=CLR_INVALID,bool semicircle=false) noexcept;"
+        "GDIChart.hpp:53  void gauge_chart(HDC, RECT, unsigned, const Theme &, HFONT, double value, double minimum, double maximum, COLORREF ink = CLR_INVALID, bool semicircle = false) noexcept;"
       ]
     },
     {
@@ -763,7 +762,7 @@
       ],
       "ownership": "Paint-only, HDC/RECT; host owns data",
       "signatures": [
-        "GDIChart.hpp:33  void radar_chart(HDC,RECT,unsigned,const Theme&,const double*,std::size_t,COLORREF=CLR_INVALID) noexcept;"
+        "GDIChart.hpp:59  void radar_chart(HDC, RECT, unsigned, const Theme &, const double *, std::size_t, COLORREF = CLR_INVALID) noexcept;"
       ]
     },
     {
@@ -784,7 +783,7 @@
       ],
       "ownership": "Paint-only, HDC/RECT; host owns data",
       "signatures": [
-        "GDIChart.hpp:34  void heatmap_chart(HDC,RECT,unsigned,const Theme&,const double*,int rows,int columns,double minimum,double maximum,COLORREF cold,COLORREF hot) noexcept;"
+        "GDIChart.hpp:61  void heatmap_chart(HDC, RECT, unsigned, const Theme &, const double *, int rows, int columns, double minimum, double maximum, COLORREF cold, COLORREF hot) noexcept;"
       ]
     },
     {
@@ -805,7 +804,7 @@
       ],
       "ownership": "Paint-only, HDC/RECT; host owns data",
       "signatures": [
-        "GDIChart.hpp:36  void stacked_chart(HDC,RECT,unsigned,const Theme&,const double*,int bars,int series,const COLORREF*,double maximum) noexcept;"
+        "GDIChart.hpp:64  void stacked_chart(HDC, RECT, unsigned, const Theme &, const double *, int bars, int series, const COLORREF *, double maximum) noexcept;"
       ]
     },
     {
@@ -826,7 +825,7 @@
       ],
       "ownership": "Paint-only, HDC/RECT; host owns data",
       "signatures": [
-        "GDIChart.hpp:37  void histogram_chart(HDC,RECT,unsigned,const Theme&,const double*,std::size_t,double maximum,COLORREF=CLR_INVALID) noexcept;"
+        "GDIChart.hpp:66  void histogram_chart(HDC, RECT, unsigned, const Theme &, const double *, std::size_t, double maximum, COLORREF = CLR_INVALID) noexcept;"
       ]
     },
     {
@@ -847,7 +846,7 @@
       ],
       "ownership": "Paint-only, HDC/RECT; host owns data",
       "signatures": [
-        "GDIChart.hpp:21  void sparkline(HDC dc,RECT bounds,unsigned dpi,const ChartSeriesView& series,int minimum,int maximum,StrokeStyle stroke={1,true}) noexcept;"
+        "GDIChart.hpp:36  void sparkline(HDC dc, RECT bounds, unsigned dpi, const ChartSeriesView &series, int minimum, int maximum, StrokeStyle stroke = {1, true}) noexcept;"
       ]
     },
     {
@@ -868,7 +867,7 @@
       ],
       "ownership": "Paint-only, HDC/RECT; host owns data",
       "signatures": [
-        "GDIChart.hpp:19  void bar_chart(HDC dc,RECT bounds,unsigned dpi,const Theme& theme,HFONT font,const ChartBar* bars,int count,int minimum,int maximum,bool horizontal=false) noexcept;"
+        "GDIChart.hpp:33  void bar_chart(HDC dc, RECT bounds, unsigned dpi, const Theme &theme, HFONT font, const ChartBar *bars, int count, int minimum, int maximum, bool horizontal = false) noexcept;"
       ]
     },
     {
@@ -889,7 +888,7 @@
       ],
       "ownership": "Paint-only, HDC/RECT; host owns data",
       "signatures": [
-        "GDIChart.hpp:19  void bar_chart(HDC dc,RECT bounds,unsigned dpi,const Theme& theme,HFONT font,const ChartBar* bars,int count,int minimum,int maximum,bool horizontal=false) noexcept;"
+        "GDIChart.hpp:33  void bar_chart(HDC dc, RECT bounds, unsigned dpi, const Theme &theme, HFONT font, const ChartBar *bars, int count, int minimum, int maximum, bool horizontal = false) noexcept;"
       ]
     },
     {
@@ -910,7 +909,7 @@
       ],
       "ownership": "Paint-only, HDC/RECT; host owns data",
       "signatures": [
-        "GDIChart.hpp:13  void series_chart(HDC dc,RECT bounds,unsigned dpi,const Theme& theme,const ChartSeriesView* series,std::size_t count,int minimum,int maximum,StrokeStyle stroke={}) noexcept;"
+        "GDIChart.hpp:21  void series_chart(HDC dc, RECT bounds, unsigned dpi, const Theme &theme, const ChartSeriesView *series, std::size_t count, int minimum, int maximum, StrokeStyle stroke = {}) noexcept;"
       ]
     },
     {
@@ -931,7 +930,7 @@
       ],
       "ownership": "Paint-only, HDC/RECT; host owns data",
       "signatures": [
-        "GDILoading.hpp:6  void paint_loading_indicator(HDC,RECT,unsigned dpi,COLORREF ink,COLORREF paper,COLORREF track,LoadingStyle,unsigned phase) noexcept;"
+        "GDILoading.hpp:7  void paint_loading_indicator(HDC, RECT, unsigned dpi, COLORREF ink, COLORREF paper, COLORREF track, LoadingStyle, unsigned phase) noexcept;"
       ]
     },
     {
@@ -952,7 +951,7 @@
       ],
       "ownership": "Paint-only, HDC/RECT; host owns data",
       "signatures": [
-        "GDIWidgets.hpp:100  void paint_status_badge(HDC,RECT,unsigned,const Theme&,HFONT,NoticeKind,const wchar_t*,Glyph icon=Glyph::Count) noexcept;"
+        "GDIWidgets.hpp:148  void paint_status_badge(HDC, RECT, unsigned, const Theme &, HFONT, NoticeKind, const wchar_t *, Glyph icon = Glyph::Count) noexcept;"
       ]
     },
     {
@@ -973,7 +972,7 @@
       ],
       "ownership": "Paint-only, HDC/RECT; host owns data",
       "signatures": [
-        "GDIWidgets.hpp:101  void paint_segmented_capacity(HDC,RECT,unsigned,const Theme&,const CapacitySegment*,std::size_t,double total) noexcept;"
+        "GDIWidgets.hpp:150  void paint_segmented_capacity(HDC, RECT, unsigned, const Theme &, const CapacitySegment *, std::size_t, double total) noexcept;"
       ]
     },
     {
@@ -994,7 +993,7 @@
       ],
       "ownership": "Paint-only, HDC/RECT; host owns data",
       "signatures": [
-        "GDIWidgets.hpp:102  void paint_empty_state(HDC,RECT,unsigned,const Theme&,HFONT,Glyph,const wchar_t* title,const wchar_t* detail) noexcept;"
+        "GDIWidgets.hpp:152  void paint_empty_state(HDC, RECT, unsigned, const Theme &, HFONT, Glyph, const wchar_t *title, const wchar_t *detail) noexcept;"
       ]
     },
     {
@@ -1016,8 +1015,8 @@
       ],
       "ownership": "Paint-only, HDC/RECT; host owns data",
       "signatures": [
-        "GDIWidgets.hpp:105  void paint_breadcrumb(HDC,RECT,unsigned,const Theme&,HFONT,const BreadcrumbItem*,int) noexcept;",
-        "GDIWidgets.hpp:104  int breadcrumb_hit(HDC,RECT,unsigned,HFONT,const BreadcrumbItem*,int,POINT) noexcept;"
+        "GDIWidgets.hpp:160  void paint_breadcrumb(HDC, RECT, unsigned, const Theme &, HFONT, const BreadcrumbItem *, int) noexcept;",
+        "GDIWidgets.hpp:159  int breadcrumb_hit(HDC, RECT, unsigned, HFONT, const BreadcrumbItem *, int, POINT) noexcept;"
       ]
     },
     {
@@ -1038,7 +1037,7 @@
       ],
       "ownership": "Paint-only, HDC/RECT; host owns data",
       "signatures": [
-        "GDIWidgets.hpp:107  void paint_timeline(HDC,RECT,unsigned,const Theme&,HFONT,const TimelineItem*,int) noexcept;"
+        "GDIWidgets.hpp:168  void paint_timeline(HDC, RECT, unsigned, const Theme &, HFONT, const TimelineItem *, int) noexcept;"
       ]
     },
     {
@@ -1060,8 +1059,8 @@
       ],
       "ownership": "Paint-only, HDC/RECT; host owns data",
       "signatures": [
-        "GDIWidgets.hpp:110  void paint_notification_center(HDC,RECT,unsigned,const Theme&,HFONT,const NotificationItem*,int) noexcept;",
-        "GDIWidgets.hpp:109  int notification_hit(RECT,unsigned,int,POINT) noexcept;"
+        "GDIWidgets.hpp:177  void paint_notification_center(HDC, RECT, unsigned, const Theme &, HFONT, const NotificationItem *, int) noexcept;",
+        "GDIWidgets.hpp:176  int notification_hit(RECT, unsigned, int, POINT) noexcept;"
       ]
     },
     {
@@ -1082,7 +1081,7 @@
       ],
       "ownership": "Paint-only, HDC/RECT; host owns data",
       "signatures": [
-        "GDIWidgets.hpp:111  void paint_comparison_bar(HDC,RECT,unsigned,const Theme&,HFONT,const wchar_t*,double,const wchar_t*,double,double maximum) noexcept;"
+        "GDIWidgets.hpp:179  void paint_comparison_bar(HDC, RECT, unsigned, const Theme &, HFONT, const wchar_t *, double, const wchar_t *, double, double maximum) noexcept;"
       ]
     },
     {
@@ -1103,7 +1102,7 @@
       ],
       "ownership": "Paint-only, HDC/RECT; host owns data",
       "signatures": [
-        "GDIWidgets.hpp:47  void paint_info_card(HDC dc,RECT bounds,unsigned dpi,const Theme& theme,HFONT font,HFONT value_font,const wchar_t* title,const wchar_t* value,const wchar_t* secondary=nullptr,WidgetIconPainter icon=nullptr) noexcept;"
+        "GDIWidgets.hpp:65  void paint_info_card(HDC dc, RECT bounds, unsigned dpi, const Theme &theme, HFONT font, HFONT value_font, const wchar_t *title, const wchar_t *value, const wchar_t *secondary = nullptr, WidgetIconPainter icon = nullptr) noexcept;"
       ]
     },
     {
@@ -1125,8 +1124,8 @@
       ],
       "ownership": "Paint-only, HDC/RECT; host owns data",
       "signatures": [
-        "GDIWidgets.hpp:84  void paint_card(HDC,RECT,unsigned,const Theme&,HFONT,HFONT,const CardData&) noexcept;",
-        "GDIWidgets.hpp:87  int layout_card_content(HWND panel,RECT bounds,unsigned dpi,int header_height,bool expanded) noexcept;"
+        "GDIWidgets.hpp:119  void paint_card(HDC, RECT, unsigned, const Theme &, HFONT, HFONT, const CardData &) noexcept;",
+        "GDIWidgets.hpp:122  int layout_card_content(HWND panel, RECT bounds, unsigned dpi, int header_height, bool expanded) noexcept;"
       ]
     },
     {
@@ -1150,8 +1149,8 @@
       ],
       "ownership": "Paint-only, HDC/RECT; host owns data",
       "signatures": [
-        "GDIWidgets.hpp:89  void paint_technical_panel(HDC,RECT,unsigned,const Theme&,HFONT,const TechnicalRow*,int count,int columns=1) noexcept;",
-        "GDIPredator.hpp:89  void paint_hardware_summary(HDC,RECT,unsigned,const Theme&,HFONT,const HardwareSummaryData&) noexcept;"
+        "GDIWidgets.hpp:129  void paint_technical_panel(HDC, RECT, unsigned, const Theme &, HFONT, const TechnicalRow *, int count, int columns = 1) noexcept;",
+        "GDIPredator.hpp:112  void paint_hardware_summary(HDC, RECT, unsigned, const Theme &, HFONT, const HardwareSummaryData &) noexcept;"
       ]
     },
     {
@@ -1172,7 +1171,7 @@
       ],
       "ownership": "Paint-only, HDC/RECT; host owns data",
       "signatures": [
-        "GDIWidgets.hpp:42  void paint_state_indicator(HDC dc,RECT bounds,unsigned dpi,const Theme& theme,HFONT font,NoticeKind kind,const wchar_t* label) noexcept;"
+        "GDIWidgets.hpp:56  void paint_state_indicator(HDC dc, RECT bounds, unsigned dpi, const Theme &theme, HFONT font, NoticeKind kind, const wchar_t *label) noexcept;"
       ]
     },
     {
@@ -1194,8 +1193,8 @@
       ],
       "ownership": "Paint-only, HDC/RECT; host owns data",
       "signatures": [
-        "GDIWidgets.hpp:45  void paint_notice(HDC dc,RECT bounds,unsigned dpi,const Theme& theme,HFONT font,NoticeKind kind,const wchar_t* title,const wchar_t* message,bool dismissible=false) noexcept;",
-        "GDIWidgets.hpp:44  RECT notice_close_bounds(RECT bounds,unsigned dpi) noexcept;"
+        "GDIWidgets.hpp:60  void paint_notice(HDC dc, RECT bounds, unsigned dpi, const Theme &theme, HFONT font, NoticeKind kind, const wchar_t *title, const wchar_t *message, bool dismissible = false) noexcept;",
+        "GDIWidgets.hpp:59  RECT notice_close_bounds(RECT bounds, unsigned dpi) noexcept;"
       ]
     },
     {
@@ -1216,7 +1215,7 @@
       ],
       "ownership": "Paint-only, HDC/RECT; host owns data",
       "signatures": [
-        "GDIList.hpp:17  void paint_list_row(HDC dc,RECT bounds,unsigned dpi,HFONT font,const Theme& theme,const ListRowView& row);"
+        "GDIList.hpp:54  void paint_list_row(HDC dc, RECT bounds, unsigned dpi, HFONT font, const Theme &theme, const ListRowView &row);"
       ]
     },
     {
@@ -1237,7 +1236,7 @@
       ],
       "ownership": "Paint-only, HDC/RECT; host owns data",
       "signatures": [
-        "GDIList.hpp:8  void draw_list_glyph(HDC dc,ListGlyph glyph,RECT bounds,COLORREF ink,COLORREF paper);"
+        "GDIList.hpp:28  void draw_list_glyph(HDC dc, ListGlyph glyph, RECT bounds, COLORREF ink, COLORREF paper);"
       ]
     },
     {
@@ -1260,9 +1259,9 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDIGrid.hpp:33  HWND create_grid(HWND parent,int id,const GridColumn* columns,int count,int rows,GridText text,void* context) noexcept;",
-        "GDIGrid.hpp:62  bool grid_set_tree(HWND grid,GridTreeInfo info,GridTreeToggle toggle) noexcept;",
-        "GDIGrid.hpp:66  bool grid_set_tree_check(HWND grid,GridTreeCheck check) noexcept;"
+        "GDIGrid.hpp:61  HWND create_grid(HWND parent, int id, const GridColumn *columns, int count, int rows, GridText text, void *context) noexcept;",
+        "GDIGrid.hpp:107  bool grid_set_tree(HWND grid, GridTreeInfo info, GridTreeToggle toggle) noexcept;",
+        "GDIGrid.hpp:111  bool grid_set_tree_check(HWND grid, GridTreeCheck check) noexcept;"
       ]
     },
     {
@@ -1283,7 +1282,7 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDIGrid.hpp:68  HWND create_property_grid(HWND parent,int id,int rows,GridText text,GridEdit commit,void* context) noexcept;"
+        "GDIGrid.hpp:113  HWND create_property_grid(HWND parent, int id, int rows, GridText text, GridEdit commit, void *context) noexcept;"
       ]
     },
     {
@@ -1303,7 +1302,9 @@
         "core (header-only)"
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
-      "signatures": []
+      "signatures": [
+        "GDIRotary.hpp:142  inline HWND create_rotary(HWND parent, int id, int value = 50) noexcept {"
+      ]
     },
     {
       "id": 59,
@@ -1324,8 +1325,8 @@
       ],
       "ownership": "Paint-only, HDC/RECT; host owns data",
       "signatures": [
-        "GDIChart.hpp:43  void scatter_chart(HDC,RECT,unsigned,const Theme&,const TechnicalPoint*,std::size_t,const TechnicalAxis&,const TechnicalAxis&,COLORREF=CLR_INVALID) noexcept;",
-        "GDIChart.hpp:56  void scientific_chart(HDC,RECT,unsigned,const Theme&,HFONT,const ScientificAxis& x,const ScientificAxis* y,unsigned axes,const ScientificSeries* series,std::size_t count,const ScientificArrow* arrows=nullptr,std::size_t arrow_count=0,const ScientificBand* bands=nullptr,std::size_t band_count=0) noexcept;"
+        "GDIChart.hpp:74  void scatter_chart(HDC, RECT, unsigned, const Theme &, const TechnicalPoint *, std::size_t, const TechnicalAxis &, const TechnicalAxis &, COLORREF = CLR_INVALID) noexcept;",
+        "GDIChart.hpp:114  void scientific_chart(HDC, RECT, unsigned, const Theme &, HFONT, const ScientificAxis &x, const ScientificAxis *y, unsigned axes, const ScientificSeries *series, std::size_t count, const ScientificArrow *arrows = nullptr, std::size_t arrow_count = 0, const ScientificBand *bands = nullptr, std::size_t band_count = 0) noexcept;"
       ]
     },
     {
@@ -1346,7 +1347,7 @@
       ],
       "ownership": "Paint-only, HDC/RECT; host owns data",
       "signatures": [
-        "GDIChart.hpp:45  void polar_chart(HDC,RECT,unsigned,const Theme&,const TechnicalPoint*,std::size_t,const TechnicalAxis&,COLORREF=CLR_INVALID) noexcept;"
+        "GDIChart.hpp:77  void polar_chart(HDC, RECT, unsigned, const Theme &, const TechnicalPoint *, std::size_t, const TechnicalAxis &, COLORREF = CLR_INVALID) noexcept;"
       ]
     },
     {
@@ -1367,7 +1368,7 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDIDateTime.hpp:33  inline HWND create_date_picker(HWND parent,int id,CalendarDate date={}) noexcept {if(!valid_date(date))return nullptr;date_time_detail::State s{};s.date=date;return date_time_detail::create(parent,id,s,L\"Fecha (año, mes, día)\");}"
+        "GDIDateTime.hpp:197  inline HWND create_date_picker(HWND parent, int id, CalendarDate date = {}) noexcept {"
       ]
     },
     {
@@ -1388,7 +1389,7 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDIDateTime.hpp:34  inline HWND create_time_picker(HWND parent,int id,ClockTime time={}) noexcept {if(!valid_time(time))return nullptr;date_time_detail::State s{};s.time=true;s.clock=time;return date_time_detail::create(parent,id,s,L\"Hora (HH:MM)\");}"
+        "GDIDateTime.hpp:205  inline HWND create_time_picker(HWND parent, int id, ClockTime time = {}) noexcept {"
       ]
     },
     {
@@ -1409,7 +1410,7 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDIRoundedCheckbox.hpp:45  inline bool attach(HWND h) noexcept {return h&&SetWindowSubclass(h,subclass,1,0)!=FALSE;}"
+        "GDIRoundedCheckbox.hpp:96  inline bool attach(HWND h) noexcept {"
       ]
     },
     {
@@ -1429,7 +1430,9 @@
         "widgets; controls; scrollbar"
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
-      "signatures": []
+      "signatures": [
+        "GDIStudioContainers.hpp:285  inline HWND create_studio_container(HWND parent, int id, StudioContainer type, const wchar_t *text = L\"\") noexcept {"
+      ]
     },
     {
       "id": 65,
@@ -1452,7 +1455,9 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDIWidgets.hpp:28  HWND create_splitter(HWND parent,int id,HWND first,HWND second,bool vertical=true,int ratio=500,int minimum_first=80,int minimum_second=80) noexcept;"
+        "GDIStudioContainers.hpp:285  inline HWND create_studio_container(HWND parent, int id, StudioContainer type, const wchar_t *text = L\"\") noexcept {",
+        "GDIStudioContainers.hpp:184  s->splitter = create_splitter(h, 3, s->panels[0], s->panels[1], true, 500, 24, 24);",
+        "GDIWidgets.hpp:35  HWND create_splitter(HWND parent, int id, HWND first, HWND second, bool vertical = true, int ratio = 500, int minimum_first = 80, int minimum_second = 80) noexcept;"
       ]
     },
     {
@@ -1474,7 +1479,9 @@
         "scrollbar"
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
-      "signatures": []
+      "signatures": [
+        "GDIStudioContainers.hpp:285  inline HWND create_studio_container(HWND parent, int id, StudioContainer type, const wchar_t *text = L\"\") noexcept {"
+      ]
     },
     {
       "id": 67,
@@ -1493,7 +1500,9 @@
         "widgets; controls; scrollbar"
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
-      "signatures": []
+      "signatures": [
+        "GDIStudioContainers.hpp:285  inline HWND create_studio_container(HWND parent, int id, StudioContainer type, const wchar_t *text = L\"\") noexcept {"
+      ]
     },
     {
       "id": 68,
@@ -1514,8 +1523,9 @@
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
       "signatures": [
-        "GDICalendar.hpp:34  auto h=create_calendar(parent,id,first);auto s=calendar_detail::checked(h);if(s){s->range=true;s->anchor=first;s->interval={first,last};SetWindowTextW(h,L\"Calendario de intervalo\");InvalidateRect(h,nullptr,FALSE);}return h;",
-        "GDICalendar.hpp:32  inline HWND create_range_calendar(HWND parent,int id,CalendarDate first,CalendarDate last) noexcept {"
+        "GDICalendar.hpp:267  inline HWND create_calendar(HWND p, int id, CalendarDate date = {}) noexcept {",
+        "GDICalendar.hpp:302  auto h = create_calendar(parent, id, first);",
+        "GDICalendar.hpp:299  inline HWND create_range_calendar(HWND parent, int id, CalendarDate first, CalendarDate last) noexcept {"
       ]
     },
     {
@@ -1535,7 +1545,9 @@
         "controls / dropdown"
       ],
       "ownership": "HWND del padre / Win32; revisar recursos prestados",
-      "signatures": []
+      "signatures": [
+        "GDICalendar.hpp:436  inline HWND create_date_range(HWND p, int id, CalendarDate first, CalendarDate last) noexcept {"
+      ]
     }
   ],
   "extra_facilities": [
@@ -2203,14 +2215,24 @@
     ]
   },
   "lexical_api_index": {
-    "clear_accessible_metadata": [
+    "attach_accessible_choice": [
       "GDIAccessibility.hpp"
     ],
     "set_accessible_metadata": [
       "GDIAccessibility.hpp"
     ],
-    "attach_accessible_choice": [
+    "clear_accessible_metadata": [
       "GDIAccessibility.hpp"
+    ],
+    "action_available": [
+      "GDIAction.hpp"
+    ],
+    "set_action_presentation": [
+      "GDIAction.hpp",
+      "GDIStudioModel.hpp"
+    ],
+    "paint_action_button": [
+      "GDIAction.hpp"
     ],
     "track_action_hover": [
       "GDIAction.hpp"
@@ -2218,28 +2240,16 @@
     "measure_action_button": [
       "GDIAction.hpp"
     ],
-    "action_available": [
-      "GDIAction.hpp"
-    ],
-    "set_action_presentation": [
-      "GDIAction.hpp"
-    ],
-    "paint_action_button": [
-      "GDIAction.hpp"
-    ],
-    "action_glyph": [
-      "GDIActionGeometry.hpp"
-    ],
     "rounded": [
       "GDIActionGeometry.hpp",
       "GDIEngine.hpp",
       "GDIProfileGeometry.hpp",
       "GDISmoothControls.hpp"
     ],
-    "action_width": [
-      "GDIActionModel.hpp"
+    "action_glyph": [
+      "GDIActionGeometry.hpp"
     ],
-    "action_content": [
+    "action_trailing_layout": [
       "GDIActionModel.hpp"
     ],
     "scale": [
@@ -2256,65 +2266,29 @@
       "GDIWindow.hpp",
       "GDIWindowLayout.hpp"
     ],
-    "action_spec": [
-      "GDIActionModel.hpp"
-    ],
-    "action_trailing_layout": [
-      "GDIActionModel.hpp"
-    ],
     "action_palette": [
-      "GDIActionModel.hpp"
-    ],
-    "action_preferred_size": [
       "GDIActionModel.hpp"
     ],
     "action_state": [
       "GDIActionModel.hpp"
     ],
+    "action_content": [
+      "GDIActionModel.hpp"
+    ],
+    "action_spec": [
+      "GDIActionModel.hpp"
+    ],
+    "action_width": [
+      "GDIActionModel.hpp"
+    ],
+    "action_preferred_size": [
+      "GDIActionModel.hpp"
+    ],
     "series_pixels": [
       "GDIAdvancedModel.hpp"
     ],
-    "paint_frame": [
-      "GDICalendar.hpp",
-      "GDIDateTime.hpp",
-      "GDINativeHost.hpp",
-      "GDIResources.hpp",
-      "GDIRotary.hpp",
-      "GDIRoundedCheckbox.hpp",
-      "GDIStudioComponents.hpp",
-      "GDIStudioContainers.hpp",
-      "GDIStudioMultiWindow.hpp",
-      "GDIStudioProject.hpp"
-    ],
-    "range_update": [
+    "calendar_value": [
       "GDICalendar.hpp"
-    ],
-    "range_calendar_value": [
-      "GDICalendar.hpp"
-    ],
-    "create_date_picker": [
-      "GDICalendar.hpp"
-    ],
-    "calendar_interval_equal": [
-      "GDICalendar.hpp",
-      "GDITechnicalModel.hpp"
-    ],
-    "set_calendar": [
-      "GDICalendar.hpp"
-    ],
-    "range_cancel": [
-      "GDICalendar.hpp"
-    ],
-    "set_range_calendar": [
-      "GDICalendar.hpp"
-    ],
-    "calendar_interval": [
-      "GDICalendar.hpp",
-      "GDITechnicalModel.hpp"
-    ],
-    "calendar_shift_month": [
-      "GDICalendar.hpp",
-      "GDITechnicalModel.hpp"
     ],
     "theme_for_window": [
       "GDICalendar.hpp",
@@ -2331,9 +2305,14 @@
       "GDIStudioContainers.hpp",
       "GDIUI.hpp"
     ],
-    "set_date_picker": [
-      "GDICalendar.hpp",
-      "GDIDateTime.hpp"
+    "create_calendar": [
+      "GDICalendar.hpp"
+    ],
+    "range_calendar_value": [
+      "GDICalendar.hpp"
+    ],
+    "range_update": [
+      "GDICalendar.hpp"
     ],
     "fill": [
       "GDICalendar.hpp",
@@ -2347,74 +2326,86 @@
       "GDIStudioMultiWindow.hpp",
       "GDIStudioProject.hpp"
     ],
+    "set_calendar": [
+      "GDICalendar.hpp"
+    ],
     "create_range_calendar": [
       "GDICalendar.hpp"
     ],
-    "create_date_range": [
+    "create_date_picker": [
       "GDICalendar.hpp"
     ],
-    "valid_date": [
+    "set_date_picker": [
+      "GDICalendar.hpp",
+      "GDIDateTime.hpp"
+    ],
+    "calendar_shift_month": [
       "GDICalendar.hpp",
       "GDITechnicalModel.hpp"
-    ],
-    "range_key": [
-      "GDICalendar.hpp"
     ],
     "window_dpi": [
       "GDICalendar.hpp",
       "GDINativeHost.hpp",
       "GDIStudioComponents.hpp",
       "GDIStudioContainers.hpp",
+      "GDIStudioModel.hpp",
       "GDIStudioProject.hpp",
       "GDIUI.hpp"
     ],
-    "create_calendar": [
+    "paint_frame": [
+      "GDICalendar.hpp",
+      "GDIDateTime.hpp",
+      "GDINativeHost.hpp",
+      "GDIResources.hpp",
+      "GDIRotary.hpp",
+      "GDIRoundedCheckbox.hpp",
+      "GDIStudioComponents.hpp",
+      "GDIStudioContainers.hpp",
+      "GDIStudioMultiWindow.hpp",
+      "GDIStudioProject.hpp"
+    ],
+    "range_cancel": [
+      "GDICalendar.hpp"
+    ],
+    "create_date_range": [
+      "GDICalendar.hpp"
+    ],
+    "set_range_calendar": [
+      "GDICalendar.hpp"
+    ],
+    "range_notify": [
       "GDICalendar.hpp"
     ],
     "calendar_shift_day": [
       "GDICalendar.hpp",
       "GDITechnicalModel.hpp"
     ],
-    "range_notify": [
+    "range_key": [
       "GDICalendar.hpp"
     ],
-    "calendar_value": [
-      "GDICalendar.hpp"
+    "calendar_interval_equal": [
+      "GDICalendar.hpp",
+      "GDITechnicalModel.hpp"
     ],
-    "stacked_chart": [
-      "GDIChart.hpp",
-      "GDIStudioComponents.hpp"
+    "valid_date": [
+      "GDICalendar.hpp",
+      "GDITechnicalModel.hpp"
     ],
-    "scatter_chart": [
+    "calendar_interval": [
+      "GDICalendar.hpp",
+      "GDITechnicalModel.hpp"
+    ],
+    "scientific_chart": [
       "GDIChart.hpp"
-    ],
-    "gauge_chart": [
-      "GDIChart.hpp",
-      "GDIRotary.hpp",
-      "GDIStudioComponents.hpp"
     ],
     "chart_inspection": [
       "GDIChart.hpp"
-    ],
-    "radar_chart": [
-      "GDIChart.hpp",
-      "GDIStudioComponents.hpp"
     ],
     "area_chart": [
       "GDIChart.hpp",
       "GDIStudioComponents.hpp"
     ],
-    "polar_chart": [
-      "GDIChart.hpp"
-    ],
-    "circular_chart": [
-      "GDIChart.hpp",
-      "GDIStudioComponents.hpp"
-    ],
-    "scientific_chart": [
-      "GDIChart.hpp"
-    ],
-    "bar_chart": [
+    "radar_chart": [
       "GDIChart.hpp",
       "GDIStudioComponents.hpp"
     ],
@@ -2422,17 +2413,43 @@
       "GDIChart.hpp",
       "GDIStudioComponents.hpp"
     ],
-    "heatmap_chart": [
-      "GDIChart.hpp",
-      "GDIStudioComponents.hpp"
+    "scatter_chart": [
+      "GDIChart.hpp"
     ],
     "chart_reference": [
       "GDIChart.hpp"
+    ],
+    "bar_chart": [
+      "GDIChart.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "stacked_chart": [
+      "GDIChart.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "polar_chart": [
+      "GDIChart.hpp"
+    ],
+    "gauge_chart": [
+      "GDIChart.hpp",
+      "GDIRotary.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "circular_chart": [
+      "GDIChart.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "heatmap_chart": [
+      "GDIChart.hpp",
+      "GDIStudioComponents.hpp"
     ],
     "set_palette_color": [
       "GDIColorPalette.hpp"
     ],
     "tag_input_values": [
+      "GDIComposite.hpp"
+    ],
+    "layout_slider_row": [
       "GDIComposite.hpp"
     ],
     "tag_input_remove": [
@@ -2442,6 +2459,9 @@
       "GDIComposite.hpp"
     ],
     "show_command_palette": [
+      "GDIComposite.hpp"
+    ],
+    "show_about_popup": [
       "GDIComposite.hpp"
     ],
     "create_password_field": [
@@ -2455,118 +2475,112 @@
       "GDIComposite.hpp",
       "GDIStudioComponents.hpp"
     ],
-    "show_about_popup": [
-      "GDIComposite.hpp"
+    "popup_dropdown": [
+      "GDIControls.hpp"
     ],
-    "layout_slider_row": [
-      "GDIComposite.hpp"
-    ],
-    "create_dropdown": [
-      "GDIControls.hpp",
-      "GDIDateTime.hpp",
-      "GDIStudioComponents.hpp"
+    "set_navigation_compact": [
+      "GDIControls.hpp"
     ],
     "create_toggle": [
       "GDIControls.hpp",
       "GDIStudioComponents.hpp",
       "GDIStudioContainers.hpp"
     ],
-    "get_range_slider": [
-      "GDIControls.hpp"
-    ],
-    "route_keyboard": [
-      "GDIControls.hpp"
-    ],
-    "apply_layout": [
-      "GDIControls.hpp"
+    "set_slider": [
+      "GDIControls.hpp",
+      "GDIStudioComponents.hpp"
     ],
     "create_slider": [
       "GDIControls.hpp",
       "GDIStudioComponents.hpp"
     ],
-    "set_segment_icon": [
-      "GDIControls.hpp"
-    ],
-    "set_range_slider": [
-      "GDIControls.hpp"
-    ],
-    "paint_slider": [
-      "GDIControls.hpp"
-    ],
-    "set_toggle_icons": [
-      "GDIControls.hpp"
-    ],
-    "create_range_slider": [
-      "GDIControls.hpp"
-    ],
-    "set_slider": [
-      "GDIControls.hpp",
-      "GDIStudioComponents.hpp"
-    ],
-    "set_slider_style": [
-      "GDIControls.hpp"
-    ],
-    "popup_dropdown": [
-      "GDIControls.hpp"
-    ],
     "create_split_button": [
       "GDIControls.hpp",
       "GDIStudioComponents.hpp"
     ],
-    "style_toggle": [
+    "apply_layout": [
       "GDIControls.hpp"
     ],
-    "is_gdi_extra_control": [
+    "set_segment_icon": [
       "GDIControls.hpp"
     ],
-    "dropdown_value": [
+    "set_segmented_selection": [
+      "GDIControls.hpp"
+    ],
+    "create_segmented": [
+      "GDIControls.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "set_toggle_icons": [
+      "GDIControls.hpp"
+    ],
+    "invalidate_rect_transition": [
       "GDIControls.hpp"
     ],
     "set_toggle": [
       "GDIControls.hpp",
       "GDIStudioComponents.hpp"
     ],
-    "set_navigation_compact": [
+    "get_range_slider": [
+      "GDIControls.hpp"
+    ],
+    "set_dropdown": [
+      "GDIControls.hpp",
+      "GDIDateTime.hpp"
+    ],
+    "paint_slider": [
+      "GDIControls.hpp"
+    ],
+    "set_range_slider": [
+      "GDIControls.hpp"
+    ],
+    "route_keyboard": [
       "GDIControls.hpp"
     ],
     "create_navigation": [
       "GDIControls.hpp",
       "GDIStudioComponents.hpp"
     ],
-    "set_segmented_selection": [
+    "set_slider_style": [
       "GDIControls.hpp"
     ],
-    "invalidate_rect_transition": [
+    "is_gdi_extra_control": [
+      "GDIControls.hpp"
+    ],
+    "create_range_slider": [
       "GDIControls.hpp"
     ],
     "create_toolbar": [
       "GDIControls.hpp",
       "GDIStudioComponents.hpp"
     ],
-    "create_segmented": [
+    "style_toggle": [
+      "GDIControls.hpp"
+    ],
+    "dropdown_value": [
+      "GDIControls.hpp"
+    ],
+    "create_dropdown": [
       "GDIControls.hpp",
+      "GDIDateTime.hpp",
       "GDIStudioComponents.hpp"
     ],
-    "set_dropdown": [
-      "GDIControls.hpp",
-      "GDIDateTime.hpp"
-    ],
     "set_curve_editor_editable": [
-      "GDICurve.hpp"
-    ],
-    "get_curve_editor": [
-      "GDICurve.hpp"
-    ],
-    "set_curve_editor": [
       "GDICurve.hpp"
     ],
     "thermal_plot": [
       "GDICurve.hpp"
     ],
-    "set_curve_editor_markers": [
+    "set_curve_editor": [
       "GDICurve.hpp"
     ],
     "set_curve_editor_alternate": [
+      "GDICurve.hpp"
+    ],
+    "set_curve_editor_markers": [
+      "GDICurve.hpp"
+    ],
+    "get_curve_editor": [
       "GDICurve.hpp"
     ],
     "create_curve_editor": [
@@ -2581,41 +2595,47 @@
     "set_time_picker": [
       "GDIDateTime.hpp"
     ],
-    "show_group": [
-      "GDIDesktop.hpp"
-    ],
     "select_option": [
       "GDIDesktop.hpp"
     ],
-    "show_standalone_dialog": [
-      "GDIDialog.hpp"
+    "show_group": [
+      "GDIDesktop.hpp"
     ],
     "show_dialog": [
       "GDIDialog.hpp"
     ],
+    "show_standalone_dialog": [
+      "GDIDialog.hpp"
+    ],
+    "is_rounded_dropdown": [
+      "GDIDropdown.hpp"
+    ],
     "is_dropdown_popup": [
+      "GDIDropdown.hpp"
+    ],
+    "dropdown_light_theme": [
       "GDIDropdown.hpp"
     ],
     "create_rounded_dropdown": [
       "GDIDropdown.hpp",
       "GDINativeHost.hpp"
     ],
-    "dropdown_light_theme": [
-      "GDIDropdown.hpp"
-    ],
     "set_dropdown_theme": [
-      "GDIDropdown.hpp"
-    ],
-    "is_rounded_dropdown": [
       "GDIDropdown.hpp"
     ],
     "popup_panel_bounds": [
       "GDIDropdownModel.hpp"
     ],
-    "popup_row_content": [
+    "popup_row_box": [
       "GDIDropdownModel.hpp"
     ],
-    "popup_menu_extent": [
+    "popup_content_overhead": [
+      "GDIDropdownModel.hpp"
+    ],
+    "popup_content_inset": [
+      "GDIDropdownModel.hpp"
+    ],
+    "dropdown_reveal": [
       "GDIDropdownModel.hpp"
     ],
     "popup_hit_row": [
@@ -2624,40 +2644,31 @@
     "popup_row_metrics": [
       "GDIDropdownModel.hpp"
     ],
-    "popup_row_box": [
+    "popup_cascade_bounds": [
       "GDIDropdownModel.hpp"
     ],
-    "dropdown_reveal": [
-      "GDIDropdownModel.hpp"
-    ],
-    "popup_content_inset": [
-      "GDIDropdownModel.hpp"
-    ],
-    "popup_content_overhead": [
+    "popup_row_content": [
       "GDIDropdownModel.hpp"
     ],
     "dropdown_extent": [
       "GDIDropdownModel.hpp"
     ],
-    "popup_cascade_bounds": [
+    "popup_menu_extent": [
       "GDIDropdownModel.hpp"
-    ],
-    "set_budget": [
-      "GDIEngine.hpp"
     ],
     "fill_n": [
       "GDIEngine.hpp"
     ],
-    "release_scratch": [
+    "draw_geometry": [
       "GDIEngine.hpp"
     ],
     "set_cache_budget": [
       "GDIEngine.hpp"
     ],
-    "scaled": [
+    "release_scratch": [
       "GDIEngine.hpp"
     ],
-    "draw_geometry": [
+    "filled_circle": [
       "GDIEngine.hpp"
     ],
     "draw_ui_glyph": [
@@ -2665,19 +2676,75 @@
       "GDINativeHost.hpp",
       "GDIStudioComponents.hpp"
     ],
-    "compose_coverage_sse2": [
+    "scaled": [
       "GDIEngine.hpp"
     ],
-    "filled_circle": [
+    "compose_coverage_sse2": [
       "GDIEngine.hpp"
     ],
     "scaled_points": [
       "GDIEngine.hpp"
     ],
+    "set_budget": [
+      "GDIEngine.hpp"
+    ],
+    "grid_set_tree": [
+      "GDIGrid.hpp"
+    ],
     "grid_fit_columns": [
       "GDIGrid.hpp"
     ],
-    "grid_paste_text": [
+    "log_view_refresh": [
+      "GDIGrid.hpp"
+    ],
+    "grid_set_visual": [
+      "GDIGrid.hpp"
+    ],
+    "grid_begin_edit": [
+      "GDIGrid.hpp"
+    ],
+    "grid_selection": [
+      "GDIGrid.hpp"
+    ],
+    "grid_end_edit": [
+      "GDIGrid.hpp",
+      "GDIProjectedGrid.hpp"
+    ],
+    "log_view_filter": [
+      "GDIGrid.hpp"
+    ],
+    "grid_selected_count": [
+      "GDIGrid.hpp"
+    ],
+    "log_view_source_row": [
+      "GDIGrid.hpp"
+    ],
+    "grid_row_selected": [
+      "GDIGrid.hpp"
+    ],
+    "grid_set_multiple": [
+      "GDIGrid.hpp"
+    ],
+    "grid_set_editor": [
+      "GDIGrid.hpp"
+    ],
+    "grid_scroll_to": [
+      "GDIGrid.hpp"
+    ],
+    "log_view_follow_tail": [
+      "GDIGrid.hpp"
+    ],
+    "grid_frozen_columns": [
+      "GDIGrid.hpp"
+    ],
+    "create_property_grid": [
+      "GDIGrid.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "grid_set_tree_check": [
+      "GDIGrid.hpp"
+    ],
+    "grid_set_sort": [
       "GDIGrid.hpp"
     ],
     "create_grid": [
@@ -2685,179 +2752,101 @@
       "GDIProjectedGrid.hpp",
       "GDIStudioComponents.hpp"
     ],
-    "grid_set_rows": [
-      "GDIGrid.hpp"
-    ],
-    "grid_set_edit_spec": [
+    "grid_paste_text": [
       "GDIGrid.hpp"
     ],
     "grid_set_style": [
       "GDIGrid.hpp"
     ],
-    "log_view_copy": [
+    "grid_set_paste": [
       "GDIGrid.hpp"
     ],
     "grid_set_frozen_columns": [
       "GDIGrid.hpp"
     ],
-    "log_view_source_row": [
+    "grid_select_cells": [
       "GDIGrid.hpp"
     ],
-    "grid_cell_selection": [
+    "create_matrix_grid": [
       "GDIGrid.hpp"
     ],
-    "grid_scroll_to": [
-      "GDIGrid.hpp"
-    ],
-    "grid_copy_selection": [
-      "GDIGrid.hpp"
-    ],
-    "grid_set_tree_check": [
-      "GDIGrid.hpp"
-    ],
-    "create_log_view": [
+    "grid_set_edit_spec": [
       "GDIGrid.hpp"
     ],
     "grid_visit_selection": [
       "GDIGrid.hpp"
     ],
-    "grid_select_cells": [
-      "GDIGrid.hpp"
-    ],
-    "grid_selection": [
-      "GDIGrid.hpp"
-    ],
-    "grid_set_header_groups": [
-      "GDIGrid.hpp"
-    ],
-    "grid_begin_edit": [
-      "GDIGrid.hpp"
-    ],
-    "grid_set_visual": [
-      "GDIGrid.hpp"
-    ],
-    "create_property_grid": [
-      "GDIGrid.hpp",
-      "GDIStudioComponents.hpp"
-    ],
-    "grid_set_sort": [
+    "grid_paste_selection": [
       "GDIGrid.hpp"
     ],
     "grid_select": [
       "GDIGrid.hpp",
       "GDIProjectedGrid.hpp"
     ],
-    "grid_paste_selection": [
+    "log_view_copy": [
       "GDIGrid.hpp"
     ],
-    "grid_frozen_columns": [
-      "GDIGrid.hpp"
-    ],
-    "grid_row_selected": [
+    "grid_set_rows": [
       "GDIGrid.hpp"
     ],
     "grid_select_range": [
       "GDIGrid.hpp"
     ],
-    "log_view_refresh": [
+    "create_log_view": [
       "GDIGrid.hpp"
     ],
-    "grid_set_editor": [
+    "grid_copy_selection": [
       "GDIGrid.hpp"
     ],
-    "create_matrix_grid": [
+    "grid_cell_selection": [
       "GDIGrid.hpp"
     ],
-    "grid_selected_count": [
+    "grid_set_header_groups": [
       "GDIGrid.hpp"
     ],
-    "log_view_filter": [
-      "GDIGrid.hpp"
-    ],
-    "grid_set_multiple": [
-      "GDIGrid.hpp"
-    ],
-    "grid_set_paste": [
-      "GDIGrid.hpp"
-    ],
-    "grid_set_tree": [
-      "GDIGrid.hpp"
-    ],
-    "log_view_follow_tail": [
-      "GDIGrid.hpp"
-    ],
-    "grid_end_edit": [
-      "GDIGrid.hpp",
-      "GDIProjectedGrid.hpp"
-    ],
-    "grid_column_left": [
-      "GDIGridModel.hpp"
-    ],
-    "grid_column_at": [
-      "GDIGridModel.hpp"
-    ],
-    "grid_frozen_column_at": [
-      "GDIGridModel.hpp"
-    ],
-    "grid_viewport": [
-      "GDIGridModel.hpp"
-    ],
-    "grid_row_at": [
+    "grid_frozen_reveal": [
       "GDIGridModel.hpp"
     ],
     "grid_visible_first": [
       "GDIGridModel.hpp"
     ],
-    "grid_frozen_count": [
+    "grid_visible_end": [
       "GDIGridModel.hpp"
     ],
-    "grid_frozen_reveal": [
+    "grid_column_left": [
+      "GDIGridModel.hpp"
+    ],
+    "grid_viewport": [
+      "GDIGridModel.hpp"
+    ],
+    "grid_column_at": [
       "GDIGridModel.hpp"
     ],
     "grid_cell_range": [
       "GDIGridModel.hpp"
     ],
+    "grid_frozen_count": [
+      "GDIGridModel.hpp"
+    ],
+    "grid_frozen_column_at": [
+      "GDIGridModel.hpp"
+    ],
     "grid_frozen_width": [
+      "GDIGridModel.hpp"
+    ],
+    "grid_row_at": [
       "GDIGridModel.hpp"
     ],
     "grid_column_offset": [
       "GDIGridModel.hpp"
     ],
-    "grid_visible_end": [
-      "GDIGridModel.hpp"
-    ],
     "is_group_header": [
       "GDIGridRows.hpp"
-    ],
-    "read_decimal_input": [
-      "GDIInput.hpp"
-    ],
-    "create_password_input": [
-      "GDIInput.hpp"
-    ],
-    "read_numeric_input": [
-      "GDIInput.hpp"
-    ],
-    "set_input_icon": [
-      "GDIInput.hpp"
-    ],
-    "create_search_input": [
-      "GDIInput.hpp",
-      "GDIStudioComponents.hpp"
-    ],
-    "get_shortcut": [
-      "GDIInput.hpp"
-    ],
-    "set_numeric_input": [
-      "GDIInput.hpp"
-    ],
-    "set_decimal_input": [
-      "GDIInput.hpp"
     ],
     "attach_decimal_stepper": [
       "GDIInput.hpp"
     ],
-    "paint_validation_message": [
+    "set_input_validation": [
       "GDIInput.hpp"
     ],
     "create_input": [
@@ -2867,16 +2856,41 @@
     "set_shortcut": [
       "GDIInput.hpp"
     ],
-    "style_input": [
+    "set_decimal_input": [
+      "GDIInput.hpp"
+    ],
+    "attach_numeric_stepper": [
+      "GDIInput.hpp"
+    ],
+    "read_decimal_input": [
       "GDIInput.hpp"
     ],
     "set_password_visible": [
       "GDIInput.hpp"
     ],
-    "set_input_validation": [
+    "paint_validation_message": [
       "GDIInput.hpp"
     ],
-    "attach_numeric_stepper": [
+    "read_numeric_input": [
+      "GDIInput.hpp"
+    ],
+    "create_password_input": [
+      "GDIInput.hpp"
+    ],
+    "create_search_input": [
+      "GDIInput.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "set_numeric_input": [
+      "GDIInput.hpp"
+    ],
+    "set_input_icon": [
+      "GDIInput.hpp"
+    ],
+    "style_input": [
+      "GDIInput.hpp"
+    ],
+    "get_shortcut": [
       "GDIInput.hpp"
     ],
     "is_gdi_stepper": [
@@ -2894,7 +2908,16 @@
     "valid_layout_box": [
       "GDILayout.hpp"
     ],
-    "paint_list_counter": [
+    "list_glyph_name": [
+      "GDIList.hpp"
+    ],
+    "paint_list_button": [
+      "GDIList.hpp"
+    ],
+    "measure_list_row": [
+      "GDIList.hpp"
+    ],
+    "paint_list_scrollbar": [
       "GDIList.hpp"
     ],
     "paint_list_row": [
@@ -2904,13 +2927,7 @@
     "paint_list_header": [
       "GDIList.hpp"
     ],
-    "paint_list_scrollbar": [
-      "GDIList.hpp"
-    ],
-    "paint_list_button": [
-      "GDIList.hpp"
-    ],
-    "measure_list_row": [
+    "paint_list_counter": [
       "GDIList.hpp"
     ],
     "draw_list_glyph": [
@@ -2920,32 +2937,34 @@
     "list_theme": [
       "GDIList.hpp"
     ],
-    "list_glyph_name": [
-      "GDIList.hpp"
-    ],
     "select_all": [
       "GDIListModel.hpp"
-    ],
-    "paint_loading_indicator": [
-      "GDILoading.hpp"
     ],
     "set_transition_animation": [
       "GDILoading.hpp"
     ],
-    "set_native_enabled": [
-      "GDINativeHost.hpp"
+    "paint_loading_indicator": [
+      "GDILoading.hpp"
     ],
-    "set_native_visible": [
+    "set_native_text": [
       "GDINativeHost.hpp"
     ],
     "create_action_button": [
       "GDINativeHost.hpp",
       "GDIStudioComponents.hpp"
     ],
-    "create_tabs": [
+    "paint_region": [
       "GDINativeHost.hpp",
-      "GDIStudioComponents.hpp",
-      "GDIWidgets.hpp"
+      "GDIResources.hpp"
+    ],
+    "paint_owner_item": [
+      "GDINativeHost.hpp"
+    ],
+    "set_native_enabled": [
+      "GDINativeHost.hpp"
+    ],
+    "sync_native_slider": [
+      "GDINativeHost.hpp"
     ],
     "paint_host_toggle": [
       "GDINativeHost.hpp"
@@ -2953,44 +2972,58 @@
     "attach_native_control": [
       "GDINativeHost.hpp"
     ],
-    "set_native_text": [
-      "GDINativeHost.hpp"
-    ],
     "paint_host_choice": [
       "GDINativeHost.hpp"
     ],
-    "sync_native_slider": [
+    "set_native_visible": [
       "GDINativeHost.hpp"
     ],
     "create_native_control": [
       "GDINativeHost.hpp"
     ],
-    "paint_owner_item": [
-      "GDINativeHost.hpp"
-    ],
-    "paint_region": [
+    "create_tabs": [
       "GDINativeHost.hpp",
-      "GDIResources.hpp"
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
     ],
     "paint_osd": [
       "GDIOsd.hpp"
     ],
-    "valid_osd_value": [
-      "GDIOsdModel.hpp"
-    ],
     "valid_osd": [
       "GDIOsdModel.hpp"
     ],
-    "set_gdi_engine_tooltip_theme": [
+    "valid_osd_value": [
+      "GDIOsdModel.hpp"
+    ],
+    "popup_context_menu": [
       "GDIPopup.hpp"
     ],
     "popup_cascade": [
       "GDIPopup.hpp"
     ],
-    "set_gdi_engine_tooltip": [
+    "create_multi_dropdown": [
+      "GDIPopup.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "show_gdi_engine_tooltip": [
       "GDIPopup.hpp"
     ],
-    "popup_context_menu": [
+    "set_gdi_engine_tooltip_theme": [
+      "GDIPopup.hpp"
+    ],
+    "popup_menu": [
+      "GDIPopup.hpp"
+    ],
+    "show_popup_panel": [
+      "GDIPopup.hpp"
+    ],
+    "is_popup_panel": [
+      "GDIPopup.hpp"
+    ],
+    "is_action_popup": [
+      "GDIPopup.hpp"
+    ],
+    "set_gdi_engine_tooltip": [
       "GDIPopup.hpp"
     ],
     "popup_choose_option": [
@@ -2999,18 +3032,8 @@
     "multi_dropdown_get": [
       "GDIPopup.hpp"
     ],
-    "show_popup_panel": [
+    "multi_dropdown_count": [
       "GDIPopup.hpp"
-    ],
-    "show_gdi_engine_tooltip": [
-      "GDIPopup.hpp"
-    ],
-    "is_action_popup": [
-      "GDIPopup.hpp"
-    ],
-    "create_multi_dropdown": [
-      "GDIPopup.hpp",
-      "GDIStudioComponents.hpp"
     ],
     "popup_context_cascade": [
       "GDIPopup.hpp"
@@ -3018,57 +3041,49 @@
     "multi_dropdown_set": [
       "GDIPopup.hpp"
     ],
-    "multi_dropdown_count": [
-      "GDIPopup.hpp"
+    "draw_rgb_preview": [
+      "GDIPredator.hpp"
     ],
-    "popup_menu": [
-      "GDIPopup.hpp"
+    "draw_profile_tile": [
+      "GDIPredator.hpp"
     ],
-    "is_popup_panel": [
-      "GDIPopup.hpp"
+    "draw_module_tile": [
+      "GDIPredator.hpp"
+    ],
+    "draw_rgb_aux_preview": [
+      "GDIPredator.hpp"
+    ],
+    "predator_glyph_name": [
+      "GDIPredator.hpp"
     ],
     "draw_close_button": [
       "GDIPredator.hpp"
     ],
-    "predator_glyph_name": [
+    "draw_color_swatch": [
+      "GDIPredator.hpp"
+    ],
+    "draw_history_menu_button": [
+      "GDIPredator.hpp"
+    ],
+    "create_menu_bitmap": [
+      "GDIPredator.hpp"
+    ],
+    "draw_osd_surface": [
+      "GDIPredator.hpp"
+    ],
+    "paint_hardware_summary": [
+      "GDIPredator.hpp"
+    ],
+    "predator_action_icon": [
       "GDIPredator.hpp"
     ],
     "draw_predator": [
       "GDIPredator.hpp",
       "GDIPredatorActiveCard.hpp"
     ],
-    "draw_osd_surface": [
-      "GDIPredator.hpp"
-    ],
-    "create_menu_bitmap": [
-      "GDIPredator.hpp"
-    ],
-    "paint_hardware_summary": [
-      "GDIPredator.hpp"
-    ],
-    "draw_module_tile": [
-      "GDIPredator.hpp"
-    ],
-    "draw_profile_tile": [
-      "GDIPredator.hpp"
-    ],
-    "draw_color_swatch": [
-      "GDIPredator.hpp"
-    ],
-    "draw_rgb_preview": [
-      "GDIPredator.hpp"
-    ],
-    "draw_rgb_aux_preview": [
-      "GDIPredator.hpp"
-    ],
-    "predator_action_icon": [
-      "GDIPredator.hpp"
-    ],
-    "draw_history_menu_button": [
-      "GDIPredator.hpp"
-    ],
-    "predator_active_card_light_theme": [
-      "GDIPredatorActiveCard.hpp"
+    "paint_active_card": [
+      "GDIPredatorActiveCard.hpp",
+      "GDIWidgets.hpp"
     ],
     "paint_predator_active_card": [
       "GDIPredatorActiveCard.hpp"
@@ -3076,11 +3091,10 @@
     "predator_active_card_icon": [
       "GDIPredatorActiveCard.hpp"
     ],
-    "paint_active_card": [
-      "GDIPredatorActiveCard.hpp",
-      "GDIWidgets.hpp"
+    "predator_active_card_light_theme": [
+      "GDIPredatorActiveCard.hpp"
     ],
-    "show_label": [
+    "progress_span": [
       "GDIProgressModel.hpp"
     ],
     "set_range": [
@@ -3088,30 +3102,25 @@
       "GDIScrollBar.hpp",
       "GDIStudioContainers.hpp"
     ],
-    "progress_percent_text": [
+    "set_value": [
       "GDIProgressModel.hpp"
     ],
-    "set_value": [
+    "progress_percent_text": [
       "GDIProgressModel.hpp"
     ],
     "progress_semicircle_phase": [
       "GDIProgressModel.hpp"
     ],
-    "progress_span": [
+    "show_label": [
       "GDIProgressModel.hpp"
     ],
     "select_source": [
       "GDIProjectedGrid.hpp"
     ],
-    "release_paint_surfaces": [
-      "GDIResources.hpp",
-      "GDIStudioMultiWindow.hpp",
-      "GDIStudioProject.hpp"
-    ],
     "paint_cache_stats": [
       "GDIResources.hpp"
     ],
-    "set_preview_dpi": [
+    "set_paint_cache_limits": [
       "GDIResources.hpp"
     ],
     "clear_preview_dpi": [
@@ -3120,18 +3129,23 @@
     "paint_native_icon": [
       "GDIResources.hpp"
     ],
-    "set_paint_cache_limits": [
+    "release_paint_surfaces": [
+      "GDIResources.hpp",
+      "GDIStudioMultiWindow.hpp",
+      "GDIStudioProject.hpp"
+    ],
+    "set_preview_dpi": [
       "GDIResources.hpp"
     ],
-    "create_rotary": [
-      "GDIRotary.hpp",
-      "GDIStudioComponents.hpp"
+    "set_rotary": [
+      "GDIRotary.hpp"
     ],
     "rotary_value": [
       "GDIRotary.hpp"
     ],
-    "set_rotary": [
-      "GDIRotary.hpp"
+    "create_rotary": [
+      "GDIRotary.hpp",
+      "GDIStudioComponents.hpp"
     ],
     "paint_selection_box": [
       "GDIRoundedCheckbox.hpp"
@@ -3143,49 +3157,23 @@
       "GDIScientificModel.hpp",
       "GDITechnicalModel.hpp"
     ],
-    "set_position": [
+    "set_theme": [
       "GDIScrollBar.hpp"
     ],
     "paint_scrollbar": [
       "GDIScrollBar.hpp"
     ],
-    "set_theme": [
+    "set_position": [
       "GDIScrollBar.hpp"
     ],
     "rounded_frame": [
       "GDISmoothControls.hpp"
     ],
-    "paint_segmented_capacity": [
-      "GDIStudioComponents.hpp",
-      "GDIWidgets.hpp"
-    ],
-    "paint_breadcrumb": [
-      "GDIStudioComponents.hpp",
-      "GDIWidgets.hpp"
-    ],
-    "create_shortcut_input": [
-      "GDIStudioComponents.hpp"
-    ],
-    "paint_state_indicator": [
-      "GDIStudioComponents.hpp",
-      "GDIWidgets.hpp"
-    ],
-    "series_chart": [
-      "GDIStudioComponents.hpp"
-    ],
     "paint_technical_panel": [
       "GDIStudioComponents.hpp",
       "GDIWidgets.hpp"
     ],
-    "create_studio_container": [
-      "GDIStudioComponents.hpp",
-      "GDIStudioContainers.hpp"
-    ],
-    "paint_timeline": [
-      "GDIStudioComponents.hpp",
-      "GDIWidgets.hpp"
-    ],
-    "paint_comparison_bar": [
+    "paint_state_indicator": [
       "GDIStudioComponents.hpp",
       "GDIWidgets.hpp"
     ],
@@ -3193,51 +3181,7 @@
       "GDIStudioComponents.hpp",
       "GDIStudioContainers.hpp"
     ],
-    "create_design_component": [
-      "GDIStudioComponents.hpp"
-    ],
-    "paint_notice": [
-      "GDIStudioComponents.hpp",
-      "GDIWidgets.hpp"
-    ],
-    "create_progress": [
-      "GDIStudioComponents.hpp",
-      "GDIWidgets.hpp"
-    ],
-    "create_radio": [
-      "GDIStudioComponents.hpp",
-      "GDIWidgets.hpp"
-    ],
-    "create_expandable": [
-      "GDIStudioComponents.hpp",
-      "GDIWidgets.hpp"
-    ],
-    "set_design_demo_value": [
-      "GDIStudioComponents.hpp"
-    ],
-    "paint_card": [
-      "GDIStudioComponents.hpp",
-      "GDIWidgets.hpp"
-    ],
-    "sync_expandable": [
-      "GDIStudioComponents.hpp",
-      "GDIWidgets.hpp"
-    ],
-    "paint_notification_center": [
-      "GDIStudioComponents.hpp",
-      "GDIWidgets.hpp"
-    ],
-    "sparkline": [
-      "GDIStudioComponents.hpp"
-    ],
-    "paint_status_badge": [
-      "GDIStudioComponents.hpp",
-      "GDIWidgets.hpp"
-    ],
-    "create_color_palette": [
-      "GDIStudioComponents.hpp"
-    ],
-    "paint_empty_state": [
+    "paint_breadcrumb": [
       "GDIStudioComponents.hpp",
       "GDIWidgets.hpp"
     ],
@@ -3245,48 +3189,106 @@
       "GDIStudioComponents.hpp",
       "GDIWidgets.hpp"
     ],
+    "paint_empty_state": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "sync_expandable": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "sparkline": [
+      "GDIStudioComponents.hpp"
+    ],
+    "create_expandable": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "paint_notice": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "create_design_component": [
+      "GDIStudioComponents.hpp"
+    ],
+    "create_studio_container": [
+      "GDIStudioComponents.hpp",
+      "GDIStudioContainers.hpp"
+    ],
+    "create_radio": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "series_chart": [
+      "GDIStudioComponents.hpp"
+    ],
+    "paint_card": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "paint_comparison_bar": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "create_color_palette": [
+      "GDIStudioComponents.hpp"
+    ],
+    "paint_segmented_capacity": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "set_design_demo_value": [
+      "GDIStudioComponents.hpp"
+    ],
+    "paint_timeline": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "paint_notification_center": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "create_shortcut_input": [
+      "GDIStudioComponents.hpp"
+    ],
+    "create_progress": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "paint_status_badge": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "layout_anchors": [
+      "GDIStudioContainers.hpp"
+    ],
     "studio_container_anchor": [
       "GDIStudioContainers.hpp"
     ],
     "studio_container_height": [
       "GDIStudioContainers.hpp"
     ],
-    "layout_anchors": [
-      "GDIStudioContainers.hpp"
-    ],
     "create_splitter": [
       "GDIStudioContainers.hpp",
       "GDIWidgets.hpp"
     ],
-    "save_design": [
-      "GDIStudioModel.hpp"
-    ],
     "load_design": [
-      "GDIStudioModel.hpp"
-    ],
-    "valid_all": [
       "GDIStudioModel.hpp"
     ],
     "export_design_cpp": [
       "GDIStudioModel.hpp",
       "GDIStudioProject.hpp"
     ],
-    "layout_interface": [
-      "GDIStudioMultiWindow.hpp",
-      "GDIStudioProject.hpp"
+    "save_design": [
+      "GDIStudioModel.hpp"
     ],
-    "save_design_workspace": [
-      "GDIStudioMultiWindow.hpp"
-    ],
-    "set_window_theme": [
-      "GDIStudioMultiWindow.hpp",
-      "GDIStudioProject.hpp",
-      "GDITheme.hpp"
+    "valid_all": [
+      "GDIStudioModel.hpp"
     ],
     "load_design_workspace": [
       "GDIStudioMultiWindow.hpp"
     ],
-    "write_dark": [
+    "layout_interface": [
       "GDIStudioMultiWindow.hpp",
       "GDIStudioProject.hpp"
     ],
@@ -3299,25 +3301,37 @@
       "GDIStudioProject.hpp",
       "GDIUI.hpp"
     ],
+    "save_design_workspace": [
+      "GDIStudioMultiWindow.hpp"
+    ],
+    "set_window_theme": [
+      "GDIStudioMultiWindow.hpp",
+      "GDIStudioProject.hpp",
+      "GDITheme.hpp"
+    ],
     "export_multiwindow_project": [
       "GDIStudioMultiWindow.hpp"
     ],
-    "read_dark": [
+    "write_dark": [
+      "GDIStudioMultiWindow.hpp",
       "GDIStudioProject.hpp"
     ],
     "create_directories": [
       "GDIStudioProject.hpp"
     ],
-    "is_path": [
-      "GDIStudioSource.hpp"
+    "read_dark": [
+      "GDIStudioProject.hpp"
     ],
     "apply_patches": [
       "GDIStudioSource.hpp"
     ],
-    "paint_kind": [
+    "is_path": [
       "GDIStudioSource.hpp"
     ],
     "valid_box": [
+      "GDIStudioSource.hpp"
+    ],
+    "paint_kind": [
       "GDIStudioSource.hpp"
     ],
     "save_studio_palette": [
@@ -3329,16 +3343,16 @@
     "calendar_weekday": [
       "GDITechnicalModel.hpp"
     ],
-    "valid_time": [
+    "rotary_value_at": [
       "GDITechnicalModel.hpp"
     ],
     "polar_position": [
       "GDITechnicalModel.hpp"
     ],
-    "rotary_value_at": [
+    "calendar_interval_contains": [
       "GDITechnicalModel.hpp"
     ],
-    "calendar_interval_contains": [
+    "valid_time": [
       "GDITechnicalModel.hpp"
     ],
     "window_theme": [
@@ -3347,43 +3361,43 @@
     "has_window_palette": [
       "GDITheme.hpp"
     ],
-    "sync_system_theme": [
-      "GDITheme.hpp"
-    ],
     "clear_window_palette": [
-      "GDITheme.hpp"
-    ],
-    "theme_tokens_for_window": [
-      "GDITheme.hpp"
-    ],
-    "set_container_background": [
       "GDITheme.hpp"
     ],
     "set_window_palette": [
       "GDITheme.hpp"
     ],
+    "set_container_background": [
+      "GDITheme.hpp"
+    ],
+    "theme_tokens_for_window": [
+      "GDITheme.hpp"
+    ],
+    "sync_system_theme": [
+      "GDITheme.hpp"
+    ],
     "show_als": [
-      "GDIToast.hpp"
-    ],
-    "show_icon": [
-      "GDIToast.hpp"
-    ],
-    "show_battery": [
-      "GDIToast.hpp"
-    ],
-    "show_scroll_lock": [
-      "GDIToast.hpp"
-    ],
-    "show_osd": [
       "GDIToast.hpp"
     ],
     "show_impl": [
       "GDIToast.hpp"
     ],
+    "progress_bounds": [
+      "GDIToast.hpp"
+    ],
+    "show_osd": [
+      "GDIToast.hpp"
+    ],
+    "show_battery": [
+      "GDIToast.hpp"
+    ],
+    "show_icon": [
+      "GDIToast.hpp"
+    ],
     "set_progress": [
       "GDIToast.hpp"
     ],
-    "progress_bounds": [
+    "show_scroll_lock": [
       "GDIToast.hpp"
     ],
     "grid_parse_tsv": [
@@ -3392,13 +3406,10 @@
     "grid_append_tsv_cell": [
       "GDITsv.hpp"
     ],
-    "progress_ink": [
+    "progress_contrast": [
       "GDIUI.hpp"
     ],
-    "paint_focus_frame": [
-      "GDIUI.hpp"
-    ],
-    "invalidate_transition": [
+    "paint_colored_button": [
       "GDIUI.hpp"
     ],
     "paint_button_surface": [
@@ -3407,29 +3418,23 @@
     "paint_focus_outline": [
       "GDIUI.hpp"
     ],
-    "progress_contrast": [
-      "GDIUI.hpp"
-    ],
     "thermal_label_palette": [
       "GDIUI.hpp"
     ],
-    "paint_colored_button": [
+    "invalidate_transition": [
       "GDIUI.hpp"
     ],
-    "load_dock": [
-      "GDIVisualModels.hpp"
+    "progress_ink": [
+      "GDIUI.hpp"
+    ],
+    "paint_focus_frame": [
+      "GDIUI.hpp"
     ],
     "save_dock": [
       "GDIVisualModels.hpp"
     ],
-    "layout_expandable": [
-      "GDIWidgets.hpp"
-    ],
-    "set_splitter_ratio": [
-      "GDIWidgets.hpp"
-    ],
-    "paint_capacity": [
-      "GDIWidgets.hpp"
+    "load_dock": [
+      "GDIVisualModels.hpp"
     ],
     "paint_readonly_value": [
       "GDIWidgets.hpp"
@@ -3437,34 +3442,49 @@
     "get_progress_options": [
       "GDIWidgets.hpp"
     ],
-    "paint_progress_ring": [
-      "GDIWidgets.hpp"
-    ],
-    "set_tab_icon": [
+    "set_splitter_ratio": [
       "GDIWidgets.hpp"
     ],
     "layout_card_content": [
       "GDIWidgets.hpp"
     ],
-    "set_progress_options": [
-      "GDIWidgets.hpp"
-    ],
-    "progress_animation_active": [
-      "GDIWidgets.hpp"
-    ],
-    "paint_status": [
-      "GDIWidgets.hpp"
-    ],
-    "set_tab_layout": [
+    "paint_progress_ring": [
       "GDIWidgets.hpp"
     ],
     "layout_splitter": [
       "GDIWidgets.hpp"
     ],
+    "progress_animation_active": [
+      "GDIWidgets.hpp"
+    ],
     "bind_expandable_stack": [
       "GDIWidgets.hpp"
     ],
-    "set_enabled": [
+    "paint_status": [
+      "GDIWidgets.hpp"
+    ],
+    "set_progress_options": [
+      "GDIWidgets.hpp"
+    ],
+    "paint_capacity": [
+      "GDIWidgets.hpp"
+    ],
+    "set_tab_layout": [
+      "GDIWidgets.hpp"
+    ],
+    "layout_expandable": [
+      "GDIWidgets.hpp"
+    ],
+    "set_tab_icon": [
+      "GDIWidgets.hpp"
+    ],
+    "invalidate_button": [
+      "GDIWindow.hpp"
+    ],
+    "window_frame_message": [
+      "GDIWindow.hpp"
+    ],
+    "track_gui_lifetime": [
       "GDIWindow.hpp"
     ],
     "paint_button": [
@@ -3473,13 +3493,7 @@
     "apply_window_frame": [
       "GDIWindow.hpp"
     ],
-    "track_gui_lifetime": [
-      "GDIWindow.hpp"
-    ],
-    "window_frame_message": [
-      "GDIWindow.hpp"
-    ],
-    "set_right_text": [
+    "set_enabled": [
       "GDIWindow.hpp"
     ],
     "set_dark": [
@@ -3488,7 +3502,7 @@
     "set_status": [
       "GDIWindow.hpp"
     ],
-    "invalidate_button": [
+    "set_right_text": [
       "GDIWindow.hpp"
     ]
   }

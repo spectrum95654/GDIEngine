@@ -12,14 +12,14 @@ OUT=Path(sys.argv[1]) if len(sys.argv)>1 else ROOT/'docs'/'catalogo';OUT.mkdir(p
 def read(p):return (ROOT/p).read_text(encoding='utf-8-sig')
 version=re.search(r'project\(GDIEngine VERSION ([\d.]+)',read('CMakeLists.txt')).group(1)
 rows=[line.split('|') for line in read('tools/catalog_components.tsv').splitlines() if line.strip()];assert all(len(r)==6 for r in rows)
-model=read('include/GDIStudioModel.hpp');names=re.findall(r'L"([^"]+)"',model.split('design_kinds[]={')[1].split('};')[0]);assert names==[r[0] for r in rows]
+model=read('include/GDIStudioModel.hpp');names=re.findall(r'L"([^"]+)"',re.split(r'design_kinds\[\]\s*=\s*\{',model)[1].split('};')[0]);assert names==[r[0] for r in rows]
 modules={}
 for name,src in re.findall(r'set\(GDI_ENGINE_SOURCE_(\w+) ([^\n]+)\)',read('cmake/GDISources.cmake')):modules[name]=src.split()
 deps={name:val.split() for name,val in re.findall(r'set\(GDI_ENGINE_DEPS_(\w+) ([^\n]+)\)',read('cmake/GDIModules.cmake'))}
 module_map={'GDINativeHost.hpp':'controls; action_buttons; widgets; input (header-only)', 'GDIAction.hpp':'action_buttons','GDIControls.hpp':'controls','GDIInput.hpp':'input','GDIWidgets.hpp':'widgets','GDIDropdown.hpp':'dropdown','GDIPopup.hpp':'popup','GDIComposite.hpp':'composite','GDIColorPalette.hpp':'core','GDIGrid.hpp':'grid','GDICurve.hpp':'curve','GDIChart.hpp':'chart','GDILoading.hpp':'action_buttons','GDIList.hpp':'list_icons / list_widgets','GDIRotary.hpp':'core (header-only)','GDIDateTime.hpp':'controls / dropdown','GDIRoundedCheckbox.hpp':'core (header-only)','GDIStudioContainers.hpp':'widgets; controls; scrollbar','GDICalendar.hpp':'controls / dropdown','GDIProjectedGrid.hpp':'grid','Windows.h':'Win32','GDIPredator.hpp':'predator_icons / predator_widgets','GDIWindow.hpp':'window','GDIToast.hpp':'toast','GDITray.hpp':'tray','GDIDialog.hpp':'dialog','GDIColorPicker.hpp':'color_picker','GDIDesktop.hpp':'fonts / options / panel','GDIScrollBar.hpp':'scrollbar','GDIAccessibility.hpp':'accessibility','GDIDiagnostics.hpp':'diagnostics'}
 headers={p.name:p.read_text(encoding='utf-8-sig') for p in sorted((ROOT/'include').glob('*')) if p.is_file() and p.suffix in ('.hpp','.h')}
 glyphs=json.loads(subprocess.check_output([sys.executable,str(ROOT/'tools/catalog_glyphs.py')],text=True)); assert all(set(g)=={'16','24','48'} and all('<svg' in x for x in g.values()) for g in glyphs.values())
-groupnames=re.findall(r'L"([^"]+)"',model.split('design_groups[]={')[1].split('};')[0]);glyph_counts=collections.Counter(k.split('::')[0] for k in glyphs)
+groupnames=re.findall(r'L"([^"]+)"',re.split(r'design_groups\[\]\s*=\s*\{',model)[1].split('};')[0]);glyph_counts=collections.Counter(k.split('::')[0] for k in glyphs)
 # Name index is intentionally lexical: full, exact header text remains authoritative.
 api_index={}
 for h,s in headers.items():
@@ -33,8 +33,13 @@ def snippets(api,hs):
  for name in api.split('; '):
   leaf=name.split('::')[-1].strip()
   for h in hs:
-   for i,line in enumerate(headers.get(h,'').splitlines(),1):
-    if re.search(r'\b'+re.escape(leaf)+r'\s*\(',line) and len(line)<500 and (';' in line or 'noexcept' in line):out.append(f'{h}:{i}  {line.strip()}')
+   lines=headers.get(h,'').splitlines()
+   for i,line in enumerate(lines,1):
+    if not re.search(r'\b'+re.escape(leaf)+r'\s*\(',line):continue
+    # Join declarations that clang-format wrapped over several lines.
+    j=i
+    while j<len(lines) and j<i+12 and not re.search(r'[;{}]',line):line+=' '+lines[j].strip();j+=1
+    if len(line)<500 and (';' in line or 'noexcept' in line):out.append(f'{h}:{i}  {line.strip()}')
  return list(dict.fromkeys(out))[:12]
 # Explicit modules and additional facilities not represented by the 70 designer kinds.
 extras=[
