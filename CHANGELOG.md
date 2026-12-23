@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 0.9.24
+- Añade popup_context_menu_compact: menú contextual más estrecho. Los demás menús no cambian.
+- Validación nativa MSVC pendiente.
+
 ## 0.9.23
 - Formatea el código de src, include y examples con clang-format (.clang-format). Sin cambios de lógica.
 - Las herramientas de catálogo y la prueba de iconos toleran el nuevo formato.

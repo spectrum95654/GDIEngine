@@ -233,7 +233,7 @@ LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l) {
                                   {0, L"Minimizar", HeaderCommand::Minimize},
                                   {0, L"Maximizar / restaurar", HeaderCommand::MaximizeRestore},
                                   {0, L"Cerrar", HeaderCommand::Close}};
-        if (!s->header.create(h, {L"GDIStudio v0.9.23 x64", L"",
+        if (!s->header.create(h, {L"GDIStudio v0.9.24 x64", L"",
                                   LoadIconW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(101)), false, buttons,
                                   5}))
             return -1;
@@ -309,7 +309,7 @@ LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l) {
                 FloatingNoticeConfig cfg;
                 cfg.title = L"Acerca de GDIStudio";
                 cfg.message =
-                    L"GDIStudio v0.9.23 x64\nBy Abel Elias Ledo Amachi\nC++ / Win32 · GDI + GlyphCanvas\nEnlace estático · Portable";
+                    L"GDIStudio v0.9.24 x64\nBy Abel Elias Ledo Amachi\nC++ / Win32 · GDI + GlyphCanvas\nEnlace estático · Portable";
                 cfg.position = NoticePosition::Anchored;
                 cfg.anchor = s->header.button(0);
                 cfg.icon = LoadIconW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(101));
@@ -538,7 +538,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int show) {
     wc.lpszClassName = L"GDI.Studio";
     if (!RegisterClassW(&wc))
         return 1;
-    auto h = CreateWindowW(wc.lpszClassName, L"GDIStudio v0.9.23 x64", WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN,
+    auto h = CreateWindowW(wc.lpszClassName, L"GDIStudio v0.9.24 x64", WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN,
                            CW_USEDEFAULT, CW_USEDEFAULT, 1100, 800, nullptr, nullptr, inst, &s);
     if (!h)
         return 2;

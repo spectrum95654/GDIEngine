@@ -22,7 +22,7 @@ struct Cascade {
 }
 
 static unsigned popup_impl(HWND, const PopupItem *, int, bool, const POINT *, Cascade *, int, const RECT *,
-                           PopupItem *) noexcept;
+                           PopupItem *, bool) noexcept;
 
 namespace {
 constexpr wchar_t menu_class[] = L"GDIEngine.ActionPopup";
@@ -59,6 +59,7 @@ struct Menu {
     int cascade_depth = 0;
     bool opening = false;
     PopupItem *checklist = nullptr;
+    bool compact = false;
 
     Level &level() {
         return levels[depth];
@@ -86,7 +87,7 @@ RECT rect(Box b) {
 
 // Reject malformed/cyclic trees through a bounded traversal before displaying anything.
 bool inspect(const PopupItem *items, int count, int depth, int &budget, int &max_rows, int &width, HDC dc,
-             unsigned dpi, bool cascade, bool checklist) {
+             unsigned dpi, bool cascade, bool checklist, bool compact = false) {
     if (!items || count < 1 || depth >= max_depth || count > budget)
         return false;
     budget -= count;
@@ -106,10 +107,13 @@ bool inspect(const PopupItem *items, int count, int depth, int &budget, int &max
         if (dc && a.text) {
             SIZE z{};
             GetTextExtentPoint32W(dc, a.text, lstrlenW(a.text), &z);
-            width = std::max(width, static_cast<int>(std::min<LONG>(z.cx, 100000)) + overhead);
+            // Compact rows without icon or check do not reserve those lanes.
+            const bool plain = compact && !a.icon && !a.checked && !branch(a);
+            width = std::max(width, static_cast<int>(std::min<LONG>(z.cx, 100000)) +
+                                        (plain ? popup_content_overhead(m, false, false, false) : overhead));
         }
-        if (branch(a) &&
-            !inspect(a.children, a.child_count, depth + 1, budget, max_rows, width, dc, dpi, cascade, false))
+        if (branch(a) && !inspect(a.children, a.child_count, depth + 1, budget, max_rows, width, dc, dpi,
+                                  cascade, false, compact))
             return false;
     }
     return true;
@@ -206,7 +210,7 @@ void activate(HWND h, Menu &s, int i, bool branch_only = false) {
             r.right = parent.right;
             s.opening = true;
             auto result = popup_impl(h, a.children, a.child_count, false, nullptr, s.cascade,
-                                     s.cascade_depth + 1, &r, nullptr);
+                                     s.cascade_depth + 1, &r, nullptr, s.compact);
             s.opening = false;
             if (result) {
                 s.result = result;
@@ -293,9 +297,10 @@ LRESULT CALLBACK menu_proc(HWND h, UINT m, WPARAM w, LPARAM l) {
                 if (i == s->level().hot)
                     paint_rounded_frame(dc, b, scale(5, s->dpi), s->theme.surface, paper, paper);
                 const auto &level = s->level();
-                const auto g =
-                    popup_row_content({int(b.left), int(b.top), int(b.right - b.left), int(b.bottom - b.top)},
-                                      s->metrics, level.checks, level.icons, level.arrows);
+                const bool plain = s->compact && !a.icon && !a.checked && !is_back && !branch(a);
+                const auto g = popup_row_content(
+                    {int(b.left), int(b.top), int(b.right - b.left), int(b.bottom - b.top)}, s->metrics,
+                    level.checks && !plain, level.icons && !plain, level.arrows && !plain);
                 const int n = s->metrics.glyph, y = (b.top + b.bottom) / 2, x = g.check.x + g.check.width / 2;
                 if (g.check.width) {
                     if (is_back)
@@ -414,7 +419,7 @@ bool is_action_popup(HWND h) noexcept {
 
 static unsigned popup_impl(HWND anchor, const PopupItem *items, int n, bool align, const POINT *screen,
                            Cascade *cascade = nullptr, int depth = 0, const RECT *lateral = nullptr,
-                           PopupItem *checklist = nullptr) noexcept {
+                           PopupItem *checklist = nullptr, bool compact = false) noexcept {
     if (!anchor || GetWindowThreadProcessId(anchor, nullptr) != GetCurrentThreadId() || !items || n < 1 ||
         n > max_items || !reg())
         return 0;
@@ -435,7 +440,12 @@ static unsigned popup_impl(HWND anchor, const PopupItem *items, int n, bool alig
     s.checklist = checklist;
     s.font.reset(create_font(s.dpi));
     s.metrics = popup_row_metrics(s.dpi);
-    int width = scale(140, s.dpi), max_rows = 0, budget = max_items;
+    s.compact = compact;
+    if (compact) {
+        s.metrics.padding = scale(6, s.dpi);
+        s.metrics.gap = scale(6, s.dpi);
+    }
+    int width = scale(compact ? 130 : 140, s.dpi), max_rows = 0, budget = max_items;
     bool ok = false;
     auto dc = GetDC(anchor);
     if (dc) {
@@ -444,12 +454,12 @@ static unsigned popup_impl(HWND anchor, const PopupItem *items, int n, bool alig
             if (s.font)
                 SelectObject(dc, s.font.get());
             ok = inspect(items, n, 0, budget, max_rows, width, dc, s.dpi, cascade != nullptr,
-                         checklist != nullptr);
+                         checklist != nullptr, compact);
         }
         ReleaseDC(anchor, dc);
     } else
         ok = inspect(items, n, 0, budget, max_rows, width, nullptr, s.dpi, cascade != nullptr,
-                     checklist != nullptr);
+                     checklist != nullptr, compact);
     if (!ok)
         return 0;
     auto e = lateral ? popup_menu_extent(n, s.metrics, mi.rcWork.bottom - mi.rcWork.top, 0, 16)
@@ -543,6 +553,10 @@ unsigned popup_menu(HWND anchor, const PopupItem *items, int count, bool align) 
 
 unsigned popup_context_menu(HWND anchor, POINT screen, const PopupItem *items, int count) noexcept {
     return popup_impl(anchor, items, count, false, &screen);
+}
+
+unsigned popup_context_menu_compact(HWND anchor, POINT screen, const PopupItem *items, int count) noexcept {
+    return popup_impl(anchor, items, count, false, &screen, nullptr, 0, nullptr, nullptr, true);
 }
 
 unsigned popup_cascade(HWND anchor, const PopupItem *items, int count, bool align) noexcept {

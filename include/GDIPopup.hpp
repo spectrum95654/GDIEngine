@@ -19,6 +19,8 @@ struct PopupItem {
 unsigned popup_menu(HWND anchor, const PopupItem *items, int count, bool right_align = false) noexcept;
 // Screen coordinates, including WM_CONTEXTMENU keyboard fallback supplied by host.
 unsigned popup_context_menu(HWND anchor, POINT screen, const PopupItem *items, int count) noexcept;
+// Narrower context menu: smaller padding, and rows without an icon start at the left edge.
+unsigned popup_context_menu_compact(HWND anchor, POINT screen, const PopupItem *items, int count) noexcept;
 bool is_action_popup(HWND h) noexcept;
 
 // Interactive overlay using the same surface and region as the action menu.
