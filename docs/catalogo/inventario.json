@@ -1,0 +1,3512 @@
+{
+  "version": "0.9.24",
+  "components": [
+    {
+      "id": 0,
+      "name": "Button",
+      "category": "Controles básicos",
+      "headers": [
+        "GDIAction.hpp",
+        "GDINativeHost.hpp"
+      ],
+      "api": [
+        "create_action_button",
+        "set_action_presentation",
+        "paint_host_choice"
+      ],
+      "dimensions": "100×32 recomendado; ancho y alto asignados; icono 16, radio 8",
+      "events": "WM_COMMAND / BN_CLICKED",
+      "properties": "ActionPresentation: rol, icono, alineación, carga, selección, color, trailing_painter y trailing_size; teclado nativo",
+      "module": [
+        "action_buttons",
+        "controls; action_buttons; widgets; input (header-only)"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDINativeHost.hpp:260  control = create_action_button(parent, id, text);",
+        "GDIAction.hpp:39  bool set_action_presentation(HWND, const ActionPresentation &) noexcept;",
+        "GDINativeHost.hpp:101  inline void paint_host_choice(const DRAWITEMSTRUCT &d, bool selected, const wchar_t *text, ActionIconPainter painter = nullptr, COLORREF ink = CLR_INVALID, int radius = 3, int icon_size = 18) noexcept {"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "Toggle",
+      "category": "Controles básicos",
+      "headers": [
+        "GDIControls.hpp",
+        "GDINativeHost.hpp"
+      ],
+      "api": [
+        "create_toggle",
+        "paint_host_toggle"
+      ],
+      "dimensions": "40×20 interruptor interno; fila 32 recomendada; ancho variable",
+      "events": "WM_COMMAND / BN_CLICKED",
+      "properties": "set_toggle, toggle_value, set_toggle_icons; texto opcional",
+      "module": [
+        "controls",
+        "controls; action_buttons; widgets; input (header-only)"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIControls.hpp:13  HWND create_toggle(HWND parent, int id, const wchar_t *label, bool checked = false);",
+        "GDINativeHost.hpp:86  inline void paint_host_toggle(const DRAWITEMSTRUCT &d, bool on, bool known = true) noexcept {"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Slider",
+      "category": "Controles básicos",
+      "headers": [
+        "GDIControls.hpp"
+      ],
+      "api": [
+        "create_slider"
+      ],
+      "dimensions": "220×32 de muestra; dimensiones variables",
+      "events": "WM_HSCROLL; TBM_SETLINESIZE / TBM_SETPAGESIZE",
+      "properties": "Rango entero; arrastre, rueda y teclado; SliderStyle",
+      "module": [
+        "controls"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIControls.hpp:14  HWND create_slider(HWND parent, int id, int low, int high, int value);"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Input",
+      "category": "Controles básicos",
+      "headers": [
+        "GDIInput.hpp"
+      ],
+      "api": [
+        "create_input"
+      ],
+      "dimensions": "200×32 de muestra; ancho variable",
+      "events": "WM_COMMAND / EN_CHANGE",
+      "properties": "InputAlignment, InputValidation, icono, texto o numérico",
+      "module": [
+        "input"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIInput.hpp:16  HWND create_input(HWND parent, int id, const wchar_t *text, bool numeric = false) noexcept;",
+        "GDIInput.hpp:18  HWND create_input(HWND parent, int id, const wchar_t *text, bool numeric, InputAlignment alignment) noexcept;"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Progress",
+      "category": "Controles básicos",
+      "headers": [
+        "GDIWidgets.hpp"
+      ],
+      "api": [
+        "create_progress"
+      ],
+      "dimensions": "200×32 de muestra; RECT variable",
+      "events": "PBM_* admitidos; sin evento de cambio del usuario",
+      "properties": "ProgressOptions: forma, color, porcentaje, segmentos y marquee",
+      "module": [
+        "widgets"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIWidgets.hpp:12  HWND create_progress(HWND parent, int id, int minimum, int maximum, int value) noexcept;",
+        "GDIWidgets.hpp:13  HWND create_progress(HWND parent, int id, int minimum, int maximum, int value, const ProgressOptions &options) noexcept;"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Label",
+      "category": "Controles básicos",
+      "headers": [
+        "GDINativeHost.hpp",
+        "Windows.h"
+      ],
+      "api": [
+        "attach_painted_label",
+        "create_native_control",
+        "set_native_text"
+      ],
+      "dimensions": "160×32 de muestra; tamaño variable",
+      "events": "STN_CLICKED si SS_NOTIFY",
+      "properties": "LabelPresentation: icono, separación, color secundario; texto y fuente nativos; DIB reutilizable",
+      "module": [
+        "controls; action_buttons; widgets; input (header-only)",
+        "Win32"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDINativeHost.hpp:214  inline bool attach_painted_label(HWND h, LabelPresentation presentation = {}) noexcept {",
+        "GDINativeHost.hpp:35  inline bool set_native_text(HWND h, const wchar_t *text) noexcept {"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Segmented",
+      "category": "Controles básicos",
+      "headers": [
+        "GDIControls.hpp"
+      ],
+      "api": [
+        "create_segmented"
+      ],
+      "dimensions": "240×32 de muestra; tamaño variable",
+      "events": "WM_COMMAND / GDI_ENGINE_SEGMENT_CHANGED",
+      "properties": "Etiquetas, iconos, selección silenciosa, teclado",
+      "module": [
+        "controls"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIControls.hpp:66  HWND create_segmented(HWND parent, int id, const wchar_t *const *labels, int count, int selected = 0) noexcept;"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Radio",
+      "category": "Selección y navegación",
+      "headers": [
+        "GDIWidgets.hpp"
+      ],
+      "api": [
+        "create_radio"
+      ],
+      "dimensions": "180×32 de muestra; tamaño variable",
+      "events": "WM_COMMAND / BN_CLICKED",
+      "properties": "Agrupación WS_GROUP; estado BM_GETCHECK",
+      "module": [
+        "widgets"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIWidgets.hpp:8  HWND create_radio(HWND parent, int id, const wchar_t *label, bool first = false, bool checked = false) noexcept;"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Dropdown",
+      "category": "Selección y navegación",
+      "headers": [
+        "GDIDropdown.hpp",
+        "GDIControls.hpp"
+      ],
+      "api": [
+        "create_dropdown"
+      ],
+      "dimensions": "180×32 de muestra; ancla 27, filas 20 DIP",
+      "events": "WM_COMMAND / CBN_SELCHANGE",
+      "properties": "Items, selección, reemplazo; rueda/teclado; popup redondeado",
+      "module": [
+        "dropdown",
+        "controls"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIControls.hpp:15  HWND create_dropdown(HWND parent, int id, const wchar_t *const *items, int count, int selected);",
+        "GDIControls.hpp:17  HWND create_dropdown(HWND parent, int id, const wchar_t *const *items, int count, int selected, const Theme &theme);"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "RangeSlider",
+      "category": "Selección y navegación",
+      "headers": [
+        "GDIControls.hpp"
+      ],
+      "api": [
+        "create_range_slider"
+      ],
+      "dimensions": "220×32 de muestra; tamaño variable",
+      "events": "WM_COMMAND / GDI_ENGINE_RANGE_CHANGED",
+      "properties": "RangeValues; límites, paso, dos extremos",
+      "module": [
+        "controls"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIControls.hpp:63  HWND create_range_slider(HWND parent, int id, const RangeValues &values) noexcept;"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Navigation",
+      "category": "Selección y navegación",
+      "headers": [
+        "GDIControls.hpp"
+      ],
+      "api": [
+        "create_navigation"
+      ],
+      "dimensions": "160×96 de muestra; tamaño variable",
+      "events": "WM_COMMAND / GDI_ENGINE_SEGMENT_CHANGED",
+      "properties": "Navegación vertical, iconos, modo compacto",
+      "module": [
+        "controls"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIControls.hpp:94  HWND create_navigation(HWND parent, int id, const wchar_t *const *labels, int count, int selected = 0) noexcept;"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "MultiSelect",
+      "category": "Selección y navegación",
+      "headers": [
+        "GDIPopup.hpp"
+      ],
+      "api": [
+        "create_multi_dropdown"
+      ],
+      "dimensions": "200×32 de muestra; tamaño variable",
+      "events": "WM_COMMAND / CBN_SELCHANGE al cerrar con cambios",
+      "properties": "Selección múltiple, etiquetas copiadas, get/set por índice",
+      "module": [
+        "popup"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIPopup.hpp:61  HWND create_multi_dropdown(HWND parent, int id, const wchar_t *const *labels, int count) noexcept;"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Shortcut",
+      "category": "Selección y navegación",
+      "headers": [
+        "GDIInput.hpp"
+      ],
+      "api": [
+        "create_shortcut_input"
+      ],
+      "dimensions": "180×32 de muestra; tamaño variable",
+      "events": "WM_COMMAND / GDI_ENGINE_SHORTCUT_CHANGED",
+      "properties": "Shortcut key/modifiers; no registra hotkeys globales",
+      "module": [
+        "input"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIInput.hpp:50  HWND create_shortcut_input(HWND parent, int id, Shortcut initial = {}) noexcept;"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "SearchInput",
+      "category": "Selección y navegación",
+      "headers": [
+        "GDIInput.hpp"
+      ],
+      "api": [
+        "create_search_input"
+      ],
+      "dimensions": "200×32 de muestra; tamaño variable",
+      "events": "WM_COMMAND / EN_CHANGE",
+      "properties": "EDIT con lupa; host filtra resultados",
+      "module": [
+        "input"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIInput.hpp:14  HWND create_search_input(HWND parent, int id, const wchar_t *text = L\"\") noexcept;"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "PasswordInput",
+      "category": "Entradas y acciones",
+      "headers": [
+        "GDIComposite.hpp",
+        "GDIInput.hpp"
+      ],
+      "api": [
+        "create_password_field",
+        "create_password_input"
+      ],
+      "dimensions": "220×32 de muestra; RECT variable",
+      "events": "EN_CHANGE; BN_CLICKED del ojo",
+      "properties": "Dos HWND en compuesto; toggle_password_field; no almacenar secretos",
+      "module": [
+        "composite",
+        "input"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIComposite.hpp:20  PasswordField create_password_field(HWND parent, int edit_id, int button_id, const wchar_t *text = L\"\") noexcept;",
+        "GDIInput.hpp:41  HWND create_password_input(HWND parent, int id, const wchar_t *text = L\"\") noexcept;"
+      ]
+    },
+    {
+      "id": 15,
+      "name": "TagInput",
+      "category": "Entradas y acciones",
+      "headers": [
+        "GDIComposite.hpp"
+      ],
+      "api": [
+        "create_tag_input"
+      ],
+      "dimensions": "220×104 de muestra; tamaño variable",
+      "events": "WM_COMMAND / GDI_ENGINE_TAGS_CHANGED",
+      "properties": "Añadir, retirar y obtener etiquetas",
+      "module": [
+        "composite"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIComposite.hpp:10  HWND create_tag_input(HWND parent, int id) noexcept;"
+      ]
+    },
+    {
+      "id": 16,
+      "name": "Tabs",
+      "category": "Entradas y acciones",
+      "headers": [
+        "GDIWidgets.hpp"
+      ],
+      "api": [
+        "create_tabs"
+      ],
+      "dimensions": "220×32 de muestra; altura lógica configurable 36 en set_tab_layout",
+      "events": "WM_NOTIFY / TCN_SELCHANGE",
+      "properties": "TCM_* subset, iconos, posición vertical",
+      "module": [
+        "widgets"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIWidgets.hpp:20  HWND create_tabs(HWND parent, int id, const wchar_t *const *labels, int count) noexcept;"
+      ]
+    },
+    {
+      "id": 17,
+      "name": "SplitButton",
+      "category": "Entradas y acciones",
+      "headers": [
+        "GDIControls.hpp"
+      ],
+      "api": [
+        "create_split_button"
+      ],
+      "dimensions": "220×32 de muestra; tamaño variable",
+      "events": "WM_COMMAND / BN_CLICKED con ID de acción",
+      "properties": "Acción primaria y PopupItem; árbol prestado",
+      "module": [
+        "controls"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIControls.hpp:72  HWND create_split_button(HWND parent, int id, const wchar_t *label, unsigned primary, const PopupItem *menu, int count) noexcept;"
+      ]
+    },
+    {
+      "id": 18,
+      "name": "Toolbar",
+      "category": "Entradas y acciones",
+      "headers": [
+        "GDIControls.hpp"
+      ],
+      "api": [
+        "create_toolbar"
+      ],
+      "dimensions": "220×32 de muestra; tamaño variable",
+      "events": "WM_COMMAND / BN_CLICKED con ID de acción",
+      "properties": "ToolbarItem, separadores, iconos, habilitación",
+      "module": [
+        "controls"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIControls.hpp:85  HWND create_toolbar(HWND parent, int id, const ToolbarItem *items, int count) noexcept;"
+      ]
+    },
+    {
+      "id": 19,
+      "name": "NumericInput",
+      "category": "Entradas y acciones",
+      "headers": [
+        "GDIInput.hpp"
+      ],
+      "api": [
+        "create_input",
+        "attach_numeric_stepper",
+        "attach_decimal_stepper"
+      ],
+      "dimensions": "220×32 de muestra; ancho variable; stepper hermano",
+      "events": "EN_CHANGE",
+      "properties": "Rangos enteros y decimales de punto fijo, paso, alineación",
+      "module": [
+        "input"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIInput.hpp:16  HWND create_input(HWND parent, int id, const wchar_t *text, bool numeric = false) noexcept;",
+        "GDIInput.hpp:18  HWND create_input(HWND parent, int id, const wchar_t *text, bool numeric, InputAlignment alignment) noexcept;",
+        "GDIInput.hpp:24  HWND attach_numeric_stepper(HWND edit, int spin_id, int minimum, int maximum, int step = 1) noexcept;",
+        "GDIInput.hpp:30  HWND attach_decimal_stepper(HWND edit, int spin_id, unsigned digits, int minimum, int maximum, int step = 1) noexcept;"
+      ]
+    },
+    {
+      "id": 20,
+      "name": "Expandable",
+      "category": "Entradas y acciones",
+      "headers": [
+        "GDIWidgets.hpp"
+      ],
+      "api": [
+        "create_expandable",
+        "layout_expandable"
+      ],
+      "dimensions": "220×104 de muestra; alto de cabecera y panel configurables",
+      "events": "BN_CLICKED; sync_expandable",
+      "properties": "Panel hermano; bind_expandable_stack para reflujo",
+      "module": [
+        "widgets"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIWidgets.hpp:22  HWND create_expandable(HWND parent, int id, const wchar_t *label, bool expanded = false) noexcept;",
+        "GDIWidgets.hpp:25  int layout_expandable(HWND toggle, HWND panel, RECT bounds, unsigned dpi, int toggle_height, int panel_height, int gap = 4) noexcept;"
+      ]
+    },
+    {
+      "id": 21,
+      "name": "ProgressRing",
+      "category": "Progreso, color y datos",
+      "headers": [
+        "GDIWidgets.hpp"
+      ],
+      "api": [
+        "create_progress",
+        "paint_progress_ring"
+      ],
+      "dimensions": "220×120 de muestra; diámetro depende del RECT",
+      "events": "PBM_* si HWND; pintor sin evento",
+      "properties": "ProgressShape::Ring; porcentaje y progreso",
+      "module": [
+        "widgets"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIWidgets.hpp:12  HWND create_progress(HWND parent, int id, int minimum, int maximum, int value) noexcept;",
+        "GDIWidgets.hpp:13  HWND create_progress(HWND parent, int id, int minimum, int maximum, int value, const ProgressOptions &options) noexcept;",
+        "GDIWidgets.hpp:30  void paint_progress_ring(HDC dc, RECT bounds, unsigned dpi, const Theme &theme, int value, int low, int high) noexcept;",
+        "GDIWidgets.hpp:32  void paint_progress_ring(HDC dc, RECT bounds, unsigned dpi, const Theme &theme, const ProgressModel &model, unsigned phase = 0, HFONT font = nullptr, bool enabled = true) noexcept;"
+      ]
+    },
+    {
+      "id": 22,
+      "name": "ProgressSemi",
+      "category": "Progreso, color y datos",
+      "headers": [
+        "GDIWidgets.hpp"
+      ],
+      "api": [
+        "create_progress"
+      ],
+      "dimensions": "220×120 de muestra; tamaño variable",
+      "events": "PBM_*; no evento de usuario",
+      "properties": "ProgressShape::Semicircle",
+      "module": [
+        "widgets"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIWidgets.hpp:12  HWND create_progress(HWND parent, int id, int minimum, int maximum, int value) noexcept;",
+        "GDIWidgets.hpp:13  HWND create_progress(HWND parent, int id, int minimum, int maximum, int value, const ProgressOptions &options) noexcept;"
+      ]
+    },
+    {
+      "id": 23,
+      "name": "ProgressVertical",
+      "category": "Progreso, color y datos",
+      "headers": [
+        "GDIWidgets.hpp"
+      ],
+      "api": [
+        "create_progress"
+      ],
+      "dimensions": "220×120 de muestra; tamaño variable",
+      "events": "PBM_*; no evento de usuario",
+      "properties": "ProgressShape::Vertical",
+      "module": [
+        "widgets"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIWidgets.hpp:12  HWND create_progress(HWND parent, int id, int minimum, int maximum, int value) noexcept;",
+        "GDIWidgets.hpp:13  HWND create_progress(HWND parent, int id, int minimum, int maximum, int value, const ProgressOptions &options) noexcept;"
+      ]
+    },
+    {
+      "id": 24,
+      "name": "ProgressSegments",
+      "category": "Progreso, color y datos",
+      "headers": [
+        "GDIWidgets.hpp"
+      ],
+      "api": [
+        "create_progress"
+      ],
+      "dimensions": "220×32 de muestra; tamaño variable",
+      "events": "PBM_*; no evento de usuario",
+      "properties": "ProgressOptions.segments; ejemplo de 8",
+      "module": [
+        "widgets"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIWidgets.hpp:12  HWND create_progress(HWND parent, int id, int minimum, int maximum, int value) noexcept;",
+        "GDIWidgets.hpp:13  HWND create_progress(HWND parent, int id, int minimum, int maximum, int value, const ProgressOptions &options) noexcept;"
+      ]
+    },
+    {
+      "id": 25,
+      "name": "ColorPalette",
+      "category": "Progreso, color y datos",
+      "headers": [
+        "GDIColorPalette.hpp"
+      ],
+      "api": [
+        "create_color_palette"
+      ],
+      "dimensions": "220×32 de muestra; celdas definidas por estilo",
+      "events": "WM_COMMAND / BN_CLICKED",
+      "properties": "Colores, selección, estilo y dimensiones",
+      "module": [
+        "core"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIColorPalette.hpp:8  HWND create_color_palette(HWND parent, int id, const COLORREF *colors, int count, ColorPaletteStyle style = {}) noexcept;"
+      ]
+    },
+    {
+      "id": 26,
+      "name": "Grid",
+      "category": "Progreso, color y datos",
+      "headers": [
+        "GDIGrid.hpp",
+        "GDIProjectedGrid.hpp"
+      ],
+      "api": [
+        "create_grid",
+        "ProjectedGrid"
+      ],
+      "dimensions": "220×104 de muestra; filas 28, encabezado 30 por defecto; anchos de columna configurables",
+      "events": "WM_NOTIFY / GDI_ENGINE_GRID_SELECTION, GDI_ENGINE_GRID_SORT; GridEdit y GridPaste",
+      "properties": "Virtual, hasta 32 columnas, filtros/grupos mediante proyección, columnas congeladas, celdas editables",
+      "module": [
+        "grid",
+        "grid"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIGrid.hpp:61  HWND create_grid(HWND parent, int id, const GridColumn *columns, int count, int rows, GridText text, void *context) noexcept;",
+        "GDIProjectedGrid.hpp:84  grid_ = create_grid(parent, id, cols, columns, view_.size(), text, this);",
+        "GDIProjectedGrid.hpp:59  ProjectedGrid() = default;",
+        "GDIProjectedGrid.hpp:60  ProjectedGrid(const ProjectedGrid &) = delete;"
+      ]
+    },
+    {
+      "id": 27,
+      "name": "CurveEditor",
+      "category": "Progreso, color y datos",
+      "headers": [
+        "GDICurve.hpp"
+      ],
+      "api": [
+        "create_curve_editor",
+        "set_curve_editor_alternate",
+        "set_curve_editor_markers",
+        "thermal_plot"
+      ],
+      "dimensions": "220×120 de muestra; tamaño variable; márgenes comunes con historial: 48/35/24/25 DIP (izq./sup./der./inf.)",
+      "events": "WM_COMMAND / GDI_ENGINE_CURVE_CHANGED",
+      "properties": "Curvas térmicas, puntos, selección, vista alternativa y previsualización en vivo",
+      "module": [
+        "curve"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDICurve.hpp:26  HWND create_curve_editor(HWND parent, int id, const ThermalCurve &first, const ThermalCurve &second) noexcept;",
+        "GDICurve.hpp:35  bool set_curve_editor_alternate(HWND, CurveAlternatePainter, void *context = nullptr) noexcept;",
+        "GDICurve.hpp:31  bool set_curve_editor_markers(HWND, const std::array<CurveMarker, 3> &) noexcept;",
+        "GDICurve.hpp:14  CurvePlot thermal_plot(RECT bounds, unsigned dpi) noexcept;"
+      ]
+    },
+    {
+      "id": 28,
+      "name": "AreaChart",
+      "category": "Gráficos I",
+      "headers": [
+        "GDIChart.hpp"
+      ],
+      "api": [
+        "area_chart"
+      ],
+      "dimensions": "RECT del host; muestra 220×120",
+      "events": "Sin evento propio; hit testing del host",
+      "properties": "Serie, mínimo/máximo, ChartViewport",
+      "module": [
+        "chart"
+      ],
+      "ownership": "Paint-only, HDC/RECT; host owns data",
+      "signatures": [
+        "GDIChart.hpp:49  void area_chart(HDC, RECT, unsigned, const Theme &, const ChartSeriesView &, int minimum, int maximum, const ChartViewport *viewport = nullptr) noexcept;"
+      ]
+    },
+    {
+      "id": 29,
+      "name": "RingChart",
+      "category": "Gráficos I",
+      "headers": [
+        "GDIChart.hpp"
+      ],
+      "api": [
+        "circular_chart"
+      ],
+      "dimensions": "RECT variable; muestra 220×120",
+      "events": "Sin evento propio",
+      "properties": "ChartSlice, ring=true, hole=.65 por defecto",
+      "module": [
+        "chart"
+      ],
+      "ownership": "Paint-only, HDC/RECT; host owns data",
+      "signatures": [
+        "GDIChart.hpp:51  void circular_chart(HDC, RECT, unsigned, const Theme &, const ChartSlice *, std::size_t, bool ring = true, double hole = .65) noexcept;"
+      ]
+    },
+    {
+      "id": 30,
+      "name": "PieChart",
+      "category": "Gráficos I",
+      "headers": [
+        "GDIChart.hpp"
+      ],
+      "api": [
+        "circular_chart"
+      ],
+      "dimensions": "RECT variable; muestra 220×120",
+      "events": "Sin evento propio",
+      "properties": "ChartSlice, ring=false",
+      "module": [
+        "chart"
+      ],
+      "ownership": "Paint-only, HDC/RECT; host owns data",
+      "signatures": [
+        "GDIChart.hpp:51  void circular_chart(HDC, RECT, unsigned, const Theme &, const ChartSlice *, std::size_t, bool ring = true, double hole = .65) noexcept;"
+      ]
+    },
+    {
+      "id": 31,
+      "name": "Gauge",
+      "category": "Gráficos I",
+      "headers": [
+        "GDIChart.hpp"
+      ],
+      "api": [
+        "gauge_chart"
+      ],
+      "dimensions": "RECT variable; muestra 220×120",
+      "events": "Sin evento propio",
+      "properties": "Valor, rango, color, semicircle=false",
+      "module": [
+        "chart"
+      ],
+      "ownership": "Paint-only, HDC/RECT; host owns data",
+      "signatures": [
+        "GDIChart.hpp:53  void gauge_chart(HDC, RECT, unsigned, const Theme &, HFONT, double value, double minimum, double maximum, COLORREF ink = CLR_INVALID, bool semicircle = false) noexcept;"
+      ]
+    },
+    {
+      "id": 32,
+      "name": "GaugeSemi",
+      "category": "Gráficos I",
+      "headers": [
+        "GDIChart.hpp"
+      ],
+      "api": [
+        "gauge_chart"
+      ],
+      "dimensions": "RECT variable; muestra 220×120",
+      "events": "Sin evento propio",
+      "properties": "semicircle=true",
+      "module": [
+        "chart"
+      ],
+      "ownership": "Paint-only, HDC/RECT; host owns data",
+      "signatures": [
+        "GDIChart.hpp:53  void gauge_chart(HDC, RECT, unsigned, const Theme &, HFONT, double value, double minimum, double maximum, COLORREF ink = CLR_INVALID, bool semicircle = false) noexcept;"
+      ]
+    },
+    {
+      "id": 33,
+      "name": "Radar",
+      "category": "Gráficos I",
+      "headers": [
+        "GDIChart.hpp"
+      ],
+      "api": [
+        "radar_chart"
+      ],
+      "dimensions": "RECT variable; muestra 220×120",
+      "events": "Sin evento propio",
+      "properties": "Vector de valores, color",
+      "module": [
+        "chart"
+      ],
+      "ownership": "Paint-only, HDC/RECT; host owns data",
+      "signatures": [
+        "GDIChart.hpp:59  void radar_chart(HDC, RECT, unsigned, const Theme &, const double *, std::size_t, COLORREF = CLR_INVALID) noexcept;"
+      ]
+    },
+    {
+      "id": 34,
+      "name": "Heatmap",
+      "category": "Gráficos I",
+      "headers": [
+        "GDIChart.hpp"
+      ],
+      "api": [
+        "heatmap_chart"
+      ],
+      "dimensions": "RECT variable; muestra 220×120",
+      "events": "Sin evento propio",
+      "properties": "Matriz filas/columnas, rango, colores frío/caliente",
+      "module": [
+        "chart"
+      ],
+      "ownership": "Paint-only, HDC/RECT; host owns data",
+      "signatures": [
+        "GDIChart.hpp:61  void heatmap_chart(HDC, RECT, unsigned, const Theme &, const double *, int rows, int columns, double minimum, double maximum, COLORREF cold, COLORREF hot) noexcept;"
+      ]
+    },
+    {
+      "id": 35,
+      "name": "StackedBars",
+      "category": "Gráficos II",
+      "headers": [
+        "GDIChart.hpp"
+      ],
+      "api": [
+        "stacked_chart"
+      ],
+      "dimensions": "RECT variable; muestra 220×120",
+      "events": "Sin evento propio",
+      "properties": "Matriz barra/serie, colores y máximo",
+      "module": [
+        "chart"
+      ],
+      "ownership": "Paint-only, HDC/RECT; host owns data",
+      "signatures": [
+        "GDIChart.hpp:64  void stacked_chart(HDC, RECT, unsigned, const Theme &, const double *, int bars, int series, const COLORREF *, double maximum) noexcept;"
+      ]
+    },
+    {
+      "id": 36,
+      "name": "Histogram",
+      "category": "Gráficos II",
+      "headers": [
+        "GDIChart.hpp"
+      ],
+      "api": [
+        "histogram_chart"
+      ],
+      "dimensions": "RECT variable; muestra 220×120",
+      "events": "Sin evento propio",
+      "properties": "Bins calculados por el host, máximo",
+      "module": [
+        "chart"
+      ],
+      "ownership": "Paint-only, HDC/RECT; host owns data",
+      "signatures": [
+        "GDIChart.hpp:66  void histogram_chart(HDC, RECT, unsigned, const Theme &, const double *, std::size_t, double maximum, COLORREF = CLR_INVALID) noexcept;"
+      ]
+    },
+    {
+      "id": 37,
+      "name": "Sparkline",
+      "category": "Gráficos II",
+      "headers": [
+        "GDIChart.hpp"
+      ],
+      "api": [
+        "sparkline"
+      ],
+      "dimensions": "RECT variable; muestra 220×120",
+      "events": "Sin evento propio",
+      "properties": "SeriesView, rango, StrokeStyle; sin fondo ni ejes",
+      "module": [
+        "chart"
+      ],
+      "ownership": "Paint-only, HDC/RECT; host owns data",
+      "signatures": [
+        "GDIChart.hpp:36  void sparkline(HDC dc, RECT bounds, unsigned dpi, const ChartSeriesView &series, int minimum, int maximum, StrokeStyle stroke = {1, true}) noexcept;"
+      ]
+    },
+    {
+      "id": 38,
+      "name": "BarChart",
+      "category": "Gráficos II",
+      "headers": [
+        "GDIChart.hpp"
+      ],
+      "api": [
+        "bar_chart"
+      ],
+      "dimensions": "RECT variable; muestra 220×120",
+      "events": "Sin evento propio",
+      "properties": "ChartBar, rango, horizontal=false",
+      "module": [
+        "chart"
+      ],
+      "ownership": "Paint-only, HDC/RECT; host owns data",
+      "signatures": [
+        "GDIChart.hpp:33  void bar_chart(HDC dc, RECT bounds, unsigned dpi, const Theme &theme, HFONT font, const ChartBar *bars, int count, int minimum, int maximum, bool horizontal = false) noexcept;"
+      ]
+    },
+    {
+      "id": 39,
+      "name": "HorizontalBars",
+      "category": "Gráficos II",
+      "headers": [
+        "GDIChart.hpp"
+      ],
+      "api": [
+        "bar_chart"
+      ],
+      "dimensions": "RECT variable; muestra 220×120",
+      "events": "Sin evento propio",
+      "properties": "ChartBar, horizontal=true",
+      "module": [
+        "chart"
+      ],
+      "ownership": "Paint-only, HDC/RECT; host owns data",
+      "signatures": [
+        "GDIChart.hpp:33  void bar_chart(HDC dc, RECT bounds, unsigned dpi, const Theme &theme, HFONT font, const ChartBar *bars, int count, int minimum, int maximum, bool horizontal = false) noexcept;"
+      ]
+    },
+    {
+      "id": 40,
+      "name": "SeriesChart",
+      "category": "Gráficos II",
+      "headers": [
+        "GDIChart.hpp"
+      ],
+      "api": [
+        "series_chart"
+      ],
+      "dimensions": "RECT variable; muestra 220×120",
+      "events": "Sin evento propio",
+      "properties": "Series con muestras faltantes, StrokeStyle",
+      "module": [
+        "chart"
+      ],
+      "ownership": "Paint-only, HDC/RECT; host owns data",
+      "signatures": [
+        "GDIChart.hpp:21  void series_chart(HDC dc, RECT bounds, unsigned dpi, const Theme &theme, const ChartSeriesView *series, std::size_t count, int minimum, int maximum, StrokeStyle stroke = {}) noexcept;"
+      ]
+    },
+    {
+      "id": 41,
+      "name": "Loading",
+      "category": "Gráficos II",
+      "headers": [
+        "GDILoading.hpp"
+      ],
+      "api": [
+        "paint_loading_indicator"
+      ],
+      "dimensions": "RECT variable; muestra 220×64",
+      "events": "Sin evento propio; fase/animación del host",
+      "properties": "LoadingStyle, variantes, colores; no asumir temporizador del pintor",
+      "module": [
+        "action_buttons"
+      ],
+      "ownership": "Paint-only, HDC/RECT; host owns data",
+      "signatures": [
+        "GDILoading.hpp:7  void paint_loading_indicator(HDC, RECT, unsigned dpi, COLORREF ink, COLORREF paper, COLORREF track, LoadingStyle, unsigned phase) noexcept;"
+      ]
+    },
+    {
+      "id": 42,
+      "name": "StatusBadge",
+      "category": "Estado e historial",
+      "headers": [
+        "GDIWidgets.hpp"
+      ],
+      "api": [
+        "paint_status_badge"
+      ],
+      "dimensions": "RECT variable; muestra 220×32",
+      "events": "Sin evento propio",
+      "properties": "NoticeKind, etiqueta, Glyph",
+      "module": [
+        "widgets"
+      ],
+      "ownership": "Paint-only, HDC/RECT; host owns data",
+      "signatures": [
+        "GDIWidgets.hpp:148  void paint_status_badge(HDC, RECT, unsigned, const Theme &, HFONT, NoticeKind, const wchar_t *, Glyph icon = Glyph::Count) noexcept;"
+      ]
+    },
+    {
+      "id": 43,
+      "name": "CapacitySegments",
+      "category": "Estado e historial",
+      "headers": [
+        "GDIWidgets.hpp"
+      ],
+      "api": [
+        "paint_segmented_capacity"
+      ],
+      "dimensions": "RECT variable; muestra 220×32",
+      "events": "Sin evento propio",
+      "properties": "CapacitySegment, total",
+      "module": [
+        "widgets"
+      ],
+      "ownership": "Paint-only, HDC/RECT; host owns data",
+      "signatures": [
+        "GDIWidgets.hpp:150  void paint_segmented_capacity(HDC, RECT, unsigned, const Theme &, const CapacitySegment *, std::size_t, double total) noexcept;"
+      ]
+    },
+    {
+      "id": 44,
+      "name": "EmptyState",
+      "category": "Estado e historial",
+      "headers": [
+        "GDIWidgets.hpp"
+      ],
+      "api": [
+        "paint_empty_state"
+      ],
+      "dimensions": "RECT variable; muestra 220×104",
+      "events": "Sin evento propio",
+      "properties": "Icono, título, detalle",
+      "module": [
+        "widgets"
+      ],
+      "ownership": "Paint-only, HDC/RECT; host owns data",
+      "signatures": [
+        "GDIWidgets.hpp:152  void paint_empty_state(HDC, RECT, unsigned, const Theme &, HFONT, Glyph, const wchar_t *title, const wchar_t *detail) noexcept;"
+      ]
+    },
+    {
+      "id": 45,
+      "name": "Breadcrumb",
+      "category": "Estado e historial",
+      "headers": [
+        "GDIWidgets.hpp"
+      ],
+      "api": [
+        "paint_breadcrumb",
+        "breadcrumb_hit"
+      ],
+      "dimensions": "RECT variable; muestra 220×32",
+      "events": "Host procesa clic con breadcrumb_hit",
+      "properties": "BreadcrumbItem, texto",
+      "module": [
+        "widgets"
+      ],
+      "ownership": "Paint-only, HDC/RECT; host owns data",
+      "signatures": [
+        "GDIWidgets.hpp:160  void paint_breadcrumb(HDC, RECT, unsigned, const Theme &, HFONT, const BreadcrumbItem *, int) noexcept;",
+        "GDIWidgets.hpp:159  int breadcrumb_hit(HDC, RECT, unsigned, HFONT, const BreadcrumbItem *, int, POINT) noexcept;"
+      ]
+    },
+    {
+      "id": 46,
+      "name": "Timeline",
+      "category": "Estado e historial",
+      "headers": [
+        "GDIWidgets.hpp"
+      ],
+      "api": [
+        "paint_timeline"
+      ],
+      "dimensions": "RECT variable; muestra 220×104",
+      "events": "Sin evento propio",
+      "properties": "TimelineItem: tiempo, texto, tipo",
+      "module": [
+        "widgets"
+      ],
+      "ownership": "Paint-only, HDC/RECT; host owns data",
+      "signatures": [
+        "GDIWidgets.hpp:168  void paint_timeline(HDC, RECT, unsigned, const Theme &, HFONT, const TimelineItem *, int) noexcept;"
+      ]
+    },
+    {
+      "id": 47,
+      "name": "NotificationCenter",
+      "category": "Estado e historial",
+      "headers": [
+        "GDIWidgets.hpp"
+      ],
+      "api": [
+        "paint_notification_center",
+        "notification_hit"
+      ],
+      "dimensions": "RECT variable; muestra 220×104",
+      "events": "Host procesa clic con notification_hit",
+      "properties": "NotificationItem, título/detalle/NoticeKind",
+      "module": [
+        "widgets"
+      ],
+      "ownership": "Paint-only, HDC/RECT; host owns data",
+      "signatures": [
+        "GDIWidgets.hpp:177  void paint_notification_center(HDC, RECT, unsigned, const Theme &, HFONT, const NotificationItem *, int) noexcept;",
+        "GDIWidgets.hpp:176  int notification_hit(RECT, unsigned, int, POINT) noexcept;"
+      ]
+    },
+    {
+      "id": 48,
+      "name": "ComparisonBar",
+      "category": "Estado e historial",
+      "headers": [
+        "GDIWidgets.hpp"
+      ],
+      "api": [
+        "paint_comparison_bar"
+      ],
+      "dimensions": "RECT variable; muestra 220×104",
+      "events": "Sin evento propio",
+      "properties": "Etiquetas, dos valores, máximo",
+      "module": [
+        "widgets"
+      ],
+      "ownership": "Paint-only, HDC/RECT; host owns data",
+      "signatures": [
+        "GDIWidgets.hpp:179  void paint_comparison_bar(HDC, RECT, unsigned, const Theme &, HFONT, const wchar_t *, double, const wchar_t *, double, double maximum) noexcept;"
+      ]
+    },
+    {
+      "id": 49,
+      "name": "InfoCard",
+      "category": "Tarjetas y listas",
+      "headers": [
+        "GDIWidgets.hpp"
+      ],
+      "api": [
+        "paint_info_card"
+      ],
+      "dimensions": "RECT variable; muestra 220×104",
+      "events": "Sin evento propio",
+      "properties": "Fuentes, valor, título, subtítulo, icono",
+      "module": [
+        "widgets"
+      ],
+      "ownership": "Paint-only, HDC/RECT; host owns data",
+      "signatures": [
+        "GDIWidgets.hpp:65  void paint_info_card(HDC dc, RECT bounds, unsigned dpi, const Theme &theme, HFONT font, HFONT value_font, const wchar_t *title, const wchar_t *value, const wchar_t *secondary = nullptr, WidgetIconPainter icon = nullptr) noexcept;"
+      ]
+    },
+    {
+      "id": 50,
+      "name": "Card",
+      "category": "Tarjetas y listas",
+      "headers": [
+        "GDIWidgets.hpp"
+      ],
+      "api": [
+        "paint_card",
+        "layout_card_content"
+      ],
+      "dimensions": "RECT variable; muestra 220×104",
+      "events": "Sin evento propio; host controla selección/expansión",
+      "properties": "CardData; radio 9 e icono 40 por defecto, layout y callbacks",
+      "module": [
+        "widgets"
+      ],
+      "ownership": "Paint-only, HDC/RECT; host owns data",
+      "signatures": [
+        "GDIWidgets.hpp:119  void paint_card(HDC, RECT, unsigned, const Theme &, HFONT, HFONT, const CardData &) noexcept;",
+        "GDIWidgets.hpp:122  int layout_card_content(HWND panel, RECT bounds, unsigned dpi, int header_height, bool expanded) noexcept;"
+      ]
+    },
+    {
+      "id": 51,
+      "name": "TechnicalPanel",
+      "category": "Tarjetas y listas",
+      "headers": [
+        "GDIWidgets.hpp",
+        "GDIPredator.hpp"
+      ],
+      "api": [
+        "paint_technical_panel",
+        "paint_hardware_summary"
+      ],
+      "dimensions": "RECT variable; muestra 220×104",
+      "events": "Sin evento propio",
+      "properties": "TechnicalRow, columnas",
+      "module": [
+        "widgets",
+        "predator_icons / predator_widgets"
+      ],
+      "ownership": "Paint-only, HDC/RECT; host owns data",
+      "signatures": [
+        "GDIWidgets.hpp:129  void paint_technical_panel(HDC, RECT, unsigned, const Theme &, HFONT, const TechnicalRow *, int count, int columns = 1) noexcept;",
+        "GDIPredator.hpp:112  void paint_hardware_summary(HDC, RECT, unsigned, const Theme &, HFONT, const HardwareSummaryData &) noexcept;"
+      ]
+    },
+    {
+      "id": 52,
+      "name": "StateIndicator",
+      "category": "Tarjetas y listas",
+      "headers": [
+        "GDIWidgets.hpp"
+      ],
+      "api": [
+        "paint_state_indicator"
+      ],
+      "dimensions": "RECT variable; muestra 220×32",
+      "events": "Sin evento propio",
+      "properties": "NoticeKind, texto",
+      "module": [
+        "widgets"
+      ],
+      "ownership": "Paint-only, HDC/RECT; host owns data",
+      "signatures": [
+        "GDIWidgets.hpp:56  void paint_state_indicator(HDC dc, RECT bounds, unsigned dpi, const Theme &theme, HFONT font, NoticeKind kind, const wchar_t *label) noexcept;"
+      ]
+    },
+    {
+      "id": 53,
+      "name": "Notice",
+      "category": "Tarjetas y listas",
+      "headers": [
+        "GDIWidgets.hpp"
+      ],
+      "api": [
+        "paint_notice",
+        "notice_close_bounds"
+      ],
+      "dimensions": "RECT variable; muestra 220×104",
+      "events": "Host procesa cierre con notice_close_bounds",
+      "properties": "Tipo, título, mensaje, dismissible",
+      "module": [
+        "widgets"
+      ],
+      "ownership": "Paint-only, HDC/RECT; host owns data",
+      "signatures": [
+        "GDIWidgets.hpp:60  void paint_notice(HDC dc, RECT bounds, unsigned dpi, const Theme &theme, HFONT font, NoticeKind kind, const wchar_t *title, const wchar_t *message, bool dismissible = false) noexcept;",
+        "GDIWidgets.hpp:59  RECT notice_close_bounds(RECT bounds, unsigned dpi) noexcept;"
+      ]
+    },
+    {
+      "id": 54,
+      "name": "ListRow",
+      "category": "Tarjetas y listas",
+      "headers": [
+        "GDIList.hpp"
+      ],
+      "api": [
+        "paint_list_row"
+      ],
+      "dimensions": "RECT variable; muestra 220×104",
+      "events": "Sin evento propio",
+      "properties": "ListRowView; icono, título, subtítulo, estado",
+      "module": [
+        "list_icons / list_widgets"
+      ],
+      "ownership": "Paint-only, HDC/RECT; host owns data",
+      "signatures": [
+        "GDIList.hpp:54  void paint_list_row(HDC dc, RECT bounds, unsigned dpi, HFONT font, const Theme &theme, const ListRowView &row);"
+      ]
+    },
+    {
+      "id": 55,
+      "name": "ListIcon",
+      "category": "Tarjetas y listas",
+      "headers": [
+        "GDIList.hpp"
+      ],
+      "api": [
+        "draw_list_glyph"
+      ],
+      "dimensions": "Cuadrado 1–256 px físicos; muestra 220×64",
+      "events": "Sin evento propio",
+      "properties": "ListGlyph; RECT, tinta, fondo",
+      "module": [
+        "list_icons / list_widgets"
+      ],
+      "ownership": "Paint-only, HDC/RECT; host owns data",
+      "signatures": [
+        "GDIList.hpp:28  void draw_list_glyph(HDC dc, ListGlyph glyph, RECT bounds, COLORREF ink, COLORREF paper);"
+      ]
+    },
+    {
+      "id": 56,
+      "name": "TreeView",
+      "category": "Controles técnicos",
+      "headers": [
+        "GDIGrid.hpp"
+      ],
+      "api": [
+        "create_grid",
+        "grid_set_tree",
+        "grid_set_tree_check"
+      ],
+      "dimensions": "220×120 de muestra; filas según GridStyle",
+      "events": "GridNotification; GridTreeInfo, GridTreeToggle, GridTreeCheck",
+      "properties": "Jerarquía virtual, estado expandido, icono por celda, casilla independiente",
+      "module": [
+        "grid"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIGrid.hpp:61  HWND create_grid(HWND parent, int id, const GridColumn *columns, int count, int rows, GridText text, void *context) noexcept;",
+        "GDIGrid.hpp:107  bool grid_set_tree(HWND grid, GridTreeInfo info, GridTreeToggle toggle) noexcept;",
+        "GDIGrid.hpp:111  bool grid_set_tree_check(HWND grid, GridTreeCheck check) noexcept;"
+      ]
+    },
+    {
+      "id": 57,
+      "name": "PropertyGrid",
+      "category": "Controles técnicos",
+      "headers": [
+        "GDIGrid.hpp"
+      ],
+      "api": [
+        "create_property_grid"
+      ],
+      "dimensions": "220×120 de muestra; GridStyle",
+      "events": "GridEdit, GridSpec, WM_NOTIFY",
+      "properties": "Texto, fijo, booleano, opciones, solo lectura",
+      "module": [
+        "grid"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIGrid.hpp:113  HWND create_property_grid(HWND parent, int id, int rows, GridText text, GridEdit commit, void *context) noexcept;"
+      ]
+    },
+    {
+      "id": 58,
+      "name": "RotaryKnob",
+      "category": "Controles técnicos",
+      "headers": [
+        "GDIRotary.hpp"
+      ],
+      "api": [
+        "create_rotary"
+      ],
+      "dimensions": "220×120 de muestra; tamaño variable",
+      "events": "WM_COMMAND / GDI_ENGINE_ROTARY_CHANGED",
+      "properties": "Valor 0–100; teclado, rueda y arrastre",
+      "module": [
+        "core (header-only)"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIRotary.hpp:142  inline HWND create_rotary(HWND parent, int id, int value = 50) noexcept {"
+      ]
+    },
+    {
+      "id": 59,
+      "name": "ScatterChart",
+      "category": "Controles técnicos",
+      "headers": [
+        "GDIChart.hpp"
+      ],
+      "api": [
+        "scatter_chart",
+        "scientific_chart"
+      ],
+      "dimensions": "RECT variable; muestra 220×120",
+      "events": "Sin evento propio",
+      "properties": "XY, escalas lineal/log, hasta 4 ejes Y en scientific_chart, bandas, vectores y caché opcional",
+      "module": [
+        "chart"
+      ],
+      "ownership": "Paint-only, HDC/RECT; host owns data",
+      "signatures": [
+        "GDIChart.hpp:74  void scatter_chart(HDC, RECT, unsigned, const Theme &, const TechnicalPoint *, std::size_t, const TechnicalAxis &, const TechnicalAxis &, COLORREF = CLR_INVALID) noexcept;",
+        "GDIChart.hpp:114  void scientific_chart(HDC, RECT, unsigned, const Theme &, HFONT, const ScientificAxis &x, const ScientificAxis *y, unsigned axes, const ScientificSeries *series, std::size_t count, const ScientificArrow *arrows = nullptr, std::size_t arrow_count = 0, const ScientificBand *bands = nullptr, std::size_t band_count = 0) noexcept;"
+      ]
+    },
+    {
+      "id": 60,
+      "name": "PolarChart",
+      "category": "Controles técnicos",
+      "headers": [
+        "GDIChart.hpp"
+      ],
+      "api": [
+        "polar_chart"
+      ],
+      "dimensions": "RECT variable; muestra 220×120",
+      "events": "Sin evento propio",
+      "properties": "Ángulo radianes y magnitud",
+      "module": [
+        "chart"
+      ],
+      "ownership": "Paint-only, HDC/RECT; host owns data",
+      "signatures": [
+        "GDIChart.hpp:77  void polar_chart(HDC, RECT, unsigned, const Theme &, const TechnicalPoint *, std::size_t, const TechnicalAxis &, COLORREF = CLR_INVALID) noexcept;"
+      ]
+    },
+    {
+      "id": 61,
+      "name": "DatePicker",
+      "category": "Controles técnicos",
+      "headers": [
+        "GDIDateTime.hpp"
+      ],
+      "api": [
+        "create_date_picker"
+      ],
+      "dimensions": "220×32 de muestra; tamaño variable",
+      "events": "WM_COMMAND / GDI_ENGINE_DATE_CHANGED",
+      "properties": "CalendarDate; día, mes, año; validación",
+      "module": [
+        "controls / dropdown"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIDateTime.hpp:197  inline HWND create_date_picker(HWND parent, int id, CalendarDate date = {}) noexcept {"
+      ]
+    },
+    {
+      "id": 62,
+      "name": "TimePicker",
+      "category": "Controles técnicos",
+      "headers": [
+        "GDIDateTime.hpp"
+      ],
+      "api": [
+        "create_time_picker"
+      ],
+      "dimensions": "220×32 de muestra; tamaño variable",
+      "events": "WM_COMMAND / GDI_ENGINE_TIME_CHANGED",
+      "properties": "ClockTime; horas y minutos",
+      "module": [
+        "controls / dropdown"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIDateTime.hpp:205  inline HWND create_time_picker(HWND parent, int id, ClockTime time = {}) noexcept {"
+      ]
+    },
+    {
+      "id": 63,
+      "name": "CheckBox",
+      "category": "Contenedores y fechas",
+      "headers": [
+        "GDIRoundedCheckbox.hpp"
+      ],
+      "api": [
+        "rounded_checkbox::attach"
+      ],
+      "dimensions": "220×32 de muestra; caja lógica del pintor",
+      "events": "WM_COMMAND / BN_CLICKED",
+      "properties": "BUTTON nativo BS_AUTOCHECKBOX; BM_GETCHECK/SETCHECK",
+      "module": [
+        "core (header-only)"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIRoundedCheckbox.hpp:96  inline bool attach(HWND h) noexcept {"
+      ]
+    },
+    {
+      "id": 64,
+      "name": "GroupBox",
+      "category": "Contenedores y fechas",
+      "headers": [
+        "GDIStudioContainers.hpp"
+      ],
+      "api": [
+        "create_studio_container"
+      ],
+      "dimensions": "220×120 de muestra; ancho/alto variables; márgenes 4, cabecera 23 DIP",
+      "events": "Reenvía WM_COMMAND, WM_NOTIFY y scroll de hijos",
+      "properties": "StudioContainer::Group; panel de contenido y anclajes",
+      "module": [
+        "widgets; controls; scrollbar"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIStudioContainers.hpp:285  inline HWND create_studio_container(HWND parent, int id, StudioContainer type, const wchar_t *text = L\"\") noexcept {"
+      ]
+    },
+    {
+      "id": 65,
+      "name": "SplitPanel",
+      "category": "Contenedores y fechas",
+      "headers": [
+        "GDIStudioContainers.hpp",
+        "GDIWidgets.hpp"
+      ],
+      "api": [
+        "create_studio_container",
+        "create_splitter"
+      ],
+      "dimensions": "220×120 de muestra; tamaño variable",
+      "events": "Arrastre del divisor; reenvío de mensajes de hijos",
+      "properties": "StudioContainer::Split; ratio inicial 500/1000; dos slots",
+      "module": [
+        "widgets; controls; scrollbar",
+        "widgets"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIStudioContainers.hpp:285  inline HWND create_studio_container(HWND parent, int id, StudioContainer type, const wchar_t *text = L\"\") noexcept {",
+        "GDIStudioContainers.hpp:184  s->splitter = create_splitter(h, 3, s->panels[0], s->panels[1], true, 500, 24, 24);",
+        "GDIWidgets.hpp:35  HWND create_splitter(HWND parent, int id, HWND first, HWND second, bool vertical = true, int ratio = 500, int minimum_first = 80, int minimum_second = 80) noexcept;"
+      ]
+    },
+    {
+      "id": 66,
+      "name": "ScrollPanel",
+      "category": "Contenedores y fechas",
+      "headers": [
+        "GDIStudioContainers.hpp",
+        "GDIScrollBar.hpp"
+      ],
+      "api": [
+        "create_studio_container"
+      ],
+      "dimensions": "220×120 de muestra; contenido inicial 260 DIP; barra 14",
+      "events": "ScrollNotification interno y rueda; reenvío de hijos",
+      "properties": "StudioContainer::Scroll; studio_container_height",
+      "module": [
+        "widgets; controls; scrollbar",
+        "scrollbar"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIStudioContainers.hpp:285  inline HWND create_studio_container(HWND parent, int id, StudioContainer type, const wchar_t *text = L\"\") noexcept {"
+      ]
+    },
+    {
+      "id": 67,
+      "name": "Accordion",
+      "category": "Contenedores y fechas",
+      "headers": [
+        "GDIStudioContainers.hpp"
+      ],
+      "api": [
+        "create_studio_container"
+      ],
+      "dimensions": "220×120 de muestra; cabeceras 28, margen 4",
+      "events": "BN_CLICKED interno; reenvío de hijos",
+      "properties": "StudioContainer::Accordion; dos slots y expansión",
+      "module": [
+        "widgets; controls; scrollbar"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDIStudioContainers.hpp:285  inline HWND create_studio_container(HWND parent, int id, StudioContainer type, const wchar_t *text = L\"\") noexcept {"
+      ]
+    },
+    {
+      "id": 68,
+      "name": "Calendar",
+      "category": "Contenedores y fechas",
+      "headers": [
+        "GDICalendar.hpp"
+      ],
+      "api": [
+        "create_calendar",
+        "create_range_calendar"
+      ],
+      "dimensions": "220×120 de muestra; tamaño variable",
+      "events": "WM_COMMAND / GDI_ENGINE_CALENDAR_CHANGED o GDI_ENGINE_DATE_RANGE_CHANGED",
+      "properties": "Mes, selección por teclado; modo intervalo por arrastre",
+      "module": [
+        "controls / dropdown"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDICalendar.hpp:267  inline HWND create_calendar(HWND p, int id, CalendarDate date = {}) noexcept {",
+        "GDICalendar.hpp:302  auto h = create_calendar(parent, id, first);",
+        "GDICalendar.hpp:299  inline HWND create_range_calendar(HWND parent, int id, CalendarDate first, CalendarDate last) noexcept {"
+      ]
+    },
+    {
+      "id": 69,
+      "name": "DateRange",
+      "category": "Contenedores y fechas",
+      "headers": [
+        "GDICalendar.hpp"
+      ],
+      "api": [
+        "create_date_range"
+      ],
+      "dimensions": "220×68 de muestra; tamaño variable",
+      "events": "WM_COMMAND / GDI_ENGINE_DATE_RANGE_CHANGED",
+      "properties": "Dos selectores, intervalo ordenado",
+      "module": [
+        "controls / dropdown"
+      ],
+      "ownership": "HWND del padre / Win32; revisar recursos prestados",
+      "signatures": [
+        "GDICalendar.hpp:436  inline HWND create_date_range(HWND p, int id, CalendarDate first, CalendarDate last) noexcept {"
+      ]
+    }
+  ],
+  "extra_facilities": [
+    {
+      "name": "WindowHeader / marco",
+      "headers": "GDIWindow.hpp; GDIWindowLayout.hpp",
+      "api": "WindowHeader; HeaderConfig; apply_window_frame; track_gui_lifetime",
+      "dimensions": "28 DIP alto (configurable hasta 96), icono 22, botones 26×24, icono acción 14, radio 6; ancho variable",
+      "events": "WM_COMMAND/BN_CLICKED, WM_SYSCOMMAND, hit test; propietario debe sobrevivir al HWND",
+      "module": "window"
+    },
+    {
+      "name": "Menú emergente / contexto / cascada",
+      "headers": "GDIPopup.hpp",
+      "api": "popup_menu; popup_context_menu; popup_cascade; popup_context_cascade",
+      "dimensions": "filas 20 DIP, padding 4, borde 1, radio 8; ancho calculado",
+      "events": "Retorno ID de hoja o 0; teclado y ratón; árbol prestado; 8 niveles/4096 items",
+      "module": "popup"
+    },
+    {
+      "name": "Panel emergente interactivo",
+      "headers": "GDIPopup.hpp",
+      "api": "show_popup_panel",
+      "dimensions": "320×200 DIP por defecto; configurable",
+      "events": "initialize, destroy, message, paint; WM_CLOSE/Escape",
+      "module": "popup"
+    },
+    {
+      "name": "Diálogo modal",
+      "headers": "GDIDialog.hpp",
+      "api": "show_dialog; show_standalone_dialog",
+      "dimensions": "Tamaño calculado; texto y títulos configurables; con propietario o propietario temporal oculto",
+      "events": "DialogResult Accepted/Cancelled/Failed; llamada síncrona; tema explícito o del sistema",
+      "module": "dialog"
+    },
+    {
+      "name": "Icono secundario de botón",
+      "headers": "GDIAction.hpp; GDIActionModel.hpp; GDIPredator.hpp",
+      "api": "set_action_presentation; action_trailing_layout; predator_action_icon",
+      "dimensions": "Icono secundario 16 DIP por defecto, región independiente; iconos del catálogo existentes",
+      "events": "BN_CLICKED; el host decide expandir/contraer; sin evento adicional",
+      "module": "action_buttons; predator_icons si usa esa familia"
+    },
+    {
+      "name": "OSD",
+      "headers": "GDIOsd.hpp; GDIToast.hpp; GDIOsdModel.hpp",
+      "api": "paint_osd; TextToast::show_osd",
+      "dimensions": "156×156 DIP, radio 7; iconos 96/80, texto 14",
+      "events": "Sin evento de hardware; host suministra estado; timer solo visible",
+      "module": "toast (paint_osd header-only)"
+    },
+    {
+      "name": "Notificación flotante",
+      "headers": "GDIToast.hpp",
+      "api": "FloatingNotice::show; FloatingNotice::set_progress",
+      "dimensions": "340×124 DIP por defecto; auto_width/auto_height opcionales",
+      "events": "on_action(void*), close, duración 0 persistente; slot y anclaje",
+      "module": "toast"
+    },
+    {
+      "name": "TrayIcon",
+      "headers": "GDITray.hpp",
+      "api": "TrayIcon::add; TrayIcon::handle_message; TrayIcon::notify",
+      "dimensions": "Tamaño del shell de Windows; HICON prestado",
+      "events": "Mensaje callback y TaskbarCreated; host gestiona clics",
+      "module": "tray"
+    },
+    {
+      "name": "Selector de color",
+      "headers": "GDIColorPicker.hpp",
+      "api": "GDIColorPicker.hpp",
+      "dimensions": "Diálogo de color; geometría definida en recursos",
+      "events": "Consultar resultado y configuración exactos en cabecera",
+      "module": "color_picker"
+    },
+    {
+      "name": "ScrollBar",
+      "headers": "GDIScrollBar.hpp",
+      "api": "ScrollBar",
+      "dimensions": "14 DIP de referencia; longitud variable",
+      "events": "WM_NOTIFY / GDI_ENGINE_SCROLL_CHANGED; rueda y teclado",
+      "module": "scrollbar"
+    },
+    {
+      "name": "Tooltip opt-in",
+      "headers": "GDIPopup.hpp",
+      "api": "show_gdi_engine_tooltip; set_gdi_engine_tooltip",
+      "dimensions": "Tamaño calculado del texto; hasta 511 caracteres en attachment",
+      "events": "No activa; se elimina con leave/press/hide",
+      "module": "tooltip"
+    },
+    {
+      "name": "Paleta de comandos",
+      "headers": "GDIComposite.hpp",
+      "api": "show_command_palette",
+      "dimensions": "Popup calculado",
+      "events": "Retorna ID o 0; búsqueda síncrona",
+      "module": "composite"
+    },
+    {
+      "name": "Log y matriz",
+      "headers": "GDIGrid.hpp",
+      "api": "create_log_view; create_matrix_grid",
+      "dimensions": "RECT variable, GridStyle, grupos de encabezado",
+      "events": "LogRead, GridEdit, GridNotification; filtro por severidad",
+      "module": "grid"
+    },
+    {
+      "name": "Tarjeta activa",
+      "headers": "GDIWidgets.hpp; GDIActiveCardLayout.hpp",
+      "api": "paint_active_card",
+      "dimensions": "RECT variable, métricas en ActiveCardLayout",
+      "events": "Sin evento propio; ActiveCardIconPainter",
+      "module": "widgets"
+    },
+    {
+      "name": "Paneles Predator/RGB",
+      "headers": "GDIPredator.hpp; GDIPredatorActiveCard.hpp",
+      "api": "GDIPredator.hpp",
+      "dimensions": "Geometría dependiente del RECT y del adaptador",
+      "events": "Pintores; host aplica hardware y eventos",
+      "module": "predator_widgets"
+    },
+    {
+      "name": "Lista WUHide",
+      "headers": "GDIList.hpp",
+      "api": "GDIList.hpp",
+      "dimensions": "Geometrías y tamaños definidos por ListStyle/modelo",
+      "events": "Callbacks/selección del host según API",
+      "module": "list_widgets"
+    },
+    {
+      "name": "Tema, tipografía y métricas",
+      "headers": "GDITheme.hpp; GDIVisualMetrics.hpp; GDIUI.hpp",
+      "api": "set_window_theme; set_window_palette; create_font",
+      "dimensions": "Segoe UI Regular 12 DIP; título 14; valor 22; crédito 11; DPI variable",
+      "events": "gdi_engine_theme_changed(); WM_THEMECHANGED y WM_SETTINGCHANGE del host",
+      "module": "core / fonts"
+    },
+    {
+      "name": "Composición y transformaciones",
+      "headers": "GDITransform.hpp; GDITransformGdi.hpp; GDILayers.hpp; GDILayerModel.hpp",
+      "api": "Transform2D; compose_layer",
+      "dimensions": "RECT/búfer variable; fuente alpha 0xAARRGGBB, destino opaco",
+      "events": "Sin eventos; datos y cachés del host",
+      "module": "core (header-only)"
+    },
+    {
+      "name": "Recursos y cachés",
+      "headers": "GDIResources.hpp; GDIEngine.hpp; GDIScientificModel.hpp",
+      "api": "DibSurface; IconWorkspace; ScientificGeometry; release_paint_surfaces",
+      "dimensions": "DIB hasta 8192 por lado y 16 777 216 píxeles; cachés acotadas por rol",
+      "events": "RAII; última ventana registrada libera superficies y caché compartida de iconos",
+      "module": "core"
+    },
+    {
+      "name": "Accesibilidad / diagnóstico",
+      "headers": "GDIAccessibility.hpp; GDIDiagnostics.hpp",
+      "api": "GDIAccessibility.hpp; GDIDiagnostics.hpp",
+      "dimensions": "Sin dimensiones propias",
+      "events": "Proveedores y diagnósticos según cabeceras; sin polling propio",
+      "module": "accessibility; diagnostics"
+    },
+    {
+      "name": "Proyectos de múltiples ventanas",
+      "headers": "GDIStudioMultiWindow.hpp",
+      "api": "DesignWorkspace; save_design_workspace; load_design_workspace; export_multiwindow_project",
+      "dimensions": "Hasta 16 ventanas de 32 a 4096 DIP; coordenadas independientes",
+      "events": "Modelo de diseño y exportación C++; eventos por ventana en EventsN.cpp",
+      "module": "desarrollo / header-only"
+    },
+    {
+      "name": "Históricos, trazo, layout",
+      "headers": "GDIHistory.hpp; GDIStroke.hpp; GDILayout.hpp; GDIFormLayout.hpp; GDICurveModel.hpp; GDIChart.hpp",
+      "api": "temperature_chart; thermal_chart_layout; thermal_legend_cell; anchored_layout",
+      "dimensions": "RECT variable, márgenes térmicos comunes 48/35/24/25 DIP, leyenda horizontal CPU/GPU/Sistema",
+      "events": "Muestreo y actualización del host",
+      "module": "chart / core"
+    },
+    {
+      "name": "Valores de solo lectura",
+      "headers": "GDIWidgets.hpp; GDIUI.hpp",
+      "api": "paint_readonly_value; readonly_value_colors",
+      "dimensions": "Radio 6 DIP, padding 4, texto centrado",
+      "events": "Sin eventos; Dynamic/Preset/Neutral; alto contraste",
+      "module": "widgets / core"
+    },
+    {
+      "name": "Fila de slider compuesta",
+      "headers": "GDIComposite.hpp; GDILayout.hpp",
+      "api": "create_slider_row; layout_slider_row; paint_slider_row; slider_row_layout",
+      "dimensions": "Dos líneas, 22 + 28 DIP; icono 16 y acción opcional",
+      "events": "WM_HSCROLL / BN_CLICKED; HWND hijos del host",
+      "module": "composite"
+    },
+    {
+      "name": "Actualización nativa idempotente",
+      "headers": "GDINativeHost.hpp",
+      "api": "set_native_text; set_native_visible; set_native_enabled; sync_native_slider",
+      "dimensions": "Sin dimensiones propias",
+      "events": "Mismo hilo UI; preserva drag; sin polling",
+      "module": "header-only / controls"
+    },
+    {
+      "name": "Reconciliación por identidad",
+      "headers": "GDIListModel.hpp",
+      "api": "reconcile_list_rows",
+      "dimensions": "Sin geometría; compatible con ListMetrics",
+      "events": "Orden estable, índices reutilizables, ancla y foco; datos del host",
+      "module": "header-only / portable"
+    },
+    {
+      "name": "Iconos nativos prestados o propios",
+      "headers": "GDIResources.hpp",
+      "api": "IconOwner; paint_native_icon",
+      "dimensions": "RECT del host, sin caché global",
+      "events": "DestroyIcon solo para recursos propios; pinta en DIB del host",
+      "module": "core / header-only"
+    },
+    {
+      "name": "Popup Acerca de",
+      "headers": "GDIComposite.hpp; GDIPopup.hpp",
+      "api": "show_about_popup",
+      "dimensions": "Ancho 373 DIP por defecto, alto según líneas",
+      "events": "Cierre/Escape; cadenas e icono prestados",
+      "module": "composite"
+    }
+  ],
+  "glyphs": [
+    "Glyph::System",
+    "Glyph::Memory",
+    "Glyph::Graphics",
+    "Glyph::Report",
+    "Glyph::Refresh",
+    "Glyph::Save",
+    "Glyph::Search",
+    "Glyph::Filter",
+    "Glyph::Copy",
+    "Glyph::Paste",
+    "Glyph::Add",
+    "Glyph::Remove",
+    "Glyph::Delete",
+    "Glyph::Edit",
+    "Glyph::Folder",
+    "Glyph::FolderOpen",
+    "Glyph::File",
+    "Glyph::FileAdd",
+    "Glyph::Wifi",
+    "Glyph::Bluetooth",
+    "Glyph::Ethernet",
+    "Glyph::Usb",
+    "Glyph::Drive",
+    "Glyph::Mouse",
+    "Glyph::BarChart",
+    "Glyph::HistoryChart",
+    "Glyph::CurveEditor",
+    "Glyph::Activity",
+    "Glyph::Temperature",
+    "Glyph::Warning",
+    "Glyph::Error",
+    "Glyph::Success",
+    "Glyph::Pause",
+    "Glyph::Lock",
+    "Glyph::Unlock",
+    "Glyph::Terminal",
+    "Glyph::Tree",
+    "Glyph::Crosshair",
+    "Glyph::LiftOff",
+    "Glyph::Radio",
+    "Glyph::Layers",
+    "Glyph::Palette",
+    "Glyph::Eraser",
+    "Glyph::Undo",
+    "Glyph::Redo",
+    "Glyph::Film",
+    "Glyph::Record",
+    "Glyph::Play",
+    "Glyph::Power",
+    "Glyph::ChevronLeft",
+    "Glyph::ChevronRight",
+    "Glyph::ArrowUp",
+    "Glyph::ArrowDown",
+    "Glyph::Volume",
+    "Glyph::VolumeMute",
+    "Glyph::Microphone",
+    "Glyph::MicrophoneMute",
+    "Glyph::PreviousTrack",
+    "Glyph::NextTrack",
+    "Glyph::Image",
+    "Glyph::Gamepad",
+    "Glyph::RotateRight",
+    "Glyph::FlipHorizontal",
+    "Glyph::FlipVertical",
+    "Glyph::Crop",
+    "Glyph::SSD",
+    "Glyph::Server",
+    "Glyph::Printer",
+    "Glyph::Headphones",
+    "Glyph::Camera",
+    "Glyph::Webcam",
+    "Glyph::Smartphone",
+    "Glyph::MemoryCard",
+    "Glyph::Shield",
+    "Glyph::ShieldCheck",
+    "Glyph::ShieldAlert",
+    "Glyph::Package",
+    "Glyph::PackageCheck",
+    "Glyph::User",
+    "Glyph::Users",
+    "Glyph::Wrench",
+    "Glyph::Brush",
+    "Glyph::Eyedropper",
+    "Glyph::Fill",
+    "Glyph::Rectangle",
+    "Glyph::Ellipse",
+    "Glyph::Text",
+    "Glyph::Move",
+    "Glyph::Selection",
+    "Glyph::Home",
+    "Glyph::Menu",
+    "Glyph::More",
+    "Glyph::Grid",
+    "Glyph::List",
+    "Glyph::Maximize",
+    "Glyph::Minimize",
+    "Glyph::ExternalLink",
+    "Glyph::GitBranch",
+    "Glyph::GitCommit",
+    "Glyph::GitMerge",
+    "Glyph::PullRequest",
+    "Glyph::Code",
+    "Glyph::Bug",
+    "Glyph::Tag",
+    "Glyph::Archive",
+    "Glyph::Humidity",
+    "Glyph::Wind",
+    "Glyph::Rain",
+    "Glyph::Compass",
+    "Glyph::Gauge",
+    "Glyph::Satellite",
+    "Glyph::Database",
+    "Glyph::Globe",
+    "Glyph::WifiOff",
+    "Glyph::BluetoothOff",
+    "Glyph::Taskbar",
+    "Glyph::TaskbarHide",
+    "Glyph::Airplane",
+    "Glyph::EthernetOff",
+    "Glyph::MonitorOff",
+    "Glyph::DualMonitor",
+    "Glyph::Screenshot",
+    "Glyph::CameraOff",
+    "Glyph::Bell",
+    "Glyph::BellOff",
+    "Glyph::Pin",
+    "Glyph::PinOff",
+    "Glyph::NightLight",
+    "Glyph::Leaf",
+    "PredatorGlyph::ModuleLighting",
+    "PredatorGlyph::ModuleCooling",
+    "PredatorGlyph::ModuleSettings",
+    "PredatorGlyph::ModuleProfiles",
+    "PredatorGlyph::ModuleCpuPower",
+    "PredatorGlyph::CoolingAuto",
+    "PredatorGlyph::CoolingMax",
+    "PredatorGlyph::CoolingManual",
+    "PredatorGlyph::CoolingThermal",
+    "PredatorGlyph::RgbDeviceKeyboard",
+    "PredatorGlyph::RgbDeviceModeButton",
+    "PredatorGlyph::RgbDeviceLid",
+    "PredatorGlyph::RgbLabelEffects",
+    "PredatorGlyph::RgbLabelBrightness",
+    "PredatorGlyph::RgbLabelSpeed",
+    "PredatorGlyph::RgbLabelDirection",
+    "PredatorGlyph::PowerCpu",
+    "PredatorGlyph::PowerCpuBoost",
+    "PredatorGlyph::PowerGpu",
+    "PredatorGlyph::ActionSave",
+    "PredatorGlyph::ActionReset",
+    "PredatorGlyph::ActionCheck",
+    "PredatorGlyph::ActionBattery",
+    "PredatorGlyph::ActionStop",
+    "PredatorGlyph::ActionCancel",
+    "PredatorGlyph::ActionExport",
+    "PredatorGlyph::ActionImport",
+    "PredatorGlyph::ActionRepeat",
+    "PredatorGlyph::ActionGear",
+    "PredatorGlyph::ActionInfo",
+    "PredatorGlyph::ProfileEco",
+    "PredatorGlyph::ProfileSilent",
+    "PredatorGlyph::ProfileBalanced",
+    "PredatorGlyph::ProfilePerformance",
+    "PredatorGlyph::ProfileTurbo",
+    "PredatorGlyph::OsdTurbo",
+    "PredatorGlyph::OsdPerformance",
+    "PredatorGlyph::OsdBalanced",
+    "PredatorGlyph::OsdSilent",
+    "PredatorGlyph::OsdEco",
+    "PredatorGlyph::OsdCapsLocked",
+    "PredatorGlyph::OsdCapsUnlocked",
+    "PredatorGlyph::OsdNumLocked",
+    "PredatorGlyph::OsdNumUnlocked",
+    "PredatorGlyph::OsdMicMuted",
+    "PredatorGlyph::OsdMicActive",
+    "PredatorGlyph::OsdTouchpadDisabled",
+    "PredatorGlyph::OsdTouchpadEnabled",
+    "PredatorGlyph::ExtraEmblem",
+    "PredatorGlyph::ExtraUsbPd",
+    "PredatorGlyph::ExtraAcPlug",
+    "PredatorGlyph::ExtraBatteryLevel",
+    "PredatorGlyph::ExtraClock",
+    "PredatorGlyph::ExtraChevronDown",
+    "PredatorGlyph::ExtraChevronUp",
+    "PredatorGlyph::ExtraClose",
+    "ListGlyph::Refresh",
+    "ListGlyph::Sun",
+    "ListGlyph::Moon",
+    "ListGlyph::Close",
+    "ListGlyph::FolderMinus",
+    "ListGlyph::Drive",
+    "ListGlyph::Eye",
+    "ListGlyph::EyeOff",
+    "ListGlyph::Down",
+    "ListGlyph::Up",
+    "ListGlyph::Check",
+    "ListGlyph::Square",
+    "ListGlyph::Circle",
+    "ListGlyph::CircleCheck",
+    "ListGlyph::Partial",
+    "ListGlyph::Stop",
+    "ListGlyph::Info",
+    "ActionIcon::Save",
+    "ActionIcon::Reset",
+    "ActionIcon::Check",
+    "ActionIcon::Battery",
+    "ActionIcon::Stop",
+    "ActionIcon::Cancel",
+    "ActionIcon::Export",
+    "ActionIcon::Import",
+    "ActionIcon::Repeat",
+    "ActionIcon::Gear",
+    "ActionIcon::Info",
+    "ActionIcon::Refresh",
+    "ActionIcon::Trash"
+  ],
+  "headers": [
+    "GDIAccessibility.hpp",
+    "GDIAction.hpp",
+    "GDIActionGeometry.hpp",
+    "GDIActionModel.hpp",
+    "GDIActiveCardLayout.hpp",
+    "GDIAdvancedModel.hpp",
+    "GDICalendar.hpp",
+    "GDICaptionGlyph.hpp",
+    "GDIChart.hpp",
+    "GDICheckGeometry.hpp",
+    "GDIColorModel.hpp",
+    "GDIColorPalette.hpp",
+    "GDIColorPaletteModel.hpp",
+    "GDIColorPicker.hpp",
+    "GDIColorPickerIds.h",
+    "GDIComponentCatalog.hpp",
+    "GDIComposite.hpp",
+    "GDIControls.hpp",
+    "GDICurve.hpp",
+    "GDICurveModel.hpp",
+    "GDIDateTime.hpp",
+    "GDIDesktop.hpp",
+    "GDIDiagnostics.hpp",
+    "GDIDialog.hpp",
+    "GDIDialogLayout.hpp",
+    "GDIDropdown.hpp",
+    "GDIDropdownModel.hpp",
+    "GDIEngine.hpp",
+    "GDIExtraModel.hpp",
+    "GDIFormLayout.hpp",
+    "GDIGrid.hpp",
+    "GDIGridModel.hpp",
+    "GDIGridRows.hpp",
+    "GDIHistory.hpp",
+    "GDIInput.hpp",
+    "GDIInteractionModel.hpp",
+    "GDILayerModel.hpp",
+    "GDILayers.hpp",
+    "GDILayout.hpp",
+    "GDIList.hpp",
+    "GDIListModel.hpp",
+    "GDILoading.hpp",
+    "GDILoadingModel.hpp",
+    "GDINativeHost.hpp",
+    "GDINumericModel.hpp",
+    "GDIOsd.hpp",
+    "GDIOsdModel.hpp",
+    "GDIOsdPosition.hpp",
+    "GDIPopup.hpp",
+    "GDIPredator.hpp",
+    "GDIPredatorActiveCard.hpp",
+    "GDIProfileGeometry.hpp",
+    "GDIProgressModel.hpp",
+    "GDIProjectedGrid.hpp",
+    "GDIResources.hpp",
+    "GDIRotary.hpp",
+    "GDIRoundedCheckbox.hpp",
+    "GDIScientificModel.hpp",
+    "GDIScrollBar.hpp",
+    "GDIScrollModel.hpp",
+    "GDISmoothControls.hpp",
+    "GDIStroke.hpp",
+    "GDIStrokeModel.hpp",
+    "GDIStudioComponents.hpp",
+    "GDIStudioContainers.hpp",
+    "GDIStudioEditing.hpp",
+    "GDIStudioModel.hpp",
+    "GDIStudioMultiWindow.hpp",
+    "GDIStudioProject.hpp",
+    "GDIStudioSource.hpp",
+    "GDIStudioThemeModel.hpp",
+    "GDITagModel.hpp",
+    "GDITechnicalModel.hpp",
+    "GDITheme.hpp",
+    "GDIToast.hpp",
+    "GDITransform.hpp",
+    "GDITransformGdi.hpp",
+    "GDITray.hpp",
+    "GDITsv.hpp",
+    "GDIUI.hpp",
+    "GDIVisualMetrics.hpp",
+    "GDIVisualModels.hpp",
+    "GDIWidgets.hpp",
+    "GDIWindow.hpp",
+    "GDIWindowLayout.hpp"
+  ],
+  "modules": {
+    "controls": [
+      "src/controls/GDIControls.cpp",
+      "src/controls/GDIExtraControls.cpp"
+    ],
+    "chart": [
+      "src/graphics/GDIChart.cpp",
+      "src/graphics/GDIAdvancedCharts.cpp"
+    ],
+    "predator_icons": [
+      "src/adapters/predator/GDIPredator.cpp"
+    ],
+    "predator_widgets": [
+      "src/adapters/predator/GDIPredatorWidgets.cpp"
+    ],
+    "color_picker": [
+      "src/desktop/GDIColorPicker.cpp"
+    ],
+    "curve": [
+      "src/graphics/GDICurve.cpp"
+    ],
+    "list_icons": [
+      "src/adapters/list/GDIList.cpp"
+    ],
+    "list_widgets": [
+      "src/adapters/list/GDIListWidgets.cpp"
+    ],
+    "fonts": [
+      "src/desktop/GDIFonts.cpp"
+    ],
+    "options": [
+      "src/desktop/GDIOptions.cpp"
+    ],
+    "panel": [
+      "src/desktop/GDIPanel.cpp"
+    ],
+    "toast": [
+      "src/desktop/GDIToast.cpp"
+    ],
+    "tray": [
+      "src/desktop/GDITray.cpp"
+    ],
+    "window": [
+      "src/desktop/GDIWindow.cpp"
+    ],
+    "scrollbar": [
+      "src/controls/GDIScrollBar.cpp"
+    ],
+    "dropdown": [
+      "src/controls/GDIDropdown.cpp"
+    ],
+    "dialog": [
+      "src/desktop/GDIDialog.cpp"
+    ],
+    "action_buttons": [
+      "src/controls/GDIAction.cpp",
+      "src/controls/GDILoading.cpp"
+    ],
+    "popup": [
+      "src/controls/GDIPopup.cpp"
+    ],
+    "tooltip": [
+      "src/controls/GDITooltip.cpp"
+    ],
+    "input": [
+      "src/controls/GDIInput.cpp",
+      "src/controls/GDIAdvancedInput.cpp"
+    ],
+    "widgets": [
+      "src/controls/GDIWidgets.cpp",
+      "src/controls/GDIInfoWidgets.cpp",
+      "src/controls/GDIVisualWidgets.cpp"
+    ],
+    "grid": [
+      "src/controls/GDIGrid.cpp",
+      "src/controls/GDILogView.cpp"
+    ],
+    "diagnostics": [
+      "src/core/GDIDiagnostics.cpp"
+    ],
+    "accessibility": [
+      "src/controls/GDIAccessibility.cpp"
+    ],
+    "composite": [
+      "src/controls/GDIComposite.cpp"
+    ]
+  },
+  "dependencies": {
+    "composite": [
+      "controls",
+      "input",
+      "action_buttons",
+      "list_icons"
+    ],
+    "dialog": [
+      "window",
+      "scrollbar",
+      "action_buttons"
+    ],
+    "color_picker": [
+      "window",
+      "action_buttons",
+      "input"
+    ],
+    "predator_widgets": [
+      "predator_icons",
+      "dropdown",
+      "popup",
+      "input",
+      "widgets"
+    ],
+    "list_widgets": [
+      "list_icons",
+      "scrollbar"
+    ],
+    "controls": [
+      "dropdown",
+      "popup",
+      "tooltip"
+    ],
+    "dropdown": [
+      "scrollbar"
+    ],
+    "window": [
+      "tooltip"
+    ],
+    "popup": [
+      "scrollbar"
+    ],
+    "grid": [
+      "scrollbar",
+      "input"
+    ]
+  },
+  "lexical_api_index": {
+    "set_accessible_metadata": [
+      "GDIAccessibility.hpp"
+    ],
+    "attach_accessible_choice": [
+      "GDIAccessibility.hpp"
+    ],
+    "clear_accessible_metadata": [
+      "GDIAccessibility.hpp"
+    ],
+    "set_action_presentation": [
+      "GDIAction.hpp",
+      "GDIStudioModel.hpp"
+    ],
+    "track_action_hover": [
+      "GDIAction.hpp"
+    ],
+    "measure_action_button": [
+      "GDIAction.hpp"
+    ],
+    "paint_action_button": [
+      "GDIAction.hpp"
+    ],
+    "action_available": [
+      "GDIAction.hpp"
+    ],
+    "rounded": [
+      "GDIActionGeometry.hpp",
+      "GDIEngine.hpp",
+      "GDIProfileGeometry.hpp",
+      "GDISmoothControls.hpp"
+    ],
+    "action_glyph": [
+      "GDIActionGeometry.hpp"
+    ],
+    "action_width": [
+      "GDIActionModel.hpp"
+    ],
+    "action_preferred_size": [
+      "GDIActionModel.hpp"
+    ],
+    "action_trailing_layout": [
+      "GDIActionModel.hpp"
+    ],
+    "action_content": [
+      "GDIActionModel.hpp"
+    ],
+    "action_palette": [
+      "GDIActionModel.hpp"
+    ],
+    "action_spec": [
+      "GDIActionModel.hpp"
+    ],
+    "scale": [
+      "GDIActionModel.hpp",
+      "GDICalendar.hpp",
+      "GDIDialogLayout.hpp",
+      "GDILayout.hpp",
+      "GDINativeHost.hpp",
+      "GDIRoundedCheckbox.hpp",
+      "GDISmoothControls.hpp",
+      "GDIStudioContainers.hpp",
+      "GDIUI.hpp",
+      "GDIVisualModels.hpp",
+      "GDIWindow.hpp",
+      "GDIWindowLayout.hpp"
+    ],
+    "action_state": [
+      "GDIActionModel.hpp"
+    ],
+    "series_pixels": [
+      "GDIAdvancedModel.hpp"
+    ],
+    "range_update": [
+      "GDICalendar.hpp"
+    ],
+    "set_range_calendar": [
+      "GDICalendar.hpp"
+    ],
+    "range_cancel": [
+      "GDICalendar.hpp"
+    ],
+    "set_calendar": [
+      "GDICalendar.hpp"
+    ],
+    "set_date_picker": [
+      "GDICalendar.hpp",
+      "GDIDateTime.hpp"
+    ],
+    "range_notify": [
+      "GDICalendar.hpp"
+    ],
+    "fill": [
+      "GDICalendar.hpp",
+      "GDIDateTime.hpp",
+      "GDIEngine.hpp",
+      "GDIListModel.hpp",
+      "GDINativeHost.hpp",
+      "GDIRoundedCheckbox.hpp",
+      "GDIStudioComponents.hpp",
+      "GDIStudioContainers.hpp",
+      "GDIStudioMultiWindow.hpp",
+      "GDIStudioProject.hpp"
+    ],
+    "create_date_picker": [
+      "GDICalendar.hpp"
+    ],
+    "paint_rounded_frame": [
+      "GDICalendar.hpp",
+      "GDINativeHost.hpp",
+      "GDIOsd.hpp",
+      "GDIStudioContainers.hpp",
+      "GDIUI.hpp"
+    ],
+    "create_date_range": [
+      "GDICalendar.hpp"
+    ],
+    "calendar_shift_day": [
+      "GDICalendar.hpp",
+      "GDITechnicalModel.hpp"
+    ],
+    "range_calendar_value": [
+      "GDICalendar.hpp"
+    ],
+    "calendar_shift_month": [
+      "GDICalendar.hpp",
+      "GDITechnicalModel.hpp"
+    ],
+    "create_calendar": [
+      "GDICalendar.hpp"
+    ],
+    "theme_for_window": [
+      "GDICalendar.hpp",
+      "GDIStudioComponents.hpp",
+      "GDIStudioContainers.hpp",
+      "GDIStudioMultiWindow.hpp",
+      "GDIStudioProject.hpp",
+      "GDITheme.hpp"
+    ],
+    "calendar_interval_equal": [
+      "GDICalendar.hpp",
+      "GDITechnicalModel.hpp"
+    ],
+    "window_dpi": [
+      "GDICalendar.hpp",
+      "GDINativeHost.hpp",
+      "GDIStudioComponents.hpp",
+      "GDIStudioContainers.hpp",
+      "GDIStudioModel.hpp",
+      "GDIStudioProject.hpp",
+      "GDIUI.hpp"
+    ],
+    "range_key": [
+      "GDICalendar.hpp"
+    ],
+    "calendar_interval": [
+      "GDICalendar.hpp",
+      "GDITechnicalModel.hpp"
+    ],
+    "calendar_value": [
+      "GDICalendar.hpp"
+    ],
+    "paint_frame": [
+      "GDICalendar.hpp",
+      "GDIDateTime.hpp",
+      "GDINativeHost.hpp",
+      "GDIResources.hpp",
+      "GDIRotary.hpp",
+      "GDIRoundedCheckbox.hpp",
+      "GDIStudioComponents.hpp",
+      "GDIStudioContainers.hpp",
+      "GDIStudioMultiWindow.hpp",
+      "GDIStudioProject.hpp"
+    ],
+    "create_range_calendar": [
+      "GDICalendar.hpp"
+    ],
+    "valid_date": [
+      "GDICalendar.hpp",
+      "GDITechnicalModel.hpp"
+    ],
+    "histogram_chart": [
+      "GDIChart.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "area_chart": [
+      "GDIChart.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "circular_chart": [
+      "GDIChart.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "chart_inspection": [
+      "GDIChart.hpp"
+    ],
+    "scientific_chart": [
+      "GDIChart.hpp"
+    ],
+    "radar_chart": [
+      "GDIChart.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "heatmap_chart": [
+      "GDIChart.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "stacked_chart": [
+      "GDIChart.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "scatter_chart": [
+      "GDIChart.hpp"
+    ],
+    "bar_chart": [
+      "GDIChart.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "polar_chart": [
+      "GDIChart.hpp"
+    ],
+    "chart_reference": [
+      "GDIChart.hpp"
+    ],
+    "gauge_chart": [
+      "GDIChart.hpp",
+      "GDIRotary.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "set_palette_color": [
+      "GDIColorPalette.hpp"
+    ],
+    "layout_slider_row": [
+      "GDIComposite.hpp"
+    ],
+    "create_tag_input": [
+      "GDIComposite.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "tag_input_add": [
+      "GDIComposite.hpp"
+    ],
+    "tag_input_values": [
+      "GDIComposite.hpp"
+    ],
+    "paint_slider_row": [
+      "GDIComposite.hpp"
+    ],
+    "show_about_popup": [
+      "GDIComposite.hpp"
+    ],
+    "tag_input_remove": [
+      "GDIComposite.hpp"
+    ],
+    "create_password_field": [
+      "GDIComposite.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "show_command_palette": [
+      "GDIComposite.hpp"
+    ],
+    "set_range_slider": [
+      "GDIControls.hpp"
+    ],
+    "set_toggle_icons": [
+      "GDIControls.hpp"
+    ],
+    "route_keyboard": [
+      "GDIControls.hpp"
+    ],
+    "set_dropdown": [
+      "GDIControls.hpp",
+      "GDIDateTime.hpp"
+    ],
+    "create_toolbar": [
+      "GDIControls.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "set_segment_icon": [
+      "GDIControls.hpp"
+    ],
+    "popup_dropdown": [
+      "GDIControls.hpp"
+    ],
+    "create_dropdown": [
+      "GDIControls.hpp",
+      "GDIDateTime.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "set_segmented_selection": [
+      "GDIControls.hpp"
+    ],
+    "create_split_button": [
+      "GDIControls.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "create_slider": [
+      "GDIControls.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "set_slider": [
+      "GDIControls.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "paint_slider": [
+      "GDIControls.hpp"
+    ],
+    "create_range_slider": [
+      "GDIControls.hpp"
+    ],
+    "create_toggle": [
+      "GDIControls.hpp",
+      "GDIStudioComponents.hpp",
+      "GDIStudioContainers.hpp"
+    ],
+    "dropdown_value": [
+      "GDIControls.hpp"
+    ],
+    "get_range_slider": [
+      "GDIControls.hpp"
+    ],
+    "set_toggle": [
+      "GDIControls.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "is_gdi_extra_control": [
+      "GDIControls.hpp"
+    ],
+    "invalidate_rect_transition": [
+      "GDIControls.hpp"
+    ],
+    "create_navigation": [
+      "GDIControls.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "set_slider_style": [
+      "GDIControls.hpp"
+    ],
+    "set_navigation_compact": [
+      "GDIControls.hpp"
+    ],
+    "create_segmented": [
+      "GDIControls.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "apply_layout": [
+      "GDIControls.hpp"
+    ],
+    "style_toggle": [
+      "GDIControls.hpp"
+    ],
+    "set_curve_editor_editable": [
+      "GDICurve.hpp"
+    ],
+    "set_curve_editor": [
+      "GDICurve.hpp"
+    ],
+    "thermal_plot": [
+      "GDICurve.hpp"
+    ],
+    "set_curve_editor_alternate": [
+      "GDICurve.hpp"
+    ],
+    "get_curve_editor": [
+      "GDICurve.hpp"
+    ],
+    "create_curve_editor": [
+      "GDICurve.hpp"
+    ],
+    "set_curve_editor_markers": [
+      "GDICurve.hpp"
+    ],
+    "thermal_legend_cell": [
+      "GDICurveModel.hpp"
+    ],
+    "thermal_chart_layout": [
+      "GDICurveModel.hpp"
+    ],
+    "set_time_picker": [
+      "GDIDateTime.hpp"
+    ],
+    "show_group": [
+      "GDIDesktop.hpp"
+    ],
+    "select_option": [
+      "GDIDesktop.hpp"
+    ],
+    "show_standalone_dialog": [
+      "GDIDialog.hpp"
+    ],
+    "show_dialog": [
+      "GDIDialog.hpp"
+    ],
+    "is_rounded_dropdown": [
+      "GDIDropdown.hpp"
+    ],
+    "is_dropdown_popup": [
+      "GDIDropdown.hpp"
+    ],
+    "dropdown_light_theme": [
+      "GDIDropdown.hpp"
+    ],
+    "create_rounded_dropdown": [
+      "GDIDropdown.hpp",
+      "GDINativeHost.hpp"
+    ],
+    "set_dropdown_theme": [
+      "GDIDropdown.hpp"
+    ],
+    "dropdown_reveal": [
+      "GDIDropdownModel.hpp"
+    ],
+    "popup_content_inset": [
+      "GDIDropdownModel.hpp"
+    ],
+    "popup_content_overhead": [
+      "GDIDropdownModel.hpp"
+    ],
+    "popup_hit_row": [
+      "GDIDropdownModel.hpp"
+    ],
+    "popup_cascade_bounds": [
+      "GDIDropdownModel.hpp"
+    ],
+    "popup_row_metrics": [
+      "GDIDropdownModel.hpp"
+    ],
+    "dropdown_extent": [
+      "GDIDropdownModel.hpp"
+    ],
+    "popup_row_content": [
+      "GDIDropdownModel.hpp"
+    ],
+    "popup_row_box": [
+      "GDIDropdownModel.hpp"
+    ],
+    "popup_panel_bounds": [
+      "GDIDropdownModel.hpp"
+    ],
+    "popup_menu_extent": [
+      "GDIDropdownModel.hpp"
+    ],
+    "release_scratch": [
+      "GDIEngine.hpp"
+    ],
+    "scaled": [
+      "GDIEngine.hpp"
+    ],
+    "draw_geometry": [
+      "GDIEngine.hpp"
+    ],
+    "scaled_points": [
+      "GDIEngine.hpp"
+    ],
+    "filled_circle": [
+      "GDIEngine.hpp"
+    ],
+    "set_budget": [
+      "GDIEngine.hpp"
+    ],
+    "fill_n": [
+      "GDIEngine.hpp"
+    ],
+    "set_cache_budget": [
+      "GDIEngine.hpp"
+    ],
+    "compose_coverage_sse2": [
+      "GDIEngine.hpp"
+    ],
+    "draw_ui_glyph": [
+      "GDIEngine.hpp",
+      "GDINativeHost.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "grid_fit_columns": [
+      "GDIGrid.hpp"
+    ],
+    "grid_select_range": [
+      "GDIGrid.hpp"
+    ],
+    "grid_set_multiple": [
+      "GDIGrid.hpp"
+    ],
+    "grid_set_frozen_columns": [
+      "GDIGrid.hpp"
+    ],
+    "grid_paste_text": [
+      "GDIGrid.hpp"
+    ],
+    "grid_select": [
+      "GDIGrid.hpp",
+      "GDIProjectedGrid.hpp"
+    ],
+    "grid_set_style": [
+      "GDIGrid.hpp"
+    ],
+    "grid_set_editor": [
+      "GDIGrid.hpp"
+    ],
+    "create_log_view": [
+      "GDIGrid.hpp"
+    ],
+    "create_matrix_grid": [
+      "GDIGrid.hpp"
+    ],
+    "grid_set_paste": [
+      "GDIGrid.hpp"
+    ],
+    "grid_set_sort": [
+      "GDIGrid.hpp"
+    ],
+    "grid_scroll_to": [
+      "GDIGrid.hpp"
+    ],
+    "grid_selected_count": [
+      "GDIGrid.hpp"
+    ],
+    "create_grid": [
+      "GDIGrid.hpp",
+      "GDIProjectedGrid.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "grid_cell_selection": [
+      "GDIGrid.hpp"
+    ],
+    "grid_set_tree": [
+      "GDIGrid.hpp"
+    ],
+    "grid_paste_selection": [
+      "GDIGrid.hpp"
+    ],
+    "grid_set_visual": [
+      "GDIGrid.hpp"
+    ],
+    "log_view_follow_tail": [
+      "GDIGrid.hpp"
+    ],
+    "grid_set_header_groups": [
+      "GDIGrid.hpp"
+    ],
+    "grid_selection": [
+      "GDIGrid.hpp"
+    ],
+    "grid_set_rows": [
+      "GDIGrid.hpp"
+    ],
+    "log_view_source_row": [
+      "GDIGrid.hpp"
+    ],
+    "grid_set_edit_spec": [
+      "GDIGrid.hpp"
+    ],
+    "grid_select_cells": [
+      "GDIGrid.hpp"
+    ],
+    "log_view_filter": [
+      "GDIGrid.hpp"
+    ],
+    "log_view_copy": [
+      "GDIGrid.hpp"
+    ],
+    "grid_set_tree_check": [
+      "GDIGrid.hpp"
+    ],
+    "grid_frozen_columns": [
+      "GDIGrid.hpp"
+    ],
+    "grid_visit_selection": [
+      "GDIGrid.hpp"
+    ],
+    "log_view_refresh": [
+      "GDIGrid.hpp"
+    ],
+    "grid_end_edit": [
+      "GDIGrid.hpp",
+      "GDIProjectedGrid.hpp"
+    ],
+    "grid_copy_selection": [
+      "GDIGrid.hpp"
+    ],
+    "grid_row_selected": [
+      "GDIGrid.hpp"
+    ],
+    "create_property_grid": [
+      "GDIGrid.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "grid_begin_edit": [
+      "GDIGrid.hpp"
+    ],
+    "grid_viewport": [
+      "GDIGridModel.hpp"
+    ],
+    "grid_visible_first": [
+      "GDIGridModel.hpp"
+    ],
+    "grid_column_offset": [
+      "GDIGridModel.hpp"
+    ],
+    "grid_frozen_width": [
+      "GDIGridModel.hpp"
+    ],
+    "grid_row_at": [
+      "GDIGridModel.hpp"
+    ],
+    "grid_column_left": [
+      "GDIGridModel.hpp"
+    ],
+    "grid_cell_range": [
+      "GDIGridModel.hpp"
+    ],
+    "grid_frozen_column_at": [
+      "GDIGridModel.hpp"
+    ],
+    "grid_column_at": [
+      "GDIGridModel.hpp"
+    ],
+    "grid_frozen_reveal": [
+      "GDIGridModel.hpp"
+    ],
+    "grid_frozen_count": [
+      "GDIGridModel.hpp"
+    ],
+    "grid_visible_end": [
+      "GDIGridModel.hpp"
+    ],
+    "is_group_header": [
+      "GDIGridRows.hpp"
+    ],
+    "is_gdi_stepper": [
+      "GDIInput.hpp"
+    ],
+    "set_decimal_input": [
+      "GDIInput.hpp"
+    ],
+    "set_input_icon": [
+      "GDIInput.hpp"
+    ],
+    "read_numeric_input": [
+      "GDIInput.hpp"
+    ],
+    "set_password_visible": [
+      "GDIInput.hpp"
+    ],
+    "attach_numeric_stepper": [
+      "GDIInput.hpp"
+    ],
+    "set_shortcut": [
+      "GDIInput.hpp"
+    ],
+    "set_input_validation": [
+      "GDIInput.hpp"
+    ],
+    "create_search_input": [
+      "GDIInput.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "read_decimal_input": [
+      "GDIInput.hpp"
+    ],
+    "paint_validation_message": [
+      "GDIInput.hpp"
+    ],
+    "set_numeric_input": [
+      "GDIInput.hpp"
+    ],
+    "get_shortcut": [
+      "GDIInput.hpp"
+    ],
+    "create_password_input": [
+      "GDIInput.hpp"
+    ],
+    "attach_decimal_stepper": [
+      "GDIInput.hpp"
+    ],
+    "style_input": [
+      "GDIInput.hpp"
+    ],
+    "create_input": [
+      "GDIInput.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "set_section_expanded": [
+      "GDIInteractionModel.hpp"
+    ],
+    "compose_layer": [
+      "GDILayerModel.hpp"
+    ],
+    "paint_layers": [
+      "GDILayers.hpp"
+    ],
+    "valid_layout_box": [
+      "GDILayout.hpp"
+    ],
+    "paint_list_scrollbar": [
+      "GDIList.hpp"
+    ],
+    "draw_list_glyph": [
+      "GDIList.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "measure_list_row": [
+      "GDIList.hpp"
+    ],
+    "paint_list_header": [
+      "GDIList.hpp"
+    ],
+    "paint_list_counter": [
+      "GDIList.hpp"
+    ],
+    "paint_list_row": [
+      "GDIList.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "list_theme": [
+      "GDIList.hpp"
+    ],
+    "paint_list_button": [
+      "GDIList.hpp"
+    ],
+    "list_glyph_name": [
+      "GDIList.hpp"
+    ],
+    "select_all": [
+      "GDIListModel.hpp"
+    ],
+    "set_transition_animation": [
+      "GDILoading.hpp"
+    ],
+    "paint_loading_indicator": [
+      "GDILoading.hpp"
+    ],
+    "paint_region": [
+      "GDINativeHost.hpp",
+      "GDIResources.hpp"
+    ],
+    "set_native_enabled": [
+      "GDINativeHost.hpp"
+    ],
+    "paint_owner_item": [
+      "GDINativeHost.hpp"
+    ],
+    "create_action_button": [
+      "GDINativeHost.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "set_native_text": [
+      "GDINativeHost.hpp"
+    ],
+    "sync_native_slider": [
+      "GDINativeHost.hpp"
+    ],
+    "attach_native_control": [
+      "GDINativeHost.hpp"
+    ],
+    "create_native_control": [
+      "GDINativeHost.hpp"
+    ],
+    "paint_host_toggle": [
+      "GDINativeHost.hpp"
+    ],
+    "create_tabs": [
+      "GDINativeHost.hpp",
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "set_native_visible": [
+      "GDINativeHost.hpp"
+    ],
+    "paint_host_choice": [
+      "GDINativeHost.hpp"
+    ],
+    "paint_osd": [
+      "GDIOsd.hpp"
+    ],
+    "valid_osd_value": [
+      "GDIOsdModel.hpp"
+    ],
+    "valid_osd": [
+      "GDIOsdModel.hpp"
+    ],
+    "popup_context_menu": [
+      "GDIPopup.hpp"
+    ],
+    "is_action_popup": [
+      "GDIPopup.hpp"
+    ],
+    "popup_choose_option": [
+      "GDIPopup.hpp"
+    ],
+    "popup_context_cascade": [
+      "GDIPopup.hpp"
+    ],
+    "multi_dropdown_set": [
+      "GDIPopup.hpp"
+    ],
+    "set_gdi_engine_tooltip_theme": [
+      "GDIPopup.hpp"
+    ],
+    "create_multi_dropdown": [
+      "GDIPopup.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "multi_dropdown_count": [
+      "GDIPopup.hpp"
+    ],
+    "show_popup_panel": [
+      "GDIPopup.hpp"
+    ],
+    "show_gdi_engine_tooltip": [
+      "GDIPopup.hpp"
+    ],
+    "popup_cascade": [
+      "GDIPopup.hpp"
+    ],
+    "multi_dropdown_get": [
+      "GDIPopup.hpp"
+    ],
+    "is_popup_panel": [
+      "GDIPopup.hpp"
+    ],
+    "popup_context_menu_compact": [
+      "GDIPopup.hpp"
+    ],
+    "popup_menu": [
+      "GDIPopup.hpp"
+    ],
+    "set_gdi_engine_tooltip": [
+      "GDIPopup.hpp"
+    ],
+    "draw_profile_tile": [
+      "GDIPredator.hpp"
+    ],
+    "predator_action_icon": [
+      "GDIPredator.hpp"
+    ],
+    "draw_history_menu_button": [
+      "GDIPredator.hpp"
+    ],
+    "draw_color_swatch": [
+      "GDIPredator.hpp"
+    ],
+    "draw_osd_surface": [
+      "GDIPredator.hpp"
+    ],
+    "draw_rgb_preview": [
+      "GDIPredator.hpp"
+    ],
+    "draw_close_button": [
+      "GDIPredator.hpp"
+    ],
+    "draw_predator": [
+      "GDIPredator.hpp",
+      "GDIPredatorActiveCard.hpp"
+    ],
+    "draw_rgb_aux_preview": [
+      "GDIPredator.hpp"
+    ],
+    "predator_glyph_name": [
+      "GDIPredator.hpp"
+    ],
+    "paint_hardware_summary": [
+      "GDIPredator.hpp"
+    ],
+    "create_menu_bitmap": [
+      "GDIPredator.hpp"
+    ],
+    "draw_module_tile": [
+      "GDIPredator.hpp"
+    ],
+    "paint_active_card": [
+      "GDIPredatorActiveCard.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "predator_active_card_light_theme": [
+      "GDIPredatorActiveCard.hpp"
+    ],
+    "paint_predator_active_card": [
+      "GDIPredatorActiveCard.hpp"
+    ],
+    "predator_active_card_icon": [
+      "GDIPredatorActiveCard.hpp"
+    ],
+    "progress_percent_text": [
+      "GDIProgressModel.hpp"
+    ],
+    "set_value": [
+      "GDIProgressModel.hpp"
+    ],
+    "set_range": [
+      "GDIProgressModel.hpp",
+      "GDIScrollBar.hpp",
+      "GDIStudioContainers.hpp"
+    ],
+    "show_label": [
+      "GDIProgressModel.hpp"
+    ],
+    "progress_semicircle_phase": [
+      "GDIProgressModel.hpp"
+    ],
+    "progress_span": [
+      "GDIProgressModel.hpp"
+    ],
+    "select_source": [
+      "GDIProjectedGrid.hpp"
+    ],
+    "set_preview_dpi": [
+      "GDIResources.hpp"
+    ],
+    "release_paint_surfaces": [
+      "GDIResources.hpp",
+      "GDIStudioMultiWindow.hpp",
+      "GDIStudioProject.hpp"
+    ],
+    "set_paint_cache_limits": [
+      "GDIResources.hpp"
+    ],
+    "paint_cache_stats": [
+      "GDIResources.hpp"
+    ],
+    "clear_preview_dpi": [
+      "GDIResources.hpp"
+    ],
+    "paint_native_icon": [
+      "GDIResources.hpp"
+    ],
+    "rotary_value": [
+      "GDIRotary.hpp"
+    ],
+    "create_rotary": [
+      "GDIRotary.hpp",
+      "GDIStudioComponents.hpp"
+    ],
+    "set_rotary": [
+      "GDIRotary.hpp"
+    ],
+    "paint_selection_box": [
+      "GDIRoundedCheckbox.hpp"
+    ],
+    "scientific_band": [
+      "GDIScientificModel.hpp"
+    ],
+    "scatter_position": [
+      "GDIScientificModel.hpp",
+      "GDITechnicalModel.hpp"
+    ],
+    "set_position": [
+      "GDIScrollBar.hpp"
+    ],
+    "set_theme": [
+      "GDIScrollBar.hpp"
+    ],
+    "paint_scrollbar": [
+      "GDIScrollBar.hpp"
+    ],
+    "rounded_frame": [
+      "GDISmoothControls.hpp"
+    ],
+    "paint_card": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "studio_container_content": [
+      "GDIStudioComponents.hpp",
+      "GDIStudioContainers.hpp"
+    ],
+    "series_chart": [
+      "GDIStudioComponents.hpp"
+    ],
+    "paint_timeline": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "create_radio": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "create_shortcut_input": [
+      "GDIStudioComponents.hpp"
+    ],
+    "create_design_component": [
+      "GDIStudioComponents.hpp"
+    ],
+    "paint_segmented_capacity": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "paint_notification_center": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "create_color_palette": [
+      "GDIStudioComponents.hpp"
+    ],
+    "paint_state_indicator": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "paint_empty_state": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "paint_comparison_bar": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "paint_breadcrumb": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "create_progress": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "set_design_demo_value": [
+      "GDIStudioComponents.hpp"
+    ],
+    "paint_info_card": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "paint_technical_panel": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "create_expandable": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "create_studio_container": [
+      "GDIStudioComponents.hpp",
+      "GDIStudioContainers.hpp"
+    ],
+    "paint_notice": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "sync_expandable": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "sparkline": [
+      "GDIStudioComponents.hpp"
+    ],
+    "paint_status_badge": [
+      "GDIStudioComponents.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "studio_container_height": [
+      "GDIStudioContainers.hpp"
+    ],
+    "studio_container_anchor": [
+      "GDIStudioContainers.hpp"
+    ],
+    "create_splitter": [
+      "GDIStudioContainers.hpp",
+      "GDIWidgets.hpp"
+    ],
+    "layout_anchors": [
+      "GDIStudioContainers.hpp"
+    ],
+    "export_design_cpp": [
+      "GDIStudioModel.hpp",
+      "GDIStudioProject.hpp"
+    ],
+    "load_design": [
+      "GDIStudioModel.hpp"
+    ],
+    "save_design": [
+      "GDIStudioModel.hpp"
+    ],
+    "valid_all": [
+      "GDIStudioModel.hpp"
+    ],
+    "create_font": [
+      "GDIStudioMultiWindow.hpp",
+      "GDIStudioProject.hpp",
+      "GDIUI.hpp"
+    ],
+    "set_window_theme": [
+      "GDIStudioMultiWindow.hpp",
+      "GDIStudioProject.hpp",
+      "GDITheme.hpp"
+    ],
+    "export_design_project": [
+      "GDIStudioMultiWindow.hpp",
+      "GDIStudioProject.hpp"
+    ],
+    "load_design_workspace": [
+      "GDIStudioMultiWindow.hpp"
+    ],
+    "write_dark": [
+      "GDIStudioMultiWindow.hpp",
+      "GDIStudioProject.hpp"
+    ],
+    "export_multiwindow_project": [
+      "GDIStudioMultiWindow.hpp"
+    ],
+    "save_design_workspace": [
+      "GDIStudioMultiWindow.hpp"
+    ],
+    "layout_interface": [
+      "GDIStudioMultiWindow.hpp",
+      "GDIStudioProject.hpp"
+    ],
+    "create_directories": [
+      "GDIStudioProject.hpp"
+    ],
+    "read_dark": [
+      "GDIStudioProject.hpp"
+    ],
+    "apply_patches": [
+      "GDIStudioSource.hpp"
+    ],
+    "paint_kind": [
+      "GDIStudioSource.hpp"
+    ],
+    "is_path": [
+      "GDIStudioSource.hpp"
+    ],
+    "valid_box": [
+      "GDIStudioSource.hpp"
+    ],
+    "save_studio_palette": [
+      "GDIStudioThemeModel.hpp"
+    ],
+    "load_studio_palette": [
+      "GDIStudioThemeModel.hpp"
+    ],
+    "valid_time": [
+      "GDITechnicalModel.hpp"
+    ],
+    "calendar_weekday": [
+      "GDITechnicalModel.hpp"
+    ],
+    "polar_position": [
+      "GDITechnicalModel.hpp"
+    ],
+    "rotary_value_at": [
+      "GDITechnicalModel.hpp"
+    ],
+    "calendar_interval_contains": [
+      "GDITechnicalModel.hpp"
+    ],
+    "theme_tokens_for_window": [
+      "GDITheme.hpp"
+    ],
+    "clear_window_palette": [
+      "GDITheme.hpp"
+    ],
+    "set_window_palette": [
+      "GDITheme.hpp"
+    ],
+    "window_theme": [
+      "GDITheme.hpp"
+    ],
+    "has_window_palette": [
+      "GDITheme.hpp"
+    ],
+    "set_container_background": [
+      "GDITheme.hpp"
+    ],
+    "sync_system_theme": [
+      "GDITheme.hpp"
+    ],
+    "progress_bounds": [
+      "GDIToast.hpp"
+    ],
+    "show_battery": [
+      "GDIToast.hpp"
+    ],
+    "show_als": [
+      "GDIToast.hpp"
+    ],
+    "set_progress": [
+      "GDIToast.hpp"
+    ],
+    "show_osd": [
+      "GDIToast.hpp"
+    ],
+    "show_impl": [
+      "GDIToast.hpp"
+    ],
+    "show_icon": [
+      "GDIToast.hpp"
+    ],
+    "show_scroll_lock": [
+      "GDIToast.hpp"
+    ],
+    "grid_parse_tsv": [
+      "GDITsv.hpp"
+    ],
+    "grid_append_tsv_cell": [
+      "GDITsv.hpp"
+    ],
+    "paint_focus_outline": [
+      "GDIUI.hpp"
+    ],
+    "paint_focus_frame": [
+      "GDIUI.hpp"
+    ],
+    "paint_colored_button": [
+      "GDIUI.hpp"
+    ],
+    "progress_contrast": [
+      "GDIUI.hpp"
+    ],
+    "progress_ink": [
+      "GDIUI.hpp"
+    ],
+    "paint_button_surface": [
+      "GDIUI.hpp"
+    ],
+    "invalidate_transition": [
+      "GDIUI.hpp"
+    ],
+    "thermal_label_palette": [
+      "GDIUI.hpp"
+    ],
+    "load_dock": [
+      "GDIVisualModels.hpp"
+    ],
+    "save_dock": [
+      "GDIVisualModels.hpp"
+    ],
+    "layout_card_content": [
+      "GDIWidgets.hpp"
+    ],
+    "bind_expandable_stack": [
+      "GDIWidgets.hpp"
+    ],
+    "progress_animation_active": [
+      "GDIWidgets.hpp"
+    ],
+    "paint_progress_ring": [
+      "GDIWidgets.hpp"
+    ],
+    "paint_status": [
+      "GDIWidgets.hpp"
+    ],
+    "set_splitter_ratio": [
+      "GDIWidgets.hpp"
+    ],
+    "set_progress_options": [
+      "GDIWidgets.hpp"
+    ],
+    "layout_expandable": [
+      "GDIWidgets.hpp"
+    ],
+    "paint_capacity": [
+      "GDIWidgets.hpp"
+    ],
+    "set_tab_layout": [
+      "GDIWidgets.hpp"
+    ],
+    "paint_readonly_value": [
+      "GDIWidgets.hpp"
+    ],
+    "get_progress_options": [
+      "GDIWidgets.hpp"
+    ],
+    "set_tab_icon": [
+      "GDIWidgets.hpp"
+    ],
+    "layout_splitter": [
+      "GDIWidgets.hpp"
+    ],
+    "track_gui_lifetime": [
+      "GDIWindow.hpp"
+    ],
+    "invalidate_button": [
+      "GDIWindow.hpp"
+    ],
+    "set_status": [
+      "GDIWindow.hpp"
+    ],
+    "apply_window_frame": [
+      "GDIWindow.hpp"
+    ],
+    "window_frame_message": [
+      "GDIWindow.hpp"
+    ],
+    "set_right_text": [
+      "GDIWindow.hpp"
+    ],
+    "paint_button": [
+      "GDIWindow.hpp"
+    ],
+    "set_dark": [
+      "GDIWindow.hpp"
+    ],
+    "set_enabled": [
+      "GDIWindow.hpp"
+    ]
+  }
+}

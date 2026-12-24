@@ -1,0 +1,70 @@
+Button|GDIAction.hpp; GDINativeHost.hpp|create_action_button; set_action_presentation; paint_host_choice|100×32 recomendado; ancho y alto asignados; icono 16, radio 8|WM_COMMAND / BN_CLICKED|ActionPresentation: rol, icono, alineación, carga, selección, color, trailing_painter y trailing_size; teclado nativo
+Toggle|GDIControls.hpp; GDINativeHost.hpp|create_toggle; paint_host_toggle|40×20 interruptor interno; fila 32 recomendada; ancho variable|WM_COMMAND / BN_CLICKED|set_toggle, toggle_value, set_toggle_icons; texto opcional
+Slider|GDIControls.hpp|create_slider|220×32 de muestra; dimensiones variables|WM_HSCROLL; TBM_SETLINESIZE / TBM_SETPAGESIZE|Rango entero; arrastre, rueda y teclado; SliderStyle
+Input|GDIInput.hpp|create_input|200×32 de muestra; ancho variable|WM_COMMAND / EN_CHANGE|InputAlignment, InputValidation, icono, texto o numérico
+Progress|GDIWidgets.hpp|create_progress|200×32 de muestra; RECT variable|PBM_* admitidos; sin evento de cambio del usuario|ProgressOptions: forma, color, porcentaje, segmentos y marquee
+Label|GDINativeHost.hpp; Windows.h|attach_painted_label; create_native_control; set_native_text|160×32 de muestra; tamaño variable|STN_CLICKED si SS_NOTIFY|LabelPresentation: icono, separación, color secundario; texto y fuente nativos; DIB reutilizable
+Segmented|GDIControls.hpp|create_segmented|240×32 de muestra; tamaño variable|WM_COMMAND / GDI_ENGINE_SEGMENT_CHANGED|Etiquetas, iconos, selección silenciosa, teclado
+Radio|GDIWidgets.hpp|create_radio|180×32 de muestra; tamaño variable|WM_COMMAND / BN_CLICKED|Agrupación WS_GROUP; estado BM_GETCHECK
+Dropdown|GDIDropdown.hpp; GDIControls.hpp|create_dropdown|180×32 de muestra; ancla 27, filas 20 DIP|WM_COMMAND / CBN_SELCHANGE|Items, selección, reemplazo; rueda/teclado; popup redondeado
+RangeSlider|GDIControls.hpp|create_range_slider|220×32 de muestra; tamaño variable|WM_COMMAND / GDI_ENGINE_RANGE_CHANGED|RangeValues; límites, paso, dos extremos
+Navigation|GDIControls.hpp|create_navigation|160×96 de muestra; tamaño variable|WM_COMMAND / GDI_ENGINE_SEGMENT_CHANGED|Navegación vertical, iconos, modo compacto
+MultiSelect|GDIPopup.hpp|create_multi_dropdown|200×32 de muestra; tamaño variable|WM_COMMAND / CBN_SELCHANGE al cerrar con cambios|Selección múltiple, etiquetas copiadas, get/set por índice
+Shortcut|GDIInput.hpp|create_shortcut_input|180×32 de muestra; tamaño variable|WM_COMMAND / GDI_ENGINE_SHORTCUT_CHANGED|Shortcut key/modifiers; no registra hotkeys globales
+SearchInput|GDIInput.hpp|create_search_input|200×32 de muestra; tamaño variable|WM_COMMAND / EN_CHANGE|EDIT con lupa; host filtra resultados
+PasswordInput|GDIComposite.hpp; GDIInput.hpp|create_password_field; create_password_input|220×32 de muestra; RECT variable|EN_CHANGE; BN_CLICKED del ojo|Dos HWND en compuesto; toggle_password_field; no almacenar secretos
+TagInput|GDIComposite.hpp|create_tag_input|220×104 de muestra; tamaño variable|WM_COMMAND / GDI_ENGINE_TAGS_CHANGED|Añadir, retirar y obtener etiquetas
+Tabs|GDIWidgets.hpp|create_tabs|220×32 de muestra; altura lógica configurable 36 en set_tab_layout|WM_NOTIFY / TCN_SELCHANGE|TCM_* subset, iconos, posición vertical
+SplitButton|GDIControls.hpp|create_split_button|220×32 de muestra; tamaño variable|WM_COMMAND / BN_CLICKED con ID de acción|Acción primaria y PopupItem; árbol prestado
+Toolbar|GDIControls.hpp|create_toolbar|220×32 de muestra; tamaño variable|WM_COMMAND / BN_CLICKED con ID de acción|ToolbarItem, separadores, iconos, habilitación
+NumericInput|GDIInput.hpp|create_input; attach_numeric_stepper; attach_decimal_stepper|220×32 de muestra; ancho variable; stepper hermano|EN_CHANGE|Rangos enteros y decimales de punto fijo, paso, alineación
+Expandable|GDIWidgets.hpp|create_expandable; layout_expandable|220×104 de muestra; alto de cabecera y panel configurables|BN_CLICKED; sync_expandable|Panel hermano; bind_expandable_stack para reflujo
+ProgressRing|GDIWidgets.hpp|create_progress; paint_progress_ring|220×120 de muestra; diámetro depende del RECT|PBM_* si HWND; pintor sin evento|ProgressShape::Ring; porcentaje y progreso
+ProgressSemi|GDIWidgets.hpp|create_progress|220×120 de muestra; tamaño variable|PBM_*; no evento de usuario|ProgressShape::Semicircle
+ProgressVertical|GDIWidgets.hpp|create_progress|220×120 de muestra; tamaño variable|PBM_*; no evento de usuario|ProgressShape::Vertical
+ProgressSegments|GDIWidgets.hpp|create_progress|220×32 de muestra; tamaño variable|PBM_*; no evento de usuario|ProgressOptions.segments; ejemplo de 8
+ColorPalette|GDIColorPalette.hpp|create_color_palette|220×32 de muestra; celdas definidas por estilo|WM_COMMAND / BN_CLICKED|Colores, selección, estilo y dimensiones
+Grid|GDIGrid.hpp; GDIProjectedGrid.hpp|create_grid; ProjectedGrid|220×104 de muestra; filas 28, encabezado 30 por defecto; anchos de columna configurables|WM_NOTIFY / GDI_ENGINE_GRID_SELECTION, GDI_ENGINE_GRID_SORT; GridEdit y GridPaste|Virtual, hasta 32 columnas, filtros/grupos mediante proyección, columnas congeladas, celdas editables
+CurveEditor|GDICurve.hpp|create_curve_editor; set_curve_editor_alternate; set_curve_editor_markers; thermal_plot|220×120 de muestra; tamaño variable; márgenes comunes con historial: 48/35/24/25 DIP (izq./sup./der./inf.)|WM_COMMAND / GDI_ENGINE_CURVE_CHANGED|Curvas térmicas, puntos, selección, vista alternativa y previsualización en vivo
+AreaChart|GDIChart.hpp|area_chart|RECT del host; muestra 220×120|Sin evento propio; hit testing del host|Serie, mínimo/máximo, ChartViewport
+RingChart|GDIChart.hpp|circular_chart|RECT variable; muestra 220×120|Sin evento propio|ChartSlice, ring=true, hole=.65 por defecto
+PieChart|GDIChart.hpp|circular_chart|RECT variable; muestra 220×120|Sin evento propio|ChartSlice, ring=false
+Gauge|GDIChart.hpp|gauge_chart|RECT variable; muestra 220×120|Sin evento propio|Valor, rango, color, semicircle=false
+GaugeSemi|GDIChart.hpp|gauge_chart|RECT variable; muestra 220×120|Sin evento propio|semicircle=true
+Radar|GDIChart.hpp|radar_chart|RECT variable; muestra 220×120|Sin evento propio|Vector de valores, color
+Heatmap|GDIChart.hpp|heatmap_chart|RECT variable; muestra 220×120|Sin evento propio|Matriz filas/columnas, rango, colores frío/caliente
+StackedBars|GDIChart.hpp|stacked_chart|RECT variable; muestra 220×120|Sin evento propio|Matriz barra/serie, colores y máximo
+Histogram|GDIChart.hpp|histogram_chart|RECT variable; muestra 220×120|Sin evento propio|Bins calculados por el host, máximo
+Sparkline|GDIChart.hpp|sparkline|RECT variable; muestra 220×120|Sin evento propio|SeriesView, rango, StrokeStyle; sin fondo ni ejes
+BarChart|GDIChart.hpp|bar_chart|RECT variable; muestra 220×120|Sin evento propio|ChartBar, rango, horizontal=false
+HorizontalBars|GDIChart.hpp|bar_chart|RECT variable; muestra 220×120|Sin evento propio|ChartBar, horizontal=true
+SeriesChart|GDIChart.hpp|series_chart|RECT variable; muestra 220×120|Sin evento propio|Series con muestras faltantes, StrokeStyle
+Loading|GDILoading.hpp|paint_loading_indicator|RECT variable; muestra 220×64|Sin evento propio; fase/animación del host|LoadingStyle, variantes, colores; no asumir temporizador del pintor
+StatusBadge|GDIWidgets.hpp|paint_status_badge|RECT variable; muestra 220×32|Sin evento propio|NoticeKind, etiqueta, Glyph
+CapacitySegments|GDIWidgets.hpp|paint_segmented_capacity|RECT variable; muestra 220×32|Sin evento propio|CapacitySegment, total
+EmptyState|GDIWidgets.hpp|paint_empty_state|RECT variable; muestra 220×104|Sin evento propio|Icono, título, detalle
+Breadcrumb|GDIWidgets.hpp|paint_breadcrumb; breadcrumb_hit|RECT variable; muestra 220×32|Host procesa clic con breadcrumb_hit|BreadcrumbItem, texto
+Timeline|GDIWidgets.hpp|paint_timeline|RECT variable; muestra 220×104|Sin evento propio|TimelineItem: tiempo, texto, tipo
+NotificationCenter|GDIWidgets.hpp|paint_notification_center; notification_hit|RECT variable; muestra 220×104|Host procesa clic con notification_hit|NotificationItem, título/detalle/NoticeKind
+ComparisonBar|GDIWidgets.hpp|paint_comparison_bar|RECT variable; muestra 220×104|Sin evento propio|Etiquetas, dos valores, máximo
+InfoCard|GDIWidgets.hpp|paint_info_card|RECT variable; muestra 220×104|Sin evento propio|Fuentes, valor, título, subtítulo, icono
+Card|GDIWidgets.hpp|paint_card; layout_card_content|RECT variable; muestra 220×104|Sin evento propio; host controla selección/expansión|CardData; radio 9 e icono 40 por defecto, layout y callbacks
+TechnicalPanel|GDIWidgets.hpp; GDIPredator.hpp|paint_technical_panel; paint_hardware_summary|RECT variable; muestra 220×104|Sin evento propio|TechnicalRow, columnas
+StateIndicator|GDIWidgets.hpp|paint_state_indicator|RECT variable; muestra 220×32|Sin evento propio|NoticeKind, texto
+Notice|GDIWidgets.hpp|paint_notice; notice_close_bounds|RECT variable; muestra 220×104|Host procesa cierre con notice_close_bounds|Tipo, título, mensaje, dismissible
+ListRow|GDIList.hpp|paint_list_row|RECT variable; muestra 220×104|Sin evento propio|ListRowView; icono, título, subtítulo, estado
+ListIcon|GDIList.hpp|draw_list_glyph|Cuadrado 1–256 px físicos; muestra 220×64|Sin evento propio|ListGlyph; RECT, tinta, fondo
+TreeView|GDIGrid.hpp|create_grid; grid_set_tree; grid_set_tree_check|220×120 de muestra; filas según GridStyle|GridNotification; GridTreeInfo, GridTreeToggle, GridTreeCheck|Jerarquía virtual, estado expandido, icono por celda, casilla independiente
+PropertyGrid|GDIGrid.hpp|create_property_grid|220×120 de muestra; GridStyle|GridEdit, GridSpec, WM_NOTIFY|Texto, fijo, booleano, opciones, solo lectura
+RotaryKnob|GDIRotary.hpp|create_rotary|220×120 de muestra; tamaño variable|WM_COMMAND / GDI_ENGINE_ROTARY_CHANGED|Valor 0–100; teclado, rueda y arrastre
+ScatterChart|GDIChart.hpp|scatter_chart; scientific_chart|RECT variable; muestra 220×120|Sin evento propio|XY, escalas lineal/log, hasta 4 ejes Y en scientific_chart, bandas, vectores y caché opcional
+PolarChart|GDIChart.hpp|polar_chart|RECT variable; muestra 220×120|Sin evento propio|Ángulo radianes y magnitud
+DatePicker|GDIDateTime.hpp|create_date_picker|220×32 de muestra; tamaño variable|WM_COMMAND / GDI_ENGINE_DATE_CHANGED|CalendarDate; día, mes, año; validación
+TimePicker|GDIDateTime.hpp|create_time_picker|220×32 de muestra; tamaño variable|WM_COMMAND / GDI_ENGINE_TIME_CHANGED|ClockTime; horas y minutos
+CheckBox|GDIRoundedCheckbox.hpp|rounded_checkbox::attach|220×32 de muestra; caja lógica del pintor|WM_COMMAND / BN_CLICKED|BUTTON nativo BS_AUTOCHECKBOX; BM_GETCHECK/SETCHECK
+GroupBox|GDIStudioContainers.hpp|create_studio_container|220×120 de muestra; ancho/alto variables; márgenes 4, cabecera 23 DIP|Reenvía WM_COMMAND, WM_NOTIFY y scroll de hijos|StudioContainer::Group; panel de contenido y anclajes
+SplitPanel|GDIStudioContainers.hpp; GDIWidgets.hpp|create_studio_container; create_splitter|220×120 de muestra; tamaño variable|Arrastre del divisor; reenvío de mensajes de hijos|StudioContainer::Split; ratio inicial 500/1000; dos slots
+ScrollPanel|GDIStudioContainers.hpp; GDIScrollBar.hpp|create_studio_container|220×120 de muestra; contenido inicial 260 DIP; barra 14|ScrollNotification interno y rueda; reenvío de hijos|StudioContainer::Scroll; studio_container_height
+Accordion|GDIStudioContainers.hpp|create_studio_container|220×120 de muestra; cabeceras 28, margen 4|BN_CLICKED interno; reenvío de hijos|StudioContainer::Accordion; dos slots y expansión
+Calendar|GDICalendar.hpp|create_calendar; create_range_calendar|220×120 de muestra; tamaño variable|WM_COMMAND / GDI_ENGINE_CALENDAR_CHANGED o GDI_ENGINE_DATE_RANGE_CHANGED|Mes, selección por teclado; modo intervalo por arrastre
+DateRange|GDICalendar.hpp|create_date_range|220×68 de muestra; tamaño variable|WM_COMMAND / GDI_ENGINE_DATE_RANGE_CHANGED|Dos selectores, intervalo ordenado
