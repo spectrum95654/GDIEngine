@@ -1,5 +1,5 @@
 {
-  "version": "0.9.27",
+  "version": "0.9.28",
   "components": [
     {
       "id": 0,
@@ -1565,11 +1565,12 @@
         "row",
         "bar",
         "box",
-        "head"
+        "head",
+        "frame"
       ],
       "dimensions": "Coordenadas lógicas DIP; conversión a píxeles según DPI",
       "events": "No administra eventos ni interacción",
-      "properties": "HDC, RECT, DPI, Theme y HFONT prestados; texto, filas, barras, recuadros y encabezados con Glyph",
+      "properties": "HDC, RECT, DPI, Theme y HFONT prestados; texto, filas, barras, recuadros, marcos con fondo/cara/borde y encabezados con Glyph",
       "module": [
         "Core; no requiere módulo opcional"
       ],

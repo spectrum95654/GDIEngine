@@ -65,6 +65,17 @@ public:
                 outline == CLR_INVALID ? t.border : outline);
     }
 
+    // Paints host background, card face and outline together using logical DIP.
+    void frame(int left, int top, int width, int height, int radius = 4,
+               COLORREF background = CLR_INVALID, COLORREF face = CLR_INVALID,
+               COLORREF edge = CLR_INVALID) const noexcept {
+        if (!dc || width <= 0 || height <= 0) return;
+        paint_rounded_frame(dc, {x(left), y(top), x(left + width), y(top + height)}, px(radius),
+                            background == CLR_INVALID ? t.background : background,
+                            face == CLR_INVALID ? t.surface : face,
+                            edge == CLR_INVALID ? t.border : edge);
+    }
+
     void head(int left, int top, Glyph glyph, const wchar_t *label,
               int icon_x = 16, int icon_y = 14, int icon_size = 16,
               int text_x = 30, int text_y = 6, int text_width = 190) const noexcept {

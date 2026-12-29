@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 0.9.28
+- Añade `PaintCanvas::frame` para superficies con fondo anfitrión, cara y borde, con geometría DIP y escalado DPI.
+- La tarjeta Sistema de PredatorNative reutiliza esta primitiva gráfica genérica.
+
+
 ## 0.9.27
 - Añade `GDICanvas.hpp`, un lienzo de dibujo genérico para coordenadas DIP, escalado DPI, texto, filas, barras, recuadros y encabezados con iconos.
 - Extrae las primitivas gráficas del lienzo del panel Rendimiento de PredatorNative; no incorpora muestreo, datos ni reglas térmicas.
