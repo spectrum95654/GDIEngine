@@ -1,5 +1,5 @@
 {
-  "version": "0.9.28",
+  "version": "0.9.29",
   "components": [
     {
       "id": 0,
@@ -1621,9 +1621,9 @@
     {
       "name": "OSD",
       "headers": "GDIOsd.hpp; GDIToast.hpp; GDIOsdModel.hpp",
-      "api": "paint_osd; TextToast::show_osd",
+      "api": "paint_osd; TextToast::show_osd; TextToast::show_battery_source",
       "dimensions": "156×156 DIP, radio 7; iconos 96/80, texto 14",
-      "events": "Sin evento de hardware; host suministra estado; timer solo visible",
+      "events": "El host proporciona estado, porcentaje y subtítulo; el motor dibuja; timer solo visible",
       "module": "toast (paint_osd header-only)"
     },
     {
@@ -1801,6 +1801,14 @@
       "dimensions": "Ancho 373 DIP por defecto, alto según líneas",
       "events": "Cierre/Escape; cadenas e icono prestados",
       "module": "composite"
+    },
+    {
+      "name": "Iconos del Shell de Windows",
+      "headers": "GDIShellIcon.hpp; GDIResources.hpp",
+      "api": "ShellIcon::load_file; ShellIcon::load_type; ShellIcon::get; ShellIcon::draw",
+      "dimensions": "RECT del consumidor; icono pequeño/grande del Shell escalado al destino",
+      "events": "HICON propio con RAII; extracción delegada al Shell; sin política de negocio",
+      "module": "core / header-only; shell32"
     }
   ],
   "glyphs": [
@@ -2105,7 +2113,8 @@
     "GDIVisualModels.hpp",
     "GDIWidgets.hpp",
     "GDIWindow.hpp",
-    "GDIWindowLayout.hpp"
+    "GDIWindowLayout.hpp",
+    "GDIShellIcon.hpp"
   ],
   "modules": {
     "controls": [

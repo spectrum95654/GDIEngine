@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 0.9.29
+- Añade `GDIShellIcon.hpp` con `ShellIcon::load_file`, `load_type`, `get` y `draw`, encapsulando la obtención de iconos del Shell y la propiedad de `HICON`.
+- Amplía `paint_osd` y `TextToast` para admitir un subtítulo de origen en el OSD de batería, manteniendo dibujo y geometría dentro de GDIEngine.
+- Declara `shell32` como dependencia pública para la API de iconos del Shell.
+
 ## 0.9.28
 - Añade `PaintCanvas::frame` para superficies con fondo anfitrión, cara y borde, con geometría DIP y escalado DPI.
 - La tarjeta Sistema de PredatorNative reutiliza esta primitiva gráfica genérica.

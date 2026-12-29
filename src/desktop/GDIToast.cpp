@@ -48,6 +48,13 @@ LRESULT CALLBACK TextToast::proc(HWND w, UINT m, WPARAM wp, LPARAM lp) {
         RECT r{};
         GetClientRect(w, &r);
         paint_frame(w, paint.dc(), [&](HDC dc) {
+            if (self && self->battery_source_active_) {
+                const auto state = static_cast<OsdState>(self->state_ & 31);
+                const int percent = (self->state_ >> 5) & 127;
+                paint_osd(dc, r, window_dpi(w), state, percent, (self->state_ & 0x1000) != 0,
+                          self->battery_subtitle_);
+                return;
+            }
             if (self && self->painter_) {
                 self->painter_(dc, r, window_dpi(w), self->state_);
                 return;
@@ -70,6 +77,8 @@ LRESULT CALLBACK TextToast::proc(HWND w, UINT m, WPARAM wp, LPARAM lp) {
         if (self && self->hwnd_ == w) {
             self->hwnd_ = nullptr;
             self->region_width_ = self->region_height_ = self->region_radius_ = 0;
+            self->battery_source_active_ = false;
+            self->battery_subtitle_[0] = L'\0';
         }
         SetWindowLongPtrW(w, GWLP_USERDATA, 0);
         break;
@@ -78,12 +87,23 @@ LRESULT CALLBACK TextToast::proc(HWND w, UINT m, WPARAM wp, LPARAM lp) {
 }
 
 bool TextToast::show(HWND reference, const wchar_t *msg, unsigned duration) noexcept {
-    return show_impl(reference, msg, duration, nullptr, inherited_dark(reference).value_or(false) ? 1 : 0);
+    const bool was_battery = battery_source_active_;
+    battery_source_active_ = false;
+    const bool shown = show_impl(reference, msg, duration, nullptr,
+                                 inherited_dark(reference).value_or(false) ? 1 : 0);
+    if (shown && was_battery)
+        InvalidateRect(hwnd_, nullptr, FALSE);
+    return shown;
 }
 
 bool TextToast::show_icon(HWND reference, const wchar_t *label, IconPainter painter, int state,
                           unsigned duration) noexcept {
-    return painter && show_impl(reference, label, duration, painter, state);
+    const bool was_battery = battery_source_active_;
+    battery_source_active_ = false;
+    const bool shown = painter && show_impl(reference, label, duration, painter, state);
+    if (shown && was_battery)
+        InvalidateRect(hwnd_, nullptr, FALSE);
+    return shown;
 }
 
 bool TextToast::show_impl(HWND reference, const wchar_t *msg, unsigned duration, IconPainter painter,
@@ -98,9 +118,10 @@ bool TextToast::show_impl(HWND reference, const wchar_t *msg, unsigned duration,
         return false;
     const auto dpi = reference ? GetDpiForWindow(reference) : GetDpiForSystem();
     const auto px = [&](int n) { return MulDiv(n, dpi ? dpi : 96, 96); };
+    const bool graphical = painter || battery_source_active_;
     const auto bounds = osd_bounds(
         mi.rcMonitor.left, mi.rcMonitor.top, mi.rcMonitor.right - mi.rcMonitor.left,
-        mi.rcMonitor.bottom - mi.rcMonitor.top, px(painter ? osd_width : 240), px(painter ? osd_height : 48));
+        mi.rcMonitor.bottom - mi.rcMonitor.top, px(graphical ? osd_width : 240), px(graphical ? osd_height : 48));
     const auto x = bounds.x, y = bounds.y, width = bounds.width, height = bounds.height;
     if (width <= 0 || height <= 0)
         return false;
@@ -180,6 +201,26 @@ bool TextToast::show_osd(HWND reference, OsdState state, int percent, unsigned d
 
 bool TextToast::show_battery(HWND reference, int percent, bool charging, unsigned duration) noexcept {
     return show_osd(reference, charging ? OsdState::BatteryCharging : OsdState::Battery, percent, duration);
+}
+
+bool TextToast::show_battery_source(HWND reference, int percent, bool charging, const wchar_t *source,
+                                    unsigned duration) noexcept {
+    const auto state = charging ? OsdState::BatteryCharging : OsdState::Battery;
+    if (!source || !*source || !valid_osd_value(state, percent) || duration == 0 || duration > 60000)
+        return false;
+    lstrcpynW(battery_subtitle_, source,
+              static_cast<int>(sizeof(battery_subtitle_) / sizeof(battery_subtitle_[0])));
+    battery_source_active_ = true;
+    const int data = static_cast<int>(state) | (percent << 5) |
+                     (inherited_dark(reference).value_or(false) ? 0x1000 : 0);
+    const bool shown = show_impl(reference, L"Batería", duration, nullptr, data);
+    if (shown)
+        InvalidateRect(hwnd_, nullptr, FALSE);
+    else {
+        battery_source_active_ = false;
+        battery_subtitle_[0] = L'\0';
+    }
+    return shown;
 }
 
 bool TextToast::show_als(HWND reference, bool enabled, unsigned duration) noexcept {

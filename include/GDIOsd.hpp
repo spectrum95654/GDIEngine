@@ -9,7 +9,8 @@ namespace gdi_engine {
 // Single OSD painter, also used by the legacy Predator adapter and Studio.
 // Header-only so consumers of either optional module do not acquire a new
 // module dependency. All original paths remain in their own geometry catalogue.
-inline void paint_osd(HDC dc, RECT r, unsigned dpi, OsdState state, int percent, bool dark) noexcept {
+inline void paint_osd(HDC dc, RECT r, unsigned dpi, OsdState state, int percent, bool dark,
+                      const wchar_t *subtitle_override = nullptr) noexcept {
     if (!dc || !valid_osd_value(state, percent) || r.right <= r.left || r.bottom <= r.top ||
         !RectVisible(dc, &r))
         return;
@@ -61,11 +62,13 @@ inline void paint_osd(HDC dc, RECT r, unsigned dpi, OsdState state, int percent,
     const UINT flags = DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS;
     const int inset = std::max(1, p(5));
     DrawContext c(dc, text_dpi, t);
-    const RECT main_rect{r.left + inset, top + p(*data.subtitle ? osd_main_top : osd_single_top),
-                         r.right - inset, top + p(*data.subtitle ? osd_main_bottom : osd_single_bottom)};
+    const wchar_t *subtitle = subtitle_override ? subtitle_override : data.subtitle;
+    const bool has_subtitle = *subtitle != L'\0';
+    const RECT main_rect{r.left + inset, top + p(has_subtitle ? osd_main_top : osd_single_top),
+                         r.right - inset, top + p(has_subtitle ? osd_main_bottom : osd_single_bottom)};
     c.text(main_rect, data.numeric ? number : data.name, font.get(), t.text, flags);
-    if (*data.subtitle)
+    if (has_subtitle)
         c.text({r.left + inset, top + p(osd_secondary_top), r.right - inset, top + p(osd_secondary_bottom)},
-               data.subtitle, font.get(), t.text, flags);
+               subtitle, font.get(), t.text, flags);
 }
 }

@@ -16,6 +16,8 @@ private:
     int region_width_{}, region_height_{}, region_radius_{};
     IconPainter painter_{};
     int state_{};
+    wchar_t battery_subtitle_[64]{};
+    bool battery_source_active_ = false;
     static LRESULT CALLBACK proc(HWND, UINT, WPARAM, LPARAM);
     bool show_impl(HWND, const wchar_t *, unsigned, IconPainter, int) noexcept;
 
@@ -36,6 +38,9 @@ public:
     bool show_osd(HWND reference, OsdState state, int percent = 0, unsigned duration_ms = 1500) noexcept;
     bool show_scroll_lock(HWND reference, bool enabled, unsigned duration_ms = 1500) noexcept;
     bool show_battery(HWND reference, int percent, bool charging, unsigned duration_ms = 1500) noexcept;
+    // Source text is supplied by the host; the engine owns only presentation.
+    bool show_battery_source(HWND reference, int percent, bool charging, const wchar_t *source,
+                             unsigned duration_ms = 1500) noexcept;
     bool show_als(HWND reference, bool enabled, unsigned duration_ms = 1500) noexcept;
     void close() noexcept;
 

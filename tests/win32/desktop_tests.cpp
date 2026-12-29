@@ -3,6 +3,7 @@
 #include "GDIToast.hpp"
 #include "GDIOsd.hpp"
 #include "GDIPredator.hpp"
+#include "GDIShellIcon.hpp"
 #include <cassert>
 using namespace gdi_engine;
 int main(){auto inst=GetModuleHandleW(nullptr);
@@ -10,9 +11,9 @@ int main(){auto inst=GetModuleHandleW(nullptr);
  HWND combo=create_rounded_dropdown(parent,1,dropdown_light_theme(),WS_TABSTOP|CBS_SORT);assert(combo);
  assert(add_option(combo,L"Z",100));assert(add_option(combo,L"A",0xffffffffu));std::uint32_t value=0;assert(select_option(combo,100));assert(selected_option(combo,value)&&value==100);assert(select_option(combo,0xffffffffu));assert(selected_option(combo,value)&&value==0xffffffffu);assert(!select_option(combo,9));assert(!selected_option(combo,value));
  WindowFonts fonts(96);fonts.apply(parent);LOGFONTW actual{};auto font=reinterpret_cast<HFONT>(SendMessageW(combo,WM_GETFONT,0,0));assert(font&&GetObjectW(font,sizeof(actual),&actual)==sizeof(actual));assert(actual.lfHeight==-12&&actual.lfWeight==FW_NORMAL&&lstrcmpW(actual.lfFaceName,default_font_face)==0);int ids[]={1};show_group(parent,ids,1,false);assert(!(GetWindowLongPtrW(combo,GWL_STYLE)&WS_VISIBLE));show_group(parent,ids,1,true);assert(GetWindowLongPtrW(combo,GWL_STYLE)&WS_VISIBLE);assert(resize_client(parent,300,200));
- TextToast toast;assert(toast.show(parent,L"Test",1500));assert(toast.visible());assert(toast.show(parent,L"Test",1500));assert(toast.show_icon(parent,L"Eco",draw_osd_surface,4));assert(toast.visible());assert(toast.show_battery(parent,85,false));assert(toast.show_battery(parent,85,true));assert(!toast.show_battery(parent,101,false));assert(toast.show_als(parent,true));assert(toast.show_als(parent,false));assert(toast.show_scroll_lock(parent,true));assert(toast.show_scroll_lock(parent,false));
+ TextToast toast;assert(toast.show(parent,L"Test",1500));assert(toast.visible());assert(toast.show(parent,L"Test",1500));assert(toast.show_icon(parent,L"Eco",draw_osd_surface,4));assert(toast.visible());assert(toast.show_battery(parent,85,false));assert(toast.show_battery(parent,85,true));assert(toast.show_battery_source(parent,72,false,L"En batería"));assert(toast.show_battery_source(parent,72,true,L"USB-PD"));assert(!toast.show_battery_source(parent,101,true,L"USB-PD"));assert(!toast.show_battery_source(parent,72,true,L""));assert(!toast.show_battery(parent,101,false));assert(toast.show_als(parent,true));assert(toast.show_als(parent,false));assert(toast.show_scroll_lock(parent,true));assert(toast.show_scroll_lock(parent,false));
  assert(!toast.show_osd(parent,OsdState::Count));assert(!toast.show_osd(parent,OsdState::Battery,-1));
- DibSurface preview;assert(preview.ensure(nullptr,192));
+ DibSurface preview;assert(preview.ensure(nullptr,192));ShellIcon shell_icon;assert(shell_icon.load_type(L".exe"));assert(shell_icon.draw(preview.dc(),{8,8,40,40}));
  for(bool dark:{false,true}){assert(set_window_theme(parent,dark));auto t=effective_window_theme(dark);
   for(unsigned i=0;i<osd_state_count;++i){auto state=static_cast<OsdState>(i);assert(toast.show_osd(parent,state,85));assert(toast.visible());
    fill(preview.dc(),{0,0,192,192},RGB(1,2,3));paint_osd(preview.dc(),{0,0,156,156},96,state,85,dark);GdiFlush();
