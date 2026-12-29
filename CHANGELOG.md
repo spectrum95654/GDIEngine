@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 0.9.27
+- Añade `GDICanvas.hpp`, un lienzo de dibujo genérico para coordenadas DIP, escalado DPI, texto, filas, barras, recuadros y encabezados con iconos.
+- Extrae las primitivas gráficas del lienzo del panel Rendimiento de PredatorNative; no incorpora muestreo, datos ni reglas térmicas.
+
+
 ## 0.9.26
 - Renombra la variable local que identifica la entrada más antigua de la caché de iconos (`oldest_entry` → `oldest_cache_entry`) para hacer explícita su función y mantener la prevención de C4459.
 - Sin cambios en la política de caché ni en el comportamiento de renderizado.

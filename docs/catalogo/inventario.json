@@ -1,5 +1,5 @@
 {
-  "version": "0.9.26",
+  "version": "0.9.27",
   "components": [
     {
       "id": 0,
@@ -1548,6 +1548,32 @@
       "signatures": [
         "GDICalendar.hpp:436  inline HWND create_date_range(HWND p, int id, CalendarDate first, CalendarDate last) noexcept {"
       ]
+    },
+    {
+      "id": 70,
+      "name": "PaintCanvas",
+      "category": "Dibujo y composición",
+      "headers": [
+        "GDICanvas.hpp"
+      ],
+      "api": [
+        "PaintCanvas",
+        "px",
+        "x",
+        "y",
+        "text",
+        "row",
+        "bar",
+        "box",
+        "head"
+      ],
+      "dimensions": "Coordenadas lógicas DIP; conversión a píxeles según DPI",
+      "events": "No administra eventos ni interacción",
+      "properties": "HDC, RECT, DPI, Theme y HFONT prestados; texto, filas, barras, recuadros y encabezados con Glyph",
+      "module": [
+        "Core; no requiere módulo opcional"
+      ],
+      "ownership": "El consumidor conserva HDC, HFONT, Theme y datos; PaintCanvas no posee recursos ni datos de aplicación"
     }
   ],
   "extra_facilities": [
