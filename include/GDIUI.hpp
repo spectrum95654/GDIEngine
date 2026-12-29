@@ -88,6 +88,49 @@ inline constexpr TelemetryPalette thermal_label_palette(bool dark) noexcept {
                 : TelemetryPalette{RGB(181, 104, 47), RGB(57, 120, 176), RGB(56, 138, 112)};
 }
 
+// Semantic hardware colors for dashboards and device cards. The palette is
+// intentionally independent from application branding; hosts choose where to
+// apply each role. Each role carries foreground, surface and border colors.
+struct SemanticColor {
+    COLORREF ink, paper, border;
+};
+
+struct HardwarePalette {
+    SemanticColor cpu, gpu, memory, storage, network, battery, cooling, performance, system;
+};
+
+constexpr HardwarePalette hardware_palette(bool dark) noexcept {
+    return dark
+        ? HardwarePalette{
+              {RGB(242, 166, 126), RGB(63, 43, 35), RGB(105, 68, 53)},   // CPU
+              {RGB(137, 193, 242), RGB(35, 51, 68), RGB(64, 94, 122)},   // GPU
+              {RGB(196, 165, 245), RGB(52, 42, 68), RGB(91, 70, 119)},   // Memory
+              {RGB(120, 205, 190), RGB(34, 57, 54), RGB(59, 99, 91)},   // Storage
+              {RGB(123, 197, 226), RGB(34, 52, 64), RGB(58, 91, 112)},  // Network
+              {RGB(139, 218, 153), RGB(35, 57, 40), RGB(62, 105, 70)},  // Battery
+              {RGB(117, 211, 205), RGB(31, 57, 57), RGB(54, 101, 100)}, // Cooling
+              {RGB(202, 169, 245), RGB(52, 42, 68), RGB(91, 70, 119)}, // Performance
+              {RGB(184, 193, 203), RGB(45, 49, 55), RGB(76, 84, 94)}} // System
+        : HardwarePalette{
+              {RGB(161, 75, 30), RGB(255, 239, 229), RGB(237, 196, 174)}, // CPU
+              {RGB(35, 101, 162), RGB(230, 242, 255), RGB(185, 212, 239)}, // GPU
+              {RGB(105, 68, 153), RGB(244, 237, 255), RGB(213, 197, 239)}, // Memory
+              {RGB(27, 112, 99), RGB(230, 248, 244), RGB(183, 224, 215)}, // Storage
+              {RGB(26, 104, 139), RGB(230, 246, 252), RGB(184, 222, 236)}, // Network
+              {RGB(35, 119, 58), RGB(232, 248, 236), RGB(188, 226, 196)}, // Battery
+              {RGB(20, 112, 108), RGB(228, 247, 246), RGB(177, 224, 222)}, // Cooling
+              {RGB(105, 68, 153), RGB(244, 237, 255), RGB(213, 197, 239)}, // Performance
+              {RGB(77, 88, 101), RGB(239, 242, 246), RGB(207, 214, 222)}}; // System
+}
+
+// High-contrast users receive the system theme rather than decorative colors.
+inline HardwarePalette hardware_palette(const Theme &theme, bool dark) noexcept {
+    if (theme.selected_text == CLR_INVALID)
+        return hardware_palette(dark);
+    const SemanticColor neutral{theme.text, theme.surface, theme.border};
+    return {neutral, neutral, neutral, neutral, neutral, neutral, neutral, neutral, neutral};
+}
+
 inline constexpr COLORREF battery_status_ink(bool dark) noexcept {
     return dark ? RGB(101, 199, 124) : RGB(42, 144, 76);
 }
