@@ -1,5 +1,8 @@
 # Historial de cambios
 
+## En desarrollo
+- Añade una paleta semántica de hardware (CPU, GPU, memoria, almacenamiento, red, batería, refrigeración, rendimiento y sistema), con superficies y bordes para temas claro/oscuro y fallback de alto contraste.
+
 ## 0.9.24
 - Añade popup_context_menu_compact: menú contextual más estrecho. Los demás menús no cambian.
 - Validación nativa MSVC pendiente.
