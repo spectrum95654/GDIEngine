@@ -88,7 +88,6 @@ inline constexpr TelemetryPalette thermal_label_palette(bool dark) noexcept {
                 : TelemetryPalette{RGB(181, 104, 47), RGB(57, 120, 176), RGB(56, 138, 112)};
 }
 
- 
 // Semantic hardware colors for dashboards and device cards. The palette is
 // intentionally independent from application branding; hosts choose where to
 // apply each role. Each role carries foreground, surface and border colors.
@@ -105,11 +104,11 @@ constexpr HardwarePalette hardware_palette(bool dark) noexcept {
         ? HardwarePalette{
               {RGB(242, 166, 126), RGB(63, 43, 35), RGB(105, 68, 53)},   // CPU
               {RGB(137, 193, 242), RGB(35, 51, 68), RGB(64, 94, 122)},   // GPU
-              {RGB(196, 165, 245), RGB(52, 42, 68), RGB(91, 70, 119)},  // Memory
+              {RGB(196, 165, 245), RGB(52, 42, 68), RGB(91, 70, 119)},   // Memory
               {RGB(120, 205, 190), RGB(34, 57, 54), RGB(59, 99, 91)},   // Storage
               {RGB(123, 197, 226), RGB(34, 52, 64), RGB(58, 91, 112)},  // Network
               {RGB(139, 218, 153), RGB(35, 57, 40), RGB(62, 105, 70)},  // Battery
-              {RGB(117, 211, 205), RGB(31, 57, 57), RGB(54, 101, 100)},// Cooling
+              {RGB(117, 211, 205), RGB(31, 57, 57), RGB(54, 101, 100)}, // Cooling
               {RGB(202, 169, 245), RGB(52, 42, 68), RGB(91, 70, 119)}, // Performance
               {RGB(184, 193, 203), RGB(45, 49, 55), RGB(76, 84, 94)}} // System
         : HardwarePalette{
