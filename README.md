@@ -6,7 +6,7 @@ Por Abel Elias Ledo Amachi.
 
 GDIEngine permite construir interfaces compactas de configuración, administración de hardware, inventario y visualización de datos. Puede utilizarse directamente desde C++ sin GDIStudio, sin frameworks web y sin procesos auxiliares. GDIStudio es una herramienta de desarrollo opcional, no una dependencia de ejecución.
 
-Versión **0.9.29**. [Historial de cambios](CHANGELOG.md).
+Versión **0.9.30**. [Historial de cambios](CHANGELOG.md).
 
 [AUDITORÍA y migración de PredatorNative v0.6.11](docs/MIGRACION_PREDATOR_v0.9.18.md). Nuevas APIs reutilizables en GDIWidgets, GDIComposite, GDINativeHost, GDIListModel y GDIResources.
 
@@ -36,7 +36,9 @@ Las imágenes de documentación son representaciones SVG de las geometrías de i
 | Integración | Biblioteca estática modular, eventos Win32 y callbacks, diagnóstico y accesibilidad opcionales; lógica de negocio bajo control del consumidor. |
 | Diseño opcional | GDIStudio con edición visual, jerarquía de contenedores, referencia de componentes, zoom de 50–200 %, proyectos de hasta 16 ventanas, generación de C++ y asistencia visual de archivos fuente individuales. |
 
-Desde v0.9.29, `GDIShellIcon.hpp` ofrece `ShellIcon` para obtener iconos de archivos o extensiones desde Windows Shell, administrar su propiedad y pintarlos en un `HDC`. `TextToast::show_battery_source` reutiliza el OSD de batería del motor con una etiqueta de origen proporcionada por la aplicación.\n\nDesde v0.9.28, `GDICanvas.hpp` ofrece `PaintCanvas`: primitivas de texto, filas, barras, recuadros, marcos con fondo/cara/borde y encabezados con iconos sobre un HDC, con coordenadas lógicas y escalado DPI. El consumidor conserva los datos, la composición de cada panel y las reglas de presentación específicas del dominio.
+Desde v0.9.30, `GDIShellIcon.hpp` ofrece `ShellIcon` para obtener iconos de archivos o extensiones desde Windows Shell, administrar su propiedad y pintarlos en un `HDC`. `TextToast::show_battery_source` reutiliza el OSD de batería del motor con una etiqueta de origen proporcionada por la aplicación.
+
+Desde v0.9.28, `GDICanvas.hpp` ofrece `PaintCanvas`: primitivas de texto, filas, barras, recuadros, marcos con fondo/cara/borde y encabezados con iconos sobre un HDC, con coordenadas lógicas y escalado DPI. El consumidor conserva los datos, la composición de cada panel y las reglas de presentación específicas del dominio.
 
 Desde v0.9.16, `GDINativeHost.hpp` proporciona adaptadores de HWND nativos, etiquetas con icono (`attach_painted_label`), switches de estado externo y selectores compactos, con pintura DIB reutilizable. `GDICurve.hpp` admite vista alternativa sin edición y previsualización de marcadores desde las curvas. `GDIPredator.hpp` añade la tarjeta de inventario y la navegación Controles (índice 6).
 

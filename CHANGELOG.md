@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 0.9.30
+- Sincroniza la versión del recurso GDIStudio y la documentación con la rama `main`.
+- Corrige los saltos de línea del resumen de las nuevas APIs ShellIcon y OSD de batería.
+
 ## 0.9.29
 - Añade `GDIShellIcon.hpp` con `ShellIcon::load_file`, `load_type`, `get` y `draw`, encapsulando la obtención de iconos del Shell y la propiedad de `HICON`.
 - Amplía `paint_osd` y `TextToast` para admitir un subtítulo de origen en el OSD de batería, manteniendo dibujo y geometría dentro de GDIEngine.
