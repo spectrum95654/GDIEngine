@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 0.9.25
+- Renombra la variable local de selección de la entrada más antigua de la caché de iconos (`result` → `oldest_entry`) para evitar C4459 cuando el consumidor declara un símbolo global homónimo.
+- Sin cambios en la política de caché ni en el comportamiento de renderizado.
+
 ## En desarrollo
 - Añade una paleta semántica de hardware (CPU, GPU, memoria, almacenamiento, red, batería, refrigeración, rendimiento y sistema), con superficies y bordes para temas claro/oscuro y fallback de alto contraste.
 

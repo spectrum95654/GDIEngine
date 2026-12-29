@@ -99,11 +99,11 @@ private:
     }
 
     Entry *oldest() noexcept {
-        Entry *result = nullptr;
+        Entry *oldest_entry = nullptr;
         for (auto &e : entries_)
-            if (e.coverage && (!result || e.age < result->age))
-                result = &e;
-        return result;
+            if (e.coverage && (!oldest_entry || e.age < oldest_entry->age))
+                oldest_entry = &e;
+        return oldest_entry;
     }
 
 public:

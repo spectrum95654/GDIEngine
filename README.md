@@ -6,7 +6,7 @@ Por Abel Elias Ledo Amachi.
 
 GDIEngine permite construir interfaces compactas de configuración, administración de hardware, inventario y visualización de datos. Puede utilizarse directamente desde C++ sin GDIStudio, sin frameworks web y sin procesos auxiliares. GDIStudio es una herramienta de desarrollo opcional, no una dependencia de ejecución.
 
-Versión **0.9.24**. [Historial de cambios](CHANGELOG.md).
+Versión **0.9.25**. [Historial de cambios](CHANGELOG.md).
 
 [AUDITORÍA y migración de PredatorNative v0.6.11](docs/MIGRACION_PREDATOR_v0.9.18.md). Nuevas APIs reutilizables en GDIWidgets, GDIComposite, GDINativeHost, GDIListModel y GDIResources.
 
