@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 0.9.26
+- Renombra la variable local que identifica la entrada más antigua de la caché de iconos (`oldest_entry` → `oldest_cache_entry`) para hacer explícita su función y mantener la prevención de C4459.
+- Sin cambios en la política de caché ni en el comportamiento de renderizado.
+
 ## 0.9.25
 - Renombra la variable local de selección de la entrada más antigua de la caché de iconos (`result` → `oldest_entry`) para evitar C4459 cuando el consumidor declara un símbolo global homónimo.
 - Sin cambios en la política de caché ni en el comportamiento de renderizado.
