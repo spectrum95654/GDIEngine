@@ -22,7 +22,7 @@ void time_text(wchar_t (&s)[32], unsigned seconds, unsigned range) {
 }
 
 void temperature_chart(HDC dc, RECT rc, unsigned dpi, HFONT font, const Theme &theme,
-                       const TemperatureHistory &data, std::uint64_t now, StrokeStyle style) noexcept {
+                       const TemperatureHistory &data, std::uint64_t now, StrokeStyle style, unsigned minimum) noexcept {
     if (!dc || !RectVisible(dc, &rc))
         return;
     DcState saved(dc);
@@ -38,7 +38,7 @@ void temperature_chart(HDC dc, RECT rc, unsigned dpi, HFONT font, const Theme &t
     const auto seconds = std::clamp(data.range, 1u, 3600u);
     const std::uint32_t span = seconds * 1000u;
     const auto start = now > span ? now - span : 0;
-    unsigned low = 20, high = 100;
+    unsigned low = std::min(minimum, 90u), high = 100;
     for (const auto &s : data.channels)
         for (auto i = s.first_at_or_after(start); i < s.size(); ++i) {
             auto p = s.at(i);

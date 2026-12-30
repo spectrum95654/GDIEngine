@@ -1,5 +1,8 @@
 # Historial de cambios
 
+## 0.9.31
+- `temperature_chart` admite un mínimo de escala opcional (20 por defecto).
+
 ## 0.9.30
 - Sincroniza la versión del recurso GDIStudio y la documentación con la rama `main`.
 - Corrige los saltos de línea del resumen de las nuevas APIs ShellIcon y OSD de batería.

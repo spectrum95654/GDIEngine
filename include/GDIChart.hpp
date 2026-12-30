@@ -7,7 +7,8 @@ namespace gdi_engine {
 // No sampling or scheduling. Caller owns the data, timestamps, font, and theme.
 // Preserves first/last/extrema per pixel and breaks at missing values.
 void temperature_chart(HDC dc, RECT bounds, unsigned dpi, HFONT font, const Theme &theme,
-                       const TemperatureHistory &data, std::uint64_t now, StrokeStyle stroke = {}) noexcept;
+                       const TemperatureHistory &data, std::uint64_t now, StrokeStyle stroke = {},
+                       unsigned minimum = 20) noexcept; // Lowest axis value; lower readings still extend it.
 
 // Samples share an index axis; missing flags are optional (nonzero = missing).
 // Host owns all arrays; no copy, sampling, scheduling or export.
