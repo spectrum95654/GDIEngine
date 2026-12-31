@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 0.9.33
+- Cinco glifos Predator de nivel (`LevelLowest` a `LevelHighest`): flechas hacia abajo, igual y hacia arriba.
+
+## 0.9.32
+- El desplegable redondeado admite un icono por opción con `set_dropdown_item_icon`, visible en la lista y en el control cerrado. Sin iconos se ve igual que antes.
+
 ## 0.9.31
 - `temperature_chart` admite un mínimo de escala opcional (20 por defecto).
 

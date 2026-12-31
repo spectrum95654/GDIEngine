@@ -8,6 +8,7 @@
 #include "detail/GDISelectionPaint.hpp"
 #include "GDISmoothControls.hpp"
 #include <windowsx.h>
+#include <algorithm>
 #include <vector>
 #include <string>
 #include <new>
@@ -24,6 +25,7 @@ constexpr UINT dismiss_msg = WM_APP + 91, scroll_id = 1;
 struct Item {
     std::wstring text;
     LPARAM data = 0;
+    DropdownIconPainter icon = nullptr;
 };
 
 struct State {
@@ -94,6 +96,18 @@ void label(HDC dc, RECT r, const State &s, int i, COLORREF ink) noexcept {
               DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
 }
 
+// Draws the option icon centred on the row, starting at x.
+void item_icon(HDC dc, int x, const RECT &row, int size, DropdownIconPainter paint, COLORREF ink,
+               COLORREF paper) noexcept {
+    if (!paint || size <= 0)
+        return;
+    DcState guard(dc);
+    if (!guard)
+        return;
+    const int y = (row.top + row.bottom - size) / 2;
+    paint(dc, {x, y, x + size, y + size}, ink, paper);
+}
+
 void paint_anchor(HWND h, HDC dc, const State &s) noexcept {
     RECT r{};
     GetClientRect(h, &r);
@@ -113,6 +127,10 @@ void paint_anchor(HWND h, HDC dc, const State &s) noexcept {
     RECT tr = r;
     tr.left += px(h, 10);
     tr.right -= area;
+    if (valid(s, s.selected) && s.items[s.selected].icon) {
+        item_icon(dc, tr.left, r, px(h, 16), s.items[s.selected].icon, colors.ink, colors.paper);
+        tr.left += px(h, 24);
+    }
     label(dc, tr, s, s.selected, colors.ink);
     if (r.right < area)
         return;
@@ -141,6 +159,9 @@ void paint_popup(HWND h, HDC dc, const Popup &p) noexcept {
     InflateRect(&r, -inset, -inset);
     if (p.scroll.visible())
         r.right -= scale(14, p.dpi);
+    // One icon column for the whole list, so the texts stay aligned.
+    const bool icons =
+        std::any_of(s.items.begin(), s.items.end(), [](const Item &a) { return a.icon != nullptr; });
     for (int j = 0; j < p.rows; ++j) {
         int i = p.first + j;
         if (!valid(s, i))
@@ -157,6 +178,10 @@ void paint_popup(HWND h, HDC dc, const Popup &p) noexcept {
                                 t.selected_text != CLR_INVALID ? ink : t.accent, paper);
         row.left += scale(28, p.dpi);
         row.right -= scale(4, p.dpi);
+        if (icons) {
+            item_icon(dc, row.left, row, scale(16, p.dpi), s.items[i].icon, ink, paper);
+            row.left += scale(24, p.dpi);
+        }
         label(dc, row, s, i, ink);
     }
 }
@@ -762,6 +787,17 @@ bool replace_dropdown_items(HWND h, const wchar_t *const *items, int n, int sele
     } catch (...) {
         return false;
     }
+}
+
+bool set_dropdown_item_icon(HWND h, int index, DropdownIconPainter icon) noexcept {
+    if (!is_rounded_dropdown(h) || GetWindowThreadProcessId(h, nullptr) != GetCurrentThreadId())
+        return false;
+    auto *s = state(h);
+    if (!s || !valid(*s, index))
+        return false;
+    s->items[index].icon = icon;
+    redraw(*s);
+    return true;
 }
 
 bool is_dropdown_popup(HWND h) noexcept {

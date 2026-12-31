@@ -189,7 +189,8 @@ constexpr const wchar_t *predator_names[] = {L"Iluminación",
                                              L"Reloj",
                                              L"Expandir",
                                              L"Contraer",
-                                             L"Cerrar"};
+                                             L"Cerrar",
+                                             L"Nivel: mínimo", L"Nivel: bajo", L"Nivel: medio", L"Nivel: alto", L"Nivel: máximo"};
 constexpr const wchar_t *list_names[] = {
     L"Actualizar",      L"Sol",           L"Luna",          L"Cerrar",          L"Limpiar carpeta",
     L"Unidad",          L"Visible",       L"Oculto",        L"Expandir",        L"Contraer",

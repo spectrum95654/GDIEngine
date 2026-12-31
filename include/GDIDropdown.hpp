@@ -21,4 +21,9 @@ bool set_dropdown_theme(HWND h, const Theme &theme) noexcept;
 // Replace all options atomically on the owning UI thread. The selection is an
 // index in the resulting list; -1 means no selection. Retains HWND and font.
 bool replace_dropdown_items(HWND h, const wchar_t *const *items, int count, int selected) noexcept;
+// Optional 16 DIP icon for one option, shown in the list and in the closed control.
+// Compatible with predator_action_icon<>. nullptr removes it. Call on the owning UI
+// thread after adding the option; replacing or clearing the options discards icons.
+using DropdownIconPainter = void (*)(HDC, RECT, COLORREF, COLORREF) noexcept;
+bool set_dropdown_item_icon(HWND h, int index, DropdownIconPainter icon) noexcept;
 }

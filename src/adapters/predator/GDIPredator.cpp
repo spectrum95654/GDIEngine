@@ -287,6 +287,31 @@ const wchar_t *predator_glyph_name(PredatorGlyph glyph) noexcept {
     case PredatorGlyph::ExtraClose:
         return L"Extra / Close";
 #endif
+
+#if GDI_ENGINE_PREDATOR_LevelLowest
+    case PredatorGlyph::LevelLowest:
+        return L"Level / Lowest";
+#endif
+
+#if GDI_ENGINE_PREDATOR_LevelLow
+    case PredatorGlyph::LevelLow:
+        return L"Level / Low";
+#endif
+
+#if GDI_ENGINE_PREDATOR_LevelMedium
+    case PredatorGlyph::LevelMedium:
+        return L"Level / Medium";
+#endif
+
+#if GDI_ENGINE_PREDATOR_LevelHigh
+    case PredatorGlyph::LevelHigh:
+        return L"Level / High";
+#endif
+
+#if GDI_ENGINE_PREDATOR_LevelHighest
+    case PredatorGlyph::LevelHighest:
+        return L"Level / Highest";
+#endif
     default:
         return L"";
     }
@@ -686,6 +711,59 @@ void draw_predator(HDC dc, int cx, int cy, int size, PredatorGlyph glyph, COLORR
                                 [&](GlyphCanvas &c) {
                                     c.line(6, 6, 18, 18);
                                     c.line(18, 6, 6, 18);
+                                });
+        break;
+#endif
+
+#if GDI_ENGINE_PREDATOR_LevelLowest
+    case PredatorGlyph::LevelLowest:
+        detail::cached_geometry(dc, cx, cy, size,
+                                {detail::IconFamily::PredatorExtra, static_cast<unsigned>(glyph)}, ink, paper,
+                                [&](GlyphCanvas &c) {
+                                    c.path({{6, 6}, {12, 12}, {18, 6}});
+                                    c.path({{6, 12}, {12, 18}, {18, 12}});
+                                });
+        break;
+#endif
+
+#if GDI_ENGINE_PREDATOR_LevelLow
+    case PredatorGlyph::LevelLow:
+        detail::cached_geometry(dc, cx, cy, size,
+                                {detail::IconFamily::PredatorExtra, static_cast<unsigned>(glyph)}, ink, paper,
+                                [&](GlyphCanvas &c) {
+                                    c.path({{6, 9}, {12, 15}, {18, 9}});
+                                });
+        break;
+#endif
+
+#if GDI_ENGINE_PREDATOR_LevelMedium
+    case PredatorGlyph::LevelMedium:
+        detail::cached_geometry(dc, cx, cy, size,
+                                {detail::IconFamily::PredatorExtra, static_cast<unsigned>(glyph)}, ink, paper,
+                                [&](GlyphCanvas &c) {
+                                    c.line(6, 9, 18, 9);
+                                    c.line(6, 15, 18, 15);
+                                });
+        break;
+#endif
+
+#if GDI_ENGINE_PREDATOR_LevelHigh
+    case PredatorGlyph::LevelHigh:
+        detail::cached_geometry(dc, cx, cy, size,
+                                {detail::IconFamily::PredatorExtra, static_cast<unsigned>(glyph)}, ink, paper,
+                                [&](GlyphCanvas &c) {
+                                    c.path({{6, 15}, {12, 9}, {18, 15}});
+                                });
+        break;
+#endif
+
+#if GDI_ENGINE_PREDATOR_LevelHighest
+    case PredatorGlyph::LevelHighest:
+        detail::cached_geometry(dc, cx, cy, size,
+                                {detail::IconFamily::PredatorExtra, static_cast<unsigned>(glyph)}, ink, paper,
+                                [&](GlyphCanvas &c) {
+                                    c.path({{6, 12}, {12, 6}, {18, 12}});
+                                    c.path({{6, 18}, {12, 12}, {18, 18}});
                                 });
         break;
 #endif

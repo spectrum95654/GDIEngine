@@ -61,6 +61,12 @@ enum class PredatorGlyph : unsigned {
     ExtraChevronDown,
     ExtraChevronUp,
     ExtraClose,
+    // Ordered levels, e.g. power plans: down saves, up gives more.
+    LevelLowest,
+    LevelLow,
+    LevelMedium,
+    LevelHigh,
+    LevelHighest,
     Count
 };
 const wchar_t *predator_glyph_name(PredatorGlyph glyph) noexcept;

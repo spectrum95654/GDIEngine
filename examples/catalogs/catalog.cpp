@@ -88,7 +88,8 @@ constexpr const wchar_t *predator_ids[] = {L"PredatorGlyph::ModuleLighting",
                                            L"PredatorGlyph::ExtraClock",
                                            L"PredatorGlyph::ExtraChevronDown",
                                            L"PredatorGlyph::ExtraChevronUp",
-                                           L"PredatorGlyph::ExtraClose"};
+                                           L"PredatorGlyph::ExtraClose",
+                                           L"PredatorGlyph::LevelLowest", L"PredatorGlyph::LevelLow", L"PredatorGlyph::LevelMedium", L"PredatorGlyph::LevelHigh", L"PredatorGlyph::LevelHighest"};
 constexpr const wchar_t *list_ids[] = {
     L"ListGlyph::Refresh",     L"ListGlyph::Sun",         L"ListGlyph::Moon",    L"ListGlyph::Close",
     L"ListGlyph::FolderMinus", L"ListGlyph::Drive",       L"ListGlyph::Eye",     L"ListGlyph::EyeOff",
