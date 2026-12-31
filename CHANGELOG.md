@@ -1,5 +1,8 @@
 # Historial de cambios
 
+## 0.9.34
+- `set_dropdown_item_tone`: color semántico por opción en el desplegable (icono, borde y relleno suave).
+
 ## 0.9.33
 - Cinco glifos Predator de nivel (`LevelLowest` a `LevelHighest`): flechas hacia abajo, igual y hacia arriba.
 

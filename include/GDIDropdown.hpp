@@ -26,4 +26,7 @@ bool replace_dropdown_items(HWND h, const wchar_t *const *items, int count, int 
 // thread after adding the option; replacing or clearing the options discards icons.
 using DropdownIconPainter = void (*)(HDC, RECT, COLORREF, COLORREF) noexcept;
 bool set_dropdown_item_icon(HWND h, int index, DropdownIconPainter icon) noexcept;
+// Semantic colour for one option: its icon and, while selected, the closed control
+// (border and soft fill). High contrast and disabled controls ignore it.
+bool set_dropdown_item_tone(HWND h, int index, NoticeKind tone) noexcept;
 }

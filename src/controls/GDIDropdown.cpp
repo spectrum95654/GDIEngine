@@ -9,6 +9,7 @@
 #include "GDISmoothControls.hpp"
 #include <windowsx.h>
 #include <algorithm>
+#include <optional>
 #include <vector>
 #include <string>
 #include <new>
@@ -26,6 +27,7 @@ struct Item {
     std::wstring text;
     LPARAM data = 0;
     DropdownIconPainter icon = nullptr;
+    std::optional<NoticeKind> tone{};
 };
 
 struct State {
@@ -108,6 +110,14 @@ void item_icon(HDC dc, int x, const RECT &row, int size, DropdownIconPainter pai
     paint(dc, {x, y, x + size, y + size}, ink, paper);
 }
 
+// Tone colour readable on the given theme; `fallback` when there is none or in high contrast.
+COLORREF tone_ink(const Theme &t, const std::optional<NoticeKind> &tone, COLORREF fallback) noexcept {
+    if (!tone || t.selected_text != CLR_INVALID)
+        return fallback;
+    const COLORREF ink = notice_ink(t, *tone);
+    return progress_contrast(t.surface) == RGB(255, 255, 255) ? mix_color(ink, RGB(255, 255, 255), 30) : ink;
+}
+
 void paint_anchor(HWND h, HDC dc, const State &s) noexcept {
     RECT r{};
     GetClientRect(h, &r);
@@ -120,6 +130,12 @@ void paint_anchor(HWND h, HDC dc, const State &s) noexcept {
     bool en = IsWindowEnabled(h) != FALSE;
     const bool active = en && (GetFocus() == h || s.popup);
     auto colors = control_colors(t, {!en, en && s.hot, false, active, en && s.popup});
+    const std::optional<NoticeKind> tone =
+        en && valid(s, s.selected) ? s.items[s.selected].tone : std::nullopt;
+    if (tone && *tone != NoticeKind::Inactive && t.selected_text == CLR_INVALID) {
+        colors.border = tone_ink(t, tone, colors.border);
+        colors.paper = mix_color(colors.paper, colors.border, 12);
+    }
     const int radius = px(h, standard_visual_metrics.button_radius);
     paint_focus_frame(dc, r, window_dpi(h), radius, t, colors.paper, colors.border,
                       keyboard_focus_visible(h));
@@ -128,7 +144,8 @@ void paint_anchor(HWND h, HDC dc, const State &s) noexcept {
     tr.left += px(h, 10);
     tr.right -= area;
     if (valid(s, s.selected) && s.items[s.selected].icon) {
-        item_icon(dc, tr.left, r, px(h, 16), s.items[s.selected].icon, colors.ink, colors.paper);
+        item_icon(dc, tr.left, r, px(h, 16), s.items[s.selected].icon,
+                  tone_ink(t, tone, colors.ink), colors.paper);
         tr.left += px(h, 24);
     }
     label(dc, tr, s, s.selected, colors.ink);
@@ -179,7 +196,7 @@ void paint_popup(HWND h, HDC dc, const Popup &p) noexcept {
         row.left += scale(28, p.dpi);
         row.right -= scale(4, p.dpi);
         if (icons) {
-            item_icon(dc, row.left, row, scale(16, p.dpi), s.items[i].icon, ink, paper);
+            item_icon(dc, row.left, row, scale(16, p.dpi), s.items[i].icon, tone_ink(t, s.items[i].tone, ink), paper);
             row.left += scale(24, p.dpi);
         }
         label(dc, row, s, i, ink);
@@ -796,6 +813,17 @@ bool set_dropdown_item_icon(HWND h, int index, DropdownIconPainter icon) noexcep
     if (!s || !valid(*s, index))
         return false;
     s->items[index].icon = icon;
+    redraw(*s);
+    return true;
+}
+
+bool set_dropdown_item_tone(HWND h, int index, NoticeKind tone) noexcept {
+    if (!is_rounded_dropdown(h) || GetWindowThreadProcessId(h, nullptr) != GetCurrentThreadId())
+        return false;
+    auto *s = state(h);
+    if (!s || !valid(*s, index))
+        return false;
+    s->items[index].tone = tone;
     redraw(*s);
     return true;
 }
