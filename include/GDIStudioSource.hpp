@@ -64,15 +64,15 @@ inline std::vector<Token> lex(std::string_view s) {
             else if (directive == "endif")
                 conditional = std::max(0, conditional - 1);
             do {
-                auto e = s.find('\n', i);
-                if (e == s.npos) {
+                auto newline_pos = s.find('\n', i);
+                if (newline_pos == s.npos) {
                     i = s.size();
                     break;
                 }
-                i = e + 1;
-                if (e && s[e - 1] == '\r')
-                    --e;
-                if (!e || s[e - 1] != '\\')
+                i = newline_pos + 1;
+                if (newline_pos && s[newline_pos - 1] == '\r')
+                    --newline_pos;
+                if (!newline_pos || s[newline_pos - 1] != '\\')
                     break;
             } while (i < s.size());
             line_start = true;

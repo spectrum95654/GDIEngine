@@ -646,9 +646,9 @@ void layout(SourcePage &s) {
         place(s.fields[i], q(8 + i * 100), q(128), q(94), q(28));
     int vw = std::max(q(100), right - q(30)), vh = std::max(q(180), ht - q(244)), cw = vw, ch = vh;
     for (auto i : s.visible) {
-        auto r = rect_for(s, i, false);
-        cw = std::max(cw, int(r.right) + origin(s));
-        ch = std::max(ch, int(r.bottom) + origin(s));
+        auto item_rect = rect_for(s, i, false);
+        cw = std::max(cw, int(item_rect.right) + origin(s));
+        ch = std::max(ch, int(item_rect.bottom) + origin(s));
         if (s.compare) {
             auto a = rect_for(s, i, true);
             cw = std::max(cw, int(a.right) + origin(s));
@@ -1234,8 +1234,8 @@ LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l) {
                 d.width = 480;
                 d.height = 340;
                 d.add(k, {12, 12, 220, design_demo_height(k)}, e.name);
-                auto code = export_design_cpp(d);
-                detail::copy_clipboard_text(h, code);
+                auto sample_code = export_design_cpp(d);
+                detail::copy_clipboard_text(h, sample_code);
                 dlg(*s, L"Ejemplo C++ copiado",
                     std::wstring(e.headers) + L"\n" + e.api + L"\n" + e.dimensions + L"\n" + e.events +
                         L"\n" + e.properties +

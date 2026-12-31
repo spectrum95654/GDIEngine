@@ -3,6 +3,8 @@ get_filename_component(root "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
 file(READ "${root}/examples/catalogs/icon_catalog_names.hpp" catalog)
 function(check_family header enum names)
   file(READ "${root}/include/${header}" source)
+  # Ignore C++ line comments before splitting enum entries; comments may contain commas.
+  string(REGEX REPLACE "//[^\r\n]*" "" source "${source}")
   string(REGEX MATCH "enum class ${enum}[^\{]*\{([^}]+)\}" declaration "${source}")
   if(NOT declaration)
     message(FATAL_ERROR "Missing enum ${enum}")

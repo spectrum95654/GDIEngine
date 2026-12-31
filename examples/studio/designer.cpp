@@ -299,9 +299,9 @@ HWND make_preview(Designer &s, const DesignNode &n) {
             : create_design_component(p, id, n.kind, n.text.c_str(), n.value);
     if (h) {
         if (n.kind == 0 && n.glyph >= 0 && n.glyph < int(Glyph::Count)) {
-            ActionPresentation p;
-            p.custom_glyph = static_cast<Glyph>(n.glyph);
-            set_action_presentation(h, p);
+            ActionPresentation presentation;
+            presentation.custom_glyph = static_cast<Glyph>(n.glyph);
+            set_action_presentation(h, presentation);
         }
         SendMessageW(h, WM_SETFONT,
                      reinterpret_cast<WPARAM>(s.preview_font ? s.preview_font.get() : s.font.get()), FALSE);
