@@ -121,7 +121,7 @@ struct CurvePlot {
 
 // Shared thermal chart geometry; both modes use the same logical margins.
 constexpr CurvePlot thermal_chart_layout(int left, int top, int right, int bottom, unsigned dpi) noexcept {
-    return {left + scale(48, dpi), top + scale(35, dpi), right - scale(24, dpi), bottom - scale(25, dpi)};
+    return {left + scale(38, dpi), top + scale(24, dpi), right - scale(18, dpi), bottom - scale(22, dpi)};
 }
 
 constexpr CurvePlot thermal_legend_cell(CurvePlot p, int top, unsigned dpi, unsigned index) noexcept {

@@ -29,19 +29,20 @@ void draw_thermal_curves(HDC dc, RECT rc, unsigned dpi, HFONT font, const Theme 
     SelectObject(dc, GetStockObject(DC_PEN));
     SetDCPenColor(dc, theme.border);
     wchar_t text[96]{};
-    for (unsigned v = 0; v <= 100; v += 25) {
+    for (unsigned v = 0; v <= 100; v += 20) {
         int yy = p.y(v);
         MoveToEx(dc, p.left, yy, nullptr);
         LineTo(dc, p.right, yy);
         swprintf_s(text, 96, L"%u%%", v);
-        TextOutW(dc, rc.left + px(5), yy - px(8), text, lstrlenW(text));
+        RECT axis{rc.left, yy - px(8), p.left - px(3), yy + px(8)};
+        DrawTextW(dc, text, -1, &axis, DT_RIGHT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
     }
     for (unsigned t = 30; t <= 100; t += 10) {
         int xx = p.x(t);
         MoveToEx(dc, xx, p.bottom, nullptr);
         LineTo(dc, xx, p.top);
         swprintf_s(text, 96, L"%u°", t);
-        TextOutW(dc, xx - px(10), p.bottom + px(5), text, lstrlenW(text));
+        TextOutW(dc, xx - px(10), p.bottom + px(3), text, lstrlenW(text));
     }
     auto coord = [&](unsigned t, unsigned v) {
         return StrokePoint{p.left + (double(p.right) - p.left) * (std::clamp(t, 30u, 100u) - 30) / 70.0,

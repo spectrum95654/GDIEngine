@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.9.36
+- Gráficos de curvas e historial térmico: más área de dibujo (margen superior 24 e inferior 22 en lugar de 35 y 25).
+
+## 0.9.35
+- Editor de curvas: escala de porcentaje cada 20 %.
+- Gráficos de curvas e historial térmico: márgenes laterales más estrechos (38 y 18 en lugar de 48 y 24).
+
 ## 0.9.34
 - `set_dropdown_item_tone`: color semántico por opción en el desplegable (icono, borde y relleno suave).
 
